@@ -265,20 +265,25 @@ pio run --environment esp32-s3-n16r8
 
 **검증 절차**:
 ```bash
-# 1. 번들 JS gzip 헤더
-curl -I -H "Accept-Encoding: gzip" http://$IP/html_v0204/P010_bundle_0204.js
+# 1. 번들 JS 3청크 gzip 헤더
+for f in app_core_0204.js app_ui_0204.js app_pages_0204.js; do
+  curl -sI -H "Accept-Encoding: gzip" http://$IP/html_v0204/$f | grep -iE "^HTTP|content-encoding"
+done
 
-# 2. CSS gzip 헤더
-curl -I -H "Accept-Encoding: gzip" http://$IP/html_v0204/P000_common_0204.css
+# 2. CSS 2청크 gzip 헤더
+for f in common_base_0204.css common_pages_0204.css; do
+  curl -sI -H "Accept-Encoding: gzip" http://$IP/html_v0204/$f | grep -iE "^HTTP|content-encoding"
+done
 
-# 3. HTML 내 script 번들 태그 확인
-curl -s http://$IP/html_v0204/index.html | grep -c "P010_bundle_0204.js"
+# 3. HTML 내 번들 참조 5개 + 내용 해시 ?v= 확인
+curl -s --compressed http://$IP/html_v0204/index.html \
+  | grep -oE "(app_core|app_ui|app_pages)_0204\.js\.gz\?v=[0-9a-f]{10}|common_(base|pages)_0204\.css\.gz\?v=[0-9a-f]{10}"
 ```
 
 **합격 판정**:
-- [ ] JS: `Content-Encoding: gzip`, 200
-- [ ] CSS: `Content-Encoding: gzip`, 200
-- [ ] HTML: bundle 태그 정확히 1개
+- [ ] JS 3청크: `Content-Encoding: gzip`, 200
+- [ ] CSS 2청크: `Content-Encoding: gzip`, 200
+- [ ] HTML: 번들 참조 정확히 5개(JS 3 + CSS 2), 모두 동일한 `?v=<16진수 10자리>`(번들 내용 SHA-256, 빌드 시각 아님)
 - [ ] **[B-5] `Vary: Accept-Encoding` 헤더 포함** (프록시 캐시 오염 방지)
 - [ ] **[B-5] `Accept-Encoding: gzip;q=0` → `Content-Encoding` 미포함** (아래 T-61 상세)
 
@@ -307,10 +312,10 @@ curl -s http://$IP/api/v001/state | jq '{pending: .control.pendingReload, ok: .c
 **검증 절차**:
 ```bash
 # 1. gzip 포함
-curl -I -H "Accept-Encoding: gzip" http://$IP/html_v0204/P010_bundle_0204.js
+curl -I -H "Accept-Encoding: gzip" http://$IP/html_v0204/app_core_0204.js
 
 # 2. gzip 미포함 (curl 기본)
-curl -I http://$IP/html_v0204/P010_bundle_0204.js
+curl -I http://$IP/html_v0204/app_core_0204.js
 ```
 
 **합격 판정**:
@@ -690,7 +695,7 @@ curl -s -X PATCH $BASE/wifi/config -d '{"wifi":{...}}'
 
 ### T-29. 초기 로드 — SPA Shell 3자산
 
-**목적**: SPA Shell이 HTML+CSS+JS 3자산만 로드 검증.
+**목적**: SPA Shell이 HTML 1 + CSS 2청크 + JS 3청크(총 6자산)만 로드 검증. (제목의 "3자산"은 HTML·CSS·JS 3종 자산을 뜻하며 앵커 호환을 위해 유지)
 
 **검증 절차**:
 ```bash
@@ -699,16 +704,17 @@ curl -s -X PATCH $BASE/wifi/config -d '{"wifi":{...}}'
 
 # 2. DevTools Network 탭 확인
 # - HTML: 1건 (index.html)
-# - CSS: 1건 (P000_common_0204.css)
-# - JS: 1건 (P010_bundle_0204.js)
+# - CSS: 2건 (common_base_0204.css.gz, common_pages_0204.css.gz — ?v=<해시>)
+# - JS: 3건 (app_core_0204.js.gz, app_ui_0204.js.gz, app_pages_0204.js.gz — ?v=<해시>)
+# - 998.offline_* 요청 0건 (배포본 미포함)
 # - WS: 4~5건
 
 # 3. HTTP 총 요청 수
-# 기대: JS/CSS/HTML = 3건 (WS 제외)
+# 기대: 정적 자산 HTML/CSS/JS = 6건 (WS·REST API 제외)
 ```
 
 **합격 판정**:
-- [ ] 초기 HTTP 요청 3건 (자산)
+- [ ] 초기 정적 자산 HTTP 요청 6건 (HTML 1 + CSS 2 + JS 3, 모두 gzip 200)
 - [ ] WS 4채널 (L1~L2)
 - [ ] 총 세션 HTTP < 10건
 
@@ -1048,5 +1054,6 @@ done
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| 2026-12-21 | v1.2 | 번들 URL 현행화 (0204_017 P4): T-9·T-11·T-29의 stale `P010_bundle_0204.js`/`P000_common_0204.css`를 5청크(JS 3 + CSS 2)로 정정, T-9 판정을 "bundle 태그 1개" → "번들 참조 5개 + 내용 해시 `?v=`"로, T-29 초기 정적 요청 3건 → 6건으로 갱신 | Claude Code |
 | 2026-12-21 | v1.1 | 머리말 운영 문구 현행화 (0204_017 P1): 분할 도구 폐기에 따라 직접 편집 + `enhance_index_links_0204.py --verify` 운영으로 전환. 회귀 항목 변경 없음 | Claude Code |
 | 2026-11-09 | v1.0 | TEST_PLAN_0204.md에서 L1~L5 분할 (T-1~T-45). `src/v0204/tools/split_test_plan_0204.py` 자동 생성 | Antigravity AI |

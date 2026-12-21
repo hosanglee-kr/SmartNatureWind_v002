@@ -159,8 +159,11 @@ python src/v0204/tools/commit_contracts_0204.py -m "docs(contracts): F-05 위임
 # 계약 문서 무결성 사전 검증 (CI Gate)
 python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 
-# 웹 리소스 gzip 번들 빌드
+# 웹 리소스 번들 빌드 (concat → esbuild Minify → 결정적 gzip → 예산 strict 판정)
 python src/v0204/tools/pio_gzip_0204.py
+
+# 통합 정적 게이트 (i18n·SSOT·JS 구문·민감 키·번들 예산) — 사전 준비: cd src/v0204/tools && npm ci
+python src/v0204/tools/test_unit/run_unit_0204.py
 ```
 
 ### 5.3 웹 자산 변경 시 재빌드 필수
@@ -176,7 +179,7 @@ pio run --target uploadfs
 
 **정상 동작 확인**:
 ```bash
-curl -I -H "Accept-Encoding: gzip" http://<IP>/html_v0204/P010_bundle_0204.js
+curl -I -H "Accept-Encoding: gzip" http://<IP>/html_v0204/app_core_0204.js
 # → Content-Encoding: gzip 헤더 포함
 curl -I http://<IP>/index.html
 # → raw 파일 (Accept-Encoding 미보유 시)
@@ -254,6 +257,7 @@ git push origin v0204-release-2026-10-26
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-21** | **v2.19** | **도구 체계 현행화 (0204_017 P4)**: §5.2에 `run_unit_0204.py` 통합 정적 게이트와 번들 빌드 단계(Minify·결정적 gzip·예산 strict) 추가, §5.3 curl 예시의 stale `P010_bundle_0204.js` → `app_core_0204.js` 정정 | Claude Code |
 | **2026-11-17** | **v2.18** | **FE Core·Offline 정비 및 20종 CSS 모듈 분리 반영**: `fe/src/html_v0204/css/` 20종 분할 및 5청크 번들·오프라인 정합성 현행화 | Antigravity AI |
 | **2026-11-09** | **v2.17** | **PlatformIO 환경 갱신**: esp32-s3-zero 기본 및 esp32-c3-zero 활성화 검증 게이트 반영 | Antigravity AI |
 | **2026-11-08** | **v2.16** | **Stage 9.1 2차 통합 감사 19대 이슈 해결 및 데스크톱 내비게이션 반영 (0204_012)**: Live 도구 선언 CT10_AI SSOT 단일 위임, 6대 AI 라우트 checkApiKey 보안 인가 및 요청 버퍼 단편화/빈본문 가드, Gemini REST parts object 스키마 준수, Session Snapshot Lock 순서 정합, TimerPanel stopSession 위임 및 set_timer 백엔드 동기화, Store 세션 정규화 `normalizeSession`, 모니터/나우플레잉/차트/스튜디오/스케줄러 결함 해소, 데스크톱 영구 사이드바 2열 그리드 레이아웃 `ADR-10` 반영 | Antigravity AI |

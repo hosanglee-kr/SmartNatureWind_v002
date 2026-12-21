@@ -137,6 +137,25 @@ which curl jq || sudo apt install curl jq
 # - Application → Local Storage (snw.* 키)
 ```
 
+**자동화 도구 (0204_017)** — 정적 게이트·UI E2E·FE Minify 공통 준비:
+
+```bash
+# Python 3.11+, Node.js 20+ (src/v0204/tools/package.json engines)
+python --version && node --version
+
+# esbuild(Minify)·playwright 고정 버전 설치 (package-lock.json)
+cd src/v0204/tools && npm ci && npx playwright install chromium && cd -
+
+# 통합 정적 게이트: i18n·SSOT·JS 구문(원본/배포본)·민감 키·번들 예산(strict)
+python src/v0204/tools/test_unit/run_unit_0204.py
+
+# UI E2E: 원본(오프라인 어댑터) / 배포본(fe/dist 전용 + Mock API, ?prod)
+node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs
+node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --dist
+```
+
+> `npm ci`를 생략하면 `pio_gzip_0204.py`가 Minify 없이 concat 원문으로 gzip(경고 출력)하므로 배포본 크기가 실측과 달라진다. CI는 `V0204_STRICT_MINIFY=1`로 이 폴백을 실패 처리한다.
+
 ---
 
 ---
@@ -358,6 +377,7 @@ git push origin v0204-release-2026-10-26
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-21** | **v4.13** | **도구 준비·번들 URL 현행화 (0204_017 P4)**: §3.3에 Python 3.11·Node ≥ 20·`npm ci`(esbuild·playwright)·`run_unit_0204.py`·UI E2E 원본/배포본 준비 절차 추가. 분할 파일 T-9·T-11·T-29(L1_L5), L6_L8 번들 URL, L9_L11 `pageAssets[]` 확인 항목의 stale `P010_bundle_0204.js`/`P000_common_0204.css`를 5청크(`app_core/app_ui/app_pages_0204.js`, `common_base/common_pages_0204.css`)·`?v=` 내용 해시 확인으로 정정 | Claude Code |
 | **2026-12-21** | **v4.12** | **도구 체계 통폐합 경로 현행화 (0204_017 P1)**: 실기·UI 자동화 스크립트 경로를 `src/v0204/test/` → `src/v0204/tools/test_device/`·`test_e2e/`로 갱신, 인덱스·분할 파일 직접 편집 + `enhance_index_links_0204.py --verify` 운영으로 전환(`split_test_plan_0204.py` 폐기). 회귀 항목·판정 기준 변경 없음 | Claude Code |
 | **2026-11-22** | **v4.11** | **실시간 WS 풍속/차트 스트리밍·`reduced-motion` EQ·모니터 3탭 실기기 검증 반영**: `/ws/state`(4.5s 7프레임)·`/ws/chart`(4.5s 4프레임) 송신, `prefers-reduced-motion: reduce` EQ 누적 렌더, `body.snw-night-mode` 해제, `#/monitor` `📈 물리 차트` 탭 및 `check_i18n.py --strict` (`ko=602/en=602`) 실기기 검증 완료 반영 | Antigravity AI |
 | **2026-11-21** | **v4.10** | **FE 다국어·온보딩·Now Playing 즉시 동기화 실기 검증 반영**: 온보딩 4단계 완주/취소, 한/영 전환 시 프리셋·스타일·플레이리스트·Now Playing Bar·환경 추천 표시, 플레이리스트 재생 직후 즉시 동기화 검증 완료 반영 | Antigravity AI |

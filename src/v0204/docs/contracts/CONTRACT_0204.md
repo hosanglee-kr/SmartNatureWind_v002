@@ -159,7 +159,7 @@
 3. **단일 정적 서빙**: `PATH_STATIC_HTML` (`/html_v0204`) 단일 서빙 (레거시 `/html_v3` 호환 제거).
 4. **MIME 자동 판별**: `W10_guessMime` 확장자별 MIME + UTF-8.
 5. **Root fallback 안전**: 메인 HTML(`index.html`) 부재 시 404 + 진단 메시지. `exists(x)` || `exists(x+".gz")`.
-6. **번들링**: `P010_bundle_0204.js` 단일 파일, 동시 HTTP 11→4건.
+6. **번들링**: 54 JS → 3청크(`app_core/app_ui/app_pages_0204.js`) + 20 CSS → 2청크(`common_base/common_pages_0204.css`), 배포본은 esbuild Minify(식별자 유지) 후 결정적 gzip(`.gz`만 LittleFS 배포). `index.html`의 번들 참조 5개는 `?v=<번들 내용 SHA-256 10자리>`를 붙이며, W10은 쿼리 문자열 형식에 의존하지 않는다(0204_017 P4).
 
 ### 4.2 CT10 캡슐화 위임 계약 (A-2)
 
@@ -371,6 +371,7 @@ startSession(type, trigger, payload) [T-async]
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-21** | **v3.17** | **정적 에셋 번들 구성 현행화 (0204_017 P4)**: §4.1 6항의 stale `P010_bundle_0204.js` 단일 파일 기술을 3 JS + 2 CSS 청크(esbuild Minify·결정적 gzip)와 내용 해시 캐시 버스팅(`?v=`)으로 정정. W10 서빙 계약·락·태스크 경계 변경 없음 | Claude Code |
 | **2026-11-22** | **v3.16** | **WS Dirty Lock-Free 전환 & UX-3 야간 감광 비활성화 계약 반영**: `_dirty*` 4플래그 `s_stateMutex` → `std::atomic<bool>` lock-free(§4.1/§6 `consumeAllDirty` mutex 0회, `tickLoop` 재귀 데드락 방지), §7.13 `[UX-3]` `body.snw-night-mode` `filter: brightness(0.75)` 비활성화, `#/monitor` 3탭(`물리 차트`)·`/monitor/chart` 메뉴 연계 반영 | Antigravity AI |
 | **2026-11-21** | **v3.15** | **FE 다국어 단일화·모달 타이머·온보딩 안전 계약 반영**: 프리셋/스타일/기본 프로필 7종 `SNW.I18n` 단일 헬퍼 경유 계약(하드코딩 금지), `999.app.js` `_modalCloseTimer` 취소 및 `998.overlay.onboarding.js` 중복/중간 취소 가드 계약 반영 | Antigravity AI |
 | **2026-11-21** | **v3.14** | **AI 프록시 비동기 워커 계약 반영 (0204_015)**: §1 `T-ai` (`gemini_worker`, 10,240 B) 및 §2 `W10::s_aiJobMutex` 추가, `async_tcp` 내 동기 HTTPS 호출 금지 및 `s_keyBuf` 워커 전용화 계약 명시 | Antigravity AI |

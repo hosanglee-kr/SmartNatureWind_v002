@@ -554,7 +554,7 @@ document.querySelectorAll('img[src="x"]').length;
 
 **검증 절차**:
 ```bash
-URL=http://$IP/html_v0204/P010_bundle_0204.js
+URL=http://$IP/html_v0204/app_core_0204.js
 
 # 1. q=0 (거부)
 curl -I -H "Accept-Encoding: gzip;q=0" $URL | grep -i "content-encoding"
@@ -1324,5 +1324,6 @@ python src/v0204/tools/check_i18n.py --strict
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| 2026-12-21 | v1.2 | 번들 URL 현행화 (0204_017 P4): T-61 검증 URL의 stale `P010_bundle_0204.js`를 `app_core_0204.js`로 정정. 판정 기준 변경 없음 | Claude Code |
 | 2026-12-21 | v1.1 | 머리말 운영 문구 현행화 (0204_017 P1): 분할 도구 폐기에 따라 직접 편집 + `enhance_index_links_0204.py --verify` 운영으로 전환. 회귀 항목 변경 없음 | Claude Code |
 | 2026-11-09 | v1.0 | TEST_PLAN_0204.md에서 L6~L8 분할 (T-46~T-113). `src/v0204/tools/split_test_plan_0204.py` 자동 생성 | Antigravity AI |

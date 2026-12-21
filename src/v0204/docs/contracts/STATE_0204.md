@@ -478,6 +478,7 @@ pauseMask == 0 일 때만 ENV_PAUSED 해소 (완전 재개)
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-21** | **v3.15** | **도구 체계 개정 (0204_017 P4) — 상태 계약 변경 없음**: FE 빌드 파이프라인(esbuild Minify·결정적 gzip·내용 해시 캐시 버스팅·번들 예산 `strict`) 개정에 따른 CBD 6문서 동시 개정 기록. RunCtx FSM·단일 Writer·위임 플래그·AutoOff 래치 무변경 | Claude Code |
 | **2026-11-22** | **v3.14** | **`_dirty*` 4플래그 Lock-Free(`std::atomic<bool>`) 전환 반영**: §1/§6.3 `markDirty()`·`consumeAllDirty()`의 `s_stateMutex` 의존 제거(`acquire`/`release`/`acq_rel`, `tickLoop` 내 재귀 데드락 해소) | Antigravity AI |
 | **2026-11-21** | **v3.13** | **FE 세션 정규화·초기 상태 동기화 규약 반영**: `060.store.js` `normalizeSession()` `active` 추론 규약(`s.active !== undefined ? Boolean(s.active) : true`), `StoreBridge.start()` 초기 `refreshNow()`, `999a.nowplaying.js` 초기 `render()` 보장 명시 | Antigravity AI |
 | **2026-11-21** | **v3.12** | **AI 프록시 비동기 Job 상태 소유권 반영 (0204_015)**: §8 `W10_Web_Gemini_0204.cpp` Job 슬롯(`IDLE`/`RUNNING`/`DONE`/`ERROR`, 30s TTL) 및 `s_aiJobMutex` 소유권 추가 | Antigravity AI |

@@ -85,7 +85,7 @@
 **합격 판정**:
 - [ ] 재부팅 3회 후 모두 200 OK
 - [ ] `cfg_pages_0204.json` `path` 필드가 `/html_v0204/*` 계열
-- [ ] `pageAssets[]`에 `P010_bundle_0204.js` 존재
+- [ ] `pageAssets[]`에 5청크(`app_core/app_ui/app_pages_0204.js`, `common_base/common_pages_0204.css`) 존재
 
 ##### T-122. [BE-P0-2] AI `add_profile` CRUD 검증 우회 차단
 **대응 이슈**: `CT10_Ctl_AIAction_0204.cpp::executeAddProfile` — 검증 우회  
@@ -429,6 +429,7 @@ if (intensitySlider) {
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-21** | **v1.8** | **번들 자산 확인 항목 현행화 (0204_017 P4)**: T-121 `pageAssets[]` 판정의 stale `P010_bundle_0204.js`를 5청크로 정정 | Claude Code |
 | **2026-12-21** | **v1.7** | **도구 체계 통폐합 경로 현행화 (0204_017 P1)**: Stage 8·Phase 2 실기 자동화(`test_device/`), Stage 9/10 UI 자동화(`test_e2e/`) 스크립트 경로 갱신. 판정 기준 변경 없음 | Claude Code |
 | **2026-11-21** | **v1.6** | **FE 다국어·온보딩·Now Playing 즉시 동기화 실기 검증 기준 반영**: 온보딩 4단계 완주·중간 취소, 한/영 전환 시 프리셋/스타일/플레이리스트/Now Playing Bar/환경 추천 표시, 플레이리스트(`#/wind/playlist`) 재생 직후 Now Playing Bar 즉시 노출 검증 반영 | Antigravity AI |
 | **2026-11-21** | **v1.5** | **AI 프록시 비동기 워커 검증 기준 반영 (0204_015)**: T-114 `POST 202` + `GET ?jobId=` 폴링, `429 ai_busy`, `async_tcp` 무블로킹(`/state < 50ms`) 판정 기준 반영 | Antigravity AI |

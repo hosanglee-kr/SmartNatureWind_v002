@@ -449,7 +449,7 @@ def build_js_bundle(src_dir: Path, dst_dir: Path) -> int:
     for chunk_name, pred in JS_CHUNKS.items():
         files = [f for f in all_files if pred(f)]
         if not files:
-            _log(f"[1/6] JS 청크 {chunk_name}: 해당 파일 없음 — 스킵", tag="js")
+            _log(f"[1/6] JS 청크 {chunk_name}: 해당 파일 없음 - 스킵", tag="js")
             continue
 
         _log(f"[1/6] JS 청크 ({len(files)} 파일 → {chunk_name})", tag="js")
@@ -475,13 +475,13 @@ def build_js_bundle(src_dir: Path, dst_dir: Path) -> int:
 def build_css_bundle(src_dir: Path, dst_dir: Path) -> int:
     css_dir = src_dir / "css"
     if not css_dir.is_dir():
-        _log("[2/6] CSS 디렉토리 없음 — 스킵", tag="css")
+        _log("[2/6] CSS 디렉토리 없음 - 스킵", tag="css")
         return 0
 
     for chunk_name, file_list in CSS_CHUNKS.items():
         files = [css_dir / n for n in file_list if (css_dir / n).is_file()]
         if not files:
-            _log(f"[2/6] CSS 청크 {chunk_name}: 해당 파일 없음 — 스킵", tag="css")
+            _log(f"[2/6] CSS 청크 {chunk_name}: 해당 파일 없음 - 스킵", tag="css")
             continue
 
         _log(f"[2/6] CSS 청크 ({len(files)} 파일 → {chunk_name})", tag="css")
@@ -507,7 +507,7 @@ def build_css_bundle(src_dir: Path, dst_dir: Path) -> int:
 def process_html_shell(src_dir: Path, dst_dir: Path) -> int:
     src_html = src_dir / HTML_SHELL_INPUT
     if not src_html.is_file():
-        _log(f"[3/6] HTML Shell 없음 ({HTML_SHELL_INPUT}) — 스킵", tag="html")
+        _log(f"[3/6] HTML Shell 없음 ({HTML_SHELL_INPUT}) - 스킵", tag="html")
         return 0
 
     content = src_html.read_text(encoding="utf-8")
@@ -594,7 +594,7 @@ def copy_json_assets(project_root: Path) -> int:
     _log("[5/6] JSON 파일 복사", tag="json")
 
     if not src_dir.is_dir():
-        _log(f"  JSON 원본 없음 ({src_dir}) — 스킵", tag="json")
+        _log(f"  JSON 원본 없음 ({src_dir}) - 스킵", tag="json")
         return 0
 
     dst_dir.mkdir(parents=True, exist_ok=True)
@@ -876,7 +876,7 @@ def run_staging(
         html_dst.mkdir(parents=True, exist_ok=True)
 
     print("=" * 64)
-    _log("Smart Nature Wind v0204 — SPA Web Staging + Offline Zip")
+    _log("Smart Nature Wind v0204 - SPA Web Staging + Offline Zip")
     if not skip_stage:
         print(f"  HTML SRC: {html_src}")
         print(f"  HTML DST: {html_dst}")

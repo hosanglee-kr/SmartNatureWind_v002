@@ -157,7 +157,7 @@ python src/v0204/tools/test_device/e2e_phase2.py <ESP32_IP>     # T-158~T-168 Ph
 ## 📒 Runbook — 변경 유형별 실행 순서
 
 > 사전 준비(1회): Python 3.11+, Node.js 20+, `cd src/v0204/tools && npm ci && npx playwright install chromium`.
-> PlatformIO 출력을 파일로 리디렉션할 때는 `PYTHONIOENCODING=utf-8`을 설정합니다(Windows cp949 오류 방지).
+> `pio_gzip_0204.py` 로그는 cp949 호환 문자만 사용하므로 PlatformIO 출력을 파일로 리디렉션해도 됩니다. 다른 출력에서 인코딩 오류가 나면 `PYTHONIOENCODING=utf-8`을 설정합니다.
 
 | 변경 유형 | 실행 순서 | 커밋 전 확인 |
 |---|---|---|

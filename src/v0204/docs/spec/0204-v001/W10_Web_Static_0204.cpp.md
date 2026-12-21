@@ -2,7 +2,7 @@
 
 ## ⚙️ 시스템 스펙 요약: W10_Web_Static_0204.cpp
 
-LittleFS에 저장된 **Gzip Level 9 정적 웹 에셋(`P010_bundle_0204.js.gz`, `P000_common_0204.css.gz`, `index.html.gz`) 서빙**, **`Accept-Encoding: gzip` 협상**, **`pages.json` 기반 동적 메뉴 API(`W10_getMenuJson`)**, 및 **리다이렉트/캐시 헤더 제어**를 구현하는 파일입니다.
+LittleFS에 저장된 **Gzip Level 9 정적 웹 에셋(`index.html.gz` + JS 3청크 `app_core/app_ui/app_pages_0204.js.gz` + CSS 2청크 `common_base/common_pages_0204.css.gz` — 배포본은 esbuild Minify·결정적 gzip, 번들 참조 `?v=<내용 해시>`; SSOT [SPEC §5.4](../../contracts/SPEC_0204.md#54-프론트엔드-자산-규격-v24-신규)) 서빙**, **`Accept-Encoding: gzip` 협상**, **`pages.json` 기반 동적 메뉴 API(`W10_getMenuJson`)**, 및 **리다이렉트/캐시 헤더 제어**를 구현하는 파일입니다.
 
 ### 💾 구조체 및 타입 정의 (Structs & Types)
 

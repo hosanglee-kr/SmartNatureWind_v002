@@ -59,72 +59,6 @@
     "ast_hash": "e8e0d2160b2ed4fa241b56ece95c2305",
     "semantic_hash": ""
   },
-  "test/mocks/A40_Com_Utils_0202.h": {
-    "mtime": 1793007393.9457836,
-    "seen": 1794222465.9457436,
-    "ast_hash": "51b5393970d9815f13884d9a2e60bb4b",
-    "semantic_hash": "51b5393970d9815f13884d9a2e60bb4b"
-  },
-  "test/mocks/Arduino.h": {
-    "mtime": 1793007494.8486273,
-    "seen": 1794222465.9457436,
-    "ast_hash": "fb9a1f6e39916c9eec12a8ab75e82094",
-    "semantic_hash": "fb9a1f6e39916c9eec12a8ab75e82094"
-  },
-  "test/mocks/D10_Logger_0202.h": {
-    "mtime": 1793007388.3379686,
-    "seen": 1794222465.9457436,
-    "ast_hash": "2cf666a01a1c9ea7f2b04f56a56188e8",
-    "semantic_hash": "2cf666a01a1c9ea7f2b04f56a56188e8"
-  },
-  "test/mocks/ESPAsyncWebServer.h": {
-    "mtime": 1793007468.3541229,
-    "seen": 1794222465.9457436,
-    "ast_hash": "72f1f1bf0bb80a26e70344573f597148",
-    "semantic_hash": "72f1f1bf0bb80a26e70344573f597148"
-  },
-  "test/mocks/FS.h": {
-    "mtime": 1793007526.1379862,
-    "seen": 1794222465.9457436,
-    "ast_hash": "70b5fb1a6ca3a982c7ab2eaa8ae514d2",
-    "semantic_hash": "70b5fb1a6ca3a982c7ab2eaa8ae514d2"
-  },
-  "test/mocks/LittleFS.h": {
-    "mtime": 1793007531.3314104,
-    "seen": 1794222465.9457436,
-    "ast_hash": "7e00f74a1b1c3f8609c9d222e28d81bb",
-    "semantic_hash": "7e00f74a1b1c3f8609c9d222e28d81bb"
-  },
-  "test/mocks/Stream.h": {
-    "mtime": 1793007474.5331583,
-    "seen": 1794222465.9457436,
-    "ast_hash": "b406702327baa09f81aa41d6e9b8cdd7",
-    "semantic_hash": "b406702327baa09f81aa41d6e9b8cdd7"
-  },
-  "test/mocks/freertos/FreeRTOS.h": {
-    "mtime": 1793007538.0583797,
-    "seen": 1794222465.9457436,
-    "ast_hash": "7c14617160ce94279471386f520a5a61",
-    "semantic_hash": "7c14617160ce94279471386f520a5a61"
-  },
-  "test/mocks/freertos/semphr.h": {
-    "mtime": 1793007546.7615356,
-    "seen": 1794222465.9457436,
-    "ast_hash": "9d6601868356421dee1098f59e073da8",
-    "semantic_hash": "9d6601868356421dee1098f59e073da8"
-  },
-  "test/mocks/strings.h": {
-    "mtime": 1793007295.7065175,
-    "seen": 1794222465.9457436,
-    "ast_hash": "df0690c21485420fff57268515d15ea5",
-    "semantic_hash": "df0690c21485420fff57268515d15ea5"
-  },
-  "test/test_wind_solver/test_wind_solver.cpp": {
-    "mtime": 1793007425.574937,
-    "seen": 1794222465.9457436,
-    "ast_hash": "f8e9a63c9f550c4b32dc6a06efc4108f",
-    "semantic_hash": "f8e9a63c9f550c4b32dc6a06efc4108f"
-  },
   "tools/pio_native_env.py": {
     "mtime": 1793007246.6086392,
     "seen": 1794222465.9457436,
@@ -136,24 +70,6 @@
     "seen": 1797817129.1850653,
     "ast_hash": "6028cdc238ceac63ad612a20075025f5",
     "semantic_hash": ""
-  },
-  "test/e2e_stage8_4.py": {
-    "mtime": 1795260420.1583457,
-    "seen": 1797814391.969762,
-    "ast_hash": "05524ce891afd107f6e820c356caadd3",
-    "semantic_hash": ""
-  },
-  "test/e2e_ui_browser_check_0203.cjs": {
-    "mtime": 1794643762.9504967,
-    "seen": 1794644085.63623,
-    "ast_hash": "fa499b0e4c00f28367059ba429e8a4ae",
-    "semantic_hash": ""
-  },
-  "test/run_ui_check_0203.ps1": {
-    "mtime": 1794203401.6292567,
-    "seen": 1794222465.9457436,
-    "ast_hash": "4f54e68b1e87eceaaa53602e94814cff",
-    "semantic_hash": "4f54e68b1e87eceaaa53602e94814cff"
   },
   "tools/approve_backend.py": {
     "mtime": 1794187068.5972688,
@@ -183,24 +99,6 @@
     "mtime": 1794186309.0650864,
     "seen": 1794222765.9710207,
     "ast_hash": "93fb3cb081f567927682c54eb2917215",
-    "semantic_hash": ""
-  },
-  "test/README.md": {
-    "mtime": 1794203401.473118,
-    "seen": 1794222765.9710207,
-    "ast_hash": "3db33213b0ca6934e5c96b67aff74239",
-    "semantic_hash": ""
-  },
-  "test/capture_manual_screenshots_0203.cjs": {
-    "mtime": 1794826739.3915722,
-    "seen": 1794829426.4037712,
-    "ast_hash": "01199f72ed806c08f692361a33271e54",
-    "semantic_hash": ""
-  },
-  "test/e2e_phase2.py": {
-    "mtime": 1794644165.1466937,
-    "seen": 1794646302.3795266,
-    "ast_hash": "7b18803f06b02393967efb037166f68a",
     "semantic_hash": ""
   },
   ".claude/settings.json": {

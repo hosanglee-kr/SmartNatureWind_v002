@@ -1,4 +1,4 @@
-# v0203 graphify 질의 예시
+# v0204 graphify 질의 예시
 
 AGENTS.md 원칙 2 (Graph-First) 준수. 실제 프로젝트 컨텍스트 질문.
 
@@ -45,16 +45,16 @@ python tools/graphify_init.py explain "CT10_AI::appendAIFunctionDeclarations"
 ## 5. 프론트엔드 → 백엔드
 
 ```bash
-python tools/graphify_init.py query "P010_bundle_0203.js 를 만드는 파이프라인"
+python tools/graphify_init.py query "P010_bundle_0204.js 를 만드는 파이프라인"
 python tools/graphify_init.py query "check_i18n.py 를 호출하는 곳"
 ```
 
-기대: FLOW §11.1 (pio_gzip_0203.py).
+기대: FLOW §11.1 (pio_gzip_0204.py).
 
 ## 6. 회귀/CI
 
 ```bash
-python tools/graphify_init.py query "commit_contracts_0203.py 를 호출하는 곳"
+python tools/graphify_init.py query "commit_contracts_0204.py 를 호출하는 곳"
 python tools/graphify_init.py explain "tools.sync_agent_configs.main"
 ```
 

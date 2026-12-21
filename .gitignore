@@ -12,8 +12,7 @@ compile_commands.json
 src_backup/**/html_v0201/
 src_backup/**/html_v0202/
 src_backup/**/html_v0203/
-src/v0204/fe/dist/html_v0204/
-dist/
+/dist/
 
 # --- Graphify Cache & Date Backups ---
 graphify-out/cache/

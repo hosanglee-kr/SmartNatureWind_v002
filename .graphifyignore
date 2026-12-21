@@ -36,7 +36,7 @@ intro_docs/              # 제품 소개 문서
 #    - 참조 문서, LittleFS 빌드 산출물 및 gzip 바이너리 제외
 # ------------------------------------------------------------------------------
 src/v0204/**/Ref/        # 구버전 참조 문서/스크립트
-src/v0204/fe/dist/html_v0204/ # LittleFS 배포용 웹 스테이징 디렉토리
+src/v0204/fe/dist/         # LittleFS 배포용 스테이징 디렉토리 전체 제외
 **/*.gz                  # LittleFS 업로드용 Gzip 압축 바이너리 (.css.gz, .js.gz 등)
 
 /src/v0203/User_Introduce/etc/

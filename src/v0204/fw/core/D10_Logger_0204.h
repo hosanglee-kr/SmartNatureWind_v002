@@ -1,7 +1,4 @@
 #pragma once
-#ifdef SNW_MOCK_D10_LOGGER
-#include <D10_Logger_0204.h>
-#else
 /*
  * ------------------------------------------------------
  * 소스명 : D10_Logger_0204.h
@@ -230,4 +227,3 @@ inline AsyncWebSocket*	 CL_D10_Logger::s_wsLogs	   = nullptr;
 inline ST_D10_LogEntry	 CL_D10_Logger::s_buffer[BUFFER_SIZE];
 inline uint16_t			 CL_D10_Logger::s_head	= 0;
 inline uint16_t			 CL_D10_Logger::s_count = 0;
-#endif // SNW_MOCK_D10_LOGGER

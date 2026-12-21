@@ -29,7 +29,7 @@ typedef struct {
     const char*              name;
 } ST_A20_WindPhase_t;
 
-SNW_INLINE_CONSTEXPR ST_A20_WindPhase_t G_A20_WindPhase_Arr[EN_A20_WIND_PHASE_COUNT] = {
+inline constexpr ST_A20_WindPhase_t G_A20_WindPhase_Arr[EN_A20_WIND_PHASE_COUNT] = {
     {  EN_A20_WIND_PHASE_CALM,   "CALM",   "Calm"},
     {EN_A20_WIND_PHASE_NORMAL, "NORMAL", "Normal"},
     {EN_A20_WIND_PHASE_STRONG, "STRONG", "Strong"},
@@ -59,7 +59,7 @@ typedef struct {
     const char*         name;
 } ST_A20_WindPreset_t;
 
-SNW_INLINE_CONSTEXPR ST_A20_WindPreset_t G_A20_WindPreset_Arr[EN_A20_WINDPRESET_COUNT] = {
+inline constexpr ST_A20_WindPreset_t G_A20_WindPreset_Arr[EN_A20_WINDPRESET_COUNT] = {
     {         EN_A20_WINDPRESET_OCEAN,          "OCEAN",          "Ocean"},
     {EN_A20_WINDPRESET_COUNTRY_BREEZE, "COUNTRY_BREEZE", "Country Breeze"},
     { EN_A20_WINDPRESET_MEDITERRANEAN,  "MEDITERRANEAN",  "Mediterranean"},
@@ -90,7 +90,7 @@ typedef struct {
     const char*              name;
 } ST_A20_WindStyles_t;
 
-SNW_INLINE_CONSTEXPR ST_A20_WindStyles_t G_A20_WindStyle_Arr[EN_A20_WINDSTYLE_COUNT] = {
+inline constexpr ST_A20_WindStyles_t G_A20_WindStyle_Arr[EN_A20_WINDSTYLE_COUNT] = {
     {EN_A20_WINDSTYLE_BALANCE, "BALANCE", "Balance"},
     { EN_A20_WINDSTYLE_ACTIVE,  "ACTIVE",  "Active"},
     {  EN_A20_WINDSTYLE_FOCUS,   "FOCUS",   "Focus"},
@@ -161,7 +161,7 @@ typedef struct {
     const char*              name;
 } ST_A20_StepType_t;
 
-SNW_INLINE_CONSTEXPR ST_A20_StepType_t G_A20_StepType_Arr[EN_A20_STEP_TYPE_COUNT] = {
+inline constexpr ST_A20_StepType_t G_A20_StepType_Arr[EN_A20_STEP_TYPE_COUNT] = {
     {EN_A20_STEP_TYPE_PRESET, "PRESET", "Preset"},
     { EN_A20_STEP_TYPE_FIXED,  "FIXED",  "Fixed"},
     {  EN_A20_STEP_TYPE_REST,   "REST",   "Rest"},
@@ -182,7 +182,7 @@ typedef struct {
     const char*                 name;
 } ST_A20_SegmentMode_t;
 
-SNW_INLINE_CONSTEXPR ST_A20_SegmentMode_t G_A20_SegmentMode_Arr[EN_A20_SEG_MODE_COUNT] = {
+inline constexpr ST_A20_SegmentMode_t G_A20_SegmentMode_Arr[EN_A20_SEG_MODE_COUNT] = {
     {EN_A20_SEG_MODE_PRESET, "PRESET", "Preset"},
     { EN_A20_SEG_MODE_FIXED,  "FIXED",  "Fixed"},
 };

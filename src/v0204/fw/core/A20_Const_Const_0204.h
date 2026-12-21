@@ -3,12 +3,6 @@
 #pragma once
 #include <Arduino.h>
 
-#if defined(__GNUC__) && !defined(__clang__) && (__GNUC__ < 7)
-#define SNW_INLINE_CONSTEXPR constexpr
-#else
-#define SNW_INLINE_CONSTEXPR inline constexpr
-#endif
-
 namespace A20_Const {
 
 // ======================================================

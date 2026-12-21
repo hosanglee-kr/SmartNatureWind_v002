@@ -3,8 +3,32 @@ name: Agent Guards
 on:
   pull_request:
     branches: [main, master, develop]
+    paths-ignore:
+      - '**/*.md'
+      - '!.agents/**'
+      - 'graphify-out/**'
+      - 'src_backup/**'
+      - 'docs/**'
+      - 'plan/**'
+      - 'intro_docs/**'
+      - 'dist/**'
+      - '**/reports_ui/**'
+      - '.vscode/**'
+      - '.*ignore'
   push:
     branches: [main, master]
+    paths-ignore:
+      - '**/*.md'
+      - '!.agents/**'
+      - 'graphify-out/**'
+      - 'src_backup/**'
+      - 'docs/**'
+      - 'plan/**'
+      - 'intro_docs/**'
+      - 'dist/**'
+      - '**/reports_ui/**'
+      - '.vscode/**'
+      - '.*ignore'
 
 jobs:
   agent-consistency:

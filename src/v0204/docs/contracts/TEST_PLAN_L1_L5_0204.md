@@ -3,7 +3,7 @@
 > **범위**: T-1 ~ T-45 (백엔드 기존 + Batch A~F, 프론트엔드, 정적 감사, 부하/안정성).
 > **원본 §번호 유지**: 이 파일의 §2~§6은 원본 `TEST_PLAN_0204.md` §2~§6과 동일합니다.
 > **참조**: 개요/계층/환경/사전 준비/매트릭스/릴리스 게이트는 [`TEST_PLAN_0204.md`](TEST_PLAN_0204.md) 참조.
-> 이 파일은 `src/v0204/tools/split_test_plan_0204.py`가 생성합니다.
+> 이 파일은 **직접 편집**하고 `python src/v0204/tools/enhance_index_links_0204.py --verify`로 앵커를 검증합니다. (최초 분할 도구 `split_test_plan_0204.py`는 0204_017에서 폐기)
 
 ## 🔍 AI 빠른 참조 (이 파일)
 
@@ -1048,4 +1048,5 @@ done
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| 2026-12-21 | v1.1 | 머리말 운영 문구 현행화 (0204_017 P1): 분할 도구 폐기에 따라 직접 편집 + `enhance_index_links_0204.py --verify` 운영으로 전환. 회귀 항목 변경 없음 | Claude Code |
 | 2026-11-09 | v1.0 | TEST_PLAN_0204.md에서 L1~L5 분할 (T-1~T-45). `src/v0204/tools/split_test_plan_0204.py` 자동 생성 | Antigravity AI |

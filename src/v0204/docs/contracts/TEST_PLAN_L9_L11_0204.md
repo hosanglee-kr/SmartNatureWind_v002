@@ -3,8 +3,8 @@
 > **범위**: T-114 ~ T-152 (Stage 8 AI/Live, 통합 감사 28건, Stage 9 UI/UX).
 > **원본 §번호 유지**: §3.5~§3.7 원본 번호 그대로.
 > **참조**: 개요/환경/사전 준비/매트릭스/릴리스 게이트는 [`TEST_PLAN_0204.md`](TEST_PLAN_0204.md).
-> **자동화**: `python test/e2e_stage8_4.py <DEVICE_IP>` (Stage 8 7건).
-> 이 파일은 `src/v0204/tools/split_test_plan_0204.py`가 생성합니다.
+> **자동화**: `python src/v0204/tools/test_device/e2e_stage8_4.py <DEVICE_IP>` (Stage 8 7건).
+> 이 파일은 **직접 편집**하고 `python src/v0204/tools/enhance_index_links_0204.py --verify`로 앵커를 검증합니다. (최초 분할 도구 `split_test_plan_0204.py`는 0204_017에서 폐기)
 
 ## 🔍 AI 빠른 참조 (이 파일)
 
@@ -20,7 +20,7 @@
 
 ### 3.5 Stage 8 AI 제어 및 Gemini Live 실시간 음성 회귀 (T-114 ~ T-120)
 
-> **자동화 E2E 스크립트 제공**: `python test/e2e_stage8_4.py <DEVICE_IP>`를 실행하면 T-114 ~ T-120 7대 시나리오가 일괄 자동 검증됩니다.
+> **자동화 E2E 스크립트 제공**: `python src/v0204/tools/test_device/e2e_stage8_4.py <DEVICE_IP>`를 실행하면 T-114 ~ T-120 7대 시나리오가 일괄 자동 검증됩니다.
 
 #### T-114. REST 비동기 워커 대화 및 폴링 (`/api/v001/ai/gemini`)
 **목적**: `gemini_worker` (`T-ai`) 비동기 분리 후 `POST 202 {jobId}` + `GET ?jobId=` 폴링, `async_tcp` 무블로킹, 1-turn/2-turn 응답 검증.
@@ -325,7 +325,7 @@ if (intensitySlider) {
 
 **목적**: 제어/환경/프리셋 3탭 분리 및 인라인 ⏱️ 퀵 타이머 동작, 새로고침 시 마지막 선택 탭 복원 검증.  
 **대응 계약**: SPEC §5.4.2.2, FLOW §14.3  
-**자동화 도구**: `node test/e2e_ui_browser_check_0204.cjs` (또는 `test\run_ui_check_0204.bat`)  
+**자동화 도구**: `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs` (또는 `src\v0204\tools\test_e2e\run_ui_check_0204.bat`)  
 **검증 절차**:
 1. 대시보드 3탭([제어], [환경], [프리셋]) 클릭하여 각각의 섹션이 정상 토글되는지 확인
 2. 프리셋 탭 전환 시 스타일 셀렉터 및 10대 자연풍 프리셋 그리드가 지연 렌더링되는지 확인
@@ -409,7 +409,7 @@ if (intensitySlider) {
 
 ### 3.8 Phase 2 — Pause/Stop 이원화 + AUTO 모드 회귀 (T-158 ~ T-168)
 
-> **자동화 E2E 스크립트**: `python test/e2e_phase2.py <DEVICE_IP>`
+> **자동화 E2E 스크립트**: `python src/v0204/tools/test_device/e2e_phase2.py <DEVICE_IP>`
 
 - **T-158. `ENV_PAUSED` 진입/해제 (PIR)**: `pirPause={enabled:true, holdSec:120}` 상태에서 무감지 시 `stateCode=7, pauseReason=1`, 재실 감지 시 자동 재개.
 - **T-159. TempLow PAUSE 히스테리시스**: `tempLow={enabled:true, mode:"PAUSE", threshold:22.0, hysteresis:0.5}` → `21.8°C`에서 `ENV_PAUSED(2)`, `22.6°C`에서 재개, `22.3°C`에서 재Pause 없음.
@@ -429,6 +429,7 @@ if (intensitySlider) {
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-21** | **v1.7** | **도구 체계 통폐합 경로 현행화 (0204_017 P1)**: Stage 8·Phase 2 실기 자동화(`test_device/`), Stage 9/10 UI 자동화(`test_e2e/`) 스크립트 경로 갱신. 판정 기준 변경 없음 | Claude Code |
 | **2026-11-21** | **v1.6** | **FE 다국어·온보딩·Now Playing 즉시 동기화 실기 검증 기준 반영**: 온보딩 4단계 완주·중간 취소, 한/영 전환 시 프리셋/스타일/플레이리스트/Now Playing Bar/환경 추천 표시, 플레이리스트(`#/wind/playlist`) 재생 직후 Now Playing Bar 즉시 노출 검증 반영 | Antigravity AI |
 | **2026-11-21** | **v1.5** | **AI 프록시 비동기 워커 검증 기준 반영 (0204_015)**: T-114 `POST 202` + `GET ?jobId=` 폴링, `429 ai_busy`, `async_tcp` 무블로킹(`/state < 50ms`) 판정 기준 반영 | Antigravity AI |
 | **2026-11-14** | **v1.4** | **Phase 2 — L12 회귀 (T-158~T-168) 추가**: `ENV_PAUSED`, TempLow/DiLow PAUSE/STOP 이원화, `AUTO_FULL`/`AUTO_SELECT`, 사용자 개입, PIR 시작 유예(T-167), `PATCH /session/rule`(T-168) 반영 | Antigravity AI |

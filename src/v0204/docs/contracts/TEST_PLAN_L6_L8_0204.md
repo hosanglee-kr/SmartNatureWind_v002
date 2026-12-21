@@ -3,7 +3,7 @@
 > **범위**: T-46 ~ T-113 (Batch G / Batch I / Phase 1~6 통합).
 > **원본 §번호 유지**: §3.1~§3.4 원본 번호 그대로.
 > **참조**: 개요/환경/사전 준비/매트릭스/릴리스 게이트는 [`TEST_PLAN_0204.md`](TEST_PLAN_0204.md).
-> 이 파일은 `src/v0204/tools/split_test_plan_0204.py`가 생성합니다.
+> 이 파일은 **직접 편집**하고 `python src/v0204/tools/enhance_index_links_0204.py --verify`로 앵커를 검증합니다. (최초 분할 도구 `split_test_plan_0204.py`는 0204_017에서 폐기)
 
 ## 🔍 AI 빠른 참조 (이 파일)
 
@@ -1324,4 +1324,5 @@ python src/v0204/tools/check_i18n.py --strict
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| 2026-12-21 | v1.1 | 머리말 운영 문구 현행화 (0204_017 P1): 분할 도구 폐기에 따라 직접 편집 + `enhance_index_links_0204.py --verify` 운영으로 전환. 회귀 항목 변경 없음 | Claude Code |
 | 2026-11-09 | v1.0 | TEST_PLAN_0204.md에서 L6~L8 분할 (T-46~T-113). `src/v0204/tools/split_test_plan_0204.py` 자동 생성 | Antigravity AI |

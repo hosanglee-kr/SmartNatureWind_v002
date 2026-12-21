@@ -3,7 +3,7 @@
 > **검증 대상**: Smart Nature Wind v0204 펌웨어 + v0204 SPA 프론트엔드
 > **기준선**: Batch A~F + Phase 0~7 + Batch G/H/I + Stage 8 AI/Live + Stage 9 UI/UX
 > **파일명 정책**: 계약 문서 `_0204.md` 유지
-> 이 파일은 `src/v0204/tools/split_test_plan_0204.py`가 생성합니다. (인덱스는 원본에서 유지부만 추출).
+> 이 인덱스와 분할 파일(`TEST_PLAN_L*_0204.md`)은 **직접 편집**하고 `python src/v0204/tools/enhance_index_links_0204.py --verify`로 앵커를 검증합니다. (최초 분할 도구 `split_test_plan_0204.py`는 0204_017에서 폐기)
 
 ---
 
@@ -38,7 +38,7 @@
 | **L9~L11** | [`TEST_PLAN_L9_L11_0204.md`](TEST_PLAN_L9_L11_0204.md) | T-114 ~ T-156 | Stage 8 7/7, AUDIT P0 5+P1 10, Stage 9 4/4, Stage 10 3/3, UI 1/1 |
 | (본 인덱스) | `TEST_PLAN_0204.md` | 개요/매트릭스/게이트 | — |
 
-**자동화**: `python test/e2e_stage8_4.py <IP>` (Stage 8 T-114~T-120 7건)
+**자동화**: `python src/v0204/tools/test_device/e2e_stage8_4.py <IP>` (Stage 8 T-114~T-120 7건)
 
 ---
 
@@ -73,7 +73,7 @@ L8 Phase 1~6 통합 회귀 (24건) ─── 릴리스 차단 필수 10건 (T-90
     T-90 ~ T-113
 
 L9 Stage 8 AI 제어 및 Live 실시간 음성 회귀 (7건) ─── 릴리스 차단 필수 7건
-    T-114 ~ T-120 (자동화 E2E 스크립트: test/e2e_stage8_4.py)
+    T-114 ~ T-120 (자동화 E2E 스크립트: src/v0204/tools/test_device/e2e_stage8_4.py)
 
 L10 통합 감사 회귀 (28건) ─── 릴리스 차단 필수 15건
     T-121 ~ T-148 (P0: 5건 / P1: 10건 / P2: 13건)
@@ -83,7 +83,7 @@ L10 통합 감사 회귀 (28건) ─── 릴리스 차단 필수 15건
 
 L11 Stage 9~10 UI/UX 레이아웃 표준화 및 IA 회귀 (7건) ─── 릴리스 차단 필수 7건
     T-149 ~ T-152 (모바일 뷰포트 스택, 스크롤 하단 여백 연동, 44px 터치, NowPlaying/Studio 인터랙션)
-    T-153 ~ T-154-FE (Dashboard 3탭, Comfort 자동모드, 자동화 Playwright: test/e2e_ui_browser_check_0204.cjs)
+    T-153 ~ T-154-FE (Dashboard 3탭, Comfort 자동모드, 자동화 Playwright: src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs)
 ```
 
 ---
@@ -358,6 +358,7 @@ git push origin v0204-release-2026-10-26
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-21** | **v4.12** | **도구 체계 통폐합 경로 현행화 (0204_017 P1)**: 실기·UI 자동화 스크립트 경로를 `src/v0204/test/` → `src/v0204/tools/test_device/`·`test_e2e/`로 갱신, 인덱스·분할 파일 직접 편집 + `enhance_index_links_0204.py --verify` 운영으로 전환(`split_test_plan_0204.py` 폐기). 회귀 항목·판정 기준 변경 없음 | Claude Code |
 | **2026-11-22** | **v4.11** | **실시간 WS 풍속/차트 스트리밍·`reduced-motion` EQ·모니터 3탭 실기기 검증 반영**: `/ws/state`(4.5s 7프레임)·`/ws/chart`(4.5s 4프레임) 송신, `prefers-reduced-motion: reduce` EQ 누적 렌더, `body.snw-night-mode` 해제, `#/monitor` `📈 물리 차트` 탭 및 `check_i18n.py --strict` (`ko=602/en=602`) 실기기 검증 완료 반영 | Antigravity AI |
 | **2026-11-21** | **v4.10** | **FE 다국어·온보딩·Now Playing 즉시 동기화 실기 검증 반영**: 온보딩 4단계 완주/취소, 한/영 전환 시 프리셋·스타일·플레이리스트·Now Playing Bar·환경 추천 표시, 플레이리스트 재생 직후 즉시 동기화 검증 완료 반영 | Antigravity AI |
 | **2026-11-21** | **v4.9** | **AI 프록시 비동기 워커 검증 기준 반영 (0204_015)**: `TEST_PLAN_L9_L11_0204.md` T-114 `POST 202` + `GET ?jobId=` 폴링 및 `async_tcp` 무블로킹(`/state < 50ms`) 기준 반영 | Antigravity AI |

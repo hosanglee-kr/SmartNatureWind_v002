@@ -12,7 +12,7 @@ on:
       - 'plan/**'
       - 'intro_docs/**'
       - 'dist/**'
-      - '**/reports_ui/**'
+      - 'src/v0204/tools/.tmp/**'
       - '.vscode/**'
       - '.*ignore'
   push:
@@ -26,7 +26,7 @@ on:
       - 'plan/**'
       - 'intro_docs/**'
       - 'dist/**'
-      - '**/reports_ui/**'
+      - 'src/v0204/tools/.tmp/**'
       - '.vscode/**'
       - '.*ignore'
 

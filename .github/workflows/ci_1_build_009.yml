@@ -54,7 +54,9 @@ on:
       - '!src_backup/**'
       - '!src/v0204/docs/**'
       - '!src/v0204/impl_plan/**'
-      - '!src/v0204/test/**'
+      - '!src/v0204/tools/test_unit/**'
+      - '!src/v0204/tools/test_e2e/**'
+      - '!src/v0204/tools/test_device/**'
       - '!src/**/data_*/**'
       - '!src/**/*_backup/**'
 

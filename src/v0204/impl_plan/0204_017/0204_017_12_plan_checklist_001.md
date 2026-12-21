@@ -1,0 +1,191 @@
+# SmartNatureWind v0204 — 빌드·검증·테스트 도구 체계 고도화 진행 계획 및 체크리스트 (0204_017)
+
+| 항목 | 내용 |
+|---|---|
+| **문서 ID** | `0204_017_12_plan_checklist_001` |
+| **리비전 ID** | `R06` |
+| **작성일** | 2026-12-21 |
+| **상태** | ⏳ 계획 확정 (D-7~D-12 확정 반영, 구현 착수 승인 대기) |
+| **근거** | [0204_017_10_req_001.md](0204_017_10_req_001.md) (R03) · [0204_017_11_design_001.md](0204_017_11_design_001.md) (R06, §3 영향도·§8 정리·통폐합) |
+
+> **상태 범례**: ✅ 완료 · 🔄 진행 · ⏳ 대기 · ⏸ 이연
+
+---
+
+## §0. 진행 현황
+
+| 단계 | 내용 | 설계 (DS) | 상태 | 커밋 |
+|---|---|---|:---:|---|
+| **P0** | 기준선 측정 (빌드 RAM/Flash 바이트, 번들 6종 gz 바이트, 현행 E2E/계약/i18n) | — | ✅ 완료 (2026-12-21) | 롤백 태그 `rollback/0204_017_p0_baseline` → `38831ad` |
+| **P1** | 레거시(`[env:native]`) 제거 · 헤더 가드 원복 · `test/`→`tools/` 통폐합 · 경로 연동 | DS-01, DS-02 | ⏳ 대기 | — |
+| **P2** | 번들 용량 예산 게이트(`warn`, 바이트 단위) · 통합 단위 러너 `run_unit_0204.py` | DS-03, DS-04 | ⏳ 대기 | — |
+| **P3** | 공통 설정(`tool_config`) · **Mock API 코어** · E2E `--dist`/`--changed` · PR CI 워크플로 | DS-05, DS-06, DS-08(코어) | ⏳ 대기 | — |
+| **P4** | `esbuild` Minify(dist만) · 결정적 gzip + 해시 캐시 버스팅 · `--offline-only` · 예산 `strict` 재기준선 · **CBD 6문서 개정** | DS-07, DS-03(2차) | ⏳ 대기 | — |
+| **P5** | Mock API 확장(FSM·reset·fault) · `--online` E2E · 개정 이력 자동화 · Runbook | DS-08(확장), DS-09 | ⏳ 대기 | — |
+| **P6** | 전체 게이트 최종 통과 + 문서 3종 완료 동기화 + `graphify` 갱신 | 전체 | ⏳ 대기 | — |
+
+---
+
+## §1. 게이트
+
+| 게이트 ID | 검증 명령 | 통과 기준 |
+|---|---|---|
+| **BUILD_S3** | `pio run -e esp32-s3-zero -j 12` | exit 0, P0 대비 `RAM`/`Flash` used 바이트 동일(P1) |
+| **BUILD_C3** | `pio run -e esp32-c3-zero -j 12` | exit 0, P0 대비 `RAM`/`Flash` used 바이트 동일(P1) |
+| **RESIDUAL** | `git grep -n -E "SNW_INLINE_CONSTEXPR\|SNW_MOCK_D10_LOGGER\|pio_native_env\|env:native\|v0204/test/\|reports_ui"` | `src_backup/`, `graphify-out/`, `src/v0204/impl_plan/` 외 0건 |
+| **STAGING** | `python src/v0204/tools/pio_gzip_0204.py --no-zip` | exit 0, 번들 6종 `.gz` 생성, 예산 로그 출력 |
+| **CONTRACTS** | `python src/v0204/tools/commit_contracts_0204.py --dry-run --strict` | exit 0 (6종 계약 문서 정상) |
+| **LINKS** | `python src/v0204/tools/enhance_index_links_0204.py --verify` | exit 0 (TEST_PLAN 앵커 정상) |
+| **UNIT** | `python src/v0204/tools/test_unit/run_unit_0204.py` | exit 0 (전 단계 PASS) |
+| **E2E_SRC** | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs` | exit 0 (24/24 PASS, 콘솔 에러 0) |
+| **E2E_DIST** | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --dist` | exit 0 (`?prod` + dist 전용 서빙 + Mock 코어, 번들 5종 gzip 200, 404 0건, 콘솔 에러 0) |
+| **E2E_ONLINE** | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --online` | exit 0 (세션 `ACTIVE→PAUSED→ACTIVE→COMPLETED`/설정/오류/reset PASS, `unmocked_routes` 허용 목록 내) |
+| **FALLBACK** | `PATH`에서 `node` 제외 후 `pio run -e esp32-s3-zero -j 12 --target buildfs` | exit 0 + `[WARN] esbuild 미가용` 로그 (NFR-02) |
+| **DIST_FRESH** | `pio_gzip_0204.py --no-zip` 재실행 후 `git diff --exit-code -- src/v0204/fe` | exit 0 (결정적 gzip, P4 이후) |
+| **SYNC** | `python tools/sync-agent-configs.py --check` | exit 0 (`.agents/` ↔ `.claude/` 일치) |
+
+---
+
+## §2. 단계별 체크리스트
+
+### P0 — 기준선 측정
+- [x] (사전) 잔존 v0203 백엔드 승인 마커 회수 — `approve_backend.py --revoke` 완료
+- [x] `BUILD_S3`, `BUILD_C3` 실행 및 `RAM`/`Flash` used **바이트**·빌드 시간 기록
+- [x] `pio_gzip_0204.py --no-zip` 실행 및 번들 6종 `.gz` **바이트** 기록 → `ceil(×1.10)`으로 P2 상한 확정 (설계서 §2.3.1 잠정값과 동일 → **확정**)
+- [x] 현행 `check_i18n.py --strict`, `validate_contracts.py --strict`, `commit_contracts_0204.py --dry-run --strict` 통과 확인
+- [x] 현행 `e2e_ui_browser_check_0204.cjs` 실행 (24/24 PASS) 확인
+- [x] 실측 결과를 §3 게이트 기록표에 기록
+
+#### P0 실측 상세 (2026-12-21, `feat/0203_014` @ `38831ad`)
+
+| 항목 | 실측 | 비고 |
+|---|---|---|
+| BUILD_S3 | RAM **104,220 B** (31.8% / 327,680) · Flash **1,539,292 B** (48.9% / 3,145,728) | 증분 빌드 8.2 s |
+| BUILD_C3 | RAM **95,236 B** (29.1% / 327,680) · Flash **1,643,243 B** (83.6% / 1,966,080, `min_spiffs.csv`) | 클린 빌드 1,170.8 s (19분 31초) |
+| 번들 gz | `app_core` 42,838 · `app_ui` 31,227 · `app_pages` 86,395 · `common_base` 11,126 · `common_pages` 8,297 · `index.html` 2,496 → **합계 182,379 B** | raw: 170,654 / 132,583 / 428,441 / 55,311 / 46,885 / 8,867 B |
+| dist JSON | 9종 합계 25,418 B | 예산 판정 대상 외 |
+| P2 상한 (`ceil(×1.10)`) | 47,122 / 34,350 / 95,035 / 12,239 / 9,127 / 2,746 B, 합계 200,617 B | 설계서 §2.3.1 표 확정 |
+| i18n / SSOT | 151개 키 ko/en 대칭 / SSOT 정합 | — |
+| E2E_SRC | 24/24 PASS, 콘솔 에러 0 (데스크톱·모바일) | 약 10 s, Node v26.13.0 |
+| D-9 근거 실측 | 재스테이징 시 `.gz` 6종 전부 바이트 변경. 번들 5종은 **해제 내용 동일**(gzip 헤더 mtime 차이), `index.html`은 `?v=20261221103126` → `?v=20261221190408`만 상이 | 측정 후 `git restore src/v0204/fe`로 커밋 상태 복원 |
+
+> **참고**: C3 Flash 사용률 83.6%는 `min_spiffs.csv` 앱 파티션(1.875 MB) 기준이다. P1 바이트 동일성 검증 대상일 뿐 본 작업 범위의 변경 사항은 아니다.
+
+### P1 — 레거시 제거 · 폴더 통폐합 · 경로 연동 (DS-01, DS-02)
+- [ ] `platformio.ini`에서 L15 `test_dir`, L153~169 `[env:native]`(섹션 주석 포함), L67 `-<v0204/test/>` 제거
+- [ ] `tools/pio_native_env.py`, `src/v0204/test/mocks/`(10파일), `src/v0204/test/test_wind_solver/`, `src/v0204/test/reports_ui/` 삭제
+- [ ] `.gitignore`·`.graphifyignore`·`.aiignore`·`.cursorignore`·`.geminiignore`에 `src/v0204/tools/.tmp/`, `src/v0204/tools/node_modules/` 추가 (**`npm install` 이전 선반영**)
+- [ ] **잔존 v0203 승인 마커 회수**: `python tools/approve_backend.py --revoke` (설계 §8.5)
+- [ ] `python tools/approve_backend.py --purpose "0204_017 헤더 전처리 가드 원복(기능 무변화)" --files "<4개 헤더>"`로 승인 마커 생성
+- [ ] C++ 4개 헤더 전처리 가드 원복 — **단독 커밋으로 분리** (`D10_Logger_0204.h` L2-4·L233, `A20_Const_Const_0204.h` L6-10, `A20_Const_Sch_0204.h` 5곳, `A20_Const_WS_0204.h` 2곳) → 완료 후 `approve_backend.py --revoke`
+- [ ] `src/v0204/test/e2e_ui/*` → `src/v0204/tools/test_e2e/`, `e2e_hw/*` → `test_device/` `git mv`
+- [ ] 이동 파일 헤더/사용법 주석 경로 갱신 (`e2e_ui_browser_check_0204.cjs` L4·L10, `REPORT_DIR` → `.tmp/latest_e2e_src`, `run_ui_check_0204.{ps1,bat}`, `e2e_stage8_4.py`·`e2e_phase2.py` L4)
+- [ ] `test/README.md` → `tools/README.md` 병합 후 `src/v0204/test/` 삭제
+- [ ] `.gitignore`(L46-47 교체, L44-45 유지), `ci_1_build_009.yml` L57, `agent-guards.yml` L15·L29 갱신
+- [ ] `TEST_PLAN_L9_L11_0204.md` L6·L23·L328·L412, `TEST_PLAN_0204.md` L41·L76·L86 **직접 편집** + 두 문서 개정 이력 행 추가 → `LINKS` 게이트
+- [ ] `AGENTS.md` §4, `.agents/skills/regression-run/SKILL.md`, `.agents/rules/tools-pipeline.md`(globs·명명·배치 규칙) 갱신
+- [ ] `.agents/rules/contracts.md` TEST_PLAN 분할 규약 정정 (`split --force` → 직접 편집 + `enhance_index_links_0204.py --verify`)
+- [ ] **정리·통폐합 (설계 §8.1·§8.2)**:
+  - [ ] `.github/workflows_backup/` 7파일 삭제 + `.graphifyignore` L61 삭제
+  - [ ] 루트 `update_graph.ps1` 삭제, `update_graph.bat`을 `graphify_init.py update` + `graphify_sync_docs.py` 래퍼로 축소(`--force` 제거)
+  - [ ] `.agents/workflows/{build,bundle,contract,regression}.md` → 스킬 포인터로 축소 (`contract.md` "자주 놓치는 항목"은 `contract-update` 스킬로 이관)
+  - [ ] `tools/sync-agent-configs.py` 고아 미러 감지(`--check` FAIL)·삭제 추가 → `.claude/.../v0203_queries.md` 정리 확인
+  - [ ] (D-12) `src/v0204/tools/split_test_plan_0204.py` 삭제, `contracts.md`·`tools/README.md`·`README_0204.md` 참조 제거
+  - [ ] (D-11) `src/v0204/tools/lm_spec_gen.py` 삭제, 레거시 명칭 예외 목록 4종으로 갱신 (`tools/README.md`)
+  - [ ] (D-10 B) `fe/src/html_v0204/` concat 번들 5종은 **Git 추적 유지**, `.graphifyignore`·`.aiignore`·`.cursorignore`·`.geminiignore`에만 등록
+- [ ] `python tools/sync-agent-configs.py` → `SYNC` 게이트
+- [ ] `BUILD_S3`, `BUILD_C3`, `RESIDUAL`, `CONTRACTS`, `LINKS`, `E2E_SRC` 통과 확인 및 §3 기록
+
+### P2 — 번들 용량 예산 게이트 · 통합 단위 러너 (DS-03, DS-04)
+- [ ] `src/v0204/tools/lib/fe_budget_0204.py` 작성 (바이트 단위, `warn`/`strict`, 필수 에셋 누락 시 exit 1)
+- [ ] `BUDGET_0204.md §8.5` L282-283 청크명 현행화(6종 + 합계) + P0 실측 `ceil(×1.10)` 상한 반영 + 개정 이력 행
+- [ ] `pio_gzip_0204.py` `run_staging()`에 예산 판정 연동 (`copy_json_assets()` 이후, `--budget-mode` 옵션, `--zip-only`에서 생략)
+- [ ] `test_unit/check_js_syntax_0204.py` (`--src`/`--dist`, 해제본 `.js` 확장자), `check_offline_secrets_0204.py` (4개 대상, `AIza` 패턴, 값 마스킹 출력, `.env/` 제외) 작성
+- [ ] `test_unit/run_unit_0204.py` 작성 (`--only`/`--skip`/`--budget-mode`/`--json`, 실패 후 계속 실행 + 요약표, dist 오래됨 경고)
+- [ ] **보안 대응(설계 §2.4.4)**: `tools/pre-commit.sh`에 staged `fe/dist/**`·`fe/src/json/**` 대상 `check_offline_secrets_0204.py --staged` 추가, `build_offline_zip()` `geminiApiKey` 마스킹 사본 기록, `.agents/rules/security.md` 규칙 4항 추가
+- [ ] `check_i18n.py` L41·L99, `pio_gzip_0204.py` docstring L20-21의 `P010_bundle`/`P000_common` stale 참조 정리
+- [ ] `validate_contracts.py --no-i18n` 옵션 추가 → `pio_gzip`·`run_unit`에서 i18n 1회만 실행 (설계 §8.2 #3)
+- [ ] `build_offline_zip()` 최신 5개 보존 규칙 추가, 로컬 `dist/*.zip`(v0202 7개)·`compile_commands.json` 정리 (설계 §8.5)
+- [ ] `bundle-frontend` 스킬에 `run_unit_0204.py` 단계 추가 (워크플로는 P1에서 포인터화) → `sync-agent-configs.py`
+- [ ] `STAGING`, `UNIT`, `CONTRACTS`, `SYNC` 통과 확인 및 §3 기록
+
+### P3 — 공통 설정 · Mock API 코어 · E2E `--dist` / `--changed` · PR CI (DS-05, DS-06, DS-08 코어)
+- [ ] `tool_config_0204.jsonc`, `lib/tool_common_0204.py`, `lib/tool_common_0204.cjs` 작성 (`listen(0)` 우선, `.tmp/run_*` + `latest_*`, `keep_runs`, 예산 상한 `budget.limits_bytes` 이전)
+- [ ] `test_e2e/fixtures/mock_defaults_0204.json` 및 `test_e2e/mock_api_0204.py` **코어** 작성 (정적 서빙 원본/`--dist`, 부팅 필수 GET, `/ws/*` 5채널 핸드셰이크 + `/ws/state` 초기 푸시, `MOCK_READY`, `unmocked_routes.json`)
+- [ ] `?prod` 부팅 1회로 부팅 필수 라우트 실측 → 코어 GET 목록 확정
+- [ ] `e2e_ui_browser_check_0204.cjs`에 `tool_common_0204.cjs` 연동, `--dist`(`?prod` + Mock 코어, 원본 폴백 0) 추가, 하드코딩 Playwright 경로 제거
+- [ ] `run_unit_0204.py`에 `--changed` 매핑 및 전체 실행 폴백 추가
+- [ ] `.github/workflows/ci_4_ui_e2e_001.yml` 작성 (`run_unit` + `E2E_SRC` + `E2E_DIST` + 아티팩트 업로드, `DIST_FRESH` step은 주석 처리 상태)
+- [ ] `UNIT`, `E2E_SRC`, `E2E_DIST` 로컬 통과 + CI 워크플로 실행 성공 확인 및 §3 기록
+
+### P4 — `esbuild` Minify · 결정적 gzip · `--offline-only` · 예산 `strict` (DS-07, DS-03 2차)
+- [ ] `src/v0204/tools/package.json`(`private`, `esbuild ~0.25`, `playwright` 고정, `engines.node >=20`) 생성 및 `npm install` → `package-lock.json` 커밋
+- [ ] `lib/fe_minify_0204.cjs` 작성 (`minifyIdentifiers:false`, `treeShaking:false`, `format`/`target` 미지정, 종료코드 0/1/3)
+- [ ] `pio_gzip_0204.py` 연동: **dist `.gz`만 Minify, 원본 트리 `<chunk>.js/.css`는 concat 유지**(D-8), 청크 단위 폴백 + `--strict-minify`/`V0204_STRICT_MINIFY`, `V0204_NO_MINIFY` 긴급 우회
+- [ ] 결정적 gzip 헬퍼 `_write_gz_deterministic()`(`mtime=0`) 4곳 적용(D-9) + **캐시 버스팅 `?v=`를 번들 내용 SHA-256 10자리로 변경** → `DIST_FRESH` 확인 후 CI step 6 활성화
+- [ ] `pio_gzip_0204.py --offline-only` 옵션 추가 (`--zip-only`와 상호 배타)
+- [ ] Minify 적용 후 번들 `.gz` 실측 → `BUDGET_0204.md §8.5` 재기준선 확정 + `tool_config_0204.jsonc` `budget.mode = "strict"` 전환
+- [ ] `ci_1_build_009.yml`·`release_v2.yml`의 `buildfs` 이전에 `setup-node@v4` + `npm ci`(`src/v0204/tools`) 추가 (릴리스 이미지 Minify 보장)
+- [ ] **CBD 6문서 동시 개정** (설계 §3.2, 동일 날짜 개정 이력):
+  - [ ] `SPEC_0204.md` §5.4.1 실측(raw/min/gz), §5.4.3 5항 캐시 버스팅 해시, §5.4.4 `pageAssets[]` 5개 정정, §5.4.6 BUDGET §8.5 참조로 정합화
+  - [ ] `FLOW_0204.md` §11.1 다이어그램 (Minify·폴백·예산·결정적 gzip·해시, JSON 원천 `fe/src/json` 정정, "75 KB" 삭제)
+  - [ ] `CONTRACT_0204.md` §4.1 L162 청크 구성 정정
+  - [ ] `STATE_0204.md` 개정 이력 행 ("상태 계약 변경 없음")
+  - [ ] `BUDGET_0204.md` §8.5 strict 재기준선
+  - [ ] `TEST_PLAN_0204.md` §3.3 도구 준비 (Python 3.11·Node ≥ 20·`npm ci`·Playwright·`run_unit`)
+  - [ ] 분할 파일: `TEST_PLAN_L1_L5` T-9·T-11·T-29, `TEST_PLAN_L6_L8` L557, `TEST_PLAN_L9_L11` L88의 구식 번들 URL → 5청크 정정
+  - [ ] `README_0204.md` §5.2 `run_unit` 추가, §5.3 L179 curl 예시 정정
+  - [ ] `commit_contracts_0204.py --dry-run --strict` + `LINKS`
+- [ ] 에이전트 설정: `AGENTS.md` §1·§3 (Minify·예산·`run_unit`), `tools-pipeline.md` 예산·Minify·결정적 gzip 규칙, `bundle-frontend/SKILL.md` **전면 재작성**(끊긴 본문), `build-and-flash/SKILL.md` 예산·Minify 폴백 안내, `graphify/examples/v0204_queries.md` L48 → `sync-agent-configs.py`
+- [ ] `STAGING`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `FALLBACK`, `DIST_FRESH`, `CONTRACTS`, `LINKS`, `SYNC` 통과 확인 및 §3 기록
+
+### P5 — Mock API 확장 · `--online` E2E · 문서 자동화 (DS-08 확장, DS-09)
+- [ ] `mock_api_0204.py` 확장: 세션 FSM POST(`ACTIVE`/`PAUSED`/`COMPLETED`, 비허용 전이 409), `config/save` 반영, `/ws/state` 전이 브로드캐스트, `/api/mock/reset`, `/api/mock/fault`
+- [ ] `test_unit/check_mock_reset_0204.py` 작성 (휘발 필드 제거 목록 fixtures화) 및 `run_unit_0204.py` `mock-reset` 단계 편입
+- [ ] `e2e_ui_browser_check_0204.cjs --online` 시나리오 6종 추가, `unmocked_routes.json` 허용 목록 확정, `ci_4_ui_e2e_001.yml`에 연동
+- [ ] `commit_contracts_0204.py --add-revision`(컬럼명 매핑, 문서별 마이너 +1 또는 `--rev-ver`, 원자적 교체, `--dry-run` 미리보기) 구현 및 `CONTRACTS` 회귀 확인
+- [ ] `src/v0204/docs/contracts/README_0204.md §4`에 `--add-revision` 기재, `.agents/skills/contract-update/SKILL.md`에 `--add-revision` 절차 추가
+- [ ] `TEST_PLAN_0204.md` §6 릴리스 게이트에 `G-12.1 UNIT`~`G-12.4 E2E_ONLINE` 추가 + §9.2 승인 조건 범위 갱신 (개정 이력 행)
+- [ ] `.agents/skills/regression-run/SKILL.md`에 `--online`·`run_unit` 절차 추가 → `sync-agent-configs.py`
+- [ ] `src/v0204/tools/README.md` 도구 카탈로그·설치·Runbook·배포/롤백 체크리스트 완성 (`geminiApiKey` 마스킹 백업 절차 포함)
+- [ ] `UNIT`, `E2E_SRC`, `E2E_DIST`, `E2E_ONLINE`, `CONTRACTS` 통과 확인 및 §3 기록
+
+### P6 — 마감 동기화
+- [ ] 전체 게이트(`BUILD_S3`, `BUILD_C3`, `RESIDUAL`, `STAGING`, `CONTRACTS`, `LINKS`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `E2E_ONLINE`, `FALLBACK`, `DIST_FRESH`, `SYNC`) 최종 실행 및 §3 최종 행 기록
+- [ ] 루트 `README_v0.0.6.kr.md` L42 경로, L87 번들 설명 갱신
+- [ ] `AUDIT_LOG_0204.md`에 0204_017 도구 체계 감사 항목 1건 추가 (과거 `P010_bundle` 기록 L130·L150은 보존)
+- [ ] `graphify update . ; python tools/graphify_sync_docs.py` 실행 (노드 감소로 갱신 거부 시 원인 확인 후 처리)
+- [ ] 문서 3종(`0204_017_10_req_001.md`, `0204_017_11_design_001.md`, `0204_017_12_plan_checklist_001.md`) 상태 `✅ 구현 완료`, 리비전 ID, 체크리스트(`[x]`), 개정 이력 동기화
+
+### 후속 과제 (본 범위 외, 설계서 §5.2)
+- [ ] ⏸ `agent-guards.yml` i18n/contracts 개별 실행 → `run_unit_0204.py` 일원화 검토
+- [ ] ⏸ `docs/spec/0204-v001/W10_Web_Static_0204.cpp.md` L5 `P010_bundle` stale 정정
+- [ ] ⏸ `build-and-flash` 스킬 L22 `esp32-s3-n16r8` 명령·잔존 참조 grep 경로(`src/v0204/fw/**`) 정정
+- [ ] ⏸ `ci_1_build_009.yml` L151 `PREFERRED`, `ci_2_report_008.yml` L342의 주석 처리된 `esp32-s3-n16r8` 잔재 정리
+
+---
+
+## §3. 게이트 기록표
+
+| 시점 | BUILD (S3/C3) | RESIDUAL | STAGING / 번들 합계 | CONTRACTS / LINKS | UNIT | E2E_SRC | E2E_DIST | E2E_ONLINE | FALLBACK / DIST_FRESH | SYNC | 비고 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **P0 기준선** | ✅ S3 104,220/1,539,292 · C3 95,236/1,643,243 B | — | ✅ 182,379 B | ✅ / ✅ | — | ✅ 24/24 | — | — | — | ✅ 0 drift | 2026-12-21 실측 (상세: §2 P0) |
+| **P1 완료** | ⏳ | ⏳ | — | ⏳ / ⏳ | — | ⏳ | — | — | — | ⏳ | Native 제거·통폐합 |
+| **P2 완료** | — | — | ⏳ (warn) | ⏳ / — | ⏳ | — | — | — | — | — | 단위 러너·예산 |
+| **P3 완료** | — | — | — | — | ⏳ | ⏳ | ⏳ | — | — | — | 공통설정·Mock 코어·이중 E2E·CI |
+| **P4 완료** | — | — | ⏳ (strict) | — | ⏳ | ⏳ | ⏳ | — | ⏳ / ⏳ | ⏳ | Minify·결정적 gzip·재기준선 |
+| **P5 완료** | — | — | — | ⏳ / — | ⏳ | ⏳ | ⏳ | ⏳ | — | — | Mock 확장·자동화 |
+| **P6 최종** | ⏳ | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | 최종 회귀 |
+
+---
+
+## 개정 이력 (Revision History)
+
+| 리비전 | 날짜 | 변경 범위 | 내용 |
+|---|---|---|---|
+| R06 | 2026-12-21 | §0, §2 P0, §3 | P0 기준선 측정 완료 기록: S3/C3 RAM·Flash 바이트, 번들 6종 gz(합계 182,379 B)·P2 상한 확정, 정적 게이트·E2E 24/24, D-9 근거 실측, 잔존 승인 마커 회수 |
+| R05 | 2026-12-21 | 메타, P1 | D-10 (B)·D-11·D-12 확정 반영: 조건부 항목을 확정 항목으로 전환(src 번들 추적 유지 + ignore 4종만 등록, `lm_spec_gen.py`·`split_test_plan_0204.py` 삭제), `split_test_plan` 문구 갱신 항목 제거 |
+| R04 | 2026-12-21 | 메타, P1, P2 | 설계서 R05 §8 반영: P1 잔존 승인 마커 회수, 정리·통폐합 하위 항목(워크플로 백업 삭제, `update_graph` 정리, 워크플로 포인터화, sync 고아 정리, D-10~D-12 조건부 항목), P2 `validate_contracts --no-i18n`·오프라인 ZIP 보존 규칙·로컬 산출물 정리 |
+| R03 | 2026-12-21 | 메타, §2 P1~P6, 후속 과제 | 설계서 R04 §3 영향도 반영: P1 ignore 5종 선반영·`approve_backend` 승인 마커·`contracts.md` 규약 정정·`regression` 워크플로 복원, P2 보안 대응(pre-commit·ZIP 마스킹·`security.md`)·stale 참조 정리, P4 캐시 버스팅 해시·`ci_1`/`release_v2` `npm ci`·**CBD 6문서 동시 개정 세부 항목**·실기 회귀 URL 정정·에이전트 설정 갱신, P5 TEST_PLAN §6 `G-12.x` 게이트·`contract-update` 스킬, P6 루트 README·AUDIT_LOG, 후속 과제 재편 |
+| R02 | 2026-12-21 | 메타, §0~§3 | 설계서 R03(D-7~D-9 확정) 반영: Mock API 코어를 P3로 이동·P5는 확장만, P4에 결정적 gzip·스킬 갱신 추가, 게이트 `RESIDUAL`·`LINKS`·`FALLBACK`·`DIST_FRESH` 신설, P1 TEST_PLAN 절차를 직접 편집 + `--verify`로 교체(인덱스 L41/76/86·L9_L11 L412 추가), 라인 단위 작업 항목 구체화, 후속 과제 3건 분리 |
+| R01 | 2026-12-21 | 신규 | `0204_017_10_req_001.md` (R02) 및 `0204_017_11_design_001.md` (R01) 기반 P0~P6 진행 계획·게이트·체크리스트 작성 |

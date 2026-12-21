@@ -333,10 +333,14 @@ node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --dist
 | **G-10.3** | **L10 P2 정합성 13/13 (T-136~T-148)** | ✅ |
 | **G-10.4** | **SSOT 자동 대조 CI exit 0 (`validate_contracts.py`)** | ✅ |
 | **G-11.1** | **Stage 9 UI/UX 레이아웃 표준화 필수 4/4 (T-149~T-152)** | ✅ |
+| **G-12.1** | **UNIT — 통합 정적 게이트 7/7 PASS** (`run_unit_0204.py`: i18n·contracts·JS 구문(원본/배포본)·민감 키·번들 예산 `strict`·mock-reset) | ⬜ |
+| **G-12.2** | **E2E_SRC — UI E2E 원본 24/24** (`e2e_ui_browser_check_0204.cjs`, 오프라인 어댑터, 콘솔 에러 0) | ⬜ |
+| **G-12.3** | **E2E_DIST — UI E2E 배포본 28/28** (`--dist`: `fe/dist` 전용 + Mock API, `?prod`, gzip 5종·4xx/5xx 0·미구현 API 0) | ⬜ |
+| **G-12.4** | **E2E_ONLINE — 온라인 시나리오 8/8** (`--online`: 세션 `ACTIVE→PAUSED→ACTIVE→COMPLETED`·설정 저장 유지·fault 409/503·reset·미구현 라우트 허용 목록 내) | ⬜ |
 
 ### 9.2 릴리스 승인 조건
 
-**모든 게이트 (G-7.0 ~ G-11.1) 통과 시 → 릴리스 승인**.
+**모든 게이트 (G-7.0 ~ G-12.4) 통과 시 → 릴리스 승인**. G-12.x는 장치 없이 로컬·CI(`ci_4_ui_e2e_001.yml`)에서 자동 판정하며, 실기 회귀(G-7~G-11)를 대체하지 않는다.
 
 **미통과 시**:
 - 각 게이트 재실행
@@ -377,6 +381,7 @@ git push origin v0204-release-2026-10-26
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-21** | **v4.14** | **도구 릴리스 게이트 추가 (0204_017 P5)**: §6 게이트 체크리스트에 `G-12.1 UNIT`(7/7, mock-reset 포함)·`G-12.2 E2E_SRC`(24/24)·`G-12.3 E2E_DIST`(28/28)·`G-12.4 E2E_ONLINE`(8/8, Mock 세션 FSM·설정 저장·fault·reset) 추가, §9.2 승인 조건 범위를 G-7.0~G-12.4로 확장(장치 불필요 자동 게이트이며 실기 회귀 대체 아님 명시) | Claude Code |
 | **2026-12-21** | **v4.13** | **도구 준비·번들 URL 현행화 (0204_017 P4)**: §3.3에 Python 3.11·Node ≥ 20·`npm ci`(esbuild·playwright)·`run_unit_0204.py`·UI E2E 원본/배포본 준비 절차 추가. 분할 파일 T-9·T-11·T-29(L1_L5), L6_L8 번들 URL, L9_L11 `pageAssets[]` 확인 항목의 stale `P010_bundle_0204.js`/`P000_common_0204.css`를 5청크(`app_core/app_ui/app_pages_0204.js`, `common_base/common_pages_0204.css`)·`?v=` 내용 해시 확인으로 정정 | Claude Code |
 | **2026-12-21** | **v4.12** | **도구 체계 통폐합 경로 현행화 (0204_017 P1)**: 실기·UI 자동화 스크립트 경로를 `src/v0204/test/` → `src/v0204/tools/test_device/`·`test_e2e/`로 갱신, 인덱스·분할 파일 직접 편집 + `enhance_index_links_0204.py --verify` 운영으로 전환(`split_test_plan_0204.py` 폐기). 회귀 항목·판정 기준 변경 없음 | Claude Code |
 | **2026-11-22** | **v4.11** | **실시간 WS 풍속/차트 스트리밍·`reduced-motion` EQ·모니터 3탭 실기기 검증 반영**: `/ws/state`(4.5s 7프레임)·`/ws/chart`(4.5s 4프레임) 송신, `prefers-reduced-motion: reduce` EQ 누적 렌더, `body.snw-night-mode` 해제, `#/monitor` `📈 물리 차트` 탭 및 `check_i18n.py --strict` (`ko=602/en=602`) 실기기 검증 완료 반영 | Antigravity AI |

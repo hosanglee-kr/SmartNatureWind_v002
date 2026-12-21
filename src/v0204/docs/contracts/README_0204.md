@@ -115,7 +115,7 @@ src/v0204/
 ### 4.2 코드 변경 필수 원칙
 
 - 계약 내용(뮤텍스, 태스크 경계, 전역 포인터 접근 등) 변경 시 **반드시 계약 문서와 코드를 하나의 커밋으로 동시 반영**.
-- 각 문서 §개정이력 테이블에 동일 날짜/버전으로 기록.
+- 각 문서 §개정이력 테이블에 동일 날짜/버전으로 기록. 6문서 동시 개정 시 `commit_contracts_0204.py --add-revision`으로 일괄 추가할 수 있다([§5.1](#51-계약-문서-커밋-commit_contracts_0204py)).
 
 ### 4.3 E-2 파일 분할 원칙 (Batch E-2)
 
@@ -142,16 +142,29 @@ python src/v0204/tools/commit_contracts_0204.py
 
 # 커스텀 메시지
 python src/v0204/tools/commit_contracts_0204.py -m "docs(contracts): F-05 위임 동기화"
+
+# [0204_017] CBD 6문서 개정 이력 행 일괄 추가
+python src/v0204/tools/commit_contracts_0204.py --add-revision "**제목 (작업 ID)**: 변경 요지" --dry-run   # 미리보기
+python src/v0204/tools/commit_contracts_0204.py --add-revision "..." --author "Claude Code" --revision-only # 기록만
+python src/v0204/tools/commit_contracts_0204.py --add-revision "..." -m "docs(contracts): ..."            # 기록 + 커밋
 ```
+
+**`--add-revision` 규칙**:
+- 대상: `SPEC`·`FLOW`·`CONTRACT`·`STATE`·`BUDGET`·`TEST_PLAN` 6문서의 마지막 `개정 이력` 표 (분할 `TEST_PLAN_L*`·본 README는 대상 외 — 수동 기록)
+- 위치: 표 구분선 바로 아래(최신 행이 위). 열 위치는 헤더 이름(`날짜`·`버전`·`변경 내용`/`내용`·`작성자`)으로 매핑
+- 버전: `--rev-ver` 지정 시 6문서 동일 값, 미지정 시 문서별 최신 행 버전의 마지막 자리 +1 (예: `v3.17 → v3.18`)
+- 기본값: `--date` 오늘, `--author` `git config user.name`. 내용의 `|`는 `\|`로 이스케이프
+- 원자성: 6문서 모두 해석에 성공해야 기록하며, 하나라도 실패하면 전 문서 무수정 + exit 1
 
 **동작**:
 1. `git rev-parse --show-toplevel`로 저장소 루트 감지
 2. `docs/contracts/` 필수 7문서 존재 검증
-3. `git add src/v0204/docs/contracts/` 자동 스테이징
-4. 변경 없으면 커밋 생략 (exit 0)
-5. 커밋 후 요약 + push 안내
+3. (`--add-revision` 지정 시) 6문서 개정 이력 행 추가 — `--dry-run`이면 미리보기만, `--revision-only`이면 여기서 종료
+4. `git add src/v0204/docs/contracts/` 자동 스테이징
+5. 변경 없으면 커밋 생략 (exit 0)
+6. 커밋 후 요약 + push 안내
 
-**종료 코드**: `0` 정상 / `1` 문서 누락 / `2` Git 오류 / `130` 사용자 중단
+**종료 코드**: `0` 정상 / `1` 문서 누락·개정 이력 해석 실패 / `2` Git 오류 / `130` 사용자 중단
 
 ### 5.2 연계 검증 도구
 
@@ -257,6 +270,7 @@ git push origin v0204-release-2026-10-26
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-21** | **v2.20** | **개정 이력 자동화 도구 반영 (0204_017 P5)**: §4.2·§5.1에 `commit_contracts_0204.py --add-revision`(6문서 일괄 행 추가, 헤더 이름 열 매핑, 문서별 버전 +1 또는 `--rev-ver`, 원자적 기록, `--dry-run` 미리보기·`--revision-only`) 사용법·규칙·종료 코드 추가 | Claude Code |
 | **2026-12-21** | **v2.19** | **도구 체계 현행화 (0204_017 P4)**: §5.2에 `run_unit_0204.py` 통합 정적 게이트와 번들 빌드 단계(Minify·결정적 gzip·예산 strict) 추가, §5.3 curl 예시의 stale `P010_bundle_0204.js` → `app_core_0204.js` 정정 | Claude Code |
 | **2026-11-17** | **v2.18** | **FE Core·Offline 정비 및 20종 CSS 모듈 분리 반영**: `fe/src/html_v0204/css/` 20종 분할 및 5청크 번들·오프라인 정합성 현행화 | Antigravity AI |
 | **2026-11-09** | **v2.17** | **PlatformIO 환경 갱신**: esp32-s3-zero 기본 및 esp32-c3-zero 활성화 검증 게이트 반영 | Antigravity AI |

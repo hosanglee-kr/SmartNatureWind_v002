@@ -27,9 +27,11 @@ jobs:
         with:
           node-version: "20"
 
-      # ── 1. Agent config drift ──
+      # ── 1. Agent config sync & verify (.claude/ is gitignored derived artifact) ──
       - name: Verify .agents/ ↔ .claude/ sync
-        run: python tools/sync-agent-configs.py --check
+        run: |
+          python tools/sync-agent-configs.py
+          python tools/sync-agent-configs.py --check
 
       # ── 2. Contract integrity ──
       - name: Verify contract docs

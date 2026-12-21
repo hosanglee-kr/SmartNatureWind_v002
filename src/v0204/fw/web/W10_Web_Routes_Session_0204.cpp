@@ -5,7 +5,7 @@
  * 모듈명 : Smart Nature Wind Web API - Routes (Session)
  * ------------------------------------------------------
  * 기능 요약:
- * - routeSession : /api/v001/session/*
+ * - routeSession : /api/v001/session/{action}
  *   - POST /api/v001/session/start
  *   - POST /api/v001/session/pause
  *   - POST /api/v001/session/resume

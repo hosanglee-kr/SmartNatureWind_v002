@@ -333,8 +333,8 @@ String executeAIAction(const char* p_fn, JsonObjectConst p_args) {
         v_item.profileId = v_profId;
         v_item.enabled   = true;
 
-        char v_sTime[6];
-        char v_eTime[6];
+        char v_sTime[12];
+        char v_eTime[12];
         snprintf(v_sTime, sizeof(v_sTime), "%02u:%02u", v_sMin / 60, v_sMin % 60);
         snprintf(v_eTime, sizeof(v_eTime), "%02u:%02u", v_eMin / 60, v_eMin % 60);
         strlcpy(v_item.period.startTime, v_sTime, sizeof(v_item.period.startTime));

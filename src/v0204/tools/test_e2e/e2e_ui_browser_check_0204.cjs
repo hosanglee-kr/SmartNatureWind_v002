@@ -440,11 +440,40 @@ async function runOnlineScenarios(browser, srv, ENTRY_URL, record) {
     page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
     page.on('pageerror', (e) => consoleErrors.push(e.message));
     const stateResponses = [];
-    page.on('response', (r) => { if (new URL(r.url()).pathname === '/api/v001/state') stateResponses.push(r.status()); });
+    const timeline = [];   // 진단: /state 응답·WS 프레임 도착 순서와 세션 상태 (실패 시 출력)
+    const t0 = Date.now();
+    const sessTag = (doc) => { const s = doc && doc.control && doc.control.session; return s ? `${s.typeName}/${s.state}` : '-'; };
+    page.on('request', (r) => {
+        const u = new URL(r.url());
+        if (u.pathname.startsWith('/api/v001/') && r.method() !== 'GET') timeline.push(`${Date.now() - t0}ms REQ ${r.method()} ${u.pathname}`);
+        if (u.pathname === '/api/v001/state') timeline.push(`${Date.now() - t0}ms REQ GET /state`);
+    });
+    page.on('response', async (r) => {
+        if (new URL(r.url()).pathname !== '/api/v001/state') return;
+        stateResponses.push(r.status());
+        let tag = '?';
+        try { tag = sessTag(await r.json()); } catch (_) { /* fault 응답 등 */ }
+        timeline.push(`${Date.now() - t0}ms RES GET /state ${r.status()} ${tag}`);
+    });
     let wsStateFrames = 0;
     page.on('websocket', (ws) => {
-        if (ws.url().endsWith('/ws/state')) ws.on('framereceived', () => { wsStateFrames++; });
+        if (!ws.url().endsWith('/ws/state')) return;
+        ws.on('framereceived', (f) => {
+            wsStateFrames++;
+            let tag = '?';
+            try { tag = sessTag(JSON.parse(f.payload)); } catch (_) { /* binary */ }
+            timeline.push(`${Date.now() - t0}ms WS  /ws/state ${tag}`);
+        });
+        ws.on('close', () => timeline.push(`${Date.now() - t0}ms WS  /ws/state CLOSE`));
     });
+    const storeSession = async () => page.evaluate(() => {
+        const s = (window.SNW && SNW.Store && SNW.Store.get && SNW.Store.get().session) || null;
+        return s ? `${s.typeName}/${s.state}/active=${s.active}` : 'null';
+    });
+    const diag = async (label) => {
+        console.log(`  🔎 [진단] ${label}: store=${await storeSession()}, mock=${JSON.stringify(await mockSession()).slice(0, 120)}`);
+        timeline.slice(-14).forEach((l) => console.log(`      ${l}`));
+    };
 
     // O-1) 초기 로드: REST state + /ws/state 수신, 오프라인 어댑터 비활성
     await page.goto(ENTRY_URL, { waitUntil: 'networkidle' });
@@ -468,6 +497,7 @@ async function runOnlineScenarios(browser, srv, ENTRY_URL, record) {
     await btnStop.click();
     const s4 = await waitFor(async () => { const s = await mockSession(); return s.state === 'COMPLETED' && s.active === false; });
     const uiOff = await waitFor(async () => !(await btnPause.isVisible()));
+    if (!(s1 && uiActive && s2 && uiPaused && s3 && s4 && uiOff)) await diag('O-2');
     record('[online] O-2 세션 FSM UI 조작 ACTIVE → PAUSED → ACTIVE → COMPLETED',
         !!(s1 && uiActive && s2 && uiPaused && s3 && s4 && uiOff),
         `start=${!!s1}/${!!uiActive} pause=${!!s2}/${!!uiPaused} resume=${!!s3} stop=${!!s4}/${!!uiOff}`);
@@ -523,6 +553,7 @@ async function runOnlineScenarios(browser, srv, ENTRY_URL, record) {
         && ((sys.system || {}).logging || {}).maxEntries !== 77;
     const wsPushed = await waitFor(async () => wsStateFrames > framesBefore, 3000);
     const uiRestored = await waitFor(async () => (await btnPause.isVisible()) && (await btnPause.textContent()).includes('⏸'));
+    if (!uiRestored) await diag('O-5');
     record('[online] O-5 POST /api/mock/reset → 초기 상태 복원 · /ws/state 브로드캐스트 · UI 반영',
         rs.status === 200 && restored && !!wsPushed && !!uiRestored, `복원=${restored}, ws=${!!wsPushed}, ui=${!!uiRestored}`);
 

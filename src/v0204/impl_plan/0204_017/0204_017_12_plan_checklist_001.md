@@ -3,9 +3,9 @@
 | 항목 | 내용 |
 |---|---|
 | **문서 ID** | `0204_017_12_plan_checklist_001` |
-| **리비전 ID** | `R17` |
+| **리비전 ID** | `R18` |
 | **작성일** | 2026-12-21 |
-| **상태** | 🔄 진행 중 — P0~P5 완료, P6 대기 |
+| **상태** | ✅ 구현 완료 — P0~P6 전 단계 완료, 최종 게이트 13종 통과 (2026-12-21) |
 | **근거** | [0204_017_10_req_001.md](0204_017_10_req_001.md) (R03) · [0204_017_11_design_001.md](0204_017_11_design_001.md) (R06, §3 영향도·§8 정리·통폐합) |
 
 > **상태 범례**: ✅ 완료 · 🔄 진행 · ⏳ 대기 · ⏸ 이연
@@ -17,12 +17,12 @@
 | 단계 | 내용 | 설계 (DS) | 상태 | 커밋 |
 |---|---|---|:---:|---|
 | **P0** | 기준선 측정 (빌드 RAM/Flash 바이트, 번들 6종 gz 바이트, 현행 E2E/계약/i18n) | — | ✅ 완료 (2026-12-21) | 롤백 태그 `rollback/0204_017_p0_baseline` → `38831ad` |
-| **P1** | 레거시(`[env:native]`) 제거 · 헤더 가드 원복 · `test/`→`tools/` 통폐합 · 경로 연동 | DS-01, DS-02 | ✅ 완료 (2026-12-21, 미커밋) | — |
+| **P1** | 레거시(`[env:native]`) 제거 · 헤더 가드 원복 · `test/`→`tools/` 통폐합 · 경로 연동 | DS-01, DS-02 | ✅ 완료 (2026-12-21) | `58076d1`~`6ae0659` (계획 문서 `10fcfb0`~`76dfa69`) |
 | **P2** | 번들 용량 예산 게이트(`warn`, 바이트 단위) · 통합 단위 러너 `run_unit_0204.py` | DS-03, DS-04 | ✅ 완료 (2026-12-21) | `b983373`~`f477b90` |
 | **P3** | 공통 설정(`tool_config`) · **Mock API 코어** · E2E `--dist`/`--changed` · PR CI 워크플로 | DS-05, DS-06, DS-08(코어) | ✅ 완료 (2026-12-21) · CI 통과 | `17f955c`~`90a187d` |
 | **P4** | `esbuild` Minify(dist만) · 결정적 gzip + 해시 캐시 버스팅 · `--offline-only` · 예산 `strict` 재기준선 · **CBD 6문서 개정** | DS-07, DS-03(2차) | ✅ 완료 (2026-12-21) · CI 통과 | `1c53ab2`~`bc309b4` |
 | **P5** | Mock API 확장(FSM·reset·fault) · `--online` E2E · 개정 이력 자동화 · Runbook | DS-08(확장), DS-09 | ✅ 완료 (2026-12-21) · CI 통과 | `22865bb`~`502ec72` |
-| **P6** | 전체 게이트 최종 통과 + 문서 3종 완료 동기화 + `graphify` 갱신 | 전체 | ⏳ 대기 | — |
+| **P6** | 전체 게이트 최종 통과 + 문서 3종 완료 동기화 + `graphify` 갱신 | 전체 | ✅ 완료 (2026-12-21) | (커밋 시 기입) |
 
 ---
 
@@ -257,11 +257,37 @@
 **계획 대비 변경**: ① **비허용 전이 응답 409 → 400**: 설계(§2.8.1)는 409였으나 펌웨어 실제 응답이 `400 {"ok":false,"error":"not_active_or_already_paused"|"not_paused"}`이므로 Mock을 펌웨어에 맞춤(`stop`은 항상 200, 비활성 시 `ok:false`). fault 주입으로 409는 별도 검증. ② 미구현 기록은 P3와 같이 파일 대신 `GET /api/mock/unmocked`, 허용 목록은 fixture 파일로 분리. ③ stdin EOF 종료는 수동 실행 시 오동작을 피하려 **옵트인 `--exit-on-stdin-eof`**로 구현(E2E·`check_mock_reset`이 사용) — 이 과정에서 이전 실행이 남긴 고아 Mock 1개(PID 27104, `--dist`) 발견·종료. ④ `--online`은 기본 원본 서빙(빠른 디버깅), `--dist` 병용 시 배포본 서빙. ⑤ 세션 조작 시작은 `SNW.Api.startFixed()`(FE API 경유), 일시정지·재개·정지는 UI 버튼 클릭 — 대시보드와 전역 미니 플레이어에 `[data-action="pause"]`가 2개 있어 `.snw-card--nowplaying`으로 범위 한정. ⑥ `--add-revision` 대상은 CBD 6문서로 한정(분할 TEST_PLAN·README는 수동). ⑦ **FE 상태 경합 버그 발견·수정 (사용자 승인)**: CI 진단 타임라인 `GET /state 요청 → POST stop → WS COMPLETED → GET 응답 FIXED/ACTIVE` — `refreshNow()`가 요청 시점 스냅샷을 늦게 받아 더 새로운 WS 상태를 덮어써 화면이 '재생 중'으로 남음(O-5 reset도 동일). 실기(응답이 느린 ESP32)에서도 발생 가능. 수정: 요청 시각(단조 시계) 이후 `/ws/state`를 수신했으면 GET 응답 폐기(app_core gz +129 B, 합계 134,469 B strict PASS). 로컬은 순서가 엇갈리지 않아 자연 재현 불가 → `getState` 지연 주입 + 실제 WS 푸시로 결정적 회귀 O-2c 작성. ⑧ CI 산출물 업로드가 그동안 비어 있었음(upload-artifact v4.4+ 숨김 경로 제외) → `include-hidden-files: true`.
 
 ### P6 — 마감 동기화
-- [ ] 전체 게이트(`BUILD_S3`, `BUILD_C3`, `RESIDUAL`, `STAGING`, `CONTRACTS`, `LINKS`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `E2E_ONLINE`, `FALLBACK`, `DIST_FRESH`, `SYNC`) 최종 실행 및 §3 최종 행 기록
-- [ ] 루트 `README_v0.0.6.kr.md` L42 경로, L87 번들 설명 갱신
-- [ ] `AUDIT_LOG_0204.md`에 0204_017 도구 체계 감사 항목 1건 추가 (과거 `P010_bundle` 기록 L130·L150은 보존)
-- [ ] `graphify update . ; python tools/graphify_sync_docs.py` 실행 (노드 감소로 갱신 거부 시 원인 확인 후 처리)
-- [ ] 문서 3종(`0204_017_10_req_001.md`, `0204_017_11_design_001.md`, `0204_017_12_plan_checklist_001.md`) 상태 `✅ 구현 완료`, 리비전 ID, 체크리스트(`[x]`), 개정 이력 동기화
+- [x] 전체 게이트(`BUILD_S3`, `BUILD_C3`, `RESIDUAL`, `STAGING`, `CONTRACTS`, `LINKS`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `E2E_ONLINE`, `FALLBACK`, `DIST_FRESH`, `SYNC`) 최종 실행 및 §3 최종 행 기록
+- [x] 루트 `README_v0.0.6.kr.md` L42 경로(`test_device/`·G-12.x·도구 README 링크), L86-87 번들 설명(5청크·Minify·131.2 KB gz·예산 `strict`), uploadfs 훅 설명 갱신
+- [x] `AUDIT_LOG_0204.md` §7.12에 0204_017 도구 체계 감사 10건 추가(SEC-WIFI-1·SEC-KEY-1·FE-RACE-1·TOOL-SCONS-1 등, 비밀값 미기재) + 목차 (과거 `P010_bundle` 기록 보존)
+- [x] `graphify update . ; python tools/graphify_sync_docs.py` 실행
+- [x] 문서 3종(`0204_017_10_req_001.md` R04, `0204_017_11_design_001.md` R11, 본 문서 R18) 상태 `✅ 구현 완료`, 체크리스트(`[x]`), 개정 이력 동기화 (요구사항서 메타의 구 경로 링크 `test/e2e_ui/` → `tools/test_e2e/` 정정)
+
+#### P6 최종 게이트 (2026-12-21)
+
+| 게이트 | 결과 |
+|---|---|
+| BUILD_S3 / BUILD_C3 | ✅ S3 RAM 104,220 B · Flash 1,539,292 B / ✅ C3 RAM 95,236 B · Flash 1,643,243 B — **P0 기준선과 바이트 동일** (C3는 P1 이후 펌웨어 무변경으로 증분 12초) |
+| RESIDUAL | ✅ 허용 잔존(`.gitignore` 백업 경로 2행, 도구 README 이관 안내 1행, 계약 문서 개정 이력) 외 0건 |
+| STAGING | ✅ 합계 134,469 B / 상한 147,774 B (91.0%, strict PASS) |
+| FALLBACK | ✅ node 제외 `buildfs` exit 0, `[WARN] esbuild 미가용` 5청크, 예산 `strict→warn` 강등, 비밀값 복원 2건 |
+| DIST_FRESH | ✅ FALLBACK 후 재스테이징 결과가 커밋본과 바이트 동일, 민감 키 검사 PASS |
+| CONTRACTS / LINKS / SYNC | ✅ / ✅ / ✅ 0 drift |
+| UNIT | ✅ 7/7 |
+| E2E_SRC / E2E_DIST / E2E_ONLINE | ✅ 24/24 / ✅ 28/28 / ✅ 9/9, 잔존 Mock 프로세스 0 |
+
+#### 0204_017 성과 요약 (P0 → P6)
+
+| 항목 | P0 | P6 |
+|---|---|---|
+| 펌웨어 RAM/Flash (S3·C3) | 기준선 | 바이트 동일 (도구 개편이 펌웨어에 영향 없음) |
+| FE 배포 gzip 합계 | 182,379 B | 134,469 B (−26.3%, esbuild Minify) |
+| 번들 예산 | 판정 없음 | `strict` 자동 판정 (BUDGET §8.5.1 SSOT) |
+| dist 결정성 | 매 빌드 바이트 변경 | 동일 입력 → 바이트 동일 (Linux/Windows), CI `DIST_FRESH` |
+| 정적 게이트 | 개별 실행 | `run_unit_0204.py` 7단계 통합 |
+| UI E2E | 원본 24항목 | 원본 24 + 배포본 28 + 온라인 9 (PR CI 자동) |
+| 비밀값 | Wi‑Fi 비밀번호 Git 추적 | `.env` 분리 + pre-commit 검사 + ZIP 마스킹 |
+| 발견·수정 결함 | — | FE 상태 경합(FE-RACE-1), SCons 경로(TOOL-SCONS-1) 등 AUDIT_LOG §7.12 10건 |
 
 ### 후속 과제 (본 범위 외, 설계서 §5.2)
 - [ ] ⏸ `agent-guards.yml` i18n/contracts 개별 실행 → `run_unit_0204.py` 일원화 검토
@@ -283,7 +309,7 @@
 | **P3 완료** | ✅ S3 동일 | — | — | ✅ / ✅ | ✅ 6/6 | ✅ 24/24 | ✅ 28/28 | — | — | ✅ 0 drift | 공통설정·Mock 코어·이중 E2E·CI (CI 실행은 푸시 후) |
 | **P4 완료** | ✅ S3 동일 | ✅ | ✅ 134,340 B (strict PASS) | ✅ / ✅ | ✅ 6/6 | ✅ 24/24 | ✅ 28/28 | — | ✅ / ✅ | ✅ 0 drift | Minify·결정적 gzip·재기준선 (상세: §2 P4) |
 | **P5 완료** | ✅ S3 동일 | — | — | ✅ / ✅ | ✅ 7/7 | ✅ 24/24 | ✅ 28/28 | ✅ 9/9 | — | ✅ 0 drift | Mock FSM·reset·fault·`--add-revision`·Runbook (상세: §2 P5) |
-| **P6 최종** | ⏳ S3+C3 | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | 최종 회귀 |
+| **P6 최종** | ✅ S3 104,220/1,539,292 · C3 95,236/1,643,243 B (**P0와 바이트 동일**) | ✅ 0건 | ✅ 134,469 B (strict PASS) | ✅ / ✅ | ✅ 7/7 | ✅ 24/24 | ✅ 28/28 | ✅ 9/9 | ✅ / ✅ | ✅ 0 drift | 최종 회귀 (상세: §2 P6) |
 
 ---
 
@@ -291,6 +317,7 @@
 
 | 리비전 | 날짜 | 변경 범위 | 내용 |
 |---|---|---|---|
+| R18 | 2026-12-21 | 메타, §0, §2 P6, §3 | **P6 완료 — 0204_017 구현 완료**: 최종 게이트 13종 통과(S3·C3 P0 바이트 동일), 루트 README·AUDIT_LOG §7.12 갱신, 성과 요약, P1 커밋 범위 기입, 문서 3종 상태 동기화 |
 | R17 | 2026-12-21 | §0, §2 P5 | P5 커밋 범위 기입, CI 3차 통과 기록(온라인 9/9, 산출물 업로드 정상화 확인) |
 | R16 | 2026-12-21 | §2 P5, §3 | P5 CI 1·2차 결과 기록, FE 상태 경합 버그(`refreshNow` 오래된 응답 덮어쓰기) 발견·수정(사용자 승인)·회귀 O-2c(온라인 9항목), STATE v3.16 §6.4.4, CI 산출물 업로드 누락 수정 |
 | R15 | 2026-12-21 | §0, §2 P5, §3 | P5 완료 기록: Mock 세션 FSM(펌웨어 400 규약)·설정 저장·reset·fault·WS 브로드캐스트, `check_mock_reset`(UNIT 7/7), `--online` 8/8, `--add-revision`, TEST_PLAN G-12.1~12.4, Runbook·배포/롤백 체크리스트, 계획 대비 변경 6건(409→400, 옵트인 stdin EOF 종료·고아 프로세스 1건 정리 등) |

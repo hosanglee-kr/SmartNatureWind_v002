@@ -1092,9 +1092,9 @@
     "semantic_hash": ""
   },
   "src/v0204/tools/commit_contracts_0204.py": {
-    "mtime": 1797816613.3558652,
-    "seen": 1797817129.1850653,
-    "ast_hash": "754cdffbd6e0f1e9b38544032e499772",
+    "mtime": 1797853866.3769722,
+    "seen": 1797854120.8441632,
+    "ast_hash": "1ef2fc408b359a04109638fff465addf",
     "semantic_hash": ""
   },
   "src/v0204/tools/enhance_index_links_0204.py": {
@@ -1386,9 +1386,9 @@
     "semantic_hash": ""
   },
   "src/v0204/tools/README.md": {
-    "mtime": 1797852890.3189223,
-    "seen": 1797853001.540804,
-    "ast_hash": "aecd611b3bfdd46c29df5bec83c19c02",
+    "mtime": 1797854013.590004,
+    "seen": 1797854120.8441632,
+    "ast_hash": "358bbd3d5e46c00f1bb73a65444b700a",
     "semantic_hash": ""
   },
   "src/v0204/tools/test_device/e2e_phase2.py": {
@@ -1410,15 +1410,15 @@
     "semantic_hash": ""
   },
   "src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs": {
-    "mtime": 1797851401.1546931,
-    "seen": 1797851745.8632605,
-    "ast_hash": "5aefb943731a3eabfa8df698fad68b36",
+    "mtime": 1797853732.2064612,
+    "seen": 1797854120.8441632,
+    "ast_hash": "dba24f247c4ce0e68e3f79d835b37b49",
     "semantic_hash": ""
   },
   "src/v0204/tools/test_e2e/run_ui_check_0204.ps1": {
-    "mtime": 1797851454.326468,
-    "seen": 1797851745.8632605,
-    "ast_hash": "b745df270d70f6741c4a9d1655dbd583",
+    "mtime": 1797853958.0640948,
+    "seen": 1797854120.8441632,
+    "ast_hash": "3436d210339bd510cdcba1b7f8dae422",
     "semantic_hash": ""
   },
   "src/v0204/impl_plan/0204_017/0204_017_10_req_001.md": {
@@ -1428,15 +1428,15 @@
     "semantic_hash": ""
   },
   "src/v0204/impl_plan/0204_017/0204_017_11_design_001.md": {
-    "mtime": 1797852983.2028437,
-    "seen": 1797853001.540804,
-    "ast_hash": "1b99d9e37bc96ddcb9fe3e11a7624c87",
+    "mtime": 1797854113.6681852,
+    "seen": 1797854120.8441632,
+    "ast_hash": "146c4bfb0543dc9fcdfb1dad6f9d80f7",
     "semantic_hash": ""
   },
   "src/v0204/impl_plan/0204_017/0204_017_12_plan_checklist_001.md": {
-    "mtime": 1797852983.2028437,
-    "seen": 1797853001.540804,
-    "ast_hash": "c3c8d56b527a70a225dda8fae6e98b79",
+    "mtime": 1797854113.6653779,
+    "seen": 1797854120.8441632,
+    "ast_hash": "26bf74b6c3a7ee8fcde406a69e515c29",
     "semantic_hash": ""
   },
   "src/v0204/tools/lib/fe_budget_0204.py": {
@@ -1458,9 +1458,9 @@
     "semantic_hash": ""
   },
   "src/v0204/tools/test_unit/run_unit_0204.py": {
-    "mtime": 1797851602.9183168,
-    "seen": 1797851745.8632605,
-    "ast_hash": "51feb2d146223b1e81c320e0f72c669d",
+    "mtime": 1797853569.5573897,
+    "seen": 1797854120.8441632,
+    "ast_hash": "fa70750f29f7cdda11838a6621790363",
     "semantic_hash": ""
   },
   "src/v0204/tools/lib/tool_common_0204.cjs": {
@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "src/v0204/tools/test_e2e/mock_api_0204.py": {
-    "mtime": 1797851330.3525825,
-    "seen": 1797851745.8632605,
-    "ast_hash": "88112f2f9d95fc19238d5ee11792bdfb",
+    "mtime": 1797853732.2064612,
+    "seen": 1797854120.8441632,
+    "ast_hash": "a44b0d996bf57745a6d48060933252f1",
     "semantic_hash": ""
   },
   "src/v0204/tools/lib/fe_minify_0204.cjs": {
@@ -1497,6 +1497,24 @@
     "mtime": 1797852025.5637858,
     "seen": 1797853001.540804,
     "ast_hash": "b6bdc4cb4139de5ec3a8d69783ce5b8a",
+    "semantic_hash": ""
+  },
+  "src/v0204/tools/test_e2e/fixtures/mock_volatile_fields_0204.json": {
+    "mtime": 1797853557.6174543,
+    "seen": 1797854120.8441632,
+    "ast_hash": "ebe2dd1e604693f48433aabbf98e4b38",
+    "semantic_hash": ""
+  },
+  "src/v0204/tools/test_e2e/fixtures/online_unmocked_allow_0204.json": {
+    "mtime": 1797853642.144891,
+    "seen": 1797854120.8441632,
+    "ast_hash": "cd2d1f714fe7f9e7a198a058f2a8ab31",
+    "semantic_hash": ""
+  },
+  "src/v0204/tools/test_unit/check_mock_reset_0204.py": {
+    "mtime": 1797853732.2159595,
+    "seen": 1797854120.8441632,
+    "ast_hash": "fcef17e5a4518f94884e5eb4724511a7",
     "semantic_hash": ""
   },
   "src/v0204/tools/package-lock.json": {

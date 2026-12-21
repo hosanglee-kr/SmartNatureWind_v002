@@ -1,17 +1,17 @@
 # Graph Report - SmartNatureWind_v002  (2026-12-21)
 
 ## Corpus Check
-- 249 files · ~568,625 words
+- 252 files · ~573,537 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 17 file(s) not represented in the graph (top: (none) 10, .example 2, .bat 2)
 
 ## Summary
-- 4162 nodes · 7333 edges · 274 communities (241 shown, 33 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 594 edges (avg confidence: 0.9)
+- 4202 nodes · 7429 edges · 283 communities (249 shown, 34 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 596 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2dfca426`
+- Built from commit: `82dd5428`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,8 +56,8 @@
 - CL_W10_WebAPI::begin
 - 3. 프론트엔드 구현 인덱스
 - 291.studio.js
-- CL_D10_Logger
-- 5. 구조적 리팩토링 검토 및 아키텍처 개선안 (R-1 ~ R-5)
+- .log
+- SmartNatureWind v0204 — 2차 심층 버그 분석 및 구조적 리팩토링 검토서 (`0204_012_30`)
 - .routeControl
 - Stage 13 분석 — 5개 라우트 파일 검토
 - Doc: Smart Nature Wind (WindScape)
@@ -69,7 +69,7 @@
 - sensor
 - 0204_014 Frontend Core · Offline · Bundle 최종 정비 명세서 (0204_014_18_02)
 - 260.page.monitor.js
-- C10_fromJson_TriggerRule
+- [제 1부] Phase 2 백엔드 및 FSM 확장 설계
 - C10_Config_Sch_Util_0204.cpp
 - ST_CT10_SessionContext_t
 - 0204_010_51_구현.md
@@ -93,7 +93,7 @@
 - enhance_index_links_0204.py
 - A23_Com_ResetCfg_0204.h
 - 998.offline_0203.js
-- A20_Const_Sys_0204.h
+- ST_A20_cfg_jsonFile_t
 - 3. 영향도 분석 및 반영 내역 **[R04 전면 개정]**
 - 147.ai.live.js
 - 0204_014_14_02.md
@@ -113,14 +113,14 @@
 - 270.page.network.js
 - 290.page.ai.js
 - 210.page.chart.js
-- W10_Web_WS_0204.cpp
+- CL_D10_Logger
 - 999b.ai-sheet.js
 - 135.util.preview.js
 - C10_Config_Sys_0204.cpp
 - .tick
 - _onScenarioClick
 - --- ---
-- Part 7. 원본 코드 대조 전수 검토 결과 (`[코드검토]` 18건)
+- W10_Web_Static_0204.cpp
 - tool_common_0204.cjs
 - number
 - run_unit_0204.py
@@ -157,13 +157,13 @@
 - --- ---
 - 📦 Part A. 파일별 최종 변경 전/후
 - package.json
-- 🌐 웹 대시보드 및 시스템 구조 (Web Interface & System Architecture)
+- W10_Web_0204.h
 - 📋 Part B — C++ 백엔드 6개 파일 패치
-- check_js_syntax_0204.py
+- executeAIAction
 - on_preset_set
 - switch
 - 117.ui.haptic.js
-- 6. 스마트 센서 연동 및 3대 자동 종료 (AutoOff)
+- 4.2 🟠 P1 — 기능 확장 · i18n · 메모리/바인딩 안전성
 - ST_W10_AiJobSlot_t
 - Part 1. 3대 핵심 개념 확정
 - Part 4. UI 재편 (3개념 + Session 반영)
@@ -171,19 +171,19 @@
 - Part 3. Stage 3 — C10 로더/직렬화 (7개 파일)
 - Stage 9. 단계별 구현 계획 및 단계별 검증 체크리스트
 - Stage 12 최종 확정 — 5개 커밋 순차 완성본
-- CL_CT10_ControlManager::exportStateJson_v02
+- .getDutyPercent
 - src_v0204_fw_wifi_wf10_wifimgr_0204
 - .begin
 - 115.ui.eq.js
 - 120.ui.chart.js
 - src_v0204_fw_control_ct10_monitor_0204
-- ST_CT10_PausedExec
+- Part B. 파일별 변경 상세
 - 0204_010_2_요건최종.md
 - FRS_AI_0204.md — AI 제어 기능 요구사항 정의서
 - Part 6. Stage 6 — 계약 문서 6종 갱신 + 회귀 (T-158~T-166)
 - Part 8. P0 / P1 긴급·주요 수정 패치 (8건)
 - --- ---
-- Part A. 데이터 구조 설계
+- 4.1 목표 폴더·파일 구조 및 명칭 체계
 - 2. 세부 보완 설계
 - 2. 상세 아키텍처 설계
 - README.md
@@ -210,19 +210,19 @@
 - A-6. W10_Web_Routes_AILive_0204.cpp
 - src_v0204_fw_core_a20_const_wifi_0204
 - 📄 File 14. js/core/040.api.js — `startSession()` 단일화 (Clean Break)
-- 1.3 🟡 MINOR 보완 (5건)
-- Part 6. 리스크 관리, 품질 게이트 및 커밋 전략
+- CL_A40_MuxGuard_Critical
+- SmartNatureWind v0204 — 빌드·검증·테스트 도구 체계 고도화 진행 계획 및 체크리스트 (0204_017)
 - 260.page.firmware.js
 - 1.3 🎵 Wind Playlist — 바람을 재생하다
 - appendAIFunctionDeclarations
-- 2.4 DS-04: 통합 단위·정적 러너 (`test_unit/run_unit_0204.py`)
+- 2.1 우선순위 높음 (단기 도입 권장)
 - 0204_010_52_계약문서.md
 - .resetAIDailyUsageIfNeeded
 - Part 4. 공통 컴포넌트
 - 250.page.diagnostics.js
 - 280.page.logs.js
 - 998.overlay.onboarding.js
-- 2.1 우선순위 높음 (단기 도입 권장)
+- 2. 도입 필요사항 상세 검토
 - 032.util.log.js
 - 12 V Fan (Noctua NV‑FS1 Fan Kit or DIY)
 - 110.ui.slider.js
@@ -237,7 +237,7 @@
 - Smart Nature Wind (WindScape)
 - **Core Wind Metrics**
 - A-3. W10_Web_Util_0204.cpp
-- S20_resolveWindParams
+- A22_Com_Lookup_0204.h
 - 4. 비기능 요구사항
 - 290.page.automation.js
 - 030.util.level.js
@@ -255,17 +255,25 @@
 - 3.3 ⚙️ 자동화 (#/automation) — 3탭
 - 3.5 📊 모니터 (#/monitor) — 4탭
 - Part 2. Stage 2 — CT10 FSM 리팩토링 및 누락 파일 일괄 정합화
+- 5. 영향도 분석
 - 1. JSON 설정 파일 현행화 (Stage 3 단일 스키마 적용)
 - 2. 프론트엔드 코드 결함 패치 (4건)
 - 2. Batch별 상세 작업 계획
 - 2. src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js (5곳 수정)
+- 3. 방안 A 추가 최적화 설계 (5대 개선 포인트)
+- 2.2 DS-02: `test/` → `tools/` 통폐합 및 경로 연동
 - wifi
+- 2.6 DS-06: UI E2E `--dist`, `--changed`, PR CI 워크플로
+- 5. R02 검토 결과 요약
 - 12. 모니터링 & 회고 (`#/monitor`, v0204 신규)
 - 3. 기기 연결 및 웹 대시보드 접속 (`index.html`)
 - 1. 개요
+- 5. 자연풍 물리 시뮬레이션 바람 사전 (`windDict`)
+- 7. 주간 스케줄러 설정 (`#/schedule`)
 - 0204_013_10보완_01.md
 - Part 5. 상태 배지 매트릭스
 - A-5. W10_Web_Gemini_0204.cpp
+- Json_ensureObject
 - pre-commit.sh
 - Smart Nature Wind v0204 — Stage별 상세 구현 명세서
 - Doc: WindScape Configuration
@@ -277,7 +285,7 @@
 - 0204_010_3_설계계획.md
 - 0204_014_10_01.md
 - logger
-- A40_Com_Utils_0204.h
+- JsonObjectConst
 
 ## God Nodes (most connected - your core abstractions)
 1. `CL_CT10_ControlManager` - 205 edges
@@ -294,27 +302,27 @@
 ## Surprising Connections (you probably didn't know these)
 - `1. 개발 환경` --references--> `find_project_root()`  [EXTRACTED]
   AGENTS.md → src/v0204/tools/pio_gzip_0204.py
-- `원칙 2 — Graph-First` --references--> `path`  [EXTRACTED]
-  AGENTS.md → src/v0204/tools/lib/tool_common_0204.cjs
-- `원칙 3 — 정적 에셋 파이프라인` --references--> `setActive()`  [EXTRACTED]
-  AGENTS.md → src/v0204/fe/src/html_v0204/js/998.offline_0204.js
-- `4. 주요 CLI (상세는 Skill 참조)` --references--> `find_project_root()`  [EXTRACTED]
-  AGENTS.md → src/v0204/tools/pio_gzip_0204.py
-- `4. 주요 CLI (상세는 Skill 참조)` --references--> `check()`  [EXTRACTED]
-  AGENTS.md → src/v0204/tools/test_device/e2e_phase2.py
+- `2.2.1 파일 이동 및 경로 보정` --references--> `createRunDir()`  [INFERRED]
+  src/v0204/impl_plan/0204_017/0204_017_11_design_001.md → src/v0204/tools/lib/tool_common_0204.cjs
+- `8.5 로컬 정리 (Git 미추적 — 저장소 변경 없음)` --references--> `build_offline_zip()`  [INFERRED]
+  src/v0204/impl_plan/0204_017/0204_017_11_design_001.md → src/v0204/tools/pio_gzip_0204.py
+- `10. 개정 이력` --references--> `CL_W10_WebAPI`  [INFERRED]
+  src/v0204/impl_plan/0204_013/0204_013_15구현설계_02.md → src/v0204/fw/web/W10_Web_0204.h
+- `2.2 단일 슬롯 Job 상태 머신 (`ST_W10_AiJobSlot_t`)` --references--> `ST_W10_AiJobSlot_t`  [INFERRED]
+  src/v0204/impl_plan/0204_015/0204_015_10_02.md → src/v0204/fw/web/W10_Web_Gemini_0204.cpp
 
 ## Import Cycles
 - None detected.
 
-## Communities (274 total, 33 thin omitted)
+## Communities (283 total, 34 thin omitted)
 
 ### Community 0 - "SmartNatureWind v0204 — 빌드·검증·테스트 도구 체계 고도화 요구사항 정의서 (0204_017)"
-Cohesion: 0.06
-Nodes (31): 1.1 배경, 1.2 목적, 1.3 현행 실측 사전 확인 (조사 결과, 2026-12-21), 1. 배경 및 목적, 2.1 후보별 적용 여부, 2.2 범위 요약, 2. 적용 타당성 및 확정 대상 범위, 3.1 Phase 1 — 레거시 정리 · 통폐합 · 정적/단위 게이트 (+23 more)
+Cohesion: 0.13
+Nodes (15): 1.1 배경, 1.2 목적, 1.3 현행 실측 사전 확인 (조사 결과, 2026-12-21), 1. 배경 및 목적, 2.1 후보별 적용 여부, 2.2 범위 요약, 2. 적용 타당성 및 확정 대상 범위, 3.1 Phase 1 — 레거시 정리 · 통폐합 · 정적/단위 게이트 (+7 more)
 
 ### Community 1 - "CL_C10_ConfigManager"
 Cohesion: 0.03
-Nodes (31): CL_C10_ConfigManager, _dirty_motion, _dirty_nvsSpec, _dirty_schedules, _dirty_system, _dirty_userProfiles, _dirty_webPage, _dirty_wifi (+23 more)
+Nodes (30): CL_C10_ConfigManager, _dirty_motion, _dirty_nvsSpec, _dirty_schedules, _dirty_system, _dirty_userProfiles, _dirty_webPage, _dirty_wifi (+22 more)
 
 ### Community 2 - "040.api.js"
 Cohesion: 0.05
@@ -322,19 +330,19 @@ Nodes (69): ackEvent(), addProfile(), addSchedule(), ApiError, callAiLiveFunctio
 
 ### Community 3 - "CL_CT10_ControlManager"
 Cohesion: 0.03
-Nodes (39): CL_CT10_ControlManager, active, AUTO_COMFORT_INTERVAL_MS, _autoOffLatched, curProfileIndex, curScheduleIndex, _dirtyChart, _dirtyMetrics (+31 more)
+Nodes (38): CL_CT10_ControlManager, active, AUTO_COMFORT_INTERVAL_MS, _autoOffLatched, curProfileIndex, curScheduleIndex, _dirtyChart, _dirtyMetrics (+30 more)
 
 ### Community 4 - "CL_S10_Simulation"
 Cohesion: 0.03
 Nodes (62): CL_S10_Simulation, active, avgWindCached, baseMaxWind, baseMinWind, CHART_CAPACITY, currentWindSpeed, _fanCfgSnap (+54 more)
 
 ### Community 5 - "CT10_Ctl_Basic_0204.cpp"
-Cohesion: 0.11
-Nodes (19): EN_CT10_pause_t, EN_CT10_reason_t, CL_CT10_ControlManager::applyRuleToTriggerRt(), CL_CT10_ControlManager::checkTriggers(), CL_CT10_ControlManager::evalLowPauseHysteresis(), CL_CT10_ControlManager::findActiveScheduleIndex(), CL_CT10_ControlManager::findPresetNameByCode(), CL_CT10_ControlManager::findStyleNameByCode() (+11 more)
+Cohesion: 0.12
+Nodes (16): CL_CT10_ControlManager::applyRuleToTriggerRt(), CL_CT10_ControlManager::evalLowPauseHysteresis(), CL_CT10_ControlManager::findPresetNameByCode(), CL_CT10_ControlManager::findStyleNameByCode(), CL_CT10_ControlManager::initRuleFromPayload(), CL_CT10_ControlManager::initRuleFromProfile(), _ct10_dhtTask(), _ct10_readDhtOnce() (+8 more)
 
 ### Community 6 - ".routeComfort"
-Cohesion: 0.13
-Nodes (15): CL_CT10_ControlManager::setAutoComfort(), [부록] 설계 검토 이력 (11건 — 반영 완료), 1.1 🔴 CRITICAL 수정 (3건), 1.2 🟠 MAJOR 보완 (3건), 1.4 검토 항목 반영 요약표, C1. `ST_CT10_Decision_t`에 `nextPauseReason` 필드 추가 및 FSM 연동, C2. `initRuleFromPayload()` 구현 추가 및 `startSession(AUTO_*)` 연동, C3. `tickAutoComfort()` static 컨텍스트 인스턴스 접근 수정 (+7 more)
+Cohesion: 0.12
+Nodes (15): _ct10_ensureDhtTask(), CL_CT10_ControlManager::setAutoComfort(), [부록] 설계 검토 이력 (11건 — 반영 완료), 1.1 🔴 CRITICAL 수정 (3건), 1.3 🟡 MINOR 보완 (5건), 1.4 검토 항목 반영 요약표, C1. `ST_CT10_Decision_t`에 `nextPauseReason` 필드 추가 및 FSM 연동, C2. `initRuleFromPayload()` 구현 추가 및 `startSession(AUTO_*)` 연동 (+7 more)
 
 ### Community 7 - "ST_W10_PageEntry_t"
 Cohesion: 0.17
@@ -342,19 +350,19 @@ Nodes (10): ST_W10_MenuState_t, main_path, pages_sorted, ST_W10_PageEntry_t, ena
 
 ### Community 8 - "src_v0204_fw_control_ct10_ctl_0204"
 Cohesion: 0.04
-Nodes (45): , EN_CT10_PAUSE_DI_LOW, EN_CT10_PAUSE_MOTION, EN_CT10_PAUSE_NONE, EN_CT10_PAUSE_TEMP_LOW, EN_CT10_REASON_AUTOOFF_TIME, EN_CT10_REASON_AUTOOFF_TIMER, EN_CT10_REASON_DI_LOW_STOP (+37 more)
+Nodes (55): , ST_CT10_PausedExec, override, profileIndex, profileSegRt, runSource, triggerRt, valid (+47 more)
 
 ### Community 9 - "CT10_Ctl_IOWS_0204.cpp"
-Cohesion: 0.18
-Nodes (9): CL_CT10_ControlManager::markDirty(), CT10_WS_applyPolicyFromSystem(), CT10_WS_begin(), CT10_WS_buildPriorityOrderFromConfig(), CT10_WS_collectPending(), CT10_WS_measurePayloadBytes(), CT10_WS_setBrokers(), CT10_WS_tick() (+1 more)
+Cohesion: 0.09
+Nodes (21): EN_CT10_state_t, ST_CT10_Decision_t, CL_CT10_ControlManager::exportChartJson(), CL_CT10_ControlManager::exportMetricsJson(), CL_CT10_ControlManager::exportStateJson_v02(), CL_CT10_ControlManager::exportSummaryJson(), CL_CT10_ControlManager::markDirty(), CT10_WS_applyPolicyFromSystem() (+13 more)
 
 ### Community 10 - "§2. 단계별 체크리스트"
-Cohesion: 0.11
-Nodes (17): §0. 진행 현황, §1. 게이트, §2. 단계별 체크리스트, §3. 게이트 기록표, P0 — 기준선 측정, P0 실측 상세 (2026-12-21, `feat/0203_014` @ `38831ad`), P1 — 레거시 제거 · 폴더 통폐합 · 경로 연동 (DS-01, DS-02), P1 실측 결과 (2026-12-21, 미커밋 작업 트리) (+9 more)
+Cohesion: 0.15
+Nodes (13): §2. 단계별 체크리스트, P0 — 기준선 측정, P0 실측 상세 (2026-12-21, `feat/0203_014` @ `38831ad`), P1 — 레거시 제거 · 폴더 통폐합 · 경로 연동 (DS-01, DS-02), P1 실측 결과 (2026-12-21, 미커밋 작업 트리), P3 — 공통 설정 · Mock API 코어 · E2E `--dist` / `--changed` · PR CI (DS-05, DS-06, DS-08 코어), P3 실측 결과 (2026-12-21, 미커밋 작업 트리), P4 — `esbuild` Minify · 결정적 gzip · `--offline-only` · 예산 `strict` (DS-07, DS-03 2차) (+5 more)
 
 ### Community 11 - "millis"
-Cohesion: 0.09
-Nodes (14): ST_CT10_RunContext_t, ST_CT10_SegmentRuntime_t, CL_CT10_ControlManager::begin(), CL_CT10_ControlManager::setProfileMode(), CL_CT10_ControlManager::applySegmentOn(), CL_CT10_ControlManager::tickSegmentSequence(), CL_CT10_ControlManager::updateRunCtxOnSegmentOn_Profile(), CT10_resetActiveSegSnapshot() (+6 more)
+Cohesion: 0.08
+Nodes (19): EN_CT10_pause_t, EN_CT10_reason_t, ST_CT10_RunContext_t, CL_CT10_ControlManager::onTriggerPause(), CL_CT10_ControlManager::onTriggerStop(), CL_CT10_ControlManager::setProfileMode(), CL_CT10_ControlManager::applySegmentOn(), CL_CT10_ControlManager::tickSegmentSequence() (+11 more)
 
 ### Community 12 - "FRS_Stage9_0204.md — Stage 9 스탠드얼론 음성 PoC 요구사항 정의서"
 Cohesion: 0.04
@@ -365,12 +373,12 @@ Cohesion: 0.04
 Nodes (46): CL_MON_Monitor, COLD_CONFIG_CAP, COLD_SENSOR_CAP, COLD_STATE_CAP, COLD_SYSTEM_CAP, COLD_WIND_CAP, PATH_CONFIG, PATH_SENSOR (+38 more)
 
 ### Community 14 - "mock_api_0204.py"
-Cohesion: 0.13
-Nodes (3): main(), MockState, _within()
+Cohesion: 0.15
+Nodes (4): _deep_merge(), main(), _stop(), _watch_stdin()
 
 ### Community 15 - "src_v0204_fw_core_a20_const_sch_0204"
 Cohesion: 0.04
-Nodes (55): , EN_A20_CONTROL_RUN_CONTINUE, EN_A20_CONTROL_RUN_SCHEDULE, EN_A20_control_runMode_t, EN_A20_RULE_MODE_PAUSE, EN_A20_RULE_MODE_STOP, EN_A20_SEG_MODE_COUNT, EN_A20_SEG_MODE_FIXED (+47 more)
+Nodes (48): , EN_A20_CONTROL_RUN_CONTINUE, EN_A20_CONTROL_RUN_SCHEDULE, EN_A20_control_runMode_t, EN_A20_RULE_MODE_PAUSE, EN_A20_RULE_MODE_STOP, EN_A20_SEG_MODE_COUNT, EN_A20_SEG_MODE_FIXED (+40 more)
 
 ### Community 16 - "사용자 시나리오 관점 — 메뉴·화면 통폐합 및 기능 보강 검토"
 Cohesion: 0.05
@@ -378,11 +386,11 @@ Nodes (41): 10. 확인 요청 사항, 1.1 메뉴별 사용 빈도 및 진단, 1.
 
 ### Community 17 - ".log"
 Cohesion: 0.10
-Nodes (18): ST_A20_SystemConfig_t, CL_TM10_TimeManager, s_activeServerIdx, s_lastRequestMs, s_lastSyncMs, s_mutex, s_nextActionMs, s_primary (+10 more)
+Nodes (19): ST_A20_SystemConfig_t, CL_TM10_TimeManager, s_activeServerIdx, s_lastRequestMs, s_lastSyncMs, s_mutex, s_nextActionMs, s_primary (+11 more)
 
 ### Community 18 - "C10_Config_WindDc_CRUD_0204.cpp"
-Cohesion: 0.16
-Nodes (17): CL_C10_ConfigManager::addWindProfileFromJson(), CL_C10_ConfigManager::updateWindProfileFromJson(), C10_hasDupCode(), CL_C10_ConfigManager::patchWindDictFromJson(), CL_C10_ConfigManager::toJson_WindDict(), CL_C10_ConfigManager::loadWindDict(), CL_C10_ConfigManager::saveWindDict(), C10_fromJson_WindPreset() (+9 more)
+Cohesion: 0.21
+Nodes (12): CL_C10_ConfigManager::addWindProfileFromJson(), CL_C10_ConfigManager::updateWindProfileFromJson(), C10_hasDupCode(), CL_C10_ConfigManager::patchWindDictFromJson(), CL_C10_ConfigManager::loadWindDict(), CL_C10_ConfigManager::saveWindDict(), C10_fromJson_WindPreset(), C10_fromJson_WindStyle() (+4 more)
 
 ### Community 19 - "[L1] 시작/운전/중단·재실행/종료 Trigger 요구사항 및 아키텍처 확정서 (v2)"
 Cohesion: 0.05
@@ -397,8 +405,8 @@ Cohesion: 0.10
 Nodes (19): api, encryption, key, esp32, board, framework, esphome, comment (+11 more)
 
 ### Community 22 - ".decideRunSource"
-Cohesion: 0.09
-Nodes (18): ST_CT10_Decision_t, CL_CT10_ControlManager::initRuleFromPayload(), CL_CT10_ControlManager::initRuleFromSchedule(), CL_CT10_ControlManager::applyDecision(), 0.1 범위, 0.2 설계 원칙, 0.3 파일 변경 목록 (누락 영향 범위 포함 확장), 0. 설계 개요 (+10 more)
+Cohesion: 0.15
+Nodes (13): CL_CT10_ControlManager::checkTriggers(), 0.1 범위, 0.2 설계 원칙, 0.3 파일 변경 목록 (누락 영향 범위 포함 확장), 0. 설계 개요, B8. `CT10_Ctl_StMG_0204.cpp` (FSM 리팩토링), G3 — CT10 FSM 리팩토링 (3일, **핵심**), Part H. 리스크 및 완화 (+5 more)
 
 ### Community 23 - "DESIGN_Stage9_0204.md — Stage 9 스탠드얼론 음성 PoC 설계서"
 Cohesion: 0.05
@@ -429,23 +437,23 @@ Cohesion: 0.07
 Nodes (29): --- ---, --- ---, --- ---, --- ---, 1. 실기 제어 · UX · 매뉴얼 정합성 누락 (5건), 1. 차트 예상 오버레이 좌표계 불일치 (210.page.chart.js), 1. 🎯 취향 맞춤 Auto (AUTO_SELECT) 누락 기능 (4건), 1. 프론트엔드 미사용 HTML 템플릿 (js/core/033.util.template.js) (+21 more)
 
 ### Community 30 - "ST_A20_WebPageConfig_t"
-Cohesion: 0.09
-Nodes (30): CL_C10_ConfigManager::loadNvsSpecConfig(), CL_C10_ConfigManager::loadWebPageConfig(), CL_C10_ConfigManager::patchNvsSpecFromJson(), CL_C10_ConfigManager::patchWebPageFromJson(), CL_C10_ConfigManager::saveNvsSpecConfig(), CL_C10_ConfigManager::saveWebPageConfig(), CL_C10_ConfigManager::toJson_NvsSpec(), CL_C10_ConfigManager::toJson_WebPage() (+22 more)
+Cohesion: 0.05
+Nodes (48): CL_C10_ConfigManager::loadNvsSpecConfig(), CL_C10_ConfigManager::loadWebPageConfig(), CL_C10_ConfigManager::patchNvsSpecFromJson(), CL_C10_ConfigManager::patchWebPageFromJson(), CL_C10_ConfigManager::saveNvsSpecConfig(), CL_C10_ConfigManager::saveWebPageConfig(), CL_C10_ConfigManager::toJson_NvsSpec(), CL_C10_ConfigManager::toJson_WebPage() (+40 more)
 
 ### Community 31 - "_routeSystemPatchBody"
 Cohesion: 0.15
-Nodes (23): _ctlAccumJson(), _ctlOnReqEmptyCheck(), _netAccumJson(), _netOnReqEmptyCheck(), _routeWifiConfigPatchBody(), _sessAccumJson(), _sessOnReqEmptyCheck(), _routeMotionPatchBody() (+15 more)
+Nodes (22): _ctlAccumJson(), _ctlOnReqEmptyCheck(), _netAccumJson(), _netOnReqEmptyCheck(), _routeWifiConfigPatchBody(), _sessAccumJson(), _sessOnReqEmptyCheck(), _routeMotionPatchBody() (+14 more)
 
 ### Community 32 - "CL_C10_ConfigManager::addUserProfilesFromJson"
-Cohesion: 0.16
-Nodes (19): CL_C10_ConfigManager::addUserProfilesFromJson(), CL_C10_ConfigManager::updateUserProfilesFromJson(), C10_toJson_TriggerRule(), CL_C10_ConfigManager::patchUserProfilesFromJson(), CL_C10_ConfigManager::toJson_UserProfiles(), CL_C10_ConfigManager::loadUserProfiles(), CL_C10_ConfigManager::saveUserProfiles(), C10_isProfileIdDuplicated() (+11 more)
+Cohesion: 0.09
+Nodes (36): CL_C10_ConfigManager::addUserProfilesFromJson(), CL_C10_ConfigManager::updateUserProfilesFromJson(), C10_toJson_TriggerRule(), CL_C10_ConfigManager::patchUserProfilesFromJson(), CL_C10_ConfigManager::toJson_UserProfiles(), CL_C10_ConfigManager::loadUserProfiles(), CL_C10_ConfigManager::saveUserProfiles(), C10_fromJson_TriggerRule() (+28 more)
 
 ### Community 33 - "IMPL_Stage9_0204.md — Stage 9 스탠드얼론 음성 PoC 구현 코드 정리"
 Cohesion: 0.06
 Nodes (32): 10. Stage 10 상품화 준비 (GO 시), 11. 개정 이력, 1.1 신규 백엔드 (src/v0204_pro/), 1.2 설정 수정 (3개), 1.3 테스트 (1개), 1. 파일 맵 (총 12개), 2.10 main.cpp (PoC 전용) — 부팅, 2.1 P_Voice_FSM_0204.h — 상태/이벤트 정의 (+24 more)
 
 ### Community 34 - "tool_common_0204.py"
-Cohesion: 0.16
+Cohesion: 0.18
 Nodes (8): create_run_dir(), find_free_port(), find_repo_root(), load_tool_config(), _merge(), RunDir, strip_jsonc(), _to_bool()
 
 ### Community 35 - "DESIGN_AI_0204.md — AI 제어 구현 설계서"
@@ -453,8 +461,8 @@ Cohesion: 0.06
 Nodes (33): 10. 개정 이력, 1.1 전체 구조, 1.2 핵심 원칙, 1. 아키텍처 개요, 2.1 Session Context (CT10_Ctl_0204.h 현재 소스 기준), 2.2 AI Daily Usage (N10_NvsManager_0204.h), 2.3 AI Limits (W10_Web_0204.h), 2. 데이터 모델 (+25 more)
 
 ### Community 36 - "2. `DS-xx`별 상세 설계"
-Cohesion: 0.10
-Nodes (21): 2.1.1 삭제/수정 대상, 2.1.2 경계 조건 및 검증, 2.1 DS-01: `[env:native]` 제거 및 펌웨어 헤더 가드 원복, 2.2.1 파일 이동 및 경로 보정, 2.2.2 연동 수정 일괄 목록, 2.2.3 TEST_PLAN 경로 갱신 절차 **[R02 정정]**, 2.2 DS-02: `test/` → `tools/` 통폐합 및 경로 연동, 2.3.1 단위·기준선 규약 **[R02 보강]** (+13 more)
+Cohesion: 0.12
+Nodes (17): 2.1.1 삭제/수정 대상, 2.1.2 경계 조건 및 검증, 2.1 DS-01: `[env:native]` 제거 및 펌웨어 헤더 가드 원복, 2.3.1 단위·기준선 규약 **[R02 보강]**, 2.3.3 `BUDGET_0204.md §8.5` 갱신, 2.3 DS-03: 번들 용량 예산 게이트 (`lib/fe_budget_0204.py`), 2.4.1 검사 단계 및 하위 스크립트, 2.4.2 `check_offline_secrets_0204.py` 정규식·허용 기준 **[R02 보강]** (+9 more)
 
 ### Community 38 - "3. 프론트엔드 구현 인덱스"
 Cohesion: 0.06
@@ -464,16 +472,16 @@ Nodes (37): detectLang(), isSTTSupported(), isTTSSupported(), speak(), startList
 Cohesion: 0.16
 Nodes (12): _defaultStep(), _loadProfile(), mount(), _onAddStep(), _onCancel(), _onDeleteStep(), _onMoveStep(), _onSave() (+4 more)
 
-### Community 40 - "CL_D10_Logger"
-Cohesion: 0.08
-Nodes (24): setup(), CL_C10_ConfigManager::deleteSchedule(), CL_C10_ConfigManager::patchSystemFromJson(), CL_C10_ConfigManager::deleteUserProfiles(), CL_C10_ConfigManager::deleteWindProfile(), A00_init(), _buildPathWithSuffix(), _io_callerOrUnknown() (+16 more)
+### Community 40 - ".log"
+Cohesion: 0.12
+Nodes (18): loop(), setup(), CL_C10_ConfigManager::freeAll(), CL_C10_ConfigManager::deleteSchedule(), CL_C10_ConfigManager::deleteUserProfiles(), CL_C10_ConfigManager::deleteWindProfile(), CT10_WS_setBrokers(), A00_getControl() (+10 more)
 
-### Community 41 - "5. 구조적 리팩토링 검토 및 아키텍처 개선안 (R-1 ~ R-5)"
-Cohesion: 0.33
-Nodes (6): 5. 구조적 리팩토링 검토 및 아키텍처 개선안 (R-1 ~ R-5), R-1. `StoreBridge` 세션 스키마 단일 정규화 (`060.store.js`), R-2. `999b.ai-sheet.js` 인라인 스타일 제거 완료 및 일일 비용 배지(`sheet-cost`) 연동, R-3. 프론트엔드 `TimerManager` ↔ 백엔드 `setSessionAutoOff` 양방향 통합 (`FE-P1-NEW-7`), R-4. 프로필/스케줄 공통 헬퍼 추출 및 토스트 API 단일화 (`FE-P2-NEW-3`, `FE-P2-NEW-4`), R-5. `040.api.js` 내 오프라인 분기 제거 및 `998.offline_0204.js` 경량화 (`FE-P2-NEW-5`)
+### Community 41 - "SmartNatureWind v0204 — 2차 심층 버그 분석 및 구조적 리팩토링 검토서 (`0204_012_30`)"
+Cohesion: 0.13
+Nodes (14): 1.1 등급별 결함 분포 요약, 1.2 주요 결함 인과관계 다이어그램, 1. 개요 및 점검 요약 (Executive Summary), 5. 구조적 리팩토링 검토 및 아키텍처 개선안 (R-1 ~ R-5), 6.1 단계별 수정 로드맵, 6.2 신규 추가 회귀 테스트 케이스 (`T-149` ~ `T-156`), 6.3 필수 CLI 검증 명령어, 6. 단계별 실행 계획 및 검증 게이트 (Verification Plan) (+6 more)
 
 ### Community 42 - ".routeControl"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (13): ST_W10_BodyAccum, buf, cap, written, 1. 전체 진행 현황 요약, 2.1 확정 아키텍처/보안 결정 사항, 2.2 파일별 반영 내역 (6개 파일), 2.3 코드 검토 중 추가 반영된 안전성 보완 (4건) (+5 more)
 
 ### Community 43 - "Stage 13 분석 — 5개 라우트 파일 검토"
@@ -486,7 +494,7 @@ Nodes (24): Table of Contents, Software Setup, Preset Library, Configuration
 
 ### Community 46 - "e2e_ui_browser_check_0204.cjs"
 Cohesion: 0.13
-Nodes (14): ADR-0010, listenFree(), ARGS, CFG, DIST_HTML_DIR, { execSync, spawn }, fs, HTML_DIR (+6 more)
+Nodes (15): ADR-0010, listenFree(), ARGS, CFG, DIST_HTML_DIR, { execSync, spawn }, fs, HTML_DIR (+7 more)
 
 ### Community 47 - "e2e_stage8_4.py"
 Cohesion: 0.38
@@ -510,35 +518,35 @@ Nodes (25): lambda, lambda, multiply, condition, then, input, pullup, if (+17 mo
 
 ### Community 52 - "0204_014 Frontend Core · Offline · Bundle 최종 정비 명세서 (0204_014_18_02)"
 Cohesion: 0.07
-Nodes (35): setActive(), startSimulator(), addWindProfile(), buildQuery(), executeAiAction(), getMonitor(), overrideFixed(), reload() (+27 more)
+Nodes (36): setActive(), startSimulator(), startEq(), getLang(), addWindProfile(), buildQuery(), executeAiAction(), getMonitor() (+28 more)
 
 ### Community 53 - "260.page.monitor.js"
 Cohesion: 0.19
 Nodes (19): _bindStore(), _eventMarker(), _fmtAxisTime(), _fmtDuration(), _fmtTime(), _loadLiveData(), _loadRetro(), mount() (+11 more)
 
-### Community 54 - "C10_fromJson_TriggerRule"
-Cohesion: 0.06
-Nodes (34): C10_fromJson_TriggerRule(), C10_fromJson_UserProfileItem(), CL_CT10_ControlManager::initRuleFromProfile(), ST_A20_TriggerRule_t, ST_A20_UserProfileItem_t, A20_modeToString(), A20_resetTriggerRuleDefault(), 1. Session 중 rule 변경 정책: **A안 확정 (세션 시작 시 스냅샷 고정)** (+26 more)
+### Community 54 - "[제 1부] Phase 2 백엔드 및 FSM 확장 설계"
+Cohesion: 0.11
+Nodes (18): 1. Session 중 rule 변경 정책: **A안 확정 (세션 시작 시 스냅샷 고정)**, 2. AUTO 중 사용자 개입 시 처리: **A안 확정 (개입 즉시 AUTO → MANUAL 자동 전환)**, A1. 신규 enum — `A20_Const_Sch_0204.h`, A2. `ST_A20_UserProfileItem_t` 확장 — `A20_Const_Sch_0204.h`, A3. `ST_A20_ScheduleItem_t` 확장 — `A20_Const_Sch_0204.h`, A4. CT10 enum 확장 — `CT10_Ctl_0204.h`, A5. `ST_CT10_RunContext_t` 확장 — `CT10_Ctl_0204.h`, A6. `ST_CT10_SessionContext_t` 확장 — `CT10_Ctl_0204.h` (+10 more)
 
 ### Community 55 - "C10_Config_Sch_Util_0204.cpp"
-Cohesion: 0.18
-Nodes (16): CL_C10_ConfigManager::addScheduleFromJson(), CL_C10_ConfigManager::updateScheduleFromJson(), CL_C10_ConfigManager::patchSchedulesFromJson(), CL_C10_ConfigManager::toJson_Schedules(), CL_C10_ConfigManager::loadSchedules(), CL_C10_ConfigManager::saveSchedules(), C10_fromJson_ScheduleItem(), C10_isSchIdDuplicated() (+8 more)
+Cohesion: 0.20
+Nodes (18): CL_C10_ConfigManager::addScheduleFromJson(), CL_C10_ConfigManager::updateScheduleFromJson(), CL_C10_ConfigManager::patchSchedulesFromJson(), CL_C10_ConfigManager::toJson_Schedules(), CL_C10_ConfigManager::loadSchedules(), CL_C10_ConfigManager::saveSchedules(), C10_fromJson_ScheduleItem(), C10_isSchIdDuplicated() (+10 more)
 
 ### Community 56 - "ST_CT10_SessionContext_t"
-Cohesion: 0.10
-Nodes (19): EN_SESSION_runtime_t, ST_CT10_SessionContext_t, activeSchId, activeSchNo, autoSelect, autoSwitchAtMs, autoSwitchReason, currentStepStartMs (+11 more)
+Cohesion: 0.07
+Nodes (24): EN_CT10_session_type_t, EN_CT10_trigger_t, EN_SESSION_runtime_t, ST_CT10_SessionContext_t, activeSchId, activeSchNo, autoSelect, autoSwitchAtMs (+16 more)
 
 ### Community 57 - "0204_010_51_구현.md"
 Cohesion: 0.10
 Nodes (19): 검증 방법 통과, 검증 방법 통과, 검증 방법 통과, 검증 방법 통과, 검증 방법 통과, 검증 방법 통과, 검증 방법 통과, 검증 방법 통과 (+11 more)
 
 ### Community 59 - "CL_C10_ConfigManager::getRootSnapshot"
-Cohesion: 0.25
-Nodes (7): CL_C10_ConfigManager::getRootSnapshot(), _ct10_dhtTask(), _ct10_readDhtOnce(), W10_getGeminiApiKeySnapshot(), _crudAccumJson(), _crudExtractTailId(), _crudOnReqEmptyCheck()
+Cohesion: 0.21
+Nodes (8): CL_C10_ConfigManager::getRootSnapshot(), CL_C10_ConfigManager::patchSystemFromJson(), CL_C10_ConfigManager::toJson_WindDict(), _crudAccumJson(), _crudExtractTailId(), _crudOnReqEmptyCheck(), _wsHandshakeAuth(), 3.2 Commit 6 반영 내역 (완료)
 
 ### Community 60 - "CT10_Monitor_0204.cpp"
-Cohesion: 0.22
-Nodes (4): _allocPsram(), _rangeToIntervalSec(), ST_MON_FileHeader_t, ST_MON_Snapshot_t
+Cohesion: 0.24
+Nodes (3): _allocPsram(), ST_MON_FileHeader_t, ST_MON_Snapshot_t
 
 ### Community 61 - "ST_COLD_Aggregator"
 Cohesion: 0.11
@@ -550,23 +558,23 @@ Nodes (29): asBool(), _bindTabs(), _doReload(), _loadSystem(), mount(), nz(), _o
 
 ### Community 63 - "CL_WF10_WiFiManager"
 Cohesion: 0.07
-Nodes (18): CL_WF10_WiFiManager, G_WF10_BACKOFF_INIT_MS, G_WF10_BACKOFF_MAX_MS, G_WF10_BACKOFF_MUL, G_WF10_MULTI_RUN_TIMEOUT_MS, G_WF10_RECONNECT_MAX, s_lastStaStatus, s_reconnectAttempts (+10 more)
+Nodes (19): CL_C10_ConfigManager::loadWifiConfig(), CL_C10_ConfigManager::saveWifiConfig(), ST_A20_WifiConfig_t, CL_WF10_WiFiManager, G_WF10_BACKOFF_INIT_MS, G_WF10_BACKOFF_MAX_MS, G_WF10_BACKOFF_MUL, G_WF10_MULTI_RUN_TIMEOUT_MS (+11 more)
 
 ### Community 64 - "SmartNatureWind v0204 — 빌드·검증·테스트 도구 체계 고도화 상세 설계서 (0204_017)"
-Cohesion: 0.12
-Nodes (17): 1.1 추적성 (REQ/NFR → DS → 게이트), 1. 설계 범위 (`DS-01` ~ `DS-09`), 4. 리스크 및 롤백, 5.1 정정 사항 (R01 → R02), 5.2 범위 밖 발견 사항 (별도 처리 권장), 5.3 영향도 조사로 신규 반영한 설계 항목 (R04), 5. R02 검토 결과 요약, 6. 결정 사항 (✅ 2026-12-21 사용자 확정 — 전 항목 권장안 채택) (+9 more)
+Cohesion: 0.15
+Nodes (13): 1.1 추적성 (REQ/NFR → DS → 게이트), 1. 설계 범위 (`DS-01` ~ `DS-09`), 4. 리스크 및 롤백, 6. 결정 사항 (✅ 2026-12-21 사용자 확정 — 전 항목 권장안 채택), 7. 계획서(`0204_017_12_plan_checklist_001.md`) 반영 내역 (✅ R02 반영 완료), 8.1 삭제 (확정 권장 — Git 이력으로 복원 가능), 8.2 통폐합, 8.3 결정 사항 (✅ 2026-12-21 사용자 확정) (+5 more)
 
 ### Community 65 - "[L3] 설계 보완 및 마스터 실행 계획서 (Stage 1~6)"
-Cohesion: 0.11
-Nodes (19): 2.1 정책 비교 및 최종 결정, 2.2 `core/070.router.js` (구 `070.router.js`) 구현 명세, 2.3 기존 URL 및 `localStorage` 영향, 3.1 JS 2폴더 구조 (`js/core/` + `js/app/` + `js/` 루트), 3.2 CSS 18개 → 10개 논리적 통합/분리 (+ `_rules.css`), 3.3 JS 3청크 + CSS 2청크 번들 분할, 3.4 `pio_gzip_0204.py` 3JS / 2CSS 청크 번들 개정, 3.6 번들 크기 예산 영향 (+11 more)
+Cohesion: 0.07
+Nodes (29): stubWs(), 2.1 정책 비교 및 최종 결정, 2.2 `core/070.router.js` (구 `070.router.js`) 구현 명세, 2.3 기존 URL 및 `localStorage` 영향, 3.1 JS 2폴더 구조 (`js/core/` + `js/app/` + `js/` 루트), 3.2 CSS 18개 → 10개 논리적 통합/분리 (+ `_rules.css`), 3.3 JS 3청크 + CSS 2청크 번들 분할, 3.4 `pio_gzip_0204.py` 3JS / 2CSS 청크 번들 개정 (+21 more)
 
 ### Community 66 - "capture_manual_screenshots_0204.cjs"
 Cohesion: 0.17
 Nodes (10): captureAll(), { execSync }, fs, HTML_DIR, http, IMG_DIR, JSON_DIR, path (+2 more)
 
 ### Community 67 - "🚀 주요 실행 명령"
-Cohesion: 0.18
-Nodes (11): 1. 프론트엔드 번들링 & 배포 스테이징, 2-1. 통합 정적 게이트 (`test_unit/`), 2. CI / 품질 검증 게이트, 3. 계약 문서 관리 (`docs/contracts/`), 4. 브라우저 UI E2E (`test_e2e/`), 5. 실기 장치 E2E (`test_device/`, 장치 연결 시), 🛠️ SmartNatureWind v0204 — 빌드·검증·테스트 도구 (`src/v0204/tools/`), 🔗 관련 문서 및 설정 (+3 more)
+Cohesion: 0.15
+Nodes (13): 1. 프론트엔드 번들링 & 배포 스테이징, 2-1. 통합 정적 게이트 (`test_unit/`), 2. CI / 품질 검증 게이트, 3. 계약 문서 관리 (`docs/contracts/`), 4. 브라우저 UI E2E (`test_e2e/`), 5. 실기 장치 E2E (`test_device/`, 장치 연결 시), 📒 Runbook — 변경 유형별 실행 순서, 🛠️ SmartNatureWind v0204 — 빌드·검증·테스트 도구 (`src/v0204/tools/`) (+5 more)
 
 ### Community 68 - "fan"
 Cohesion: 0.12
@@ -581,12 +589,12 @@ Cohesion: 0.27
 Nodes (10): check_ai_limits(), check_api_paths(), check_fsm_names(), check_spa_schema(), find_repo_root(), main(), _read(), main() (+2 more)
 
 ### Community 71 - "999a.nowplaying.js"
-Cohesion: 0.26
-Nodes (18): formatTime(), getPresetStyleDisplayName(), getProfileDisplayName(), getSession(), init(), isSessionVisible(), onExpand(), onPauseOrResume() (+10 more)
+Cohesion: 0.27
+Nodes (17): formatTime(), getPresetStyleDisplayName(), getProfileDisplayName(), getSession(), init(), isSessionVisible(), onExpand(), onPauseOrResume() (+9 more)
 
 ### Community 72 - "src_v0204_fw_core_d10_logger_0204"
-Cohesion: 0.10
-Nodes (13): , EN_C10_NoOverlapPolicy_t, EN_C10_OVL_FAIL_ON_OVERLAP, EN_C10_OVL_SKIP_DISABLED, EN_C10_OVL_WARN_ONLY, ST_C10_NoOverlapResult_t, CL_M10_MotionLogic,  (+5 more)
+Cohesion: 0.09
+Nodes (16): , EN_C10_NoOverlapPolicy_t, EN_C10_OVL_FAIL_ON_OVERLAP, EN_C10_OVL_SKIP_DISABLED, EN_C10_OVL_WARN_ONLY, ST_C10_NoOverlapResult_t, CL_M10_MotionLogic, CL_A40_muxGuard_Critical (+8 more)
 
 ### Community 73 - "CL_N10_NvsManager"
 Cohesion: 0.06
@@ -605,16 +613,16 @@ Cohesion: 0.16
 Nodes (7): build_anchor_map(), find_block(), github_anchor(), linkify_block(), main(), process_doc(), verify_anchors()
 
 ### Community 77 - "A23_Com_ResetCfg_0204.h"
-Cohesion: 0.11
-Nodes (21): CL_CT10_ControlManager::updateRunCtxOnSegmentOn_Schedule(), ST_A20_MotPirCfg_t, ST_A20_MotSimCfg_t, ST_A20_MotTiming_t, ST_A20_PIR_t, ST_A20_PresetEntry_t, ST_A20_ScheduleItem_t, ST_A20_SchedulePeriod_t (+13 more)
+Cohesion: 0.12
+Nodes (27): CL_CT10_ControlManager::initRuleFromSchedule(), ST_A20_MotPirCfg_t, ST_A20_MotSimCfg_t, ST_A20_MotTiming_t, ST_A20_ScheduleItem_t, A20_resetCommonAssetDefault(), A20_resetPageAssetDefault(), A20_resetPageItemDefault() (+19 more)
 
 ### Community 78 - "998.offline_0203.js"
-Cohesion: 0.13
-Nodes (13): build_parser(), cmd_build(), cmd_check(), cmd_explain(), cmd_export(), cmd_mcp(), cmd_path(), cmd_query() (+5 more)
+Cohesion: 0.10
+Nodes (18): check_dist(), check_src(), main(), _node(), _node_check(), build_parser(), cmd_build(), cmd_check() (+10 more)
 
-### Community 79 - "A20_Const_Sys_0204.h"
-Cohesion: 0.06
-Nodes (32): ST_A20_cfg_jsonFile_t, motion, nvsSpec, schedules, system, userProfiles, webPage, wifi (+24 more)
+### Community 79 - "ST_A20_cfg_jsonFile_t"
+Cohesion: 0.17
+Nodes (10): ST_A20_cfg_jsonFile_t, motion, nvsSpec, schedules, system, userProfiles, webPage, wifi (+2 more)
 
 ### Community 80 - "3. 영향도 분석 및 반영 내역 **[R04 전면 개정]**"
 Cohesion: 0.29
@@ -625,16 +633,16 @@ Cohesion: 0.28
 Nodes (13): _clearSessionTimers(), _emitState(), getTodayDateStr(), _handleClose(), _handleMessage(), _handleToolCall(), _reportUsageDelta(), _sendSetup() (+5 more)
 
 ### Community 82 - "0204_014_14_02.md"
-Cohesion: 0.16
-Nodes (12): [L2] Phase 2 백엔드 + Phase 1 FE 통합 상세 설계서, Table of Contents, Stage 5 완료 체크리스트, 검증 항목 기대 결과, 파일 삭제 항목, 항목 검증, 항목 검증, 항목 검증 (+4 more)
+Cohesion: 0.12
+Nodes (17): [L2] Phase 2 백엔드 + Phase 1 FE 통합 상세 설계서, Table of Contents, 🔴 Critical Bugs (빌드 차단, 2건), 🟠 Major Bugs (기능 미구현/누락, 5건), 🟡 Minor Bugs (누락/UX 개선, 11건), Part 7. 원본 코드 대조 전수 검토 결과 (`[코드검토]` 18건), Stage 5 완료 체크리스트, 검증 항목 기대 결과 (+9 more)
 
 ### Community 83 - "CT10_Ctl_Ctl_0204.cpp"
-Cohesion: 0.08
-Nodes (28): loop(), EN_CT10_session_type_t, EN_CT10_trigger_t, executeAddProfile(), executeAIAction(), listProfilesJson(), sessionStatusJson(), CL_CT10_ControlManager::applyManual() (+20 more)
+Cohesion: 0.09
+Nodes (14): CL_CT10_ControlManager::begin(), CL_CT10_ControlManager::exportSimJson(), CL_CT10_ControlManager::patchSimFromJson(), CL_CT10_ControlManager::setActiveUserProfile(), CL_CT10_ControlManager::setMode(), CL_CT10_ControlManager::setMotion(), CL_CT10_ControlManager::setSessionAutoOff(), CL_CT10_ControlManager::startAutoSelectManual() (+6 more)
 
 ### Community 84 - "998.offline_0204.js"
-Cohesion: 0.10
-Nodes (25): applyScenario(), ensureApi(), _offlineKeywordFallback(), exportBackup(), importBackup(), ADR-0002, persistCache(), renderOfflineToolbar() (+17 more)
+Cohesion: 0.11
+Nodes (23): applyScenario(), ensureApi(), _offlineKeywordFallback(), exportBackup(), importBackup(), ADR-0002, persistCache(), renderOfflineToolbar() (+15 more)
 
 ### Community 85 - "CL_M10_MotionLogic"
 Cohesion: 0.14
@@ -645,20 +653,20 @@ Cohesion: 0.12
 Nodes (15): 2. SSOT 계약 문서 맵 테이블에 두 행 추가:, 갭 영향 관련 문서, 검증 명령 기대, 검증 명령 기대, 검증 명령 기대, 검증 항목 명령/방법 기대, 검증 항목 방법 기대, 주의 근거 (+7 more)
 
 ### Community 87 - "executeAIAction"
-Cohesion: 0.26
-Nodes (8): isForbiddenAIFunction(), buildAIPromptStrict(), buildSpeechHint(), computeSessionHash(), presetCodeToKorean(), CL_CT10_ControlManager::applyManualResolved(), 4.1 백엔드 C++ (src/v0204/), 1.1 백엔드 C++ (src/v0204/)
+Cohesion: 0.39
+Nodes (4): buildAIPromptStrict(), buildSpeechHint(), computeSessionHash(), presetCodeToKorean()
 
 ### Community 88 - "Part 5. Stage 5 — Fresh Start 라우터 + 9종 원터치 + 규칙 편집기 연결 (14개+ 파일)"
 Cohesion: 0.13
 Nodes (15): 📄 File 10. js/app/240.page.settings.js — Info 흡수, 📄 File 11. js/app/270.page.network.js — WS 설정 흡수, 📄 File 12. js/app/999.app.js — 하단 탭 5개 (역할 재편), 📄 File 13. css/_dashboard.css — 시나리오 그리드 스타일 추가, 📄 File 15~19. 오프라인·보조 패널·E2E 테스트 정합화 (`15_01` §5.7), 📄 File 1. js/core/070.router.js (완전 교체), 📄 File 2. js/core/020.i18n.js — 신규 키 60개 추가, 📄 File 3. js/app/200.page.dashboard.js — 시나리오 9종 원터치 추가 (+7 more)
 
 ### Community 89 - "031.util.dom.js"
-Cohesion: 0.17
-Nodes (11): escape(), html(), raw(), tooltip(), 4.1 🔴 P0 — 보안 및 레이아웃 무결성, 5.2 호출부 영향 주의사항 및 후속 검증 대상, 8.1 구현 방안별 영향도 분석, 8.2 권장 적용 순서 (의존성 기준) (+3 more)
+Cohesion: 0.15
+Nodes (14): stopClock(), escape(), html(), raw(), tooltip(), 4.1 🔴 P0 — 보안 및 레이아웃 무결성, 8.1 구현 방안별 영향도 분석, 8.2 권장 적용 순서 (의존성 기준) (+6 more)
 
 ### Community 90 - "sys"
-Cohesion: 0.31
-Nodes (6): _err(), find_repo_root(), _info(), main(), _run(), verify_required_files()
+Cohesion: 0.19
+Nodes (12): add_revision(), bump_version(), _cells(), _err(), find_repo_root(), _info(), main(), _plain() (+4 more)
 
 ### Community 91 - "binary_sensor"
 Cohesion: 0.33
@@ -688,9 +696,9 @@ Nodes (11): _appendMessage(), _loadCostStatus(), mount(), _onClearHistory(), _on
 Cohesion: 0.24
 Nodes (11): convert_rule(), convert_workflow(), extract_globs(), main(), _prune_orphans(), split_frontmatter(), sync_rules(), sync_skills() (+3 more)
 
-### Community 99 - "W10_Web_WS_0204.cpp"
-Cohesion: 0.24
-Nodes (6): CL_W10_WebAPI::_broadcast(), CL_W10_WebAPI::broadcastChart(), CL_W10_WebAPI::broadcastMetrics(), CL_W10_WebAPI::broadcastState(), CL_W10_WebAPI::broadcastSummary(), _wsHandshakeAuth()
+### Community 99 - "CL_D10_Logger"
+Cohesion: 0.11
+Nodes (11): CL_D10_Logger, BUFFER_SIZE, _logLevel, s_buffer, s_count, s_head, s_wsLogs, _serial (+3 more)
 
 ### Community 100 - "999b.ai-sheet.js"
 Cohesion: 0.31
@@ -701,8 +709,8 @@ Cohesion: 0.24
 Nodes (10): ensureWindDict(), findPreset(), findStyle(), generate(), generatePlaylistWaveform(), generateStep(), generateWaveform(), init() (+2 more)
 
 ### Community 102 - "C10_Config_Sys_0204.cpp"
-Cohesion: 0.15
-Nodes (19): C10_wsChannelFromName(), CL_C10_ConfigManager::loadMotionConfig(), CL_C10_ConfigManager::loadSystemConfig(), CL_C10_ConfigManager::loadWifiConfig(), CL_C10_ConfigManager::patchMotionFromJson(), CL_C10_ConfigManager::patchWifiFromJson(), CL_C10_ConfigManager::saveMotionConfig(), CL_C10_ConfigManager::saveSystemConfig() (+11 more)
+Cohesion: 0.22
+Nodes (12): C10_wsChannelFromName(), CL_C10_ConfigManager::loadMotionConfig(), CL_C10_ConfigManager::loadSystemConfig(), CL_C10_ConfigManager::patchMotionFromJson(), CL_C10_ConfigManager::patchWifiFromJson(), CL_C10_ConfigManager::saveMotionConfig(), CL_C10_ConfigManager::saveSystemConfig(), CL_C10_ConfigManager::toJson_Motion() (+4 more)
 
 ### Community 103 - ".tick"
 Cohesion: 0.20
@@ -716,9 +724,9 @@ Nodes (12): _fmtRemain(), _onScenarioClick(), _renderNowPlaying(), _renderScenar
 Cohesion: 0.14
 Nodes (14): 1. src/v0204/fe/src/html_v0204/js/app/260.page.monitor.js & css/_monitor.css, --- ---, 2. src/v0204/fe/src/html_v0204/js/core/120.ui.chart.js (전체 교체), 3. src/v0204/fe/src/html_v0204/js/core/140.ui.simulation.js & js/app/291.studio.js, 4. CSS 반응형 브레이크포인트(1024px) · Safe Area · 프리셋 그리드 통일 (5개 파일), 5. src/v0204/fe/src/html_v0204/js/998.offline_0204.js (4곳 수정), Batch 1 ~ Batch 4 최종 검증 파이프라인, [수정 1] 140.ui.simulation.js — drawRadar() 축 라벨 변경 (+6 more)
 
-### Community 106 - "Part 7. 원본 코드 대조 전수 검토 결과 (`[코드검토]` 18건)"
-Cohesion: 0.40
-Nodes (5): 🔴 Critical Bugs (빌드 차단, 2건), 🟠 Major Bugs (기능 미구현/누락, 5건), 🟡 Minor Bugs (누락/UX 개선, 11건), Part 7. 원본 코드 대조 전수 검토 결과 (`[코드검토]` 18건), 항목 상태
+### Community 106 - "W10_Web_Static_0204.cpp"
+Cohesion: 0.16
+Nodes (7): CL_W10_WebAPI::W10_getMenuJson(), CL_W10_WebAPI::W10_guessMime(), CL_W10_WebAPI::W10_registerStaticRoute(), W10_acceptsGzip(), W10_pathEndsWith(), CL_W10_WebAPI::_applyHeaders(), CL_W10_WebAPI::sendText()
 
 ### Community 107 - "tool_common_0204.cjs"
 Cohesion: 0.21
@@ -732,6 +740,10 @@ Nodes (13): number, icon, id, initial_value, max_value, min_value, mode, name (+
 Cohesion: 0.20
 Nodes (9): changed_files(), _dist_stale_warning(), _git_lines(), main(), map_changed(), _parse_list(), _py(), _run_budget() (+1 more)
 
+### Community 110 - "Handler"
+Cohesion: 0.10
+Nodes (3): Handler, MockState, _within()
+
 ### Community 111 - "210.page.chart.js"
 Cohesion: 0.30
 Nodes (11): _applyInitial(), _drawOverlay(), _ensurePreviewBuffer(), _exportCsv(), ADR-0005, mount(), _onWsChart(), _pushPoint() (+3 more)
@@ -741,7 +753,7 @@ Cohesion: 0.18
 Nodes (11): C.10 `src/v0204/fe/src/html_v0204/js/core/020.i18n.js` (신규 14개 키 ko/en 대칭), C.1 `src/v0204/fe/src/html_v0204/js/core/060.store.js`, C.2 `src/v0204/fe/src/html_v0204/js/core/010.config.js`, C.3 `src/v0204/fe/src/html_v0204/js/core/040.api.js`, C.4 `src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js`, C.5 `src/v0204/fe/src/html_v0204/js/app/999a.nowplaying.js` (P0-2, P2-15), C.6 `src/v0204/fe/src/html_v0204/js/app/290.page.ai.js` & `999b.ai-sheet.js` (P0-3), C.7 `src/v0204/fe/src/html_v0204/js/app/294.timer_panel.js` (P1-6, P1-7, P2-12, 갭 7) (+3 more)
 
 ### Community 113 - "CL_A40_MutexGuard_Semaphore"
-Cohesion: 0.24
+Cohesion: 0.22
 Nodes (4): CL_A40_MutexGuard_Semaphore, _acquired, _caller, _mutexPtr
 
 ### Community 114 - "7. 검증 방법"
@@ -749,8 +761,8 @@ Cohesion: 0.50
 Nodes (4): 7.1 자동화 테스트, 7.2 수동 테스트, 7.3 성능 측정, 7. 검증 방법
 
 ### Community 115 - "0204_012_10이슈.md"
-Cohesion: 0.14
-Nodes (12): 이슈 파일 작업, 이슈 파일 작업, 이슈 파일 작업, 작업 파일 커밋, 테스트 등급, 🚀 Phase 1 실행 — P0 안전성 5건 단계별 진행, 🚀 v0204 감사 28건 단계별 구현 및 검증 가이드 (Phase 1 ~ Phase 5), 이슈 상태 검증 (+4 more)
+Cohesion: 0.15
+Nodes (11): 이슈 파일 작업, 이슈 파일 작업, 이슈 파일 작업, 작업 파일 커밋, 테스트 등급, 🚀 Phase 1 실행 — P0 안전성 5건 단계별 진행, 🚀 v0204 감사 28건 단계별 구현 및 검증 가이드 (Phase 1 ~ Phase 5), 이슈 상태 검증 (+3 more)
 
 ### Community 116 - "2. Phase A: 프론트엔드 긴급 패치 (P0/P1)"
 Cohesion: 0.17
@@ -765,8 +777,8 @@ Cohesion: 0.15
 Nodes (11): 1.1 목표, 1.2 범위 제외, 1. 설계 목표 및 범위, 3. 영향도 분석 (Impact Analysis), 4. 리스크 및 해결 방안 (Risk Matrix & Mitigation), 5. 효율적 실행 계획 (Phase별 마일스톤), 8.1 테스트 목표 및 합격 기준 (Acceptance Criteria), 8.2 상세 테스트 케이스 (Test Matrix) (+3 more)
 
 ### Community 119 - "4. 심층 버그 분석 및 코드 패치 명세 (P0 & P1 상세)"
-Cohesion: 0.11
-Nodes (17): 1.1 등급별 결함 분포 요약, 1.2 주요 결함 인과관계 다이어그램, 1. 개요 및 점검 요약 (Executive Summary), 2. 통합 버그 분석 매트릭스 (P0 / P1 / P2), 4.1 [FE-P0-NEW-1] `147.ai.live.js` — `SNW.API` 대문자 참조로 인한 Gemini Live 즉시 크래시, 4.2 [BE-P0-NEW-1] `W10_Web_Gemini_0204.cpp` — Gemini REST API `parts` JSON 스키마 위반 (`HTTP 400`), 4.3 [BE-P0-NEW-2] `W10_Web_Routes_AILive_0204.cpp` — Gemini Live 도구 선언 불일치 (`7/12` 도구 실행 불가), 4.4 [BE-P0-NEW-3] `W10_Web_Routes_AILive_0204.cpp` — 6개 라우트 인증 누락 및 POST 바디 처리 결함 (+9 more)
+Cohesion: 0.20
+Nodes (9): 2. 통합 버그 분석 매트릭스 (P0 / P1 / P2), 4.1 [FE-P0-NEW-1] `147.ai.live.js` — `SNW.API` 대문자 참조로 인한 Gemini Live 즉시 크래시, 4.2 [BE-P0-NEW-1] `W10_Web_Gemini_0204.cpp` — Gemini REST API `parts` JSON 스키마 위반 (`HTTP 400`), 4.3 [BE-P0-NEW-2] `W10_Web_Routes_AILive_0204.cpp` — Gemini Live 도구 선언 불일치 (`7/12` 도구 실행 불가), 4.4 [BE-P0-NEW-3] `W10_Web_Routes_AILive_0204.cpp` — 6개 라우트 인증 누락 및 POST 바디 처리 결함, 4.5 [FE-P0-NEW-2] `294.timer_panel.js` — 타이머 만료 시 미정의 `SNW.Api.Session.stop()` 호출, 4.6 [FE-P0-NEW-3] `200.page.dashboard.js` & `260.page.monitor.js` — `session.type` / `trigger` 숫자·문자열 타입 불일치, 4.7 [FE-P1-NEW-1 ~ FE-P1-NEW-6 & BE-P1-NEW-1] P1 결함 8건 핵심 패치 명세 (+1 more)
 
 ### Community 120 - "check_offline_secrets_0204.py"
 Cohesion: 0.27
@@ -813,8 +825,8 @@ Cohesion: 0.29
 Nodes (6): check_missing(), collect_defined_keys(), collect_defined_keys_by_lang(), collect_used_keys(), find_repo_root(), main()
 
 ### Community 131 - "CT10_Monitor_0204.h"
-Cohesion: 0.18
-Nodes (9): EN_MON_EventType_t, ST_MON_ConfigEvent_t, ST_MON_Sensor5Min_t, ST_MON_SensorRaw_t, ST_MON_StateEvent_t, ST_MON_SystemEvent_t, ST_MON_TimelineEvent_t, ST_MON_Wind5Min_t (+1 more)
+Cohesion: 0.22
+Nodes (8): ST_MON_ConfigEvent_t, ST_MON_Sensor5Min_t, ST_MON_SensorRaw_t, ST_MON_StateEvent_t, ST_MON_SystemEvent_t, ST_MON_TimelineEvent_t, ST_MON_Wind5Min_t, ST_MON_WindRaw_t
 
 ### Community 132 - "293.schedule_panel.js"
 Cohesion: 0.38
@@ -825,12 +837,12 @@ Cohesion: 0.36
 Nodes (7): _load(), mount(), _onAdd(), _onDelete(), _onEdit(), _openEditor(), _renderList()
 
 ### Community 134 - "020.i18n.js"
-Cohesion: 0.42
-Nodes (10): applyTo(), getLang(), hasKey(), _pickLocalizedField(), presetName(), presetStyleName(), profileName(), setLang() (+2 more)
+Cohesion: 0.49
+Nodes (9): applyTo(), hasKey(), _pickLocalizedField(), presetName(), presetStyleName(), profileName(), setLang(), styleName() (+1 more)
 
 ### Community 135 - "034.util.toast.js"
-Cohesion: 0.17
-Nodes (9): _ensure(), handle(), wrap(), _clamp(), getGustGuide(), getIntensityGuide(), getVariabilityGuide(), _tr() (+1 more)
+Cohesion: 0.20
+Nodes (3): _ensure(), handle(), wrap()
 
 ### Community 137 - "147b.audio.playback.js"
 Cohesion: 0.33
@@ -856,17 +868,17 @@ Nodes (11): A-1. W10_Web_Const_0204.h, A-2. W10_Web_0204.h, A-4. W10_Web_Static_
 Cohesion: 0.20
 Nodes (11): esbuild, playwright, description, devDependencies, esbuild@0.28.2, playwright@1.62.1, engines, node (+3 more)
 
-### Community 143 - "🌐 웹 대시보드 및 시스템 구조 (Web Interface & System Architecture)"
-Cohesion: 0.67
-Nodes (3): 1. 웹 브라우저 주요 진입점 (SPA Routes), 2. REST API & WebSocket 인터페이스 요약 (v0204), 🌐 웹 대시보드 및 시스템 구조 (Web Interface & System Architecture)
+### Community 143 - "W10_Web_0204.h"
+Cohesion: 0.17
+Nodes (5): W10_getGeminiApiKeySnapshot(), W10_parseSessionType(), W10_parseTrigger(), CL_W10_WebAPI::getUploadPath(), extractSafeFileName()
 
 ### Community 144 - "📋 Part B — C++ 백엔드 6개 파일 패치"
 Cohesion: 0.22
 Nodes (9): 5. 상세 구현 소스 패치 명세 (Code Diffs), B.1 `src/v0204/CT10_Ctl_0204.h` (보완점 1: Trigger Enum 위치 정합), B.2 `src/v0204/W10_Web_Const_0204.h` (보완점 4: 매크로 규격 정합), B.3 `src/v0204/CT10_Ctl_Ctl_0204.cpp` (보완점 2: 타이머 만료 시 영구 해제), B.4 `src/v0204/CT10_Ctl_Comfort_0204.cpp` (갭 3-A: 세션 trigger 명시), B.5 `src/v0204/CT10_Ctl_AIAction_0204.cpp` (13대 도구 set_timer 디스패치), B.6 `src/v0204/W10_Web_Routes_Control_0204.cpp` (REST 3종 라우트 등록), 📋 Part A — 원칙 1 승인 마커 (`.agents/state/backend-approval.json`) (+1 more)
 
-### Community 145 - "check_js_syntax_0204.py"
-Cohesion: 0.44
-Nodes (5): check_dist(), check_src(), main(), _node(), _node_check()
+### Community 145 - "executeAIAction"
+Cohesion: 0.42
+Nodes (7): executeAddProfile(), executeAIAction(), isForbiddenAIFunction(), listProfilesJson(), sessionStatusJson(), 4.1 백엔드 C++ (src/v0204/), 1.1 백엔드 C++ (src/v0204/)
 
 ### Community 146 - "on_preset_set"
 Cohesion: 0.15
@@ -880,9 +892,9 @@ Nodes (14): switch, icon, id, lambda, name, optimistic, platform, restore_mode (
 Cohesion: 0.38
 Nodes (9): error(), isSupported(), snap(), stepChange(), stop(), success(), toggle(), _vibrate() (+1 more)
 
-### Community 149 - "6. 스마트 센서 연동 및 3대 자동 종료 (AutoOff)"
-Cohesion: 0.67
-Nodes (3): 6.1 인체 감지(PIR) 스마트 절전 운전, 6.2 3대 스마트 자동 종료 (AutoOff), 6. 스마트 센서 연동 및 3대 자동 종료 (AutoOff)
+### Community 149 - "4.2 🟠 P1 — 기능 확장 · i18n · 메모리/바인딩 안전성"
+Cohesion: 0.44
+Nodes (8): _clamp(), getGustGuide(), getIntensityGuide(), getVariabilityGuide(), _tr(), 4.2 🟠 P1 — 기능 확장 · i18n · 메모리/바인딩 안전성, 4.3 🟡 P2 — 상수 정합성 · 코드 문서화, Stage 4. Core 유틸리티 · 상수 · i18n 계층 일괄 패치 (13건)
 
 ### Community 150 - "ST_W10_AiJobSlot_t"
 Cohesion: 0.13
@@ -905,24 +917,24 @@ Cohesion: 0.20
 Nodes (10): 📄 File 1. src/v0204/C10_Config_UzProf_Internal_0204.h (헤더 확장), 📄 File 2. src/v0204/C10_Config_UzProf_Util_0204.cpp (함수 3개 신규 추가), 📄 File 3. src/v0204/C10_Config_UzProf_JSON_0204.cpp (함수 1개 신규 + 호출 교체), 📄 File 4. src/v0204/C10_Config_Sch_Util_0204.cpp (함수 1개 내부 교체), 📄 File 5. src/v0204/C10_Config_Sch_JSON_0204.cpp (함수 2곳 교체), 📄 File 6. src/v0204/fe/src/json/cfg_userProfile_0204.json (완전 교체), 📄 File 7. src/v0204/fe/src/json/cfg_schedules_0204.json (완전 교체), Part 3. Stage 3 — C10 로더/직렬화 (7개 파일) (+2 more)
 
 ### Community 155 - "Stage 9. 단계별 구현 계획 및 단계별 검증 체크리스트"
-Cohesion: 0.12
-Nodes (11): stopClock(), Phase 1 검증 체크리스트 (Exit Criteria), Phase 1. 기반 상수 · i18n · CSS 레이아웃 정비, Phase 2. Core 유틸리티 계층 & 라우터 연동, Phase 2 검증 체크리스트 (Exit Criteria), Phase 4 검증 체크리스트 (Exit Criteria), Phase 4. 번들링 · 전체 E2E 회귀 및 배포 검증, Stage 9. 단계별 구현 계획 및 단계별 검증 체크리스트 (+3 more)
+Cohesion: 0.29
+Nodes (7): Phase 1 검증 체크리스트 (Exit Criteria), Phase 1. 기반 상수 · i18n · CSS 레이아웃 정비, Phase 4 검증 체크리스트 (Exit Criteria), Phase 4. 번들링 · 전체 E2E 회귀 및 배포 검증, Stage 9. 단계별 구현 계획 및 단계별 검증 체크리스트, 구현 체크리스트, 구현 체크리스트
 
 ### Community 156 - "Stage 12 최종 확정 — 5개 커밋 순차 완성본"
 Cohesion: 0.20
 Nodes (10): 📦 Commit 1 — W10_guessMime endsWith + missing 404 + const 정리, 📦 Commit 2 — Cache-Control + nosniff + API Key 게이트 + 401 자동 응답, 📦 Commit 3 — parseJsonBody 방어 (DoS + null 크래시), 📦 Commit 4 — AI body 단편화 누적 버퍼 + 이중 send 크래시, 📦 Commit 5 — Gemini API Key 헤더 이동 + setInsecure 문서화, 🎯 Stage 12 최종 상태, Stage 12 최종 확정 — 5개 커밋 순차 완성본, 📋 검증 순서 (커밋별) (+2 more)
 
-### Community 157 - "CL_CT10_ControlManager::exportStateJson_v02"
-Cohesion: 0.33
-Nodes (7): CL_CT10_ControlManager::exportChartJson(), CL_CT10_ControlManager::exportMetricsJson(), CL_CT10_ControlManager::exportStateJson_v02(), CL_CT10_ControlManager::exportSummaryJson(), CT10_reasonToString(), CT10_stateToString(), CL_S10_Simulation::toJson()
+### Community 157 - ".getDutyPercent"
+Cohesion: 0.40
+Nodes (3): CL_S10_Simulation::patchFromJson(), CL_S10_Simulation::toChartJson(), CL_S10_Simulation::toJson()
 
 ### Community 158 - "src_v0204_fw_wifi_wf10_wifimgr_0204"
 Cohesion: 0.50
 Nodes (4): , EN_WF10_REQ_COALESCED, EN_WF10_REQ_FAILED, EN_WF10_REQ_OK
 
 ### Community 159 - ".begin"
-Cohesion: 0.20
-Nodes (3): CL_CT10_ControlManager::startUserProfileByNo(), CL_CT10_ControlManager::startOverrideFixed(), 2.6 기존 API → Session API 매핑
+Cohesion: 0.18
+Nodes (3): CL_CT10_ControlManager::startUserProfileByNo(), CL_CT10_ControlManager::applyManualResolved(), CL_CT10_ControlManager::startOverrideFixed()
 
 ### Community 160 - "115.ui.eq.js"
 Cohesion: 0.36
@@ -936,9 +948,9 @@ Nodes (7): clear(), destroy(), draw(), push(), resize(), setMaxPoints(), updateH
 Cohesion: 0.22
 Nodes (9): , EN_MON_EVENT_AUTOOFF, EN_MON_EVENT_MANUAL_OVERRIDE, EN_MON_EVENT_PAUSE, EN_MON_EVENT_RESUME, EN_MON_EVENT_SESSION_END, EN_MON_EVENT_SESSION_START, EN_MON_EVENT_STATE_CHANGE (+1 more)
 
-### Community 163 - "ST_CT10_PausedExec"
-Cohesion: 0.20
-Nodes (10): ST_CT10_PausedExec, override, profileIndex, profileSegRt, runSource, triggerRt, valid, EN_CT10_run_source_t (+2 more)
+### Community 163 - "Part B. 파일별 변경 상세"
+Cohesion: 0.22
+Nodes (9): B10. `CT10_Ctl_Comfort_0204.cpp` (AUTO_FULL/SELECT 재평가), B11. `W10_Web_Routes_Session_0204.cpp` (API 확장), B1. `CT10_Ctl_0204.h`, B2. `A20_Const_Sch_0204.h`, B3. `A20_Const_0204.h`, B4. `C10_Config_UzProf_Util_0204.cpp`, B7. `CT10_Ctl_Basic_0204.cpp` (핵심 — FSM 리팩토링), B9. `CT10_Ctl_Ctl_0204.cpp` (AUTO 모드) (+1 more)
 
 ### Community 164 - "0204_010_2_요건최종.md"
 Cohesion: 0.22
@@ -960,21 +972,21 @@ Nodes (9): 🔴 P0-2 (C2) — initRuleFromSchedule() 기본값 미초기화, �
 Cohesion: 0.22
 Nodes (9): --- ---, 1. src/v0204/fe/src/html_v0204/js/app/999.app.js (2곳 수정), 2. src/v0204/fe/src/html_v0204/js/core/060.store.js (1곳 수정), 3. src/v0204/fe/src/html_v0204/js/core/000.const.js (2곳 수정), 4. src/v0204/fe/src/html_v0204/js/app/292.playlist.js (2곳 수정), 5. src/v0204/fe/src/html_v0204/js/app/294.timer_panel.js (1곳 수정), 6. src/v0204/fe/src/html_v0204/js/app/998.onboarding.js & js/core/147c.ai.chat.core.js (각 1곳 수정), 7. src/v0204/fe/src/html_v0204/js/core/020.i18n.js (신규 Reason & 설명 키 보완) (+1 more)
 
-### Community 169 - "Part A. 데이터 구조 설계"
-Cohesion: 0.25
-Nodes (8): A1. 신규 enum — `A20_Const_Sch_0204.h`, A2. `ST_A20_UserProfileItem_t` 확장 — `A20_Const_Sch_0204.h`, A3. `ST_A20_ScheduleItem_t` 확장 — `A20_Const_Sch_0204.h`, A4. CT10 enum 확장 — `CT10_Ctl_0204.h`, A5. `ST_CT10_RunContext_t` 확장 — `CT10_Ctl_0204.h`, A6. `ST_CT10_SessionContext_t` 확장 — `CT10_Ctl_0204.h`, A7. `ST_CT10_TriggerRuntime_t` (autoOffRt 확장) — `CT10_Ctl_0204.h`, Part A. 데이터 구조 설계
+### Community 169 - "4.1 목표 폴더·파일 구조 및 명칭 체계"
+Cohesion: 0.22
+Nodes (9): 4.1.1 구조 대안 비교 및 확정, 4.1.2 명명 규칙, 4.1.3 배치 규칙 (경계 정의), 4.1.4 목표 구조 (확정안 C), 4.1.5 이관·삭제 맵, 4.1 목표 폴더·파일 구조 및 명칭 체계, 4.2 주요 흐름, 4.3 예외 / 폴백 기준 (+1 more)
 
 ### Community 170 - "2. 세부 보완 설계"
 Cohesion: 0.25
 Nodes (7): 1. 현황 및 차이점 요약, 2.2 [FE] Now Playing 제목 표기 통일 (`999a.nowplaying.js`, `200.page.dashboard.js`), 2.3 [BE] `PLAYLIST` base 실행 시 프로필 기본 규칙 보존 (`CT10_Ctl_Ctl_0204.cpp`), 2.4 [Offline] 오프라인 어댑터 `AUTO_SELECT` 스타일 시뮬레이션 보완 (`998.offline_0204.js`), 2. 세부 보완 설계, 3. 구현 우선순위 및 검증 계획, 🎯 취향 맞춤 Auto (`AUTO_SELECT`, M5) 차이점 보완 설계
 
 ### Community 171 - "2. 상세 아키텍처 설계"
-Cohesion: 0.25
-Nodes (8): 2.1 태스크 및 메모리 배치 (`T-ai` 신규), 2.2 단일 슬롯 Job 상태 머신 (`ST_W10_AiJobSlot_t`), 2.3 HTTP API 상세 명세, 2.4 백엔드 처리 플로우 및 5대 최적화 반영, 2.5 프론트엔드 투명 래핑 (`040.api.js`), 2. 상세 아키텍처 설계, A. 작업 등록: `POST /api/v001/ai/gemini`, B. 결과 조회: `GET /api/v001/ai/gemini?jobId=<id>`
+Cohesion: 0.29
+Nodes (7): 2.1 태스크 및 메모리 배치 (`T-ai` 신규), 2.2 단일 슬롯 Job 상태 머신 (`ST_W10_AiJobSlot_t`), 2.3 HTTP API 상세 명세, 2.5 프론트엔드 투명 래핑 (`040.api.js`), 2. 상세 아키텍처 설계, A. 작업 등록: `POST /api/v001/ai/gemini`, B. 결과 조회: `GET /api/v001/ai/gemini?jobId=<id>`
 
 ### Community 172 - "README.md"
-Cohesion: 0.22
-Nodes (6): 1. 개발 환경, 2. SSOT 계약 문서 맵 — **섹션 단위 Read**, 4. 주요 CLI (상세는 Skill 참조), 5. 세션 학습 영속화, 6. 코드 컨벤션 → 경로 트리거 rules, 🌌 SmartNatureWind v0204 — 공통 에이전트 가이드 (AGENTS.md)
+Cohesion: 0.13
+Nodes (10): 1. 개발 환경, 2. SSOT 계약 문서 맵 — **섹션 단위 Read**, 4. 주요 CLI (상세는 Skill 참조), 5. 세션 학습 영속화, 6. 코드 컨벤션 → 경로 트리거 rules, 🌌 SmartNatureWind v0204 — 공통 에이전트 가이드 (AGENTS.md), main(), _req() (+2 more)
 
 ### Community 173 - "fe_minify_0204.cjs"
 Cohesion: 0.33
@@ -989,8 +1001,8 @@ Cohesion: 0.46
 Nodes (5): _load(), mount(), _onEditRule(), _render(), _ruleSummary()
 
 ### Community 176 - "030.util.time.js"
-Cohesion: 0.24
-Nodes (10): startClock(), getChartHistory(), getMode(), patchProfiles(), 5.1 DevTools Console 통합 스모크 테스트, 5.3 배포 전 필수 파이프라인 및 번들 검증, Part A — `040.api.js` (4건), Phase 3 검증 체크리스트 (Exit Criteria) (+2 more)
+Cohesion: 0.13
+Nodes (11): startClock(), getChartHistory(), getMode(), patchProfiles(), 5.1 DevTools Console 통합 스모크 테스트, 5.2 호출부 영향 주의사항 및 후속 검증 대상, 5.3 배포 전 필수 파이프라인 및 번들 검증, Part A — `040.api.js` (4건) (+3 more)
 
 ### Community 177 - "_rebind"
 Cohesion: 0.46
@@ -1001,15 +1013,15 @@ Cohesion: 0.20
 Nodes (10): 📄 File 1. src/v0204/CT10_Ctl_Basic_0204.cpp (완전 교체), 📄 File 2. src/v0204/CT10_Ctl_StMG_0204.cpp (완전 교체), 📄 File 4. src/v0204/CT10_Ctl_Comfort_0204.cpp (함수 전체 교체), 📄 File 5. src/v0204/CT10_Ctl_Ctl_Mode_0204.cpp (함수 2곳 교체), 📄 File 6. src/v0204/CT10_Ctl_IOWS_0204.cpp (참조 교체 6곳), 📄 File 7. src/v0204/W10_Web_Routes_Session_0204.cpp (payload 확장), [L4] Stage 1~6 구현 코드 및 전수 검토 패치 통합서, Part 2. Stage 2 — CT10 FSM 리팩토링 및 누락 파일 일괄 정합화 (+2 more)
 
 ### Community 180 - "3. 방안 A 추가 최적화 설계 (5대 개선 포인트)"
-Cohesion: 0.16
-Nodes (16): W10_callGeminiApi(), W10_getGeminiApiKey(), 1.1 현재 구조, 1.2 실측 데이터 (`esp32-s3-zero`, `gemini-3.5-flash-lite` + 1-turn 제어 최적화 기준), 1.3 핵심 제약 사항, 1. 현황 및 문제 정의, 2. 아키텍처 대안 비교, 3.1 `async_tcp` 부담 제로화 (파싱·조립까지 워커로 이관) (+8 more)
+Cohesion: 0.25
+Nodes (11): W10_callGeminiApi(), W10_getGeminiApiKey(), 1.1 현재 구조, 1.2 실측 데이터 (`esp32-s3-zero`, `gemini-3.5-flash-lite` + 1-turn 제어 최적화 기준), 1.3 핵심 제약 사항, 1. 현황 및 문제 정의, 2. 아키텍처 대안 비교, 4. 구현 진행 시 필수 절차 (`AGENTS.md` 기준) (+3 more)
 
 ### Community 181 - "CL_W10_WebAPI"
-Cohesion: 0.06
-Nodes (24): CL_W10_WebAPI, G_W10_MAX_UPLOAD_SIZE, G_W10_PAGES_JSON, s_control, s_menu_state, s_server, s_upFile, s_uploadError (+16 more)
+Cohesion: 0.08
+Nodes (19): CL_W10_WebAPI, G_W10_MAX_UPLOAD_SIZE, G_W10_PAGES_JSON, s_control, s_menu_state, s_server, s_upFile, s_uploadError (+11 more)
 
 ### Community 182 - "e2e_phase2.py"
-Cohesion: 0.20
+Cohesion: 0.23
 Nodes (12): check(), get_state(), main(), req(), test_t158_pir_pause_resume(), test_t159_t162_env_placeholders(), test_t163_auto_full(), test_t164_auto_select_preset() (+4 more)
 
 ### Community 183 - "3.4 [F-AI-SAFETY] 안전 및 보안"
@@ -1064,13 +1076,13 @@ Nodes (6): , EN_A20_WIFI_MODE_AP, EN_A20_WIFI_MODE_AP_STA, EN_A20_WIFI_MODE_STA,
 Cohesion: 0.50
 Nodes (4): startFixed(), startPlaylist(), startPreset(), 📄 File 14. js/core/040.api.js — `startSession()` 단일화 (Clean Break)
 
-### Community 196 - "1.3 🟡 MINOR 보완 (5건)"
-Cohesion: 0.33
-Nodes (6): 1.3 🟡 MINOR 보완 (5건), m1. 파일 변경 목록 개수 정정, m2. i18n 신규 키 60개 전체 목록 확정 (`core/020.i18n.js`, ko/en 대칭 필수), m3. 홈 제어 탭의 AI 스마트 쾌적 표시 중복 정리, m4. `pauseMask` 및 환경 체크 상태 명시적 초기화, m5. 상태 × AUTO 조합 매트릭스 정합성
+### Community 196 - "CL_A40_MuxGuard_Critical"
+Cohesion: 0.29
+Nodes (5): CL_A40_MuxGuard_Critical, _flagSpinlock, Dirty_clearAtomic(), Dirty_readAtomic(), Dirty_setAtomic()
 
-### Community 197 - "Part 6. 리스크 관리, 품질 게이트 및 커밋 전략"
-Cohesion: 0.40
-Nodes (5): 6.1 리스크 매트릭스 (10건), 6.2 `AGENTS.md` 4대 불변 원칙 & Stage 게이트, 6.3 Stage별 커밋 전략, 6.4 최종 실행 승인 체크리스트, Part 6. 리스크 관리, 품질 게이트 및 커밋 전략
+### Community 197 - "SmartNatureWind v0204 — 빌드·검증·테스트 도구 체계 고도화 진행 계획 및 체크리스트 (0204_017)"
+Cohesion: 0.29
+Nodes (5): §0. 진행 현황, §1. 게이트, §3. 게이트 기록표, SmartNatureWind v0204 — 빌드·검증·테스트 도구 체계 고도화 진행 계획 및 체크리스트 (0204_017), 개정 이력 (Revision History)
 
 ### Community 198 - "260.page.firmware.js"
 Cohesion: 0.43
@@ -1084,16 +1096,16 @@ Nodes (4): 1.3 🎵 Wind Playlist — 바람을 재생하다, UI 예시, 역할,
 Cohesion: 0.25
 Nodes (7): appendAIFunctionDeclarations(), 3.1 C++ 백엔드 수정 대상 요약표, 3. C++ 백엔드 수정 승인 요청서 (AGENTS.md 원칙 1 준수), 3.1 [BE-P0-NEW-1] `W10_Web_Gemini_0204.cpp` — Gemini REST API JSON 스키마 규격 준수, 3.2 [BE-P0-NEW-2 & BE-P0-NEW-3] `W10_Web_Routes_AILive_0204.cpp` — 도구 선언 단일화 및 보안/단편화 방어, 3.3 [BE-P1-NEW-1] `CT10_Ctl_IOWS_0204.cpp` — `exportStateJson_v02` 동시성 스냅샷 보호, 3. Phase B: C++ 백엔드 결함 해소 (P0/P1)
 
-### Community 201 - "2.4 DS-04: 통합 단위·정적 러너 (`test_unit/run_unit_0204.py`)"
-Cohesion: 0.50
-Nodes (4): 2.4.1 검사 단계 및 하위 스크립트, 2.4.2 `check_offline_secrets_0204.py` 정규식·허용 기준 **[R02 보강]**, 2.4.3 `run_unit_0204.py` CLI 시그니처, 2.4 DS-04: 통합 단위·정적 러너 (`test_unit/run_unit_0204.py`)
+### Community 201 - "2.1 우선순위 높음 (단기 도입 권장)"
+Cohesion: 0.29
+Nodes (7): ① JS/CSS Minify (`esbuild`) 및 배포본 `node --check` 게이트, 2.1 우선순위 높음 (단기 도입 권장), ② LittleFS / 번들 용량 예산 자동 판정 (`BUDGET_0204.md` 연동), ③ 경량 Mock API 서버 (`mock_api_0204.py`) 및 `--offline-only`, ④ 통합 검증 러너 (`run_unit_0204.py`) 및 원본/배포본(`--dist`) 이중 E2E CI 게이트, ⑤ `[env:native]` (Desktop Native Unit Testing) 및 관련 자산 제거, ⑥ `src/v0204/tools/` · `src/v0204/test/` 폴더 통폐합 (`tools/` 단일화)
 
 ### Community 202 - "0204_010_52_계약문서.md"
 Cohesion: 0.15
-Nodes (12): 15. 진단, 시스템 로그 및 OTA 펌웨어 업데이트, 4. 메인 대시보드 조작 가이드 (`#/dashboard`), 5.1 자연풍 프리셋 10종, 5.2 바람 스타일 5종, 5. 자연풍 물리 시뮬레이션 바람 사전 (`windDict`), 7.1 Schedule → Profile 참조 방식 (v0204), 7.2 스케줄 편집 모달 UI/UX, 7. 주간 스케줄러 설정 (`#/schedule`) (+4 more)
+Nodes (12): 15. 진단, 시스템 로그 및 OTA 펌웨어 업데이트, 1. 웹 브라우저 주요 진입점 (SPA Routes), 2. REST API & WebSocket 인터페이스 요약 (v0204), 4. 메인 대시보드 조작 가이드 (`#/dashboard`), 6.1 인체 감지(PIR) 스마트 절전 운전, 6.2 3대 스마트 자동 종료 (AutoOff), 6. 스마트 센서 연동 및 3대 자동 종료 (AutoOff), 9. 실시간 물리 시뮬레이션 차트 (`#/chart`) (+4 more)
 
 ### Community 203 - ".resetAIDailyUsageIfNeeded"
-Cohesion: 0.22
+Cohesion: 0.33
 Nodes (5): 3.3 [F-AI-COST] 비용 가드레일, F-AI-COST-01: 일일 사용량 누적, F-AI-COST-02: 3단 정책, F-AI-COST-03: 자정 리셋, F-AI-COST-04: 비용 배지 UI
 
 ### Community 204 - "Part 4. 공통 컴포넌트"
@@ -1112,9 +1124,9 @@ Nodes (3): _exportJson(), _loadInitial(), mount()
 Cohesion: 0.60
 Nodes (5): start(), _stepFirstBreeze(), _stepLang(), _stepStartNow(), _stepWifi()
 
-### Community 208 - "2.1 우선순위 높음 (단기 도입 권장)"
-Cohesion: 0.14
-Nodes (13): ① JS/CSS Minify (`esbuild`) 및 배포본 `node --check` 게이트, 1. 현황 비교 (`v0204` vs `tools_070`), 2.1 우선순위 높음 (단기 도입 권장), 2.2 우선순위 중간 (단계적 도입 확정), 2.3 제외 / 보류 권장 항목 (v0204 특성상 실익 낮음), ② LittleFS / 번들 용량 예산 자동 판정 (`BUDGET_0204.md` 연동), 2. 도입 필요사항 상세 검토, ③ 경량 Mock API 서버 (`mock_api_0204.py`) 및 `--offline-only` (+5 more)
+### Community 208 - "2. 도입 필요사항 상세 검토"
+Cohesion: 0.29
+Nodes (6): 1. 현황 비교 (`v0204` vs `tools_070`), 2.2 우선순위 중간 (단계적 도입 확정), 2.3 제외 / 보류 권장 항목 (v0204 특성상 실익 낮음), 2. 도입 필요사항 상세 검토, 3. 단계별 도입 로드맵, SmartNatureWind v0204 — 빌드·검증·테스트 도구 체계 고도화 검토 (0204_017)
 
 ### Community 211 - "110.ui.slider.js"
 Cohesion: 0.53
@@ -1152,9 +1164,9 @@ Nodes (7): text_sensor, icon, id, lambda, name, platform, update_interval
 Cohesion: 0.33
 Nodes (6): A-3. W10_Web_Util_0204.cpp, 변경 1: checkApiKey — W10_USE_API_KEY 매크로 강제, 변경 2: requireApiKey — 신규 (401 즉시 응답), 변경 3: _applyHeaders — X-Content-Type-Options: nosniff 추가, 변경 4: parseJsonBody — null/empty + 크기 방어, 변경 5: 단편화 body 누적 헬퍼 (신규 3개 함수)
 
-### Community 223 - "S20_resolveWindParams"
-Cohesion: 0.17
-Nodes (10): CL_CT10_ControlManager::startOverridePreset(), ST_A20_ResolvedWind_t, ST_A20_SegmentOverride_t, A20_findPresetIndexByCode(), A20_findStyleIndexByCode(), A20_resetResolvedWindDefault(), CL_S10_Simulation::patchFromJson(), CL_S10_Simulation::toChartJson() (+2 more)
+### Community 223 - "A22_Com_Lookup_0204.h"
+Cohesion: 0.10
+Nodes (22): CL_CT10_ControlManager::applyManual(), CL_CT10_ControlManager::startOverridePreset(), EN_A20_segment_mode_t, ST_A20_ResolvedWind_t, ST_A20_SegmentMode_t, ST_A20_SegmentOverride_t, ST_A20_WindDict_t, ST_A20_WindPreset_t (+14 more)
 
 ### Community 224 - "4. 비기능 요구사항"
 Cohesion: 0.40
@@ -1200,6 +1212,10 @@ Nodes (5): 3.5.1 차트 탭 (실시간 물리 모니터링 — 210.page.chart.js
 Cohesion: 0.12
 Nodes (16): 1.0 설계 원칙 (Clean Break — 레거시 즉시 제거), 1.1 Stage 1 — 파일별 핵심 변경 요약, 1.2 Stage 1 — 완전 파일 교체 코드 (3개), 📄 File 1. A20_Const_Sch_0204.h, 📄 File 1. src/v0204/A20_Const_Sch_0204.h (완전 교체), 📄 File 2. CT10_Ctl_0204.h, 📄 File 2. src/v0204/CT10_Ctl_0204.h (완전 교체), 📄 File 3. A23_Com_ResetCfg_0204.h (+8 more)
 
+### Community 242 - "5. 영향도 분석"
+Cohesion: 0.29
+Nodes (7): 5.1 기존 기능 / 펌웨어, 5.2 빌드 / 도구, 5.3 테스트, 5.4 CI, 5.5 프로젝트 문서 / 에이전트 설정, 5.6 리스크, 5. 영향도 분석
+
 ### Community 243 - "1. JSON 설정 파일 현행화 (Stage 3 단일 스키마 적용)"
 Cohesion: 0.40
 Nodes (5): 1.1 cfg_pages_0204.json (완전 교체), 1.2 cfg_nvsSpec_0204.json (완전 교체), 1.3 cfg_schedules_0204.json (완전 교체), 1.4 cfg_userProfile_0204.json (완전 교체), 1. JSON 설정 파일 현행화 (Stage 3 단일 스키마 적용)
@@ -1216,9 +1232,25 @@ Nodes (5): 2. Batch별 상세 작업 계획, Batch 1. JSON 설정 스키마 & CS
 Cohesion: 0.40
 Nodes (5): 2. src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js (5곳 수정), [수정 1] constructor 및 _switchDashTab (딥링크 + URL 동기화), [수정 2] Now Playing 카드 [⚙ 규칙] 버튼 및 _renderNowPlaying() 연동, [수정 3] _onScenarioClick (sleep 기본값 PLAYLIST/1) 및 _showScenarioConfirm ([규칙 편집] 버튼), [수정 4] _renderAutoOffReport() (ctl.reasonCode 매핑 + 1클릭 복구)
 
+### Community 247 - "3. 방안 A 추가 최적화 설계 (5대 개선 포인트)"
+Cohesion: 0.33
+Nodes (6): 3.1 `async_tcp` 부담 제로화 (파싱·조립까지 워커로 이관), 3.2 `handleGeminiProxy` 내부 `JsonDocument` 및 프롬프트 중복 제거, 3.3 워커 메모리 및 락 경계 최적화 (내부 SRAM 보호), 3.4 프론트엔드(`040.api.js`) 투명 래핑 및 적응형 폴링, 3.5 관측성(`AI_PROF`) 구간 분리 로깅, 3. 방안 A 추가 최적화 설계 (5대 개선 포인트)
+
+### Community 248 - "2.2 DS-02: `test/` → `tools/` 통폐합 및 경로 연동"
+Cohesion: 0.50
+Nodes (4): 2.2.1 파일 이동 및 경로 보정, 2.2.2 연동 수정 일괄 목록, 2.2.3 TEST_PLAN 경로 갱신 절차 **[R02 정정]**, 2.2 DS-02: `test/` → `tools/` 통폐합 및 경로 연동
+
 ### Community 249 - "wifi"
 Cohesion: 0.33
 Nodes (6): password, ssid, wifi, ap, password, ssid
+
+### Community 253 - "2.6 DS-06: UI E2E `--dist`, `--changed`, PR CI 워크플로"
+Cohesion: 0.50
+Nodes (4): 2.6.1 현행 FE 로딩 방식 (설계 전제) **[R02 신규]**, 2.6.3 `--changed` 매핑 (`run_unit_0204.py`) **[R02 정밀화]**, 2.6.4 신규 워크플로 `.github/workflows/ci_4_ui_e2e_001.yml`, 2.6 DS-06: UI E2E `--dist`, `--changed`, PR CI 워크플로
+
+### Community 254 - "5. R02 검토 결과 요약"
+Cohesion: 0.50
+Nodes (4): 5.1 정정 사항 (R01 → R02), 5.2 범위 밖 발견 사항 (별도 처리 권장), 5.3 영향도 조사로 신규 반영한 설계 항목 (R04), 5. R02 검토 결과 요약
 
 ### Community 255 - "12. 모니터링 & 회고 (`#/monitor`, v0204 신규)"
 Cohesion: 0.50
@@ -1231,6 +1263,14 @@ Nodes (4): 3.1 SoftAP 모드로 직접 접속 (기본 방식), 3.2 가정/사무
 ### Community 257 - "1. 개요"
 Cohesion: 0.50
 Nodes (4): 1.1 목적, 1.2 배경 및 현재 소스 기준 현황, 1.3 범위, 1. 개요
+
+### Community 258 - "5. 자연풍 물리 시뮬레이션 바람 사전 (`windDict`)"
+Cohesion: 0.67
+Nodes (3): 5.1 자연풍 프리셋 10종, 5.2 바람 스타일 5종, 5. 자연풍 물리 시뮬레이션 바람 사전 (`windDict`)
+
+### Community 259 - "7. 주간 스케줄러 설정 (`#/schedule`)"
+Cohesion: 0.67
+Nodes (3): 7.1 Schedule → Profile 참조 방식 (v0204), 7.2 스케줄 편집 모달 UI/UX, 7. 주간 스케줄러 설정 (`#/schedule`)
 
 ### Community 260 - "0204_013_10보완_01.md"
 Cohesion: 0.50
@@ -1268,29 +1308,29 @@ Nodes (3): 8.1 프로파일 구조 (steps[] + segments[] 이중 스키마), 8.2 
 Cohesion: 0.50
 Nodes (4): logger, level, logs, wind
 
-### Community 534 - "A40_Com_Utils_0204.h"
-Cohesion: 0.09
-Nodes (22): _A40__callerOrUnknown(), CL_A40_MuxGuard_Critical, CL_A40_muxGuard_Critical, _flagSpinlock, cloneStr2SharedStr_safe(), copyStr2Buffer_safe(), Dirty_clearAtomic(), Dirty_readAtomic() (+14 more)
+### Community 534 - "JsonObjectConst"
+Cohesion: 0.13
+Nodes (13): _A40__callerOrUnknown(), cloneStr2SharedStr_safe(), copyStr2Buffer_safe(), Json_copyStr(), Json_copyStr_LogPolicy(), Json_copyStrReq(), Json_getArr(), Json_getBool() (+5 more)
 
 ## Knowledge Gaps
-- **503 isolated node(s):** `_dirty_motion`, `_dirty_nvsSpec`, `_dirty_schedules`, `_dirty_system`, `_dirty_userProfiles` (+498 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2063 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **33 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **503 isolated node(s):** `ADR-0010`, `_dirty_motion`, `_dirty_nvsSpec`, `_dirty_schedules`, `_dirty_system` (+498 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2070 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `📋 v0204 통합 감사 리포트 및 28대 이슈 명세서` connect `0204_014 Frontend Core · Offline · Bundle 최종 정비 명세서 (0204_014_18_02)` to `020.i18n.js`, `999a.nowplaying.js`, `CT10_Ctl_Ctl_0204.cpp`, `0204_012_10이슈.md`, `executeAIAction`, `ST_A20_WebPageConfig_t`?**
-  _High betweenness centrality (0.095) - this node is a cross-community bridge._
+- **Why does `📋 v0204 통합 감사 리포트 및 28대 이슈 명세서` connect `0204_014 Frontend Core · Offline · Bundle 최종 정비 명세서 (0204_014_18_02)` to `executeAIAction`, `0204_012_10이슈.md`, `A23_Com_ResetCfg_0204.h`, `executeAIAction`?**
+  _High betweenness centrality (0.122) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `CL_CT10_ControlManager` (e.g. with `.routeChartHistory()` and `.routeControl()`) actually correct?**
   _`CL_CT10_ControlManager` has 9 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `_dirty_motion`, `_dirty_nvsSpec`, `_dirty_schedules` to the rest of the system?**
+- **What connects `ADR-0010`, `_dirty_motion`, `_dirty_nvsSpec` to the rest of the system?**
   _503 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `SmartNatureWind v0204 — 빌드·검증·테스트 도구 체계 고도화 요구사항 정의서 (0204_017)` be split into smaller, more focused modules?**
-  _Cohesion score 0.06451612903225806 - nodes in this community are weakly interconnected._
-- **Why does `CL_CT10_ControlManager` connect `CL_CT10_ControlManager` to `CL_S10_Simulation`, `CT10_Ctl_Basic_0204.cpp`, `.routeComfort`, `src_v0204_fw_control_ct10_ctl_0204`, `CT10_Ctl_IOWS_0204.cpp`, `millis`, `.decideRunSource`, `CL_CT10_ControlManager::exportStateJson_v02`, `.begin`, `ST_CT10_PausedExec`, `CL_W10_WebAPI::begin`, `.routeControl`, `CL_W10_WebAPI`, `C10_fromJson_TriggerRule`, `ST_CT10_SessionContext_t`, `A23_Com_ResetCfg_0204.h`, `CT10_Ctl_Ctl_0204.cpp`, `CL_M10_MotionLogic`, `executeAIAction`, `CL_P10_PWM`, `S20_resolveWindParams`, `W10_Web_WS_0204.cpp`, `4. 심층 버그 분석 및 코드 패치 명세 (P0 & P1 상세)`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Why does `CL_CT10_ControlManager` connect `CL_CT10_ControlManager` to `CL_S10_Simulation`, `CT10_Ctl_Basic_0204.cpp`, `.routeComfort`, `src_v0204_fw_control_ct10_ctl_0204`, `CT10_Ctl_IOWS_0204.cpp`, `millis`, `.decideRunSource`, `.begin`, `CL_W10_WebAPI::begin`, `.log`, `CL_W10_WebAPI`, `C10_Config_Sch_Util_0204.cpp`, `ST_CT10_SessionContext_t`, `A23_Com_ResetCfg_0204.h`, `CT10_Ctl_Ctl_0204.cpp`, `CL_M10_MotionLogic`, `executeAIAction`, `CL_P10_PWM`, `A22_Com_Lookup_0204.h`, `4. 심층 버그 분석 및 코드 패치 명세 (P0 & P1 상세)`?**
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `CL_W10_WebAPI` (e.g. with `10. 개정 이력` and `1.1 배경 및 목적`) actually correct?**
   _`CL_W10_WebAPI` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `CL_C10_ConfigManager` be split into smaller, more focused modules?**
-  _Cohesion score 0.034453781512605045 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.034710269650028686 - nodes in this community are weakly interconnected._

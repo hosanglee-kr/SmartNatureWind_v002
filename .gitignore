@@ -53,3 +53,7 @@ src/v0204/tools/node_modules/
 src_backup/v0203/.env/.gemini_key
 src/v0204/.env/.gemini_key
 src/v0204/.env/.wifi_secrets.json
+
+# graphify 재빌드 임시 파일 (0204_017 P6 — 백그라운드 재빌드 중 커밋 혼입 방지)
+graphify-out/.graph.tmp.json
+graphify-out/.gfy-*.tmp

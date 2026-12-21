@@ -45,7 +45,7 @@ python tools/graphify_init.py explain "CT10_AI::appendAIFunctionDeclarations"
 ## 5. 프론트엔드 → 백엔드
 
 ```bash
-python tools/graphify_init.py query "P010_bundle_0204.js 를 만드는 파이프라인"
+python tools/graphify_init.py query "app_core_0204.js 번들을 만드는 파이프라인 (Minify·gzip)"
 python tools/graphify_init.py query "check_i18n.py 를 호출하는 곳"
 ```
 

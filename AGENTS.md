@@ -13,7 +13,7 @@
 | MCU | ESP32-S3 Zero (기본, 4MB Flash / 2MB PSRAM), ESP32-C3 Zero (4MB, No PSRAM), ESP32-S3-N16R8 |
 | 빌드 | PlatformIO + Arduino-ESP32 (`-std=gnu++17`), default env: `esp32-s3-zero`, **`-j 12` 필수** |
 | 파일시스템 | LittleFS (`./src/v0204/fe/dist`) |
-| 에셋 파이프라인 | `pio_gzip_0204.py` (54 JS + 20 CSS 번들 + Gzip L9) |
+| 에셋 파이프라인 | `pio_gzip_0204.py` (54 JS + 20 CSS → 5청크 + esbuild Minify + 결정적 Gzip L9 + 예산 `strict`) · 사전 `cd src/v0204/tools && npm ci` (Node ≥ 20) |
 | 활성 버전 | **v0204** (FW_Ver_2.0.3) / C++·에셋 모두 `_0204` 접미사 |
 
 ---
@@ -64,6 +64,8 @@ python src/v0204/tools/pio_gzip_0204.py
 ```
 - 오프라인 모듈 2종(`998.offline_data_0204.js`, `998.offline_0204.js`)은 자동 제외
 - `check_i18n.py --strict` 게이트 자동 실행
+- 배포본(`fe/dist`)만 esbuild Minify(식별자 유지), 원본 트리 번들은 concat 원문. 번들 예산 `strict`(BUDGET §8.5.1) 초과 시 실패
+- dist는 결정적 gzip이므로 재스테이징 후 `git diff -- src/v0204/fe` 변화분을 원본 변경과 함께 커밋 (CI `DIST_FRESH`)
 
 ### 원칙 4 — CBD 계약 동시 갱신
 인터페이스/FSM/스키마 변경 시 **6문서 동시 갱신** 후 커밋:
@@ -86,7 +88,7 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 | 계약 갱신 | `commit_contracts_0204.py --dry-run --strict` | `contract-update` |
 | 회귀 실행 | `python src/v0204/tools/test_device/e2e_stage8_4.py <IP>` / TEST_PLAN T-항목 | `regression-run` |
 | UI E2E 점검 | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--dist]` (원본 / 배포본+Mock API) | `regression-run` |
-| 프론트 번들 | `pio_gzip_0204.py` (+ `check_i18n.py --strict`, 번들 예산 판정) | `bundle-frontend` |
+| 프론트 번들 | `pio_gzip_0204.py` (+ `check_i18n.py --strict`, esbuild Minify, 번들 예산 `strict`) | `bundle-frontend` |
 | 통합 정적 게이트 | `python src/v0204/tools/test_unit/run_unit_0204.py` (i18n·SSOT·JS 구문·민감 키·예산) | `bundle-frontend` |
 | 그래프 질의 | `graphify query "<q>"` | `graphify` |
 | 그래프 갱신 | `graphify update . ; python tools/graphify_sync_docs.py` | `graphify` |

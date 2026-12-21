@@ -18,6 +18,14 @@ description: "v0204 빌드/검증 파이프라인 스크립트 규칙"
 - `check_i18n.py --strict` 자동 실행됨 (staging 진입부)
 - 긴급 스킵: `--no-i18n-check` 또는 `platformio.ini: custom_no_i18n_check = true`
 
+## Minify·결정적 gzip·번들 예산 (0204_017 P4)
+- 의존성: `src/v0204/tools/package.json` + `package-lock.json` (esbuild·playwright 정확 버전 고정) → `npm ci`. `node_modules/`는 gitignore
+- Minify는 **dist `.gz`에만** 적용, 원본 트리 `<청크>.js/.css`는 concat 원문 유지. `lib/fe_minify_0204.cjs` 옵션 변경 금지: `minifyIdentifiers` 금지, `treeShaking:false`, `format`/`target` 미지정
+- 폴백(NFR-02): `node`/esbuild 미가용·변환 오류 → 청크 단위 concat 원문 gzip + `[WARN]`, 예산은 해당 실행만 `warn` 강등. CI는 `V0204_STRICT_MINIFY=1`로 폴백을 실패 처리. 긴급 우회 `V0204_NO_MINIFY=1`
+- gzip은 `_write_gz_deterministic()`(mtime=0, 파일명 공백)만 사용 — `gzip.open()` 직접 호출 금지. 캐시 버스팅 `?v=`는 번들 5종 내용 SHA-256 10자리 (빌드 시각 금지)
+- 번들 예산 SSOT: `BUDGET_0204.md §8.5.1` ↔ `lib/fe_budget_0204.py` `DEFAULT_LIMITS_BYTES` (같은 커밋으로 갱신), 모드는 `tool_config_0204.jsonc` `budget.mode`(현행 `strict`)
+- SCons 훅 내부에서는 `__file__`이 정의되지 않으므로 경로는 `project_root`(`env["PROJECT_DIR"]`) 기준으로 계산
+
 ## 계약 검증 (AGENTS.md 원칙 4)
 - `commit_contracts_0204.py --dry-run --strict`
 - 종료 코드: 0 정상 / 1 문서 누락 / 2 Git 오류

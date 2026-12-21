@@ -35,6 +35,12 @@ pio run -e esp32-c3-zero -j 12 --target uploadfs
 > ⚠️ `pio run --target upload` (펌웨어만 업로드) 시 프론트엔드 번들/Gzip은 갱신되지 않습니다.
 > FE 정적 자산 변경 후에는 반드시 `uploadfs`를 실행해야 합니다.
 
+> **FE Minify·번들 예산 (0204_017)**: `buildfs`/`uploadfs`는 `pio_gzip_0204.py` 훅에서 esbuild Minify와 번들 예산(`strict`, `BUDGET_0204.md §8.5.1`)을 판정합니다.
+> - 사전 준비: `cd src/v0204/tools && npm ci` (Node ≥ 20). 미설치·`node` 미가용 시 `[WARN] esbuild 미가용` 후 concat 원문으로 gzip 폴백하며 빌드는 계속됩니다(예산은 해당 실행만 `warn` 강등) — 이 이미지는 Minify 되지 않은 상태이므로 배포 전 `npm ci` 후 재실행합니다.
+> - 예산 초과로 `strict` 실패 시 원본 크기를 줄이거나, 의도된 증가라면 BUDGET §8.5.1 표와 `lib/fe_budget_0204.py`를 같은 커밋으로 재기준선합니다.
+> - 빌드 로그를 파일로 리디렉션하면 Windows 콘솔 인코딩(cp949) 오류가 날 수 있으므로 `PYTHONIOENCODING=utf-8`을 설정합니다.
+> - 빌드가 중단되면 비밀값이 주입된 `fe/dist/json/`이 남을 수 있으므로 `git checkout -- src/v0204/fe/dist/json/`으로 복원합니다(`security.md` 5항).
+
 ## 링크 무결성 검증
 
 ```bash

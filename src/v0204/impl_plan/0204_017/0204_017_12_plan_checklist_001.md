@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | **문서 ID** | `0204_017_12_plan_checklist_001` |
-| **리비전 ID** | `R15` |
+| **리비전 ID** | `R16` |
 | **작성일** | 2026-12-21 |
 | **상태** | 🔄 진행 중 — P0~P5 완료, P6 대기 |
 | **근거** | [0204_017_10_req_001.md](0204_017_10_req_001.md) (R03) · [0204_017_11_design_001.md](0204_017_11_design_001.md) (R06, §3 영향도·§8 정리·통폐합) |
@@ -236,7 +236,9 @@
 - [x] `.agents/skills/regression-run/SKILL.md`에 `--online`·`run_unit`·Mock 단독 기동 절차 추가 → `sync-agent-configs.py`
 - [x] `src/v0204/tools/README.md` 도구 카탈로그·설치·**Runbook**(변경 유형 4종별 실행 순서)·**실기 배포/롤백 체크리스트**(비밀값 마스킹 백업 스크립트 — Mock으로 실행 검증, 마스킹 필드 삭제 후 복원 주의) 완성
 - [x] `BUILD_S3`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `E2E_ONLINE`, `CONTRACTS` 통과 확인 및 §3 기록
-- [ ] ⏳ CI(`ci_4` `--online` 단계·`run_unit` 7단계) 실행 확인 — 푸시 후
+- [x] CI 1차(`e0e7eb4`, run `50795390432`): `run_unit` 7/7·E2E 원본/배포본 통과, **온라인 6/8 실패(O-2·O-5)** → 실패 시 진단 출력 추가(`fb6d979`) 후 2차(run `50796268444`)에서 원인 확정 — **FE 상태 경합 버그**(아래 ⑦)
+- [x] **FE 수정** `060.store.js` `StoreBridge.refreshNow()` 오래된 응답 폐기 + 회귀 시나리오 O-2c 추가(수정 전 번들 FAIL / 수정 후 PASS 확인) + `STATE_0204.md` v3.16 §6.4.4 + CI 산출물 업로드 누락 수정(`include-hidden-files`)
+- [ ] ⏳ CI 3차(FE 수정 반영) 실행 확인 — 푸시 후
 
 #### P5 실측 결과 (2026-12-21, 미커밋 작업 트리)
 
@@ -245,14 +247,14 @@
 | BUILD_S3 | ✅ RAM 104,220 B / Flash 1,539,292 B (P0와 동일 — 펌웨어 무변경) |
 | UNIT | ✅ **7/7** PASS (`mock-reset` 신규: FSM 전이·비허용 400·dirty·fault 소진·reset 후 6개 엔드포인트 Deep Equal·미구현 0건) |
 | E2E_SRC / E2E_DIST | ✅ 24/24 / ✅ 28/28 (회귀 없음) |
-| E2E_ONLINE | ✅ **8/8** (원본 서빙 4회 연속·배포본 서빙 `--online --dist` 1회·`.ps1 -Online` 1회 모두 통과) |
+| E2E_ONLINE | ✅ **9/9** (O-2c 경합 회귀 추가 후 원본 서빙 headless 3회·배포본 서빙 1회 통과. 최초 8항목은 로컬 통과·CI 실패 → ⑦) |
 | CONTRACTS / LINKS / SYNC | ✅ / ✅ / ✅ 0 drift |
 | 고아 프로세스 | ✅ E2E 부모를 강제 종료(TerminateProcess)해도 Mock 자동 종료 (전 1 → 후 0), 게이트 실행 후 잔존 0 |
 | `--add-revision` | ✅ 임시 복사본에서 6문서 기록(최신 행 위 삽입, 버전 v2.32→v2.33 등), `--rev-ver` 동일 값, 1개 문서 헤더 손상 시 exit 1·전 문서 무수정·임시 파일 잔존 0 |
 
 **온라인 시나리오 (O-1~O-6)**: O-1 초기 로드(GET `/state` 200·`/ws/state` 수신·오프라인 어댑터 비활성) · O-2 Now Playing 카드 버튼으로 `ACTIVE→PAUSED→ACTIVE→COMPLETED` · O-2b COMPLETED에서 resume → 400 · O-3 설정 화면 `#log-maxEntries` 저장(`POST /system` → `/config/save`) 후 새로고침 유지 · O-4 `session/pause`에 409·503 주입 → 오류 토스트·상태 불변·후속 조작 정상 · O-5 reset → 초기 세션·설정 복원 + `/ws/state` 브로드캐스트 + UI 반영 · O-6 미구현 라우트 0건 · 콘솔 에러 0(주입 2건 제외)
 
-**계획 대비 변경**: ① **비허용 전이 응답 409 → 400**: 설계(§2.8.1)는 409였으나 펌웨어 실제 응답이 `400 {"ok":false,"error":"not_active_or_already_paused"|"not_paused"}`이므로 Mock을 펌웨어에 맞춤(`stop`은 항상 200, 비활성 시 `ok:false`). fault 주입으로 409는 별도 검증. ② 미구현 기록은 P3와 같이 파일 대신 `GET /api/mock/unmocked`, 허용 목록은 fixture 파일로 분리. ③ stdin EOF 종료는 수동 실행 시 오동작을 피하려 **옵트인 `--exit-on-stdin-eof`**로 구현(E2E·`check_mock_reset`이 사용) — 이 과정에서 이전 실행이 남긴 고아 Mock 1개(PID 27104, `--dist`) 발견·종료. ④ `--online`은 기본 원본 서빙(빠른 디버깅), `--dist` 병용 시 배포본 서빙. ⑤ 세션 조작 시작은 `SNW.Api.startFixed()`(FE API 경유), 일시정지·재개·정지는 UI 버튼 클릭 — 대시보드와 전역 미니 플레이어에 `[data-action="pause"]`가 2개 있어 `.snw-card--nowplaying`으로 범위 한정. ⑥ `--add-revision` 대상은 CBD 6문서로 한정(분할 TEST_PLAN·README는 수동).
+**계획 대비 변경**: ① **비허용 전이 응답 409 → 400**: 설계(§2.8.1)는 409였으나 펌웨어 실제 응답이 `400 {"ok":false,"error":"not_active_or_already_paused"|"not_paused"}`이므로 Mock을 펌웨어에 맞춤(`stop`은 항상 200, 비활성 시 `ok:false`). fault 주입으로 409는 별도 검증. ② 미구현 기록은 P3와 같이 파일 대신 `GET /api/mock/unmocked`, 허용 목록은 fixture 파일로 분리. ③ stdin EOF 종료는 수동 실행 시 오동작을 피하려 **옵트인 `--exit-on-stdin-eof`**로 구현(E2E·`check_mock_reset`이 사용) — 이 과정에서 이전 실행이 남긴 고아 Mock 1개(PID 27104, `--dist`) 발견·종료. ④ `--online`은 기본 원본 서빙(빠른 디버깅), `--dist` 병용 시 배포본 서빙. ⑤ 세션 조작 시작은 `SNW.Api.startFixed()`(FE API 경유), 일시정지·재개·정지는 UI 버튼 클릭 — 대시보드와 전역 미니 플레이어에 `[data-action="pause"]`가 2개 있어 `.snw-card--nowplaying`으로 범위 한정. ⑥ `--add-revision` 대상은 CBD 6문서로 한정(분할 TEST_PLAN·README는 수동). ⑦ **FE 상태 경합 버그 발견·수정 (사용자 승인)**: CI 진단 타임라인 `GET /state 요청 → POST stop → WS COMPLETED → GET 응답 FIXED/ACTIVE` — `refreshNow()`가 요청 시점 스냅샷을 늦게 받아 더 새로운 WS 상태를 덮어써 화면이 '재생 중'으로 남음(O-5 reset도 동일). 실기(응답이 느린 ESP32)에서도 발생 가능. 수정: 요청 시각(단조 시계) 이후 `/ws/state`를 수신했으면 GET 응답 폐기(app_core gz +129 B, 합계 134,469 B strict PASS). 로컬은 순서가 엇갈리지 않아 자연 재현 불가 → `getState` 지연 주입 + 실제 WS 푸시로 결정적 회귀 O-2c 작성. ⑧ CI 산출물 업로드가 그동안 비어 있었음(upload-artifact v4.4+ 숨김 경로 제외) → `include-hidden-files: true`.
 
 ### P6 — 마감 동기화
 - [ ] 전체 게이트(`BUILD_S3`, `BUILD_C3`, `RESIDUAL`, `STAGING`, `CONTRACTS`, `LINKS`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `E2E_ONLINE`, `FALLBACK`, `DIST_FRESH`, `SYNC`) 최종 실행 및 §3 최종 행 기록
@@ -280,7 +282,7 @@
 | **P2 완료** | ✅ S3 동일 | — | ✅ 182,379 B (warn PASS) | ✅ / ✅ | ✅ 6/6 | — | — | — | — | ✅ 0 drift | 단위 러너·예산·D-13 (상세: §2 P2) |
 | **P3 완료** | ✅ S3 동일 | — | — | ✅ / ✅ | ✅ 6/6 | ✅ 24/24 | ✅ 28/28 | — | — | ✅ 0 drift | 공통설정·Mock 코어·이중 E2E·CI (CI 실행은 푸시 후) |
 | **P4 완료** | ✅ S3 동일 | ✅ | ✅ 134,340 B (strict PASS) | ✅ / ✅ | ✅ 6/6 | ✅ 24/24 | ✅ 28/28 | — | ✅ / ✅ | ✅ 0 drift | Minify·결정적 gzip·재기준선 (상세: §2 P4) |
-| **P5 완료** | ✅ S3 동일 | — | — | ✅ / ✅ | ✅ 7/7 | ✅ 24/24 | ✅ 28/28 | ✅ 8/8 | — | ✅ 0 drift | Mock FSM·reset·fault·`--add-revision`·Runbook (상세: §2 P5) |
+| **P5 완료** | ✅ S3 동일 | — | — | ✅ / ✅ | ✅ 7/7 | ✅ 24/24 | ✅ 28/28 | ✅ 9/9 | — | ✅ 0 drift | Mock FSM·reset·fault·`--add-revision`·Runbook (상세: §2 P5) |
 | **P6 최종** | ⏳ S3+C3 | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | 최종 회귀 |
 
 ---
@@ -289,6 +291,7 @@
 
 | 리비전 | 날짜 | 변경 범위 | 내용 |
 |---|---|---|---|
+| R16 | 2026-12-21 | §2 P5, §3 | P5 CI 1·2차 결과 기록, FE 상태 경합 버그(`refreshNow` 오래된 응답 덮어쓰기) 발견·수정(사용자 승인)·회귀 O-2c(온라인 9항목), STATE v3.16 §6.4.4, CI 산출물 업로드 누락 수정 |
 | R15 | 2026-12-21 | §0, §2 P5, §3 | P5 완료 기록: Mock 세션 FSM(펌웨어 400 규약)·설정 저장·reset·fault·WS 브로드캐스트, `check_mock_reset`(UNIT 7/7), `--online` 8/8, `--add-revision`, TEST_PLAN G-12.1~12.4, Runbook·배포/롤백 체크리스트, 계획 대비 변경 6건(409→400, 옵트인 stdin EOF 종료·고아 프로세스 1건 정리 등) |
 | R14 | 2026-12-21 | §0, §2 P4 | P4 커밋 해시 기입, PR #16 CI 결과 기록(DIST_FRESH 크로스 플랫폼 바이트 동일 확인, PR Build buildfs Minify·strict PASS) |
 | R13 | 2026-12-21 | §0, §2 P4, §3, 후속 과제 | P4 완료 기록: esbuild Minify(합계 gz 182,379 → 134,340 B, −26.3%)·결정적 gzip·내용 해시 `?v=`·`--offline-only`·예산 `strict` 재기준선(147,774 B)·CI `npm ci`/`DIST_FRESH`/`V0204_STRICT_MINIFY`·CBD 6문서+분할 3종+README 개정·에이전트 설정, 게이트 전 항목 통과, 계획 대비 변경 7건(예산 강등 규칙, 첫 실패 중단, SCons `__file__` 결함 수정 등). R12 행 정렬 정정 |

@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | **문서 ID** | `0204_017_12_plan_checklist_001` |
-| **리비전 ID** | `R20` |
+| **리비전 ID** | `R21` |
 | **작성일** | 2026-12-21 |
 | **상태** | ✅ 구현 완료 — P0~P6 전 단계 완료, 최종 게이트 13종 통과 (2026-12-21) |
 | **근거** | [0204_017_10_req_001.md](0204_017_10_req_001.md) (R03) · [0204_017_11_design_001.md](0204_017_11_design_001.md) (R06, §3 영향도·§8 정리·통폐합) |
@@ -291,13 +291,15 @@
 
 **P6 중 추가 발견 (푸시 후 CI `4591570`, run `50798849859`)**: 온라인 O-2가 1회 재발 — 1차 FE 수정(요청 시각 판정)이 `_fetch` GET dedupe로 **조작 이전에 보낸 요청이 재사용되는 경우**를 놓침(새 `refreshNow` 호출 시각이 실제 요청 시각보다 늦어 오래된 응답 반영). 보완: `refreshNow()` 자체 진행 상태 + 진행 중 재호출 시 종료 후 새 GET 1회 재조회(STATE v3.17 §6.4.4, AUDIT FE-RACE-1 갱신). O-2c를 dedupe 재현형으로 강화 → 수정 전·1차 수정본 FAIL / 2차 수정본 PASS(3회 연속) 확인. app_core gz +98 B. **최종 CI (`406768b`)**: PR UI E2E run `50799868591` ✅(`run_unit` 7/7·원본 24/24·배포본 28/28·온라인 9/9) · PR Build `50799868554` ✅ · Agent Guards `50799868581` ✅. 롤백 태그 `rollback/0204_017_p0_baseline`(→ `38831ad`) 원격 푸시 완료.
 
-### 후속 과제 (본 범위 외, 설계서 §5.2)
-- [ ] ⏸ `agent-guards.yml` i18n/contracts 개별 실행 → `run_unit_0204.py` 일원화 검토
-- [ ] ⏸ `docs/spec/0204-v001/W10_Web_Static_0204.cpp.md` L5 `P010_bundle` stale 정정
-- [ ] ⏸ `build-and-flash` 스킬 L22 `esp32-s3-n16r8` 명령·잔존 참조 grep 경로(`src/v0204/fw/**`) 정정
-- [ ] ⏸ `ci_1_build_009.yml` L151 `PREFERRED`, `ci_2_report_008.yml` L342의 주석 처리된 `esp32-s3-n16r8` 잔재 정리
-- [ ] ⏸ `SPEC_0204.md §5.4.7`·`BUDGET_0204.md §8.4` HTTP 요청 수(정적 3건 → 실제 6건: HTML 1 + CSS 2 + JS 3) 현행화 (P4 발견)
-- [ ] ⏸ `pio_gzip_0204.py` 로그의 `—` 등 cp949 비호환 문자 정리 또는 PlatformIO 리디렉션 시 인코딩 안내 일원화 (P4 발견)
+### 후속 과제 (본 범위 외, 설계서 §5.2) — ✅ 2026-12-21 처리 완료 (사용자 승인)
+- [x] `agent-guards.yml` i18n/SSOT 개별 실행 → `run_unit_0204.py --only i18n,contracts`로 일원화 (SSOT 검사 `continue-on-error` 선택 → **필수**로 강화, 현행 통과 확인)
+- [x] `docs/spec/0204-v001/W10_Web_Static_0204.cpp.md` L5 `P010_bundle`·`P000_common` → 5청크·Minify·`?v=` 내용 해시 + SPEC §5.4 링크
+- [x] `build-and-flash` 스킬: 폐지 env `esp32-s3-n16r8` 명령 삭제·CI 역할 분담 명시, **검증 grep 3종 경로 정정**(`src/v0204/*.cpp` → `src/v0204/fw/**` — 기존에는 대상 파일이 없어 항상 0건으로 통과하던 무효 검사), 잔존 검사 패턴 `_0204\.` → 이전 버전 `_0203\.|v0203/`, B-2 주석 행 오탐 제외 (정정 후 실측: 잔존 0·B-2 0·A-2 0)
+- [x] `ci_1_build_009.yml` 폐지 env `PREFERRED` 제거 — **PR CI는 `default_envs`(S3)만 빌드, C3 포함 전 env는 `release_v2.yml` 담당(사용자 결정)**. `ci_2_report_008.yml` 재현 명령을 실패 env 기준으로, SSOT 링크 `agent.md`(부재) → `AGENTS.md` 정정
+- [x] `SPEC_0204.md` v2.33 §5.4.7·`BUDGET_0204.md` v3.18 §8.4 HTTP 요청 수 실측 현행화 — 첫 방문 정적 6·REST 5·WS 4(L3+ 5), 화면 전환 정적 0, 새로고침 HTML 1(`no-cache`, **304 미발생**)·번들 `max-age=3600` 캐시. 펌웨어 캐시 정책 개선(`immutable`)은 C++ 변경이라 별도 승인 과제로 기록
+- [x] `pio_gzip_0204.py` 로그의 `—`(U+2014) 6곳 → `-` 치환, `tools-pipeline.md`에 "PlatformIO 훅 로그는 cp949 호환 문자만" 규칙 추가. **검증: `PYTHONIOENCODING` 없이 `buildfs` 출력을 파일로 리디렉션해도 정상 완료**(P4에서는 정지), 비밀값 복원·키 검사 PASS
+
+**후속 처리 게이트 (2026-12-21)**: BUILD_S3 P0와 동일 · STAGING/DIST_FRESH ✅ · UNIT 7/7 · E2E 24/24·28/28·9/9 · CONTRACTS·LINKS·SSOT(`validate_contracts --strict`)·SYNC ✅
 
 ---
 
@@ -319,6 +321,7 @@
 
 | 리비전 | 날짜 | 변경 범위 | 내용 |
 |---|---|---|---|
+| R21 | 2026-12-21 | 후속 과제 | 후속 과제 6건 처리(사용자 승인): agent-guards 일원화, 스킬 무효 검사 정정, CI env 정리(C3는 릴리스 담당), HTTP 요청 수 실측 현행화(SPEC v2.33·BUDGET v3.18), cp949 로그 문자 정리, W10 스펙 초안 |
 | R20 | 2026-12-21 | §0, §2 P6 | P6 커밋 범위 기입, 최종 CI 통과·롤백 태그 원격 푸시 기록 |
 | R19 | 2026-12-21 | §2 P6, §3 | P6 푸시 후 CI에서 FE 경합 재발 → `refreshNow` 진행 중 재호출 보완(STATE v3.17), O-2c dedupe 재현형 강화, 최종 수치 갱신(134,567 B) |
 | R18 | 2026-12-21 | 메타, §0, §2 P6, §3 | **P6 완료 — 0204_017 구현 완료**: 최종 게이트 13종 통과(S3·C3 P0 바이트 동일), 루트 README·AUDIT_LOG §7.12 갱신, 성과 요약, P1 커밋 범위 기입, 문서 3종 상태 동기화 |

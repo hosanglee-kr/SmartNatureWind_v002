@@ -157,37 +157,62 @@ window.SNW = window.SNW || {};
 		_started: false,
 		_unsubs: [],
 		_lastWsMs: -1, // 마지막 /ws/state 메시지 수신 시각 (_nowMono 기준)
+		_refreshing: null, // 진행 중인 refreshNow 루프 Promise
+		_refreshAgain: false, // 진행 중 추가 요청 → 현재 조회 후 새로 1회 더 조회
 		normalizeSession: normalizeSession,
 
-		async refreshNow() {
-			if (!SNW.Api || typeof SNW.Api.getState !== 'function') return null;
-			// [0204_017 P5] 오래된 응답 덮어쓰기 방지:
-			//  GET /state 요청 이후 /ws/state 푸시가 도착했다면 WS 값이 더 새롭다.
-			//  (요청 시점 스냅샷이 늦게 도착해 정지·reset 결과를 되돌리는 경합 — CI E2E O-2/O-5에서 실측)
-			const reqAt = _nowMono();
-			try {
-				const st = await SNW.Api.getState();
-				if (this._lastWsMs > reqAt) {
-					SNW.LogUtil.debug('[StoreBridge] refreshNow 응답 폐기 (요청 후 WS 상태 수신)');
-					return st;
-				}
-				if (st && st.control) {
-					SNW.Store.set({
-						lastUpdateMs: Date.now(),
-						connection: 'online',
-						control: st.control,
-						time: st.control.time || null,
-						system: st.control.system || null,
-						fsmState: (st.control.stateCode != null) ? st.control.stateCode : 0,
-						fsmReason: (st.control.reasonCode != null) ? st.control.reasonCode : 0,
-						session: normalizeSession(st.control.session),
-						...(st.sim ? { sim: st.sim } : {})
-					});
-				}
-				return st;
-			} catch {
-				return null;
+		/**
+		 * GET /api/v001/state → Store 반영.
+		 * [0204_017 P5] 오래된 응답 덮어쓰기 방지 (STATE §6.4.4):
+		 *  ① 요청 이후 /ws/state 를 수신했다면 그 GET 응답은 폐기 (WS 값이 더 새롭다)
+		 *  ② 진행 중에 다시 호출되면 기존 요청에 합치지 않고, 끝난 뒤 새 GET 을 1회 더 보낸다.
+		 *     (_fetch 의 GET dedupe 로 '조작 이전에 보낸 요청'을 재사용하면 요청 시각 판정이 틀어짐 — CI O-2 실측)
+		 */
+		refreshNow() {
+			if (!SNW.Api || typeof SNW.Api.getState !== 'function') return Promise.resolve(null);
+			if (this._refreshing) {
+				this._refreshAgain = true;
+				return this._refreshing;
 			}
+			this._refreshing = (async () => {
+				let st = null;
+				try {
+					do {
+						this._refreshAgain = false;
+						const reqAt = _nowMono();
+						try {
+							st = await SNW.Api.getState();
+						} catch {
+							st = null;
+							continue;
+						}
+						if (this._lastWsMs > reqAt) {
+							SNW.LogUtil.debug('[StoreBridge] refreshNow 응답 폐기 (요청 후 WS 상태 수신)');
+							continue;
+						}
+						this._applyState(st);
+					} while (this._refreshAgain);
+					return st;
+				} finally {
+					this._refreshing = null;
+				}
+			})();
+			return this._refreshing;
+		},
+
+		_applyState(st) {
+			if (!st || !st.control) return;
+			SNW.Store.set({
+				lastUpdateMs: Date.now(),
+				connection: 'online',
+				control: st.control,
+				time: st.control.time || null,
+				system: st.control.system || null,
+				fsmState: (st.control.stateCode != null) ? st.control.stateCode : 0,
+				fsmReason: (st.control.reasonCode != null) ? st.control.reasonCode : 0,
+				session: normalizeSession(st.control.session),
+				...(st.sim ? { sim: st.sim } : {})
+			});
 		},
 
 		start() {

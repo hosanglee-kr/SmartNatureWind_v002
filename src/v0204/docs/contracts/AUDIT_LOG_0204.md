@@ -239,7 +239,7 @@
 |---|:---:|---|---|---|
 | **SEC-WIFI-1** | 🔴 | `fe/src/json/cfg_wifi_0204.json`, `fe/dist/json/`, `998.offline_data_0204.js` | Git 추적 파일에 Wi‑Fi 비밀번호 실값 보관 | 원본은 빈 값, Git 미추적 `src/v0204/.env/.wifi_secrets.json`에서 `buildfs`/`uploadfs` 시에만 스테이징 사본에 주입·복원, 오프라인 ZIP 마스킹, pre-commit `check_offline_secrets_0204.py --staged` (D-13) |
 | **SEC-KEY-1** | 🟠 | `pio_gzip_0204.py` (buildfs 훅) | 비밀값 주입된 `fe/dist/json`이 빌드 중단 시 복원되지 않고 커밋될 위험 | 복원 대상 `cfg_system`·`cfg_wifi` 확대, 중단 시 `git checkout -- src/v0204/fe/dist/json/` 절차 명문화(`security.md` 5항), 커밋 전 민감 키 검사 |
-| **FE-RACE-1** | 🔴 | `060.store.js` `StoreBridge.refreshNow()` | 요청 시점 `GET /state` 스냅샷이 늦게 도착해 이후 `/ws/state`(정지·reset 결과)를 덮어씀 → 화면이 '재생 중'으로 잔류 (CI 온라인 E2E 진단 타임라인으로 확정) | 요청 이후 WS 수신 시 GET 응답 폐기 (STATE §6.4.4), 결정적 회귀 O-2c |
+| **FE-RACE-1** | 🔴 | `060.store.js` `StoreBridge.refreshNow()` | 요청 시점 `GET /state` 스냅샷이 늦게 도착해 이후 `/ws/state`(정지·reset 결과)를 덮어씀 → 화면이 '재생 중'으로 잔류 (CI 온라인 E2E 진단 타임라인으로 확정) | 요청 이후 WS 수신 시 GET 응답 폐기 + 진행 중 재호출은 합치지 않고 종료 후 새 GET 재조회(`_fetch` dedupe 우회 경로 차단, 1차 수정 후 CI 재발로 보완) (STATE §6.4.4), 결정적 회귀 O-2c(dedupe 재현) |
 | **TOOL-SCONS-1** | 🔴 | `pio_gzip_0204.py` | SCons 훅에서 `__file__` 미정의 → Minify 도구 경로 계산 실패로 `buildfs` 중단 (FALLBACK 게이트에서 발견) | 경로를 `project_root` 기준으로 계산 |
 | **TOOL-STAGE-1** | 🟠 | `pio_gzip_0204.py::run_staging` | `rc \|=` 누적 실행으로 strict Minify 실패 후에도 후속 단계가 dist를 부분 갱신 | 첫 실패에서 중단 |
 | **TOOL-DET-1** | 🟠 | `pio_gzip_0204.py` | gzip 헤더 mtime·`?v=` 빌드 시각으로 동일 입력도 매 빌드 dist 변경 → Git diff 잡음, 최신성 검사 불가 | 결정적 gzip(mtime=0) + `?v=` 번들 SHA-256 10자리, CI `DIST_FRESH` (Linux/Windows 바이트 동일 확인) |

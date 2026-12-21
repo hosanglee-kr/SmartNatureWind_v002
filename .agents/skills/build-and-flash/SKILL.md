@@ -1,6 +1,6 @@
 ---
 name: build-and-flash
-description: "v0203 펌웨어 및 LittleFS 파일시스템 빌드/플래시. PlatformIO -j 12 병렬 빌드, 링크 무결성 검증, 잔존 참조 grep, 리소스 예산 확인 포함."
+description: "v0204 펌웨어 및 LittleFS 파일시스템 빌드/플래시. PlatformIO -j 12 병렬 빌드, 링크 무결성 검증, 잔존 참조 grep, 리소스 예산 확인 포함."
 ---
 
 # 빌드 + 플래시
@@ -45,20 +45,20 @@ pio run -e esp32-s3-zero 2>&1 | grep -iE "undefined|multiple"
 ## 잔존 참조 검증
 
 ```bash
-grep -rn "_0203\." src/v0203/*.h src/v0203/*.cpp | grep -v "\.md\|data_v0203"
+grep -rn "_0204\." src/v0204/*.h src/v0204/*.cpp | grep -v "\.md\|fe/dist"
 # 기대: 0건
 ```
 
 ## B-2 화이트리스트 위반 검증
 
 ```bash
-grep -rn "g_A20_config_root\." src/v0203/W10_Web_Routes_*_0203.cpp | grep -v "getRootSnapshot"
+grep -rn "g_A20_config_root\." src/v0204/W10_Web_Routes_*_0204.cpp | grep -v "getRootSnapshot"
 # 기대: 0건
 ```
 
 ## A-2 캡슐화 위반 검증
 
 ```bash
-grep -rn "s_control->sim\.\|s_control->motion->" src/v0203/*.cpp
+grep -rn "s_control->sim\.\|s_control->motion->" src/v0204/*.cpp
 # 기대: 0건
 ```

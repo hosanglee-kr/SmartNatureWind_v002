@@ -3,7 +3,7 @@
 ## 단계
 1. 영향 문서 식별: SPEC → FLOW → CONTRACT → STATE → BUDGET → TEST_PLAN
 2. 각 문서 §개정 이력에 **동일 날짜/버전** 기록
-3. `python src/v0203/tools_0203/commit_contracts_0203.py --dry-run --strict`
+3. `python src/v0204/tools/commit_contracts_0204.py --dry-run --strict`
 4. 문서+코드 **하나의 커밋**으로 반영
 
 ## 자주 놓치는 항목

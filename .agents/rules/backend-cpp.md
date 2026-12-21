@@ -1,10 +1,10 @@
 ---
 trigger: glob
-globs: "src/v0203/**/*.h, src/v0203/**/*.cpp"
-description: "v0203 C++ 백엔드 규칙"
+globs: "src/v0204/**/*.h, src/v0204/**/*.cpp"
+description: "v0204 C++ 백엔드 규칙"
 ---
 
-# C++ 백엔드 규칙 (v0203)
+# C++ 백엔드 규칙 (v0204)
 
 ## 불변 원칙
 - **수정 전 승인**: 목적·기능변화 정리 후 사용자 확인

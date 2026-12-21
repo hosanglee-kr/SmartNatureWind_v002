@@ -1,14 +1,14 @@
 ---
 trigger: glob
-globs: "src/v0203/data_v0203_src/**/*.js"
-description: "v0203 웹 프론트엔드 JS 규칙"
+globs: "src/v0204/fe/src/**/*.js"
+description: "v0204 웹 프론트엔드 JS 규칙"
 ---
 
-# 프론트엔드 JS 규칙 (v0203)
+# 프론트엔드 JS 규칙 (v0204)
 
 ## ⚠️ 번들 산출물 직접 편집 금지 (필수)
-- `app_core_0203.js`, `app_ui_0203.js`, `app_pages_0203.js`는 `pio_gzip_0203.py`가 생성하는 **번들 결과물**이므로 **절대 직접 수정하지 않는다.**
-- 반드시 `src/v0203/data_v0203_src/html_v0203/js/*.js` 원본 모듈 파일을 수정한 뒤 `pio_gzip_0203.py`(또는 `uploadfs`)로 번들링한다.
+- `app_core_0204.js`, `app_ui_0204.js`, `app_pages_0204.js`는 `pio_gzip_0204.py`가 생성하는 **번들 결과물**이므로 **절대 직접 수정하지 않는다.**
+- 반드시 `src/v0204/fe/src/html_v0204/js/*.js` 원본 모듈 파일을 수정한 뒤 `pio_gzip_0204.py`(또는 `uploadfs`)로 번들링한다.
 
 ## Nullish 폴백 (NEW-C1)
 - 폼 필드 렌더링 시 `||` 금지 → `nz(v, fallback)` 사용
@@ -57,11 +57,11 @@ description: "v0203 웹 프론트엔드 JS 규칙"
 - Now Playing 활성 시 `body.has-nowplaying` 토글
 - AI FAB/Toast 76px→124px, 메인 패딩 80px→128px
 
-## 도메인 표시명 단일 SSOT (0203_015+)
+## 도메인 표시명 단일 SSOT (0204_015+)
 - 프리셋/스타일/프로필 명칭 출력 시 원시 `code`·로컬 한글 배열 하드코딩 금지 → 반드시 `SNW.I18n.presetName` / `styleName` / `presetStyleName` / `profileName` 경유
 - 사용자 커스텀 항목은 `nameEn` / `nameKo` → `name` 폴백 유지
 
-## 상태 변경 API 중앙 동기화 (0203_015+)
+## 상태 변경 API 중앙 동기화 (0204_015+)
 - UI 핸들러마다 개별 `StoreBridge.refreshNow()` 호출 대신 `040.api.js` 세션 제어 API(`startSession`, `pauseSession`, `resumeSession`, `stopSession`, `patchSessionRule`) 성공 시 자동 `refreshNow()` 호출 유지
 
 ## 공용 모달 타이머 레이스 & 다단계 가드

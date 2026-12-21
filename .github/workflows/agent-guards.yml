@@ -32,7 +32,7 @@ on:
 
 jobs:
   agent-consistency:
-    name: Agent Consistency (drift + 계약 + i18n)
+    name: Agent Consistency (drift + 계약 + i18n/SSOT)
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -62,20 +62,14 @@ jobs:
         run: |
           python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 
-      # ── 3. i18n completeness ──
-      - name: Verify i18n DICT
+      # ── 3. i18n 완전성 + SSOT 자동 대조 (통합 정적 러너, 0204_017 후속) ──
+      #  - i18n: check_i18n.py --strict / contracts: validate_contracts.py --strict (이전 optional → 필수)
+      #  - JS 구문·민감 키·예산·mock-reset 은 ci_4_ui_e2e_001.yml(FE·도구 변경 PR)에서 전체 실행
+      - name: Verify i18n + SSOT (run_unit)
+        env:
+          PYTHONIOENCODING: utf-8
         run: |
-          python src/v0204/tools/check_i18n.py --strict
-
-      # ── 4. (선택) SSOT 자동 대조 ──
-      - name: Verify SSOT consistency (optional)
-        continue-on-error: true
-        run: |
-          if [ -f src/v0204/tools/validate_contracts.py ]; then
-            python src/v0204/tools/validate_contracts.py
-          else
-            echo "validate_contracts.py 미존재 → skip"
-          fi
+          python src/v0204/tools/test_unit/run_unit_0204.py --only i18n,contracts
 
   diff-size-guard:
     name: PR Diff Size Guard (경고)

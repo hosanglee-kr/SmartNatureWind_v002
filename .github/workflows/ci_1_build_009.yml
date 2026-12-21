@@ -140,6 +140,8 @@ jobs:
 
       # ---------------------------------------------------------------
       # PlatformIO 빌드 타깃 환경 동적 파싱
+      # - PR CI 는 platformio.ini default_envs(현행 esp32-s3-zero)만 빌드한다.
+      # - C3 포함 전 env 빌드는 릴리스 워크플로(release_v2.yml)가 담당 (0204_017 후속 결정)
       # ---------------------------------------------------------------
       - name: List PlatformIO environments
         id: list_envs
@@ -150,9 +152,8 @@ jobs:
           config = configparser.ConfigParser()
           config.read('platformio.ini')
           all_envs = [s.split(':', 1)[1] for s in config.sections() if s.startswith('env:')]
-          PREFERRED = ['esp32-s3-n16r8']
-          envs = [e for e in all_envs if e in PREFERRED]
-          if not envs and 'platformio' in config:
+          envs = []
+          if 'platformio' in config:
               default = config['platformio'].get('default_envs', '')
               if default:
                   envs = [e.strip() for e in default.split(',') if e.strip()]

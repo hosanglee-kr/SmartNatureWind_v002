@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | **문서 ID** | `0204_017_12_plan_checklist_001` |
-| **리비전 ID** | `R06` |
+| **리비전 ID** | `R08` |
 | **작성일** | 2026-12-21 |
 | **상태** | ⏳ 계획 확정 (D-7~D-12 확정 반영, 구현 착수 승인 대기) |
 | **근거** | [0204_017_10_req_001.md](0204_017_10_req_001.md) (R03) · [0204_017_11_design_001.md](0204_017_11_design_001.md) (R06, §3 영향도·§8 정리·통폐합) |
@@ -17,7 +17,7 @@
 | 단계 | 내용 | 설계 (DS) | 상태 | 커밋 |
 |---|---|---|:---:|---|
 | **P0** | 기준선 측정 (빌드 RAM/Flash 바이트, 번들 6종 gz 바이트, 현행 E2E/계약/i18n) | — | ✅ 완료 (2026-12-21) | 롤백 태그 `rollback/0204_017_p0_baseline` → `38831ad` |
-| **P1** | 레거시(`[env:native]`) 제거 · 헤더 가드 원복 · `test/`→`tools/` 통폐합 · 경로 연동 | DS-01, DS-02 | ⏳ 대기 | — |
+| **P1** | 레거시(`[env:native]`) 제거 · 헤더 가드 원복 · `test/`→`tools/` 통폐합 · 경로 연동 | DS-01, DS-02 | ✅ 완료 (2026-12-21, 미커밋) | — |
 | **P2** | 번들 용량 예산 게이트(`warn`, 바이트 단위) · 통합 단위 러너 `run_unit_0204.py` | DS-03, DS-04 | ⏳ 대기 | — |
 | **P3** | 공통 설정(`tool_config`) · **Mock API 코어** · E2E `--dist`/`--changed` · PR CI 워크플로 | DS-05, DS-06, DS-08(코어) | ⏳ 대기 | — |
 | **P4** | `esbuild` Minify(dist만) · 결정적 gzip + 해시 캐시 버스팅 · `--offline-only` · 예산 `strict` 재기준선 · **CBD 6문서 개정** | DS-07, DS-03(2차) | ⏳ 대기 | — |
@@ -30,8 +30,8 @@
 
 | 게이트 ID | 검증 명령 | 통과 기준 |
 |---|---|---|
-| **BUILD_S3** | `pio run -e esp32-s3-zero -j 12` | exit 0, P0 대비 `RAM`/`Flash` used 바이트 동일(P1) |
-| **BUILD_C3** | `pio run -e esp32-c3-zero -j 12` | exit 0, P0 대비 `RAM`/`Flash` used 바이트 동일(P1) |
+| **BUILD_S3** | `pio run -e esp32-s3-zero -j 12` | exit 0, P0 대비 `RAM`/`Flash` used 바이트 동일 — **매 단계(P1~P6) 실행** |
+| **BUILD_C3** | `pio run -e esp32-c3-zero -j 12` | exit 0, P0 대비 `RAM`/`Flash` used 바이트 동일 — **P0·P1(실시 완료)·P6 최종에서만 실행** |
 | **RESIDUAL** | `git grep -n -E "SNW_INLINE_CONSTEXPR\|SNW_MOCK_D10_LOGGER\|pio_native_env\|env:native\|v0204/test/\|reports_ui"` | `src_backup/`, `graphify-out/`, `src/v0204/impl_plan/` 외 0건 |
 | **STAGING** | `python src/v0204/tools/pio_gzip_0204.py --no-zip` | exit 0, 번들 6종 `.gz` 생성, 예산 로그 출력 |
 | **CONTRACTS** | `python src/v0204/tools/commit_contracts_0204.py --dry-run --strict` | exit 0 (6종 계약 문서 정상) |
@@ -43,6 +43,8 @@
 | **FALLBACK** | `PATH`에서 `node` 제외 후 `pio run -e esp32-s3-zero -j 12 --target buildfs` | exit 0 + `[WARN] esbuild 미가용` 로그 (NFR-02) |
 | **DIST_FRESH** | `pio_gzip_0204.py --no-zip` 재실행 후 `git diff --exit-code -- src/v0204/fe` | exit 0 (결정적 gzip, P4 이후) |
 | **SYNC** | `python tools/sync-agent-configs.py --check` | exit 0 (`.agents/` ↔ `.claude/` 일치) |
+
+> **빌드 게이트 운영 규칙 (2026-12-21 사용자 지정)**: 단계 진행 중에는 `BUILD_S3`만 실행한다. `BUILD_C3`는 클린 빌드 약 20분·증분 약 8분이 소요되므로 **마지막 단계(P6)에서 1회만** 실행해 P0 바이트와 대조한다. (P0·P1에서는 이미 실시)
 
 ---
 
@@ -72,29 +74,43 @@
 > **참고**: C3 Flash 사용률 83.6%는 `min_spiffs.csv` 앱 파티션(1.875 MB) 기준이다. P1 바이트 동일성 검증 대상일 뿐 본 작업 범위의 변경 사항은 아니다.
 
 ### P1 — 레거시 제거 · 폴더 통폐합 · 경로 연동 (DS-01, DS-02)
-- [ ] `platformio.ini`에서 L15 `test_dir`, L153~169 `[env:native]`(섹션 주석 포함), L67 `-<v0204/test/>` 제거
-- [ ] `tools/pio_native_env.py`, `src/v0204/test/mocks/`(10파일), `src/v0204/test/test_wind_solver/`, `src/v0204/test/reports_ui/` 삭제
-- [ ] `.gitignore`·`.graphifyignore`·`.aiignore`·`.cursorignore`·`.geminiignore`에 `src/v0204/tools/.tmp/`, `src/v0204/tools/node_modules/` 추가 (**`npm install` 이전 선반영**)
-- [ ] **잔존 v0203 승인 마커 회수**: `python tools/approve_backend.py --revoke` (설계 §8.5)
-- [ ] `python tools/approve_backend.py --purpose "0204_017 헤더 전처리 가드 원복(기능 무변화)" --files "<4개 헤더>"`로 승인 마커 생성
-- [ ] C++ 4개 헤더 전처리 가드 원복 — **단독 커밋으로 분리** (`D10_Logger_0204.h` L2-4·L233, `A20_Const_Const_0204.h` L6-10, `A20_Const_Sch_0204.h` 5곳, `A20_Const_WS_0204.h` 2곳) → 완료 후 `approve_backend.py --revoke`
-- [ ] `src/v0204/test/e2e_ui/*` → `src/v0204/tools/test_e2e/`, `e2e_hw/*` → `test_device/` `git mv`
-- [ ] 이동 파일 헤더/사용법 주석 경로 갱신 (`e2e_ui_browser_check_0204.cjs` L4·L10, `REPORT_DIR` → `.tmp/latest_e2e_src`, `run_ui_check_0204.{ps1,bat}`, `e2e_stage8_4.py`·`e2e_phase2.py` L4)
-- [ ] `test/README.md` → `tools/README.md` 병합 후 `src/v0204/test/` 삭제
-- [ ] `.gitignore`(L46-47 교체, L44-45 유지), `ci_1_build_009.yml` L57, `agent-guards.yml` L15·L29 갱신
-- [ ] `TEST_PLAN_L9_L11_0204.md` L6·L23·L328·L412, `TEST_PLAN_0204.md` L41·L76·L86 **직접 편집** + 두 문서 개정 이력 행 추가 → `LINKS` 게이트
-- [ ] `AGENTS.md` §4, `.agents/skills/regression-run/SKILL.md`, `.agents/rules/tools-pipeline.md`(globs·명명·배치 규칙) 갱신
-- [ ] `.agents/rules/contracts.md` TEST_PLAN 분할 규약 정정 (`split --force` → 직접 편집 + `enhance_index_links_0204.py --verify`)
-- [ ] **정리·통폐합 (설계 §8.1·§8.2)**:
-  - [ ] `.github/workflows_backup/` 7파일 삭제 + `.graphifyignore` L61 삭제
-  - [ ] 루트 `update_graph.ps1` 삭제, `update_graph.bat`을 `graphify_init.py update` + `graphify_sync_docs.py` 래퍼로 축소(`--force` 제거)
-  - [ ] `.agents/workflows/{build,bundle,contract,regression}.md` → 스킬 포인터로 축소 (`contract.md` "자주 놓치는 항목"은 `contract-update` 스킬로 이관)
-  - [ ] `tools/sync-agent-configs.py` 고아 미러 감지(`--check` FAIL)·삭제 추가 → `.claude/.../v0203_queries.md` 정리 확인
-  - [ ] (D-12) `src/v0204/tools/split_test_plan_0204.py` 삭제, `contracts.md`·`tools/README.md`·`README_0204.md` 참조 제거
-  - [ ] (D-11) `src/v0204/tools/lm_spec_gen.py` 삭제, 레거시 명칭 예외 목록 4종으로 갱신 (`tools/README.md`)
-  - [ ] (D-10 B) `fe/src/html_v0204/` concat 번들 5종은 **Git 추적 유지**, `.graphifyignore`·`.aiignore`·`.cursorignore`·`.geminiignore`에만 등록
-- [ ] `python tools/sync-agent-configs.py` → `SYNC` 게이트
-- [ ] `BUILD_S3`, `BUILD_C3`, `RESIDUAL`, `CONTRACTS`, `LINKS`, `E2E_SRC` 통과 확인 및 §3 기록
+- [x] `platformio.ini`에서 L15 `test_dir`, L153~169 `[env:native]`(섹션 주석 포함), L67 `-<v0204/test/>` 제거
+- [x] `tools/pio_native_env.py`, `src/v0204/test/mocks/`(10파일), `src/v0204/test/test_wind_solver/`, `src/v0204/test/reports_ui/` 삭제
+- [x] `.gitignore`·`.graphifyignore`·`.aiignore`·`.cursorignore`·`.geminiignore`에 `src/v0204/tools/.tmp/`, `src/v0204/tools/node_modules/` 추가 (**`npm install` 이전 선반영**)
+- [x] **잔존 v0203 승인 마커 회수**: `python tools/approve_backend.py --revoke` (설계 §8.5)
+- [x] `python tools/approve_backend.py --purpose "0204_017 헤더 전처리 가드 원복(기능 무변화)" --files "<4개 헤더>"`로 승인 마커 생성
+- [x] C++ 4개 헤더 전처리 가드 원복 — **단독 커밋으로 분리**(커밋 시) (`D10_Logger_0204.h` L2-4·L233, `A20_Const_Const_0204.h` L6-10, `A20_Const_Sch_0204.h` 5곳, `A20_Const_WS_0204.h` 2곳) → 완료 후 `approve_backend.py --revoke`
+- [x] `src/v0204/test/e2e_ui/*` → `src/v0204/tools/test_e2e/`, `e2e_hw/*` → `test_device/` `git mv`
+- [x] 이동 파일 헤더/사용법 주석 경로 갱신 (`e2e_ui_browser_check_0204.cjs` L4·L10, `REPORT_DIR` → `.tmp/latest_e2e_src`, `run_ui_check_0204.{ps1,bat}`, `e2e_stage8_4.py`·`e2e_phase2.py` L4)
+- [x] `test/README.md` → `tools/README.md` 병합 후 `src/v0204/test/` 삭제
+- [x] `.gitignore`(L46-47 교체, L44-45 유지), `ci_1_build_009.yml` L57, `agent-guards.yml` L15·L29 갱신
+- [x] `TEST_PLAN_L9_L11_0204.md` L6·L23·L328·L412, `TEST_PLAN_0204.md` L41·L76·L86 **직접 편집** + 두 문서 개정 이력 행 추가 → `LINKS` 게이트
+- [x] `AGENTS.md` §4, `.agents/skills/regression-run/SKILL.md`, `.agents/rules/tools-pipeline.md`(globs·명명·배치 규칙) 갱신
+- [x] `.agents/rules/contracts.md` TEST_PLAN 분할 규약 정정 (`split --force` → 직접 편집 + `enhance_index_links_0204.py --verify`)
+- [x] **정리·통폐합 (설계 §8.1·§8.2)**:
+  - [x] `.github/workflows_backup/` 7파일 삭제 + `.graphifyignore` L61 삭제
+  - [x] 루트 `update_graph.ps1` 삭제, `update_graph.bat` 기본 `--force` 제거(필요 시 `update_graph.bat --force`로 명시 실행) — `python -m graphify update` 직접 호출 구조는 유지
+  - [x] `.agents/workflows/{build,bundle,contract,regression}.md` → 스킬 포인터로 축소 (`contract.md` "자주 놓치는 항목"은 `contract-update` 스킬로 이관)
+  - [x] `tools/sync-agent-configs.py` 고아 미러 감지(`--check` FAIL)·삭제 추가 → `.claude/.../v0203_queries.md` 정리 확인
+  - [x] (D-12) `src/v0204/tools/split_test_plan_0204.py` 삭제, `contracts.md`·`tools/README.md` 참조 정리 (`README_0204.md`는 참조 없음 확인), 분할 파일 3종 머리말 문구 현행화
+  - [x] (D-11) `src/v0204/tools/lm_spec_gen.py` 삭제, 레거시 명칭 예외 목록 4종으로 갱신 (`tools/README.md`)
+  - [x] (D-10 B) `fe/src/html_v0204/` concat 번들 5종은 **Git 추적 유지**, `.graphifyignore`·`.aiignore`·`.cursorignore`·`.geminiignore`에만 등록
+- [x] `python tools/sync-agent-configs.py` → `SYNC` 게이트
+- [x] `BUILD_S3`, `BUILD_C3`, `RESIDUAL`, `CONTRACTS`, `LINKS`, `E2E_SRC` 통과 확인 및 §3 기록
+
+#### P1 실측 결과 (2026-12-21, 미커밋 작업 트리)
+
+| 게이트 | 결과 | P0 대비 |
+|---|---|---|
+| BUILD_S3 | ✅ RAM **104,220 B** / Flash **1,539,292 B** (515 s) | **동일** |
+| BUILD_C3 | ✅ RAM **95,236 B** / Flash **1,643,243 B** (462 s) | **동일** |
+| RESIDUAL | ✅ 잔존 참조는 의도된 항목만 (`src_backup` ignore 2행, 과거 개정 이력 행, 폐기 안내 문구) | — |
+| CONTRACTS / LINKS | ✅ / ✅ | — |
+| E2E_SRC | ✅ 24/24, 콘솔 에러 0 — 스크린샷 `tools/.tmp/latest_e2e_src/` (gitignore 확인) | 동일 |
+| SYNC | ✅ drift 0, 고아 미러 1건(`v0203_queries.md`) 삭제 | — |
+| 승인 마커 | 헤더 4종 대상 발급 → 원복·빌드 검증 후 회수 완료 | — |
+
+**계획 대비 변경**: `bundle-frontend` 스킬 본문 복원을 P4에서 P1로 앞당김(워크플로 포인터화 시 빈 스킬을 가리키는 공백 방지). `TEST_PLAN_L1_L5`·`L6_L8` 머리말 문구 정정에 따라 두 문서에도 개정 이력 행(v1.1) 추가.
 
 ### P2 — 번들 용량 예산 게이트 · 통합 단위 러너 (DS-03, DS-04)
 - [ ] `src/v0204/tools/lib/fe_budget_0204.py` 작성 (바이트 단위, `warn`/`strict`, 필수 에셋 누락 시 exit 1)
@@ -107,7 +123,7 @@
 - [ ] `validate_contracts.py --no-i18n` 옵션 추가 → `pio_gzip`·`run_unit`에서 i18n 1회만 실행 (설계 §8.2 #3)
 - [ ] `build_offline_zip()` 최신 5개 보존 규칙 추가, 로컬 `dist/*.zip`(v0202 7개)·`compile_commands.json` 정리 (설계 §8.5)
 - [ ] `bundle-frontend` 스킬에 `run_unit_0204.py` 단계 추가 (워크플로는 P1에서 포인터화) → `sync-agent-configs.py`
-- [ ] `STAGING`, `UNIT`, `CONTRACTS`, `SYNC` 통과 확인 및 §3 기록
+- [ ] `BUILD_S3`, `STAGING`, `UNIT`, `CONTRACTS`, `SYNC` 통과 확인 및 §3 기록
 
 ### P3 — 공통 설정 · Mock API 코어 · E2E `--dist` / `--changed` · PR CI (DS-05, DS-06, DS-08 코어)
 - [ ] `tool_config_0204.jsonc`, `lib/tool_common_0204.py`, `lib/tool_common_0204.cjs` 작성 (`listen(0)` 우선, `.tmp/run_*` + `latest_*`, `keep_runs`, 예산 상한 `budget.limits_bytes` 이전)
@@ -116,7 +132,7 @@
 - [ ] `e2e_ui_browser_check_0204.cjs`에 `tool_common_0204.cjs` 연동, `--dist`(`?prod` + Mock 코어, 원본 폴백 0) 추가, 하드코딩 Playwright 경로 제거
 - [ ] `run_unit_0204.py`에 `--changed` 매핑 및 전체 실행 폴백 추가
 - [ ] `.github/workflows/ci_4_ui_e2e_001.yml` 작성 (`run_unit` + `E2E_SRC` + `E2E_DIST` + 아티팩트 업로드, `DIST_FRESH` step은 주석 처리 상태)
-- [ ] `UNIT`, `E2E_SRC`, `E2E_DIST` 로컬 통과 + CI 워크플로 실행 성공 확인 및 §3 기록
+- [ ] `BUILD_S3`, `UNIT`, `E2E_SRC`, `E2E_DIST` 로컬 통과 + CI 워크플로 실행 성공 확인 및 §3 기록
 
 ### P4 — `esbuild` Minify · 결정적 gzip · `--offline-only` · 예산 `strict` (DS-07, DS-03 2차)
 - [ ] `src/v0204/tools/package.json`(`private`, `esbuild ~0.25`, `playwright` 고정, `engines.node >=20`) 생성 및 `npm install` → `package-lock.json` 커밋
@@ -137,7 +153,7 @@
   - [ ] `README_0204.md` §5.2 `run_unit` 추가, §5.3 L179 curl 예시 정정
   - [ ] `commit_contracts_0204.py --dry-run --strict` + `LINKS`
 - [ ] 에이전트 설정: `AGENTS.md` §1·§3 (Minify·예산·`run_unit`), `tools-pipeline.md` 예산·Minify·결정적 gzip 규칙, `bundle-frontend/SKILL.md` **전면 재작성**(끊긴 본문), `build-and-flash/SKILL.md` 예산·Minify 폴백 안내, `graphify/examples/v0204_queries.md` L48 → `sync-agent-configs.py`
-- [ ] `STAGING`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `FALLBACK`, `DIST_FRESH`, `CONTRACTS`, `LINKS`, `SYNC` 통과 확인 및 §3 기록
+- [ ] `BUILD_S3`, `STAGING`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `FALLBACK`, `DIST_FRESH`, `CONTRACTS`, `LINKS`, `SYNC` 통과 확인 및 §3 기록
 
 ### P5 — Mock API 확장 · `--online` E2E · 문서 자동화 (DS-08 확장, DS-09)
 - [ ] `mock_api_0204.py` 확장: 세션 FSM POST(`ACTIVE`/`PAUSED`/`COMPLETED`, 비허용 전이 409), `config/save` 반영, `/ws/state` 전이 브로드캐스트, `/api/mock/reset`, `/api/mock/fault`
@@ -148,7 +164,7 @@
 - [ ] `TEST_PLAN_0204.md` §6 릴리스 게이트에 `G-12.1 UNIT`~`G-12.4 E2E_ONLINE` 추가 + §9.2 승인 조건 범위 갱신 (개정 이력 행)
 - [ ] `.agents/skills/regression-run/SKILL.md`에 `--online`·`run_unit` 절차 추가 → `sync-agent-configs.py`
 - [ ] `src/v0204/tools/README.md` 도구 카탈로그·설치·Runbook·배포/롤백 체크리스트 완성 (`geminiApiKey` 마스킹 백업 절차 포함)
-- [ ] `UNIT`, `E2E_SRC`, `E2E_DIST`, `E2E_ONLINE`, `CONTRACTS` 통과 확인 및 §3 기록
+- [ ] `BUILD_S3`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `E2E_ONLINE`, `CONTRACTS` 통과 확인 및 §3 기록
 
 ### P6 — 마감 동기화
 - [ ] 전체 게이트(`BUILD_S3`, `BUILD_C3`, `RESIDUAL`, `STAGING`, `CONTRACTS`, `LINKS`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `E2E_ONLINE`, `FALLBACK`, `DIST_FRESH`, `SYNC`) 최종 실행 및 §3 최종 행 기록
@@ -170,12 +186,12 @@
 | 시점 | BUILD (S3/C3) | RESIDUAL | STAGING / 번들 합계 | CONTRACTS / LINKS | UNIT | E2E_SRC | E2E_DIST | E2E_ONLINE | FALLBACK / DIST_FRESH | SYNC | 비고 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **P0 기준선** | ✅ S3 104,220/1,539,292 · C3 95,236/1,643,243 B | — | ✅ 182,379 B | ✅ / ✅ | — | ✅ 24/24 | — | — | — | ✅ 0 drift | 2026-12-21 실측 (상세: §2 P0) |
-| **P1 완료** | ⏳ | ⏳ | — | ⏳ / ⏳ | — | ⏳ | — | — | — | ⏳ | Native 제거·통폐합 |
-| **P2 완료** | — | — | ⏳ (warn) | ⏳ / — | ⏳ | — | — | — | — | — | 단위 러너·예산 |
-| **P3 완료** | — | — | — | — | ⏳ | ⏳ | ⏳ | — | — | — | 공통설정·Mock 코어·이중 E2E·CI |
-| **P4 완료** | — | — | ⏳ (strict) | — | ⏳ | ⏳ | ⏳ | — | ⏳ / ⏳ | ⏳ | Minify·결정적 gzip·재기준선 |
-| **P5 완료** | — | — | — | ⏳ / — | ⏳ | ⏳ | ⏳ | ⏳ | — | — | Mock 확장·자동화 |
-| **P6 최종** | ⏳ | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | 최종 회귀 |
+| **P1 완료** | ✅ 동일 (S3/C3) | ✅ | — | ✅ / ✅ | — | ✅ 24/24 | — | — | — | ✅ 0 drift | Native 제거·통폐합 (상세: §2 P1) |
+| **P2 완료** | ⏳ S3 | — | ⏳ (warn) | ⏳ / — | ⏳ | — | — | — | — | — | 단위 러너·예산 |
+| **P3 완료** | ⏳ S3 | — | — | — | ⏳ | ⏳ | ⏳ | — | — | — | 공통설정·Mock 코어·이중 E2E·CI |
+| **P4 완료** | ⏳ S3 | — | ⏳ (strict) | — | ⏳ | ⏳ | ⏳ | — | ⏳ / ⏳ | ⏳ | Minify·결정적 gzip·재기준선 |
+| **P5 완료** | ⏳ S3 | — | — | ⏳ / — | ⏳ | ⏳ | ⏳ | ⏳ | — | — | Mock 확장·자동화 |
+| **P6 최종** | ⏳ S3+C3 | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | 최종 회귀 |
 
 ---
 
@@ -183,6 +199,8 @@
 
 | 리비전 | 날짜 | 변경 범위 | 내용 |
 |---|---|---|---|
+| R08 | 2026-12-21 | §1, §2 P2~P5, §3 | 빌드 게이트 운영 규칙 반영(사용자 지정): 단계 진행 중 `BUILD_S3`만 실행(P2~P5 게이트 항목 추가), `BUILD_C3`는 P6 최종 1회 |
+| R07 | 2026-12-21 | §0, §2 P1, §3 | P1 완료 기록: 전 항목 체크, S3/C3 RAM·Flash 바이트 P0와 동일, RESIDUAL·CONTRACTS·LINKS·E2E_SRC·SYNC 통과, 계획 대비 변경 2건(`bundle-frontend` 복원 선행, L1_L5·L6_L8 개정 이력 추가) |
 | R06 | 2026-12-21 | §0, §2 P0, §3 | P0 기준선 측정 완료 기록: S3/C3 RAM·Flash 바이트, 번들 6종 gz(합계 182,379 B)·P2 상한 확정, 정적 게이트·E2E 24/24, D-9 근거 실측, 잔존 승인 마커 회수 |
 | R05 | 2026-12-21 | 메타, P1 | D-10 (B)·D-11·D-12 확정 반영: 조건부 항목을 확정 항목으로 전환(src 번들 추적 유지 + ignore 4종만 등록, `lm_spec_gen.py`·`split_test_plan_0204.py` 삭제), `split_test_plan` 문구 갱신 항목 제거 |
 | R04 | 2026-12-21 | 메타, P1, P2 | 설계서 R05 §8 반영: P1 잔존 승인 마커 회수, 정리·통폐합 하위 항목(워크플로 백업 삭제, `update_graph` 정리, 워크플로 포인터화, sync 고아 정리, D-10~D-12 조건부 항목), P2 `validate_contracts --no-i18n`·오프라인 ZIP 보존 규칙·로컬 산출물 정리 |

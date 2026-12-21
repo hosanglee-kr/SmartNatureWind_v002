@@ -38,11 +38,10 @@ from pathlib import Path
 # ============================================================
 JS_SRC_DIR       = "src/v0204/fe/src/html_v0204/js"
 I18N_FILE        = "src/v0204/fe/src/html_v0204/js/core/020.i18n.js"
-BUNDLE_FILE      = "src/v0204/fe/src/html_v0204/P010_bundle_0204.js"
 HTML_FILE        = "src/v0204/fe/src/html_v0204/index.html"
 TOOLS_FILE       = "src/v0204/tools"
 
-# 검출 대상 파일 (번들 포함하여 최종 배포본도 검증)
+# 검출 대상 파일 (원본 js/ 하위만 — concat 번들 app_*_0204.js 는 html_v0204 루트에 생성되어 대상 외)
 SEARCH_DIRS = [JS_SRC_DIR]
 
 # 제외 목록 (동적 키, 외부 라이브러리 등)
@@ -96,7 +95,7 @@ def collect_used_keys(root: Path) -> dict[str, set[str]]:
             # i18n 자기 자신 및 번들 산출물 제외
             if fp.name == "020.i18n.js":
                 continue
-            if fp.name.startswith("P010_bundle"):
+            if fp.name.startswith("app_") and fp.name.endswith("_0204.js"):  # concat 번들 방어적 제외
                 continue
             if fp.name.startswith("998.offline"):
                 continue

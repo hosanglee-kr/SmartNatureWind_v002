@@ -15,12 +15,14 @@ src/v0204/tools/
 ├── validate_contracts.py        #   〃
 ├── commit_contracts_0204.py     #   〃
 ├── enhance_index_links_0204.py  #   〃
+├── lib/                         # 2개 이상 도구가 공유하는 import 전용 모듈
+├── test_unit/                   # 장치·브라우저 불필요한 정적·단위 검사 + 통합 러너
 ├── test_e2e/                    # 로컬 브라우저 UI E2E (Playwright)
 ├── test_device/                 # 실기 ESP32 대상 REST/WS E2E (장치 필요, CI 자동 실행 안 함)
 └── .tmp/                        # 실행 산출물 (gitignore) — 로그·스크린샷
 ```
 
-> 0204_017 후속 단계에서 `lib/`(공통 모듈), `test_unit/`(통합 단위 러너), `tool_config_0204.jsonc`, `package.json`이 추가될 예정입니다.
+> 0204_017 후속 단계(P3~P5)에서 `tool_config_0204.jsonc`, `lib/tool_common_0204.{py,cjs}`, `package.json`, Mock API 서버가 추가될 예정입니다.
 > 설계: [0204_017_11_design_001.md](../impl_plan/0204_017/0204_017_11_design_001.md)
 
 ---
@@ -34,6 +36,10 @@ src/v0204/tools/
 | [`validate_contracts.py`](validate_contracts.py) | 계약 문서(SPEC) ↔ C++ 헤더 ↔ JS/JSON 3자 SSOT 정합성 검증 | ✅ | `docs/contracts/SPEC_0204.md`, `fw/`, `fe/src/` |
 | [`commit_contracts_0204.py`](commit_contracts_0204.py) | 필수 계약 문서 검증 및 일괄 Git 커밋 (CI Gate 겸용) | ✅ | `docs/contracts/*.md` |
 | [`enhance_index_links_0204.py`](enhance_index_links_0204.py) | 계약 문서 목차(TOC) 앵커 링크 검증 및 인덱스 보강 | ✅ | `docs/contracts/*.md` |
+| [`lib/fe_budget_0204.py`](lib/fe_budget_0204.py) | FE 번들 gz 바이트 예산 판정 (`warn`/`strict`, 상한 SSOT `BUDGET_0204.md §8.5.1`) | — (import, `__main__` 자가 진단) | `pio_gzip_0204.py`, `run_unit_0204.py` |
+| [`test_unit/run_unit_0204.py`](test_unit/run_unit_0204.py) | **통합 정적 게이트 러너**: i18n · contracts · js-src · js-dist · secrets · budget | ✅ | 아래 `check_*`, `fe_budget_0204` |
+| [`test_unit/check_js_syntax_0204.py`](test_unit/check_js_syntax_0204.py) | 원본 `js/**/*.js` / 배포본 `*.js.gz` `node --check` (Node 필수) | ✅ | `fe/src/html_v0204/js`, `fe/dist/html_v0204` |
+| [`test_unit/check_offline_secrets_0204.py`](test_unit/check_offline_secrets_0204.py) | 배포·오프라인 자산 민감 키 실값·API Key 패턴 검사 (값 마스킹, `--staged` pre-commit 지원) | ✅ | `998.offline_data`, `fe/src/json`, `fe/dist/**` |
 | [`test_e2e/e2e_ui_browser_check_0204.cjs`](test_e2e/e2e_ui_browser_check_0204.cjs) | PC·안드로이드 브라우저 UI/UX 자동 점검 (Playwright, 24항목) | ✅ | `fe/src/html_v0204`, `fe/src/json` |
 | [`test_e2e/capture_manual_screenshots_0204.cjs`](test_e2e/capture_manual_screenshots_0204.cjs) | 사용자 매뉴얼용 화면 캡처 | ✅ | `docs/manual/images/` |
 | [`test_e2e/run_ui_check_0204.ps1`](test_e2e/run_ui_check_0204.ps1) / [`.bat`](test_e2e/run_ui_check_0204.bat) | UI E2E Windows 래퍼 | ✅ | `e2e_ui_browser_check_0204.cjs` |
@@ -60,7 +66,10 @@ python src/v0204/tools/pio_gzip_0204.py --no-zip         # 스테이징만 수�
 python src/v0204/tools/pio_gzip_0204.py --no-gz          # ZIP에서 .gz 제외
 python src/v0204/tools/pio_gzip_0204.py --zip-only       # 스테이징 스킵, ZIP만 생성
 python src/v0204/tools/pio_gzip_0204.py --no-i18n-check  # i18n 게이트 긴급 스킵
+python src/v0204/tools/pio_gzip_0204.py --budget-mode strict  # 번들 예산 초과 시 실패
 ```
+- 스테이징 말미에 번들 예산을 판정합니다(현행 `warn`). 오프라인 ZIP은 `dist/`에 최신 5개만 보존하고, ZIP 안의 `cfg_system_0204.json`(`geminiApiKey`)·`cfg_wifi_0204.json`(`pass`)은 비밀값을 마스킹해 기록합니다.
+- **비밀값 주입 (`buildfs`/`uploadfs` 한정)**: `src/v0204/.env/.gemini_key`, `src/v0204/.env/.wifi_secrets.json`(형식: [`.wifi_secrets.json.example`](../.env/.wifi_secrets.json.example))을 스테이징 사본에만 주입하고 빌드 후 원본으로 복원합니다. 원본 JSON에는 비밀값을 넣지 않습니다.
 - `platformio.ini`의 `extra_scripts = pre:src/v0204/tools/pio_gzip_0204.py`로 등록되어 `pio run --target buildfs` / `uploadfs` 실행 시 자동 호출됩니다.
 
 ### 2. CI / 품질 검증 게이트
@@ -69,6 +78,18 @@ python src/v0204/tools/check_i18n.py --strict                 # i18n 키 완전�
 python src/v0204/tools/validate_contracts.py --strict         # SSOT 3자 정합성
 python src/v0204/tools/commit_contracts_0204.py --dry-run --strict   # 계약 문서 무결성
 ```
+
+### 2-1. 통합 정적 게이트 (`test_unit/`)
+```bash
+python src/v0204/tools/test_unit/run_unit_0204.py                       # 전체 6단계
+python src/v0204/tools/test_unit/run_unit_0204.py --only i18n,js-src    # 일부만
+python src/v0204/tools/test_unit/run_unit_0204.py --skip js-dist --budget-mode strict
+python src/v0204/tools/lib/fe_budget_0204.py [--mode strict] [--json]    # 예산만 단독 판정
+```
+- 앞 단계가 실패해도 나머지를 계속 실행하고 요약(단계별 PASS/FAIL·소요 ms)을 출력합니다. 종료 코드 0 전체 PASS / 1 일부 FAIL / 2 사용법 오류.
+- 스테이징은 하지 않습니다. `js-dist`·`budget`은 현재 `fe/dist` 기준이며 원본이 더 새로우면 경고합니다.
+- 로그: `src/v0204/tools/.tmp/latest_unit/<step>.log`, `summary.json`
+- 예산 모드 우선순위: `--budget-mode` > ENV `V0204_BUDGET_MODE` > `warn`
 
 ### 3. 계약 문서 관리 (`docs/contracts/`)
 ```bash

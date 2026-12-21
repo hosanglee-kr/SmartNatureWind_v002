@@ -11,7 +11,8 @@ validate_contracts.py — SSOT 자동 대조 CI (Phase 3 신규)
   2. SPEC §5.1.4.4 AI 상수 ↔ W10_Web_0204.h::W10_AI_Limits
   3. C++ FSM 상태/이유명 ↔ offline 어댑터 (998.offline_0204.js)
   4. SPEC §5.4.4 SPA 스키마 ↔ cfg_pages_0204.json
-  5. i18n ko/en 대칭성 (check_i18n.py --strict 위임)
+  ※ i18n ko/en 대칭성은 본 스크립트가 아닌 check_i18n.py --strict 가 독립 검사한다
+     (pio_gzip_0204.py·run_unit_0204.py 가 각각 1회 호출)
 
 [사용]
   python src/v0204/tools/validate_contracts.py             # 리포트만

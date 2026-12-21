@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Smart Nature Wind v0204 — SPA Web Staging + Offline Zip (Stage 8 AI / 54 JS + 18 CSS)
+Smart Nature Wind v0204 — SPA Web Staging + Offline Zip (54 JS + 20 CSS → 3 JS + 2 CSS 청크)
 
 [경로 정책]
   - HTML/JS/CSS 원본 : src/v0204/fe/src/html_v0204/ (하위 폴더 구조 지원)
       ├── index.html
-      ├── css/ (18개 개별 CSS)
+      ├── css/ (20개 개별 CSS)
       └── js/
           ├── core/ (기반/유틸/서비스, 145~147 AI/Live 및 AudioWorklet 포함)
           ├── app/  (페이지/부트스트랩, 290.page.ai, 999b.ai-sheet 포함)
@@ -17,12 +17,14 @@ Smart Nature Wind v0204 — SPA Web Staging + Offline Zip (Stage 8 AI / 54 JS + 
 
 [파이프라인 (6단계)]
   [0/6] 데이터 동기화 : i18n CI gate, C++ Enum ➔ 000.const.js, JSON ➔ 998.offline_data_0204.js
-  [1/6] JS 번들       : **/*.js (54개 파일 번호순 정렬, 오프라인 2종 제외) → P010_bundle_0204.js (+ .gz)
-  [2/6] CSS 번들      : **/_*.css (18개 파일 번호순 정렬) → P000_common_0204.css (+ .gz)
+  [1/6] JS 번들       : **/*.js (54개 파일 번호순 정렬, 오프라인 2종 제외) → app_core/app_ui/app_pages_0204.js (+ .gz)
+  [2/6] CSS 번들      : css/_*.css (20개 파일, CSS_CHUNKS 순서) → common_base/common_pages_0204.css (+ .gz)
   [3/6] HTML Shell    : index.html → index.html (+ .gz)
   [4/6] 기타 자산     : 이미지/폰트 등 복사 (오프라인 2종 배포 제외)
   [5/6] JSON 복사     : fe/src/json/*.json (9종) → fe/dist/json/*.json
-  [6/6] 오프라인 zip  : fe/dist/ 전체 압축 (dist/)
+  [5.5] 번들 예산     : lib/fe_budget_0204.py (warn|strict, BUDGET_0204.md §8.5)
+  [6/6] 오프라인 zip  : fe/dist/ 전체 압축 (dist/, 최신 ZIP_KEEP개 보존, geminiApiKey·Wi-Fi pass 마스킹)
+  [비밀값] buildfs/uploadfs(SCons) 에서만 .env/.gemini_key·.wifi_secrets.json 을 스테이징 사본에 주입, 빌드 후 복원
 
 [특이사항]
   - 번들 결과물(JS, CSS raw)을 소스 폴더에도 동기화하여 Live Server 등으로 로컬 UI 즉시 검증 지원.
@@ -40,6 +42,8 @@ Smart Nature Wind v0204 — SPA Web Staging + Offline Zip (Stage 8 AI / 54 JS + 
   python src/v0204/tools/pio_gzip_0204.py --no-zip     # 스테이징만
   python src/v0204/tools/pio_gzip_0204.py --no-gz      # zip에서 .gz 제외
   python src/v0204/tools/pio_gzip_0204.py --zip-only   # 스테이징 스킵, zip만
+  python src/v0204/tools/pio_gzip_0204.py --budget-mode strict   # 예산 초과 시 exit 1
+                                       (우선순위: CLI > ENV V0204_BUDGET_MODE > 기본 warn)
 """
 
 from __future__ import annotations
@@ -98,6 +102,9 @@ JSON_SRC_SUBDIR = "json"
 JSON_DST_SUBDIR = "json"
 
 FS_TARGETS_EXACT: Set[str] = {"buildfs", "uploadfs"}
+
+# 오프라인 ZIP 보존 개수 (dist/ 누적 방지, 0204_017)
+ZIP_KEEP = 5
 
 
 # ============================================================
@@ -532,7 +539,40 @@ def copy_json_assets(project_root: Path) -> int:
             staged_sys.write_text(json.dumps(sys_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             _log("  [ENV] Gemini API key injected into staged cfg_system_0204.json for LittleFS", tag="json")
 
+    # [5.6] 로컬 src/v0204/.env/.wifi_secrets.json 의 Wi-Fi 비밀번호를 스테이징 cfg_wifi_0204.json 에만 주입 (0204_017 D-13)
+    #  - 원본 fe/src/json/cfg_wifi_0204.json 은 pass 를 비워 Git 에 보관, buildfs/uploadfs(SCons) 에서만 주입
+    #  - STA 는 ssid 일치 항목만 주입, AP 는 ap_pass. 값은 로그에 출력하지 않음
+    if "SCons" in sys.modules:
+        _inject_wifi_secrets(project_root, dst_dir)
+
     return 0
+
+
+def _inject_wifi_secrets(project_root: Path, dst_dir: Path) -> None:
+    src_sec = project_root / "src" / "v0204" / ".env" / ".wifi_secrets.json"
+    staged  = dst_dir / "cfg_wifi_0204.json"
+    if not (src_sec.is_file() and staged.is_file()):
+        _log("  [ENV] .wifi_secrets.json 없음 → Wi-Fi 비밀번호 미주입 (AP 는 펌웨어 기본값 유지)", tag="json")
+        return
+    try:
+        secrets = json.loads(src_sec.read_text(encoding="utf-8"))
+        data = json.loads(staged.read_text(encoding="utf-8"))
+    except Exception as e:
+        _log(f"  [WARN] Wi-Fi 비밀번호 주입 실패 (JSON 파싱): {type(e).__name__}", tag="json")
+        return
+    wifi = data.get("wifi", {})
+    n_ap = n_sta = 0
+    ap_pass = secrets.get("ap_pass") or ""
+    if ap_pass and isinstance(wifi.get("ap"), dict):
+        wifi["ap"]["pass"] = ap_pass
+        n_ap = 1
+    sta_map = secrets.get("sta") or {}
+    for net in wifi.get("sta", []) or []:
+        if isinstance(net, dict) and net.get("ssid") in sta_map and sta_map[net["ssid"]]:
+            net["pass"] = sta_map[net["ssid"]]
+            n_sta += 1
+    staged.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _log(f"  [ENV] Wi-Fi 비밀번호 주입: AP {n_ap}건, STA {n_sta}건 (staged cfg_wifi_0204.json, 값 비표시)", tag="json")
 
 
 # ============================================================
@@ -583,11 +623,82 @@ def build_offline_zip(project_root: Path, include_gz: bool = True) -> int:
     with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for f in sorted(files):
             rel = f.relative_to(stage_dir)
-            zf.write(f, arcname=str(rel).replace("\\", "/"))
+            arc = str(rel).replace("\\", "/")
+            if arc == "json/cfg_wifi_0204.json":
+                # [0204_017 D-13] buildfs 시 주입된 Wi-Fi 비밀번호가 ZIP 으로 배포되지 않도록 마스킹
+                try:
+                    wifi_data = json.loads(f.read_text(encoding="utf-8"))
+                    w = wifi_data.get("wifi", {})
+                    if isinstance(w.get("ap"), dict):
+                        w["ap"]["pass"] = ""
+                    for net in w.get("sta", []) or []:
+                        if isinstance(net, dict):
+                            net["pass"] = ""
+                    zf.writestr(arc, json.dumps(wifi_data, ensure_ascii=False, indent=2) + "\n")
+                    continue
+                except Exception as e:
+                    print(f"[ERROR] cfg_wifi_0204.json 마스킹 실패: {type(e).__name__}", file=sys.stderr)
+                    return 1
+            if arc == "json/cfg_system_0204.json":
+                # [0204_017 보안] buildfs 시 스테이징 사본에 임시 주입된 실키가 ZIP으로 배포되지 않도록 마스킹
+                try:
+                    sys_data = json.loads(f.read_text(encoding="utf-8"))
+                    sec = sys_data.get("security")
+                    if isinstance(sec, dict) and sec.get("geminiApiKey"):
+                        sec["geminiApiKey"] = ""
+                        _log("  [ZIP] cfg_system_0204.json security.geminiApiKey 마스킹", tag="zip")
+                    zf.writestr(arc, json.dumps(sys_data, ensure_ascii=False, indent=2) + "\n")
+                    continue
+                except Exception as e:
+                    print(f"[ERROR] cfg_system_0204.json 마스킹 실패: {e}", file=sys.stderr)
+                    return 1
+            zf.write(f, arcname=arc)
 
     size = out_zip.stat().st_size
     _log(f"  ==> {out_zip} ({size:,} B)", tag="zip")
+
+    # [0204_017] 오래된 오프라인 ZIP 정리 (최신 ZIP_KEEP개 보존)
+    old_zips = sorted(out_dir.glob("smart_nature_wind_offline_v0204_*.zip"),
+                      key=lambda p: p.stat().st_mtime, reverse=True)[ZIP_KEEP:]
+    for z in old_zips:
+        try:
+            z.unlink()
+            _log(f"  [ZIP] 보존 개수({ZIP_KEEP}) 초과 삭제: {z.name}", tag="zip")
+        except OSError as e:
+            _log(f"  [WARN] ZIP 삭제 실패: {z.name} ({e})", tag="zip")
     return 0
+
+
+# ============================================================
+# [5.5] 번들 용량 예산 판정 (0204_017 DS-03)
+#  - 판정 모듈: src/v0204/tools/lib/fe_budget_0204.py (run_unit_0204.py 와 공용)
+#  - mode: warn(초과 시 경고) | strict(초과 시 exit 1). 필수 에셋 누락은 항상 1
+#  - 모듈 로드 실패 시 WARN 후 통과 (빌드 훅 중단 방지)
+# ============================================================
+def _resolve_budget_mode(cli_mode: str | None) -> str:
+    import os
+    mode = cli_mode or os.environ.get("V0204_BUDGET_MODE") or "warn"
+    if mode not in ("warn", "strict"):
+        _log(f"[WARN] 알 수 없는 budget mode {mode!r} → warn", tag="budget")
+        mode = "warn"
+    return mode
+
+
+def run_bundle_budget(project_root: Path, mode: str) -> int:
+    lib_dir = project_root / "src" / "v0204" / "tools" / "lib"
+    try:
+        if str(lib_dir) not in sys.path:
+            sys.path.insert(0, str(lib_dir))
+        import fe_budget_0204  # type: ignore
+    except Exception as e:
+        _log(f"[WARN] fe_budget_0204 로드 실패 → 예산 판정 스킵 ({e})", tag="budget")
+        return 0
+    _log(f"[5.5] 번들 예산 판정 (mode={mode})", tag="budget")
+    dist_html = project_root / "src" / "v0204" / "fe/dist" / "html_v0204"
+    rc, _rows = fe_budget_0204.check_bundle_budget(dist_html, mode=mode)
+    if rc != 0:
+        _log(f"[FAIL] 번들 예산 판정 실패 (mode={mode}) → staging 중단", tag="budget")
+    return rc
 
 
 # ============================================================
@@ -599,6 +710,7 @@ def run_staging(
     include_gz: bool = True,
     skip_stage: bool = False,
     no_i18n_check: bool = False,   # [Phase 5.7+] 신규
+    budget_mode: str | None = None,  # [0204_017] warn|strict (None → ENV/기본값)
 ) -> int:
     html_src = project_root / "src" / "v0204" / "fe/src" / "html_v0204"
     html_dst = project_root / "src" / "v0204" / "fe/dist" / "html_v0204"
@@ -649,6 +761,8 @@ def run_staging(
         rc |= process_html_shell(html_src, html_dst)
         rc |= process_other_assets(html_src, html_dst)
         rc |= copy_json_assets(project_root)
+        if rc == 0:
+            rc |= run_bundle_budget(project_root, _resolve_budget_mode(budget_mode))
 
     if make_zip and rc == 0:
         rc |= build_offline_zip(project_root, include_gz=include_gz)
@@ -693,11 +807,13 @@ if is_scons:
             sys.exit(_rc)
 
         def _restore_staged_sys(source, target, env):  # type: ignore
-            src_sys = _proj / "src" / "v0204" / "fe/src" / JSON_SRC_SUBDIR / "cfg_system_0204.json"
-            dst_sys = _proj / "src" / "v0204" / "fe/dist" / JSON_DST_SUBDIR / "cfg_system_0204.json"
-            if src_sys.is_file() and dst_sys.is_file():
-                shutil.copy2(src_sys, dst_sys)
-                _log("  [ENV] Restored staged cfg_system_0204.json to clean state", tag="json")
+            # 실키·Wi-Fi 비밀번호가 주입된 스테이징 사본을 원본(비밀값 없음)으로 복원
+            for _name in ("cfg_system_0204.json", "cfg_wifi_0204.json"):
+                src_sys = _proj / "src" / "v0204" / "fe/src" / JSON_SRC_SUBDIR / _name
+                dst_sys = _proj / "src" / "v0204" / "fe/dist" / JSON_DST_SUBDIR / _name
+                if src_sys.is_file() and dst_sys.is_file():
+                    shutil.copy2(src_sys, dst_sys)
+                    _log(f"  [ENV] Restored staged {_name} to clean state", tag="json")
 
         env.AddPostAction("buildfs", _restore_staged_sys)   # type: ignore
         env.AddPostAction("uploadfs", _restore_staged_sys)  # type: ignore
@@ -711,6 +827,8 @@ elif __name__ == "__main__":
     ap.add_argument("--no-gz",    action="store_true", help="zip에서 .gz 파일 제외")
     ap.add_argument("--zip-only", action="store_true", help="스테이징 스킵, zip만 생성")
     ap.add_argument("--no-i18n-check", action="store_true", help="i18n CI gate 검증 스킵")
+    ap.add_argument("--budget-mode", choices=("warn", "strict"),
+                    help="번들 예산 판정 모드 (기본: ENV V0204_BUDGET_MODE 또는 warn)")
     args = ap.parse_args()
 
     sys.exit(run_staging(
@@ -719,5 +837,6 @@ elif __name__ == "__main__":
         include_gz    = not args.no_gz,
         skip_stage    = args.zip_only,
         no_i18n_check = args.no_i18n_check,
+        budget_mode   = args.budget_mode,
     ))
     

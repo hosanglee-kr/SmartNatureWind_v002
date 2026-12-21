@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | **문서 ID** | `0204_017_12_plan_checklist_001` |
-| **리비전 ID** | `R13` |
+| **리비전 ID** | `R14` |
 | **작성일** | 2026-12-21 |
 | **상태** | 🔄 진행 중 — P0~P4 완료, P5·P6 대기 |
 | **근거** | [0204_017_10_req_001.md](0204_017_10_req_001.md) (R03) · [0204_017_11_design_001.md](0204_017_11_design_001.md) (R06, §3 영향도·§8 정리·통폐합) |
@@ -20,7 +20,7 @@
 | **P1** | 레거시(`[env:native]`) 제거 · 헤더 가드 원복 · `test/`→`tools/` 통폐합 · 경로 연동 | DS-01, DS-02 | ✅ 완료 (2026-12-21, 미커밋) | — |
 | **P2** | 번들 용량 예산 게이트(`warn`, 바이트 단위) · 통합 단위 러너 `run_unit_0204.py` | DS-03, DS-04 | ✅ 완료 (2026-12-21) | `b983373`~`f477b90` |
 | **P3** | 공통 설정(`tool_config`) · **Mock API 코어** · E2E `--dist`/`--changed` · PR CI 워크플로 | DS-05, DS-06, DS-08(코어) | ✅ 완료 (2026-12-21) · CI 통과 | `17f955c`~`90a187d` |
-| **P4** | `esbuild` Minify(dist만) · 결정적 gzip + 해시 캐시 버스팅 · `--offline-only` · 예산 `strict` 재기준선 · **CBD 6문서 개정** | DS-07, DS-03(2차) | ✅ 완료 (2026-12-21) · CI 확인은 푸시 후 | (커밋 시 기입) |
+| **P4** | `esbuild` Minify(dist만) · 결정적 gzip + 해시 캐시 버스팅 · `--offline-only` · 예산 `strict` 재기준선 · **CBD 6문서 개정** | DS-07, DS-03(2차) | ✅ 완료 (2026-12-21) · CI 통과 | `1c53ab2`~`bc309b4` |
 | **P5** | Mock API 확장(FSM·reset·fault) · `--online` E2E · 개정 이력 자동화 · Runbook | DS-08(확장), DS-09 | ⏳ 대기 | — |
 | **P6** | 전체 게이트 최종 통과 + 문서 3종 완료 동기화 + `graphify` 갱신 | 전체 | ⏳ 대기 | — |
 
@@ -196,7 +196,7 @@
   - [x] `commit_contracts_0204.py --dry-run --strict` + `LINKS`
 - [x] 에이전트 설정: `AGENTS.md` §1·§3·§4 (Minify·예산·`npm ci`), `tools-pipeline.md` Minify·결정적 gzip·예산 규칙 절 신설, `bundle-frontend/SKILL.md` **전면 재작성**, `build-and-flash/SKILL.md` 예산·Minify 폴백·인코딩·비밀값 복원 안내, `graphify/examples/v0204_queries.md` L48 → `sync-agent-configs.py`
 - [x] `BUILD_S3`, `STAGING`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `FALLBACK`, `DIST_FRESH`, `CONTRACTS`, `LINKS`, `SYNC` 통과 확인 및 §3 기록
-- [ ] ⏳ CI(`ci_4` `DIST_FRESH`·`npm ci`, `ci_1` buildfs Minify) 실행 확인 — 푸시 후
+- [x] CI 실행 확인 — PR #16, `bc309b4`: PR UI E2E run `50792457199` ✅ (`npm ci`·**DIST_FRESH**·Unit·E2E 원본/배포본 전 step success — Linux 재생성 dist가 Windows 커밋본과 바이트 동일) · PR Build run `50792457305` ✅ (buildfs에서 5청크 Minify, 청크별 raw/min/gz 로컬과 동일, `mode=strict` 134,340/147,774 B PASS) · Agent Guards `50792457246` ✅
 
 #### P4 실측 결과 (2026-12-21, 미커밋 작업 트리)
 
@@ -272,6 +272,7 @@
 
 | 리비전 | 날짜 | 변경 범위 | 내용 |
 |---|---|---|---|
+| R14 | 2026-12-21 | §0, §2 P4 | P4 커밋 해시 기입, PR #16 CI 결과 기록(DIST_FRESH 크로스 플랫폼 바이트 동일 확인, PR Build buildfs Minify·strict PASS) |
 | R13 | 2026-12-21 | §0, §2 P4, §3, 후속 과제 | P4 완료 기록: esbuild Minify(합계 gz 182,379 → 134,340 B, −26.3%)·결정적 gzip·내용 해시 `?v=`·`--offline-only`·예산 `strict` 재기준선(147,774 B)·CI `npm ci`/`DIST_FRESH`/`V0204_STRICT_MINIFY`·CBD 6문서+분할 3종+README 개정·에이전트 설정, 게이트 전 항목 통과, 계획 대비 변경 7건(예산 강등 규칙, 첫 실패 중단, SCons `__file__` 결함 수정 등). R12 행 정렬 정정 |
 | R12 | 2026-12-21 | §0, §2 P3, §3 | P2·P3 커밋 해시 기입, PR #16 CI 실행 결과 기록(PR UI E2E `50788511822`·PR Build `50788511724` 통과) |
 | R11 | 2026-12-21 | §0, §2 P3, §3 | P3 완료 기록: 공통 설정·유틸, Mock API 코어(GET 24종 실측 확정), E2E `--dist` 28/28, `--changed`, `ci_4_ui_e2e_001.yml`(실행 확인은 푸시 후), 계획 대비 변경 4건 |

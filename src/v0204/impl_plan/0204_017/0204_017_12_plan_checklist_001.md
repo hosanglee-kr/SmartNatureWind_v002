@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | **문서 ID** | `0204_017_12_plan_checklist_001` |
-| **리비전 ID** | `R10` |
+| **리비전 ID** | `R11` |
 | **작성일** | 2026-12-21 |
 | **상태** | ⏳ 계획 확정 (D-7~D-12 확정 반영, 구현 착수 승인 대기) |
 | **근거** | [0204_017_10_req_001.md](0204_017_10_req_001.md) (R03) · [0204_017_11_design_001.md](0204_017_11_design_001.md) (R06, §3 영향도·§8 정리·통폐합) |
@@ -19,7 +19,7 @@
 | **P0** | 기준선 측정 (빌드 RAM/Flash 바이트, 번들 6종 gz 바이트, 현행 E2E/계약/i18n) | — | ✅ 완료 (2026-12-21) | 롤백 태그 `rollback/0204_017_p0_baseline` → `38831ad` |
 | **P1** | 레거시(`[env:native]`) 제거 · 헤더 가드 원복 · `test/`→`tools/` 통폐합 · 경로 연동 | DS-01, DS-02 | ✅ 완료 (2026-12-21, 미커밋) | — |
 | **P2** | 번들 용량 예산 게이트(`warn`, 바이트 단위) · 통합 단위 러너 `run_unit_0204.py` | DS-03, DS-04 | ✅ 완료 (2026-12-21) | (커밋 시 기입) |
-| **P3** | 공통 설정(`tool_config`) · **Mock API 코어** · E2E `--dist`/`--changed` · PR CI 워크플로 | DS-05, DS-06, DS-08(코어) | ⏳ 대기 | — |
+| **P3** | 공통 설정(`tool_config`) · **Mock API 코어** · E2E `--dist`/`--changed` · PR CI 워크플로 | DS-05, DS-06, DS-08(코어) | ✅ 완료 (2026-12-21) · CI 실행 확인은 푸시 후 | (커밋 시 기입) |
 | **P4** | `esbuild` Minify(dist만) · 결정적 gzip + 해시 캐시 버스팅 · `--offline-only` · 예산 `strict` 재기준선 · **CBD 6문서 개정** | DS-07, DS-03(2차) | ⏳ 대기 | — |
 | **P5** | Mock API 확장(FSM·reset·fault) · `--online` E2E · 개정 이력 자동화 · Runbook | DS-08(확장), DS-09 | ⏳ 대기 | — |
 | **P6** | 전체 게이트 최종 통과 + 문서 3종 완료 동기화 + `graphify` 갱신 | 전체 | ⏳ 대기 | — |
@@ -147,13 +147,34 @@
 **계획 대비 변경**: ① `--no-i18n` 불필요 판명(위). ② 민감 키 키-값 검사는 데이터 파일(`*.json`, `998.offline_data_0204.js`)에만 적용하고, 코드 번들(`*.js.gz`)은 API Key 형식 검사만 적용 — 코드 문자열(`aiLiveToken: '/api/...'` 등) 오탐 9건 제거. ③ `BUDGET §8.5`를 §8.5.1(자동 판정 상한)/§8.5.2(기타 자원)로 분리(앵커 유지). ④ AGENTS.md §4에 통합 정적 게이트 행 추가.
 
 ### P3 — 공통 설정 · Mock API 코어 · E2E `--dist` / `--changed` · PR CI (DS-05, DS-06, DS-08 코어)
-- [ ] `tool_config_0204.jsonc`, `lib/tool_common_0204.py`, `lib/tool_common_0204.cjs` 작성 (`listen(0)` 우선, `.tmp/run_*` + `latest_*`, `keep_runs`, 예산 상한 `budget.limits_bytes` 이전)
-- [ ] `test_e2e/fixtures/mock_defaults_0204.json` 및 `test_e2e/mock_api_0204.py` **코어** 작성 (정적 서빙 원본/`--dist`, 부팅 필수 GET, `/ws/*` 5채널 핸드셰이크 + `/ws/state` 초기 푸시, `MOCK_READY`, `unmocked_routes.json`)
-- [ ] `?prod` 부팅 1회로 부팅 필수 라우트 실측 → 코어 GET 목록 확정
-- [ ] `e2e_ui_browser_check_0204.cjs`에 `tool_common_0204.cjs` 연동, `--dist`(`?prod` + Mock 코어, 원본 폴백 0) 추가, 하드코딩 Playwright 경로 제거
-- [ ] `run_unit_0204.py`에 `--changed` 매핑 및 전체 실행 폴백 추가
-- [ ] `.github/workflows/ci_4_ui_e2e_001.yml` 작성 (`run_unit` + `E2E_SRC` + `E2E_DIST` + 아티팩트 업로드, `DIST_FRESH` step은 주석 처리 상태)
-- [ ] `BUILD_S3`, `UNIT`, `E2E_SRC`, `E2E_DIST` 로컬 통과 + CI 워크플로 실행 성공 확인 및 §3 기록
+- [x] `tool_config_0204.jsonc`, `lib/tool_common_0204.py`, `lib/tool_common_0204.cjs` 작성 (`listen(0)` 우선, `.tmp/run_*` + `latest_*`, `keep_runs`, 예산 상한 `budget.limits_bytes` 이전)
+- [x] `test_e2e/fixtures/mock_defaults_0204.json` 및 `test_e2e/mock_api_0204.py` **코어** 작성 (정적 서빙 원본/`--dist`, 부팅 필수 GET, `/ws/*` 5채널 핸드셰이크 + `/ws/state` 초기 푸시, `MOCK_READY`, 미구현 경로 기록 → `unmocked_routes.json` 파일 대신 **`GET /api/mock/unmocked` 엔드포인트**로 제공)
+- [x] `?prod` 부팅 1회로 부팅 필수 라우트 실측 → 코어 GET 목록 확정
+- [x] `e2e_ui_browser_check_0204.cjs`에 `tool_common_0204.cjs` 연동, `--dist`(`?prod` + Mock 코어, 원본 폴백 0) 추가, 하드코딩 Playwright 경로 제거
+- [x] `run_unit_0204.py`에 `--changed` 매핑 및 전체 실행 폴백 추가
+- [x] `.github/workflows/ci_4_ui_e2e_001.yml` 작성 (`run_unit` + `E2E_SRC` + `E2E_DIST` + 아티팩트 업로드, `DIST_FRESH` step은 주석 처리 상태)
+- [x] `BUILD_S3`, `UNIT`, `E2E_SRC`, `E2E_DIST` 로컬 통과 및 §3 기록
+- [ ] ⏳ `ci_4_ui_e2e_001.yml` 실제 실행 확인 — **원격 푸시·PR 이후 가능** (현재 미푸시)
+
+#### P3 실측 결과 (2026-12-21, 미커밋 작업 트리)
+
+| 게이트 | 결과 |
+|---|---|
+| BUILD_S3 | ✅ RAM 104,220 B / Flash 1,539,292 B (P0와 동일) |
+| UNIT | ✅ 6/6 PASS |
+| E2E_SRC | ✅ 24/24 (`?offline=1`, 빈 포트 자동 할당, 산출물 `.tmp/run_*_e2e_src` → `latest_e2e_src`) |
+| E2E_DIST | ✅ **28/28** (`mock_api --dist` + `?prod`): 24항목 + 번들 5종 gzip·HTTP 4xx/5xx 0건·미구현 API 0건·오프라인 어댑터 비활성 |
+| CONTRACTS / LINKS / SYNC | ✅ / ✅ / ✅ drift 0 |
+| CI (`ci_4_ui_e2e_001.yml`) | ⏳ YAML 유효성 확인만 — 실행은 푸시 후 |
+
+**부팅 필수 라우트 실측 (`?prod`, 14개 화면 순회, 원본·배포본 동일)**
+- 1차: `GET /api/v001/sim/chart` 미구현 → 결정적 차트 20점 fixture 추가
+- 2차: `GET /api/v001/windProfile` 미구현 → `cfg_windDict_0204.json` SSOT 응답(오프라인 `listWindProfiles`와 동일)
+- 3차: 미구현 0건·HTTP 실패 0건·콘솔 에러 0건 → **코어 GET 24종 확정** (SSOT 7종: system·wifi/config·motion·schedules·user_profiles·windDict·windProfile + `/config` 집계, fixture 17종: state·version·diag·metrics·control/summary·session/current·wifi/state·config/dirty·comfort·comfort/auto·sim/state·simulation·sim/chart·logs·firmware/check·ai/cost-status·ai/live-config)
+- fixture 출처: `998.offline_0204.js` 어댑터 GET 응답을 Node 샌드박스에서 추출(시각 필드 0 고정). SSOT 6종은 파일 내용과 응답이 동일함을 대조 확인
+- Mock 음성 시험: `--dist`에서 원본 JS 요청 404(폴백 없음), 경로 이탈(`/../platformio.ini`) 403, 미구현 API 404 + 기록
+
+**계획 대비 변경**: ① 미구현 경로 기록을 파일 대신 `GET /api/mock/unmocked`로 제공(E2E가 직접 조회). ② E2E Windows 래퍼에 `-Dist`·자동 포트 지원. ③ P4 전까지 CI는 Playwright를 버전 고정(`1.62.1`, 로컬과 동일)으로 직접 설치. ④ 예산 모드·상한 우선순위에 `tool_config_0204.jsonc` 반영(`pio_gzip`·`run_unit` 공통).
 
 ### P4 — `esbuild` Minify · 결정적 gzip · `--offline-only` · 예산 `strict` (DS-07, DS-03 2차)
 - [ ] `src/v0204/tools/package.json`(`private`, `esbuild ~0.25`, `playwright` 고정, `engines.node >=20`) 생성 및 `npm install` → `package-lock.json` 커밋
@@ -209,7 +230,7 @@
 | **P0 기준선** | ✅ S3 104,220/1,539,292 · C3 95,236/1,643,243 B | — | ✅ 182,379 B | ✅ / ✅ | — | ✅ 24/24 | — | — | — | ✅ 0 drift | 2026-12-21 실측 (상세: §2 P0) |
 | **P1 완료** | ✅ 동일 (S3/C3) | ✅ | — | ✅ / ✅ | — | ✅ 24/24 | — | — | — | ✅ 0 drift | Native 제거·통폐합 (상세: §2 P1) |
 | **P2 완료** | ✅ S3 동일 | — | ✅ 182,379 B (warn PASS) | ✅ / ✅ | ✅ 6/6 | — | — | — | — | ✅ 0 drift | 단위 러너·예산·D-13 (상세: §2 P2) |
-| **P3 완료** | ⏳ S3 | — | — | — | ⏳ | ⏳ | ⏳ | — | — | — | 공통설정·Mock 코어·이중 E2E·CI |
+| **P3 완료** | ✅ S3 동일 | — | — | ✅ / ✅ | ✅ 6/6 | ✅ 24/24 | ✅ 28/28 | — | — | ✅ 0 drift | 공통설정·Mock 코어·이중 E2E·CI (CI 실행은 푸시 후) |
 | **P4 완료** | ⏳ S3 | — | ⏳ (strict) | — | ⏳ | ⏳ | ⏳ | — | ⏳ / ⏳ | ⏳ | Minify·결정적 gzip·재기준선 |
 | **P5 완료** | ⏳ S3 | — | — | ⏳ / — | ⏳ | ⏳ | ⏳ | ⏳ | — | — | Mock 확장·자동화 |
 | **P6 최종** | ⏳ S3+C3 | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | 최종 회귀 |
@@ -220,6 +241,7 @@
 
 | 리비전 | 날짜 | 변경 범위 | 내용 |
 |---|---|---|---|
+| R11 | 2026-12-21 | §0, §2 P3, §3 | P3 완료 기록: 공통 설정·유틸, Mock API 코어(GET 24종 실측 확정), E2E `--dist` 28/28, `--changed`, `ci_4_ui_e2e_001.yml`(실행 확인은 푸시 후), 계획 대비 변경 4건 |
 | R10 | 2026-12-21 | §0, §2 P2, §3 | 사용자 결정 반영: D-13 Wi‑Fi 자격 증명 분리 완료(UNIT 6/6), pre-commit 훅 설치, 로컬 산출물 삭제(v0202 ZIP 28개 — 승인 요청 시 7개로 오보고한 사실 기록), P2 완료 |
 | R09 | 2026-12-21 | §0, §2 P2, §3 | P2 구현 결과 기록: 예산 모듈·통합 러너·구문/민감 키 검사기·`pio_gzip` 연동·ZIP 마스킹/보존·pre-commit 단계·문서 갱신 완료, 게이트 결과, `--no-i18n` 불필요 판명, 결정 대기 3건(D-13 Wi‑Fi 자격 증명, pre-commit 훅 미설치, 로컬 산출물 삭제) |
 | R08 | 2026-12-21 | §1, §2 P2~P5, §3 | 빌드 게이트 운영 규칙 반영(사용자 지정): 단계 진행 중 `BUILD_S3`만 실행(P2~P5 게이트 항목 추가), `BUILD_C3`는 P6 최종 1회 |

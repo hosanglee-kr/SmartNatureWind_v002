@@ -9,7 +9,8 @@ fe_budget_0204.py — v0204 FE 배포 번들 용량 예산 판정 (0204_017 DS-0
 [상한 SSOT]
   - BUDGET_0204.md §8.5 (본 파일의 DEFAULT_LIMITS_BYTES 는 그 사본 — 변경 시 같은 커밋으로 갱신)
   - P2 기준선: P0 실측(2026-12-21) × 1.10 올림, mode=warn
-  - P4: esbuild Minify 후 재기준선, mode=strict 전환 예정
+  - P4 재기준선(현행): esbuild Minify 후 실측(2026-12-21) × 1.10 올림, mode=strict
+    (Minify 폴백·우회 실행은 pio_gzip_0204.py 가 warn으로 강등 — NFR-02)
 
 [모드]
   - warn   : 상한 초과 시 경고만, exit 0
@@ -39,15 +40,15 @@ REQUIRED_ASSETS: tuple[str, ...] = (
 )
 TOTAL_KEY = "_total_fe_gz"
 
-# SSOT: BUDGET_0204.md §8.5 — P0 실측 × 1.10 (올림)
+# SSOT: BUDGET_0204.md §8.5.1 — P4 Minify 실측 × 1.10 (올림)
 DEFAULT_LIMITS_BYTES: dict[str, int] = {
-    "app_core_0204.js.gz":      47_122,   # P0 42,838
-    "app_ui_0204.js.gz":        34_350,   # P0 31,227
-    "app_pages_0204.js.gz":     95_035,   # P0 86,395
-    "common_base_0204.css.gz":  12_239,   # P0 11,126
-    "common_pages_0204.css.gz":  9_127,   # P0  8,297
-    "index.html.gz":             2_746,   # P0  2,496
-    TOTAL_KEY:                 200_617,   # P0 182,379
+    "app_core_0204.js.gz":      34_921,   # P4 31,746  (P0 42,838)
+    "app_ui_0204.js.gz":        23_263,   # P4 21,148  (P0 31,227)
+    "app_pages_0204.js.gz":     73_399,   # P4 66,726  (P0 86,395)
+    "common_base_0204.css.gz":   7_624,   # P4  6,930  (P0 11,126)
+    "common_pages_0204.css.gz":  5_839,   # P4  5,308  (P0  8,297)
+    "index.html.gz":             2_731,   # P4  2,482  (P0  2,496)
+    TOTAL_KEY:                 147_774,   # P4 134,340 (P0 182,379)
 }
 
 VALID_MODES = ("warn", "strict")

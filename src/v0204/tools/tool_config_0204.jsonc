@@ -23,7 +23,7 @@
     "headless": true      // ENV V0204_HEADLESS (0/false = 브라우저 표시)
   },
   "budget": {
-    "mode": "warn",       // warn | strict (ENV V0204_BUDGET_MODE). P4에서 strict 전환 예정
+    "mode": "strict",     // warn | strict (ENV V0204_BUDGET_MODE). P4 strict 전환(Minify 폴백 실행은 warn 강등)
     "limits_bytes": {}    // 비우면 lib/fe_budget_0204.DEFAULT_LIMITS_BYTES 사용 (SSOT: BUDGET_0204.md §8.5.1)
   },
   "tmp": {

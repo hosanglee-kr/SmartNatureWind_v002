@@ -19,7 +19,11 @@ Smart Nature Wind v0204 — SPA Web Staging + Offline Zip (54 JS + 20 CSS → 3 
   [0/6] 데이터 동기화 : i18n CI gate, C++ Enum ➔ 000.const.js, JSON ➔ 998.offline_data_0204.js
   [1/6] JS 번들       : **/*.js (54개 파일 번호순 정렬, 오프라인 2종 제외) → app_core/app_ui/app_pages_0204.js (+ .gz)
   [2/6] CSS 번들      : css/_*.css (20개 파일, CSS_CHUNKS 순서) → common_base/common_pages_0204.css (+ .gz)
-  [3/6] HTML Shell    : index.html → index.html (+ .gz)
+                        원본 트리 <chunk>.js/.css = concat 원문(디버깅용), dist .gz = esbuild Minify 결과
+                        (lib/fe_minify_0204.cjs, 식별자 유지·treeShaking off. node/esbuild 미가용·변환 오류 시
+                         청크 단위 concat 원문 폴백 + WARN, --strict-minify/V0204_STRICT_MINIFY=1 이면 exit 1)
+  [3/6] HTML Shell    : index.html → index.html (+ .gz), 번들 참조에 ?v=<번들 5종 SHA-256 10자리>
+  [gzip]              : 전 경로 결정적 gzip(mtime=0, 파일명 공백) → 동일 입력이면 dist 바이트 동일
   [4/6] 기타 자산     : 이미지/폰트 등 복사 (오프라인 2종 배포 제외)
   [5/6] JSON 복사     : fe/src/json/*.json (9종) → fe/dist/json/*.json
   [5.5] 번들 예산     : lib/fe_budget_0204.py (warn|strict, BUDGET_0204.md §8.5)
@@ -43,18 +47,24 @@ Smart Nature Wind v0204 — SPA Web Staging + Offline Zip (54 JS + 20 CSS → 3 
   python src/v0204/tools/pio_gzip_0204.py --no-gz      # zip에서 .gz 제외
   python src/v0204/tools/pio_gzip_0204.py --zip-only   # 스테이징 스킵, zip만
   python src/v0204/tools/pio_gzip_0204.py --budget-mode strict   # 예산 초과 시 exit 1
-                                       (우선순위: CLI > ENV V0204_BUDGET_MODE > 기본 warn)
+                                       (우선순위: CLI > ENV V0204_BUDGET_MODE > tool_config > warn)
+  python src/v0204/tools/pio_gzip_0204.py --offline-only   # JSON → 오프라인 어댑터 주입만
+  python src/v0204/tools/pio_gzip_0204.py --strict-minify  # Minify 폴백 금지 (CI)
+  python src/v0204/tools/pio_gzip_0204.py --no-minify      # Minify 생략 (긴급 우회)
 """
 
 from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess          # [Phase 5.7+] i18n CI gate
 import sys
+import tempfile
 import zipfile
 from datetime import datetime
 from pathlib import Path
@@ -121,6 +131,116 @@ def find_project_root() -> Path:
 def _log(msg: str, tag: str = "") -> None:
     prefix = f"[pio_gzip_0204{'/' + tag if tag else ''}]"
     print(f"{prefix} {msg}")
+
+
+def _env_flag(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in ("1", "true", "yes", "on")
+
+
+# ============================================================
+# [0204_017 DS-07] 결정적 gzip · Minify · 내용 해시 캐시 버스팅
+# ============================================================
+# Minify 옵션 (run_staging 진입 시 CLI/ENV로 확정)
+_MINIFY_OPTS = {"enabled": True, "strict": False, "degraded": 0,  # degraded: 원문 gzip 청크 수
+                "tools_dir": None}  # run_staging 이 project_root 기준으로 설정 (SCons 실행 시 __file__ 미정의)
+# 번들 청크별 최종 gzip 입력 바이트 (캐시 버스팅 해시 계산용)
+_BUNDLE_FINAL: dict = {}
+# 캐시 버스팅 해시 입력 순서 (index.html 참조 5종, 고정)
+CACHE_BUST_ORDER = ("app_core_0204.js", "app_ui_0204.js", "app_pages_0204.js",
+                    "common_base_0204.css", "common_pages_0204.css")
+
+
+def _write_gz_deterministic(out_gz: Path, data: bytes) -> None:
+    """gzip 헤더의 mtime=0·파일명 공백 고정 → 동일 입력이면 동일 바이트 (D-9)."""
+    with open(out_gz, "wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=9, mtime=0) as gz:
+            gz.write(data)
+
+
+def _tools_dir() -> Path:
+    if _MINIFY_OPTS["tools_dir"] is not None:
+        return _MINIFY_OPTS["tools_dir"]
+    return find_project_root() / "src" / "v0204" / "tools"
+
+
+def _minify_chunk(text: str, loader: str, chunk_name: str) -> tuple:
+    """
+    esbuild(lib/fe_minify_0204.cjs)로 청크를 Minify.
+    반환: (bytes, status)  status ∈ {"min", "off", "fallback-unavailable", "fallback-error"}
+    - node/esbuild 미가용 → concat 원문 + WARN (NFR-02)
+    - 변환 오류 → 해당 청크만 concat 원문 + WARN (strict 모드에서는 호출자가 실패 처리)
+    """
+    raw = text.encode("utf-8")
+    if not _MINIFY_OPTS["enabled"]:
+        return raw, "off"
+    node = shutil.which("node")
+    script = _tools_dir() / "lib" / "fe_minify_0204.cjs"
+    if not node or not script.is_file():
+        _log(f"  [WARN] esbuild 미가용(node 없음) → {chunk_name} concat 원문으로 gzip 폴백", tag="minify")
+        return raw, "fallback-unavailable"
+    with tempfile.TemporaryDirectory(prefix="snw_min_") as td:
+        src = Path(td) / ("in_" + chunk_name)
+        dst = Path(td) / ("out_" + chunk_name)
+        src.write_bytes(raw)
+        try:
+            cp = subprocess.run(
+                [node, str(script), "--loader", loader, "--in", str(src), "--out", str(dst)],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
+            )
+        except (OSError, subprocess.TimeoutExpired) as e:
+            _log(f"  [WARN] esbuild 실행 실패({e.__class__.__name__}) → {chunk_name} concat 원문 폴백", tag="minify")
+            return raw, "fallback-unavailable"
+        if cp.returncode == 3:
+            _log(f"  [WARN] esbuild 미가용(npm ci 필요) → {chunk_name} concat 원문으로 gzip 폴백", tag="minify")
+            return raw, "fallback-unavailable"
+        if cp.returncode != 0 or not dst.is_file():
+            for line in (cp.stderr or "").strip().splitlines()[:10]:
+                _log(f"    {line}", tag="minify")
+            _log(f"  [WARN] Minify 변환 오류(exit={cp.returncode}) → {chunk_name} concat 원문으로 gzip 폴백", tag="minify")
+            return raw, "fallback-error"
+        return dst.read_bytes(), "min"
+
+
+def _emit_bundle_chunk(src_dir: Path, dst_dir: Path, chunk_name: str, bundle: str,
+                       loader: str, tag: str) -> int:
+    """concat 원문을 원본 트리에 기록(D-8)하고, dist에는 Minify 결과를 결정적 gzip으로 기록."""
+    (src_dir / chunk_name).write_text(bundle, encoding="utf-8")
+    raw_len = len(bundle.encode("utf-8"))
+
+    data, status = _minify_chunk(bundle, loader, chunk_name)
+    if status in ("fallback-unavailable", "fallback-error") and _MINIFY_OPTS["strict"]:
+        _log(f"[FAIL] --strict-minify: {chunk_name} Minify 실패({status}) → staging 중단", tag=tag)
+        return 1
+    if status != "min":
+        _MINIFY_OPTS["degraded"] += 1
+
+    out_gz = dst_dir / (chunk_name + ".gz")
+    _write_gz_deterministic(out_gz, data)
+    _BUNDLE_FINAL[chunk_name] = data
+
+    out_raw = dst_dir / chunk_name
+    if out_raw.is_file():
+        out_raw.unlink()
+
+    gz_size = out_gz.stat().st_size
+    ratio = (1.0 - gz_size / raw_len) * 100.0 if raw_len > 0 else 0.0
+    min_txt = f"{len(data):,} B" if status == "min" else f"{status}"
+    _log(f"  ==> {chunk_name}: raw {raw_len:,} B → min {min_txt} → gz {gz_size:,} B "
+         f"(raw 대비 {ratio:.1f}% 절감)", tag=tag)
+    return 0
+
+
+def _cache_bust_hash(dst_dir: Path) -> str:
+    """번들 5종의 최종 gzip 입력 바이트(Minify 후) 연결의 SHA-256 앞 10자리."""
+    h = hashlib.sha256()
+    for name in CACHE_BUST_ORDER:
+        data = _BUNDLE_FINAL.get(name)
+        if data is None:
+            gz_path = dst_dir / (name + ".gz")
+            data = gzip.decompress(gz_path.read_bytes()) if gz_path.is_file() else b""
+        h.update(name.encode("ascii") + b"\0")
+        h.update(data)
+    return h.hexdigest()[:10]
 
 
 # ============================================================
@@ -344,19 +464,8 @@ def build_js_bundle(src_dir: Path, dst_dir: Path) -> int:
             parts.append("\n")
 
         bundle = "".join(parts)
-        (src_dir / chunk_name).write_text(bundle, encoding="utf-8")
-
-        out_gz = dst_dir / (chunk_name + ".gz")
-        with gzip.open(out_gz, "wb", compresslevel=9) as f_out:
-            f_out.write(bundle.encode("utf-8"))
-
-        out_raw = dst_dir / chunk_name
-        if out_raw.is_file():
-            out_raw.unlink()
-
-        gz_size = out_gz.stat().st_size
-        ratio = (1.0 - gz_size / total_raw) * 100.0 if total_raw > 0 else 0.0
-        _log(f"  ==> {chunk_name}: {total_raw:,} B → {gz_size:,} B (gz {ratio:.1f}% 절감)", tag="js")
+        if _emit_bundle_chunk(src_dir, dst_dir, chunk_name, bundle, "js", "js") != 0:
+            return 1
     return 0
 
 
@@ -387,19 +496,8 @@ def build_css_bundle(src_dir: Path, dst_dir: Path) -> int:
             parts.append("\n")
 
         bundle = "".join(parts)
-        (src_dir / chunk_name).write_text(bundle, encoding="utf-8")
-
-        out_gz = dst_dir / (chunk_name + ".gz")
-        with gzip.open(out_gz, "wb", compresslevel=9) as f_out:
-            f_out.write(bundle.encode("utf-8"))
-
-        out_raw = dst_dir / chunk_name
-        if out_raw.is_file():
-            out_raw.unlink()
-
-        gz_size = out_gz.stat().st_size
-        ratio = (1.0 - gz_size / total_raw) * 100.0 if total_raw > 0 else 0.0
-        _log(f"  ==> {chunk_name}: {total_raw:,} B → {gz_size:,} B (gz {ratio:.1f}% 절감)", tag="css")
+        if _emit_bundle_chunk(src_dir, dst_dir, chunk_name, bundle, "css", "css") != 0:
+            return 1
     return 0
 
 
@@ -414,9 +512,9 @@ def process_html_shell(src_dir: Path, dst_dir: Path) -> int:
 
     content = src_html.read_text(encoding="utf-8")
 
-    # [캐시 버스팅] .css.gz / .js.gz 참조에 빌드 타임스탬프 ?v=... 자동 부여 (원본 미수정)
-    # import re as _re
-    _ver = datetime.now().strftime("%Y%m%d%H%M%S")
+    # [캐시 버스팅] .css.gz / .js.gz 참조에 ?v=<번들 5종 내용 SHA-256 10자리> 자동 부여 (원본 미수정)
+    #  - 0204_017 D-9: 빌드 시각 대신 내용 해시 → 번들이 바뀔 때만 ?v= 변경, dist 결정성 확보
+    _ver = _cache_bust_hash(dst_dir)
     content = re.sub(
         r'((?:common_base_0204|common_pages_0204|app_core_0204|app_ui_0204|app_pages_0204)\.(?:css|js)\.gz)(?:\?v=[^"\'\s>]*)?',
         rf'\1?v={_ver}',
@@ -427,8 +525,7 @@ def process_html_shell(src_dir: Path, dst_dir: Path) -> int:
 
     # [ESP32 LittleFS 배포용] 배포 폴더(dst_dir)에는 .gz 압축 파일만 배포
     out_gz = dst_dir / (HTML_SHELL_OUTPUT + ".gz")
-    with gzip.open(out_gz, "wb", compresslevel=9) as f_out:
-        f_out.write(content.encode("utf-8"))
+    _write_gz_deterministic(out_gz, content.encode("utf-8"))
 
     # 배포 폴더에 남아있는 비압축 raw 파일 제거
     out_raw = dst_dir / HTML_SHELL_OUTPUT
@@ -475,8 +572,7 @@ def process_other_assets(src_dir: Path, dst_dir: Path) -> int:
             shutil.copy2(item, dst_raw)
             dst_gz = dst_dir / (str(rel) + ".gz")
             raw_data = item.read_bytes()
-            with gzip.open(dst_gz, "wb", compresslevel=9) as f_out:
-                f_out.write(raw_data)
+            _write_gz_deterministic(dst_gz, raw_data)
             _log(f"  [GZ] {str(rel):<32} {len(raw_data):>7,} B → {dst_gz.stat().st_size:>7,} B", tag="assets")
             count += 1
         elif ext in COPY_ONLY_EXTS:
@@ -696,6 +792,12 @@ def _resolve_budget_mode(cli_mode: str | None, project_root: Path | None = None)
 
 
 def run_bundle_budget(project_root: Path, mode: str) -> int:
+    # strict 상한은 Minify 결과 기준(BUDGET §8.5.1). Minify 폴백·우회로 원문 gzip 청크가 생긴 실행은
+    # 빌드 지속(NFR-02)을 위해 warn으로 강등한다. CI는 --strict-minify 로 폴백 자체를 금지한다.
+    if mode == "strict" and _MINIFY_OPTS["degraded"]:
+        _log(f"[WARN] Minify 미적용 청크 {_MINIFY_OPTS['degraded']}개 → 예산 판정 strict→warn 강등 (NFR-02)",
+             tag="budget")
+        mode = "warn"
     lib_dir = project_root / "src" / "v0204" / "tools" / "lib"
     try:
         if str(lib_dir) not in sys.path:
@@ -728,9 +830,25 @@ def run_staging(
     skip_stage: bool = False,
     no_i18n_check: bool = False,   # [Phase 5.7+] 신규
     budget_mode: str | None = None,  # [0204_017] warn|strict (None → ENV/기본값)
+    offline_only: bool = False,      # [0204_017 DS-07] JSON → 오프라인 어댑터 주입만
+    strict_minify: bool | None = None,  # None → ENV V0204_STRICT_MINIFY
+    no_minify: bool | None = None,      # None → ENV V0204_NO_MINIFY (긴급 우회)
 ) -> int:
     html_src = project_root / "src" / "v0204" / "fe/src" / "html_v0204"
     html_dst = project_root / "src" / "v0204" / "fe/dist" / "html_v0204"
+
+    # [0204_017 DS-07] --offline-only: 계약·i18n·번들·예산·zip 생략, 오프라인 캐시만 갱신
+    if offline_only:
+        _log("[offline-only] JSON → 998.offline_data_0204.js 주입만 실행", tag="stage0")
+        return inject_json_to_offline_adapter(project_root)
+
+    _MINIFY_OPTS["enabled"] = not (no_minify if no_minify is not None else _env_flag("V0204_NO_MINIFY"))
+    _MINIFY_OPTS["strict"] = strict_minify if strict_minify is not None else _env_flag("V0204_STRICT_MINIFY")
+    _MINIFY_OPTS["degraded"] = 0
+    _MINIFY_OPTS["tools_dir"] = project_root / "src" / "v0204" / "tools"
+    _BUNDLE_FINAL.clear()
+    if not _MINIFY_OPTS["enabled"]:
+        _log("[WARN] Minify 비활성(V0204_NO_MINIFY/--no-minify) → concat 원문으로 gzip", tag="minify")
 
     if not skip_stage and not html_src.is_dir():
         print(f"[ERROR] HTML Source dir 없음: {html_src}", file=sys.stderr)
@@ -771,15 +889,21 @@ def run_staging(
     rc = 0
     if not skip_stage:
         _log("[0/6] 데이터 동기화 & 인젝션 (C++ Enum -> JS, JSON -> 오프라인 Mock)", tag="stage0")
-        rc |= sync_cpp_to_frontend(project_root)
-        rc |= inject_json_to_offline_adapter(project_root)
-        rc |= build_js_bundle(html_src, html_dst)
-        rc |= build_css_bundle(html_src, html_dst)
-        rc |= process_html_shell(html_src, html_dst)
-        rc |= process_other_assets(html_src, html_dst)
-        rc |= copy_json_assets(project_root)
-        if rc == 0:
-            rc |= run_bundle_budget(project_root, _resolve_budget_mode(budget_mode, project_root))
+        # 첫 실패에서 중단 (strict Minify 실패 후 후속 단계가 dist를 부분 갱신하지 않도록)
+        steps = (
+            lambda: sync_cpp_to_frontend(project_root),
+            lambda: inject_json_to_offline_adapter(project_root),
+            lambda: build_js_bundle(html_src, html_dst),
+            lambda: build_css_bundle(html_src, html_dst),
+            lambda: process_html_shell(html_src, html_dst),
+            lambda: process_other_assets(html_src, html_dst),
+            lambda: copy_json_assets(project_root),
+            lambda: run_bundle_budget(project_root, _resolve_budget_mode(budget_mode, project_root)),
+        )
+        for step in steps:
+            rc = step()
+            if rc != 0:
+                break
 
     if make_zip and rc == 0:
         rc |= build_offline_zip(project_root, include_gz=include_gz)
@@ -845,8 +969,16 @@ elif __name__ == "__main__":
     ap.add_argument("--zip-only", action="store_true", help="스테이징 스킵, zip만 생성")
     ap.add_argument("--no-i18n-check", action="store_true", help="i18n CI gate 검증 스킵")
     ap.add_argument("--budget-mode", choices=("warn", "strict"),
-                    help="번들 예산 판정 모드 (기본: ENV V0204_BUDGET_MODE 또는 warn)")
+                    help="번들 예산 판정 모드 (CLI > ENV V0204_BUDGET_MODE > tool_config budget.mode > warn)")
+    ap.add_argument("--offline-only", action="store_true",
+                    help="JSON → 998.offline_data_0204.js 주입만 실행 (--zip-only와 상호 배타)")
+    ap.add_argument("--strict-minify", action="store_true",
+                    help="Minify 실패·esbuild 미가용 시 exit 1 (기본: 청크 단위 원문 폴백, ENV V0204_STRICT_MINIFY=1)")
+    ap.add_argument("--no-minify", action="store_true",
+                    help="Minify 생략, concat 원문으로 gzip (긴급 우회, ENV V0204_NO_MINIFY=1)")
     args = ap.parse_args()
+    if args.offline_only and args.zip_only:
+        ap.error("--offline-only 와 --zip-only 는 함께 지정할 수 없습니다")
 
     sys.exit(run_staging(
         find_project_root(),
@@ -855,5 +987,8 @@ elif __name__ == "__main__":
         skip_stage    = args.zip_only,
         no_i18n_check = args.no_i18n_check,
         budget_mode   = args.budget_mode,
+        offline_only  = args.offline_only,
+        strict_minify = True if args.strict_minify else None,
+        no_minify     = True if args.no_minify else None,
     ))
     

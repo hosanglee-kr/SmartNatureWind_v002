@@ -16,6 +16,7 @@ src/v0204/tools/
 ├── commit_contracts_0204.py     #   〃
 ├── enhance_index_links_0204.py  #   〃
 ├── tool_config_0204.jsonc       # 도구 공통 설정 SSOT (경로·포트·타임아웃·예산 모드·.tmp 보존)
+├── package.json / package-lock.json  # Node 의존성 고정 (esbuild·playwright) → `npm ci`, node_modules/ 는 gitignore
 ├── lib/                         # 2개 이상 도구가 공유하는 import 전용 모듈
 ├── test_unit/                   # 장치·브라우저 불필요한 정적·단위 검사 + 통합 러너
 ├── test_e2e/                    # 로컬 브라우저 UI E2E (Playwright)
@@ -23,7 +24,8 @@ src/v0204/tools/
 └── .tmp/                        # 실행 산출물 (gitignore) — 로그·스크린샷
 ```
 
-> 0204_017 후속 단계(P4~P5)에서 `package.json`(esbuild·playwright 고정), `lib/fe_minify_0204.cjs`, Mock API 확장(세션 FSM·fault·reset)과 `--online` E2E가 추가될 예정입니다.
+> **사전 준비**: Python 3.11+, Node.js 20+ 후 `cd src/v0204/tools && npm ci && npx playwright install chromium`.
+> 0204_017 P5에서 Mock API 확장(세션 FSM·fault·reset)과 `--online` E2E가 추가될 예정입니다.
 > 설계: [0204_017_11_design_001.md](../impl_plan/0204_017/0204_017_11_design_001.md)
 
 ---
@@ -32,14 +34,15 @@ src/v0204/tools/
 
 | 파일 | 역할 | 진입점 | 주요 연동 대상 |
 |---|---|:---:|---|
-| [`pio_gzip_0204.py`](pio_gzip_0204.py) | FE 번들링 + Gzip(L9) + LittleFS 스테이징 + 오프라인 ZIP (`pre:` PlatformIO 훅 겸용) | ✅ | `fe/src/`, `fe/dist/`, `dist/`, `check_i18n.py`, `validate_contracts.py` |
+| [`pio_gzip_0204.py`](pio_gzip_0204.py) | FE 번들링 + esbuild Minify(dist만) + 결정적 Gzip(L9, mtime=0) + `?v=` 내용 해시 + 예산 판정 + LittleFS 스테이징 + 오프라인 ZIP (`pre:` PlatformIO 훅 겸용). 옵션 `--strict-minify`·`--no-minify`·`--offline-only`·`--budget-mode` | ✅ | `fe/src/`, `fe/dist/`, `dist/`, `check_i18n.py`, `validate_contracts.py`, `lib/fe_minify_0204.cjs` |
 | [`check_i18n.py`](check_i18n.py) | JS/HTML `i18n` 키 누락 및 `ko`/`en` DICT 대칭성 검증 (CI Gate) | ✅ | `fe/src/html_v0204/js/core/020.i18n.js` |
 | [`validate_contracts.py`](validate_contracts.py) | 계약 문서(SPEC) ↔ C++ 헤더 ↔ JS/JSON 3자 SSOT 정합성 검증 | ✅ | `docs/contracts/SPEC_0204.md`, `fw/`, `fe/src/` |
 | [`commit_contracts_0204.py`](commit_contracts_0204.py) | 필수 계약 문서 검증 및 일괄 Git 커밋 (CI Gate 겸용) | ✅ | `docs/contracts/*.md` |
 | [`enhance_index_links_0204.py`](enhance_index_links_0204.py) | 계약 문서 목차(TOC) 앵커 링크 검증 및 인덱스 보강 | ✅ | `docs/contracts/*.md` |
 | [`tool_config_0204.jsonc`](tool_config_0204.jsonc) | 도구 공통 설정 SSOT — 우선순위 `CLI > ENV(V0204_*) > 본 파일 > 기본값` | — (설정) | `tool_common_0204.{py,cjs}` |
 | [`lib/tool_common_0204.py`](lib/tool_common_0204.py) / [`.cjs`](lib/tool_common_0204.cjs) | 설정 로더(JSONC), 빈 포트 할당, `.tmp/run_<ts>_<kind>/` 생성·`latest_<kind>/` 미러링 (Python/Node 동등) | — (import) | `run_unit`, `pio_gzip`, `mock_api`, E2E |
-| [`lib/fe_budget_0204.py`](lib/fe_budget_0204.py) | FE 번들 gz 바이트 예산 판정 (`warn`/`strict`, 상한 SSOT `BUDGET_0204.md §8.5.1`) | — (import, `__main__` 자가 진단) | `pio_gzip_0204.py`, `run_unit_0204.py` |
+| [`lib/fe_minify_0204.cjs`](lib/fe_minify_0204.cjs) | esbuild transform Minify (공백·구문만, 식별자 유지, treeShaking off). 종료코드 0 성공 / 1 변환 오류 / 2 사용법 / 3 esbuild 미설치 | — (`pio_gzip` 하위 호출) | `pio_gzip_0204.py` |
+| [`lib/fe_budget_0204.py`](lib/fe_budget_0204.py) | FE 번들 gz 바이트 예산 판정 (`warn`/`strict`, 현행 `strict`, 상한 SSOT `BUDGET_0204.md §8.5.1`) | — (import, `__main__` 자가 진단) | `pio_gzip_0204.py`, `run_unit_0204.py` |
 | [`test_unit/run_unit_0204.py`](test_unit/run_unit_0204.py) | **통합 정적 게이트 러너**: i18n · contracts · js-src · js-dist · secrets · budget | ✅ | 아래 `check_*`, `fe_budget_0204` |
 | [`test_unit/check_js_syntax_0204.py`](test_unit/check_js_syntax_0204.py) | 원본 `js/**/*.js` / 배포본 `*.js.gz` `node --check` (Node 필수) | ✅ | `fe/src/html_v0204/js`, `fe/dist/html_v0204` |
 | [`test_unit/check_offline_secrets_0204.py`](test_unit/check_offline_secrets_0204.py) | 배포·오프라인 자산 민감 키 실값·API Key 패턴 검사 (값 마스킹, `--staged` pre-commit 지원) | ✅ | `998.offline_data`, `fe/src/json`, `fe/dist/**` |
@@ -70,9 +73,14 @@ python src/v0204/tools/pio_gzip_0204.py --no-zip         # 스테이징만 수�
 python src/v0204/tools/pio_gzip_0204.py --no-gz          # ZIP에서 .gz 제외
 python src/v0204/tools/pio_gzip_0204.py --zip-only       # 스테이징 스킵, ZIP만 생성
 python src/v0204/tools/pio_gzip_0204.py --no-i18n-check  # i18n 게이트 긴급 스킵
-python src/v0204/tools/pio_gzip_0204.py --budget-mode strict  # 번들 예산 초과 시 실패
+python src/v0204/tools/pio_gzip_0204.py --budget-mode warn    # 예산 초과를 경고로만 (기본은 tool_config 의 strict)
+python src/v0204/tools/pio_gzip_0204.py --strict-minify  # Minify 폴백 금지 (CI, ENV V0204_STRICT_MINIFY=1)
+python src/v0204/tools/pio_gzip_0204.py --no-minify      # Minify 생략 긴급 우회 (ENV V0204_NO_MINIFY=1)
+python src/v0204/tools/pio_gzip_0204.py --offline-only   # JSON → 998.offline_data_0204.js 주입만
 ```
-- 스테이징 말미에 번들 예산을 판정합니다(현행 `warn`). 오프라인 ZIP은 `dist/`에 최신 5개만 보존하고, ZIP 안의 `cfg_system_0204.json`(`geminiApiKey`)·`cfg_wifi_0204.json`(`pass`)은 비밀값을 마스킹해 기록합니다.
+- 원본 트리 번들(`fe/src/html_v0204/<청크>`)은 concat 원문, 배포본 `.gz`만 esbuild Minify 결과입니다. `node`/esbuild가 없거나 변환 오류가 나면 해당 청크만 원문으로 gzip하고 `[WARN]`을 남기며, 그 실행의 예산 판정은 `warn`으로 강등됩니다.
+- 모든 `.gz`는 결정적 gzip(mtime=0)이고 `index.html`의 `?v=`는 번들 5종 내용 SHA-256 10자리이므로, 입력이 같으면 `fe/dist` 바이트가 같습니다(CI `DIST_FRESH`).
+- 스테이징 말미에 번들 예산을 판정합니다(현행 `strict`, 상한 BUDGET §8.5.1). 오프라인 ZIP은 `dist/`에 최신 5개만 보존하고, ZIP 안의 `cfg_system_0204.json`(`geminiApiKey`)·`cfg_wifi_0204.json`(`pass`)은 비밀값을 마스킹해 기록합니다.
 - **비밀값 주입 (`buildfs`/`uploadfs` 한정)**: `src/v0204/.env/.gemini_key`, `src/v0204/.env/.wifi_secrets.json`(형식: [`.wifi_secrets.json.example`](../.env/.wifi_secrets.json.example))을 스테이징 사본에만 주입하고 빌드 후 원본으로 복원합니다. 원본 JSON에는 비밀값을 넣지 않습니다.
 - `platformio.ini`의 `extra_scripts = pre:src/v0204/tools/pio_gzip_0204.py`로 등록되어 `pio run --target buildfs` / `uploadfs` 실행 시 자동 호출됩니다.
 

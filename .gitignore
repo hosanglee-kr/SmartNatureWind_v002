@@ -11,6 +11,7 @@ compile_commands.json
 
 src_backup/**/html_v0201/
 src_backup/**/html_v0202/
+src/v0204/fe/dist/html_v0204/
 dist/
 
 # --- Graphify Cache & Date Backups ---
@@ -42,7 +43,10 @@ tools/__pycache__/
 # UI E2E 테스트 산출물 (스크린샷 이미지)
 test/reports_ui/*.png
 !test/reports_ui/.gitkeep
+src/v0204/test/reports_ui/*.png
+!src/v0204/test/reports_ui/.gitkeep
 
 
 # Local secrets (never commit or expose to AI agent)
 src/v0203/.env/.gemini_key
+src/v0204/.env/.gemini_key

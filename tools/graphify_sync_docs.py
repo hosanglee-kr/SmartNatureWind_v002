@@ -17,7 +17,7 @@ GRAPH_JSON = ROOT / "graphify-out" / "graph.json"
 TARGET_DOCS: list[Path] = [
     ROOT / "AGENTS.md",
     ROOT / "README.md",
-    *sorted((ROOT / "src" / "v0203" / "contract_doc_0203").glob("*.md")),
+    *sorted((ROOT / "src" / "v0204" / "docs" / "contracts").glob("*.md")),
 ]
 
 HEADER_RE = re.compile(r"^(#{1,3})\s+(.+?)\s*$")

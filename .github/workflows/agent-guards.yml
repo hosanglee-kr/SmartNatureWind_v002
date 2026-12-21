@@ -34,19 +34,19 @@ jobs:
       # ── 2. Contract integrity ──
       - name: Verify contract docs
         run: |
-          python src/v0203/tools_0203/commit_contracts_0203.py --dry-run --strict
+          python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 
       # ── 3. i18n completeness ──
       - name: Verify i18n DICT
         run: |
-          python src/v0203/tools_0203/check_i18n.py --strict
+          python src/v0204/tools/check_i18n.py --strict
 
       # ── 4. (선택) SSOT 자동 대조 ──
       - name: Verify SSOT consistency (optional)
         continue-on-error: true
         run: |
-          if [ -f src/v0203/tools_0203/validate_contracts.py ]; then
-            python src/v0203/tools_0203/validate_contracts.py
+          if [ -f src/v0204/tools/validate_contracts.py ]; then
+            python src/v0204/tools/validate_contracts.py
           else
             echo "validate_contracts.py 미존재 → skip"
           fi

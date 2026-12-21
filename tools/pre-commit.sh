@@ -14,15 +14,15 @@ if ! python tools/sync-agent-configs.py --check > /tmp/sync_check.log 2>&1; then
 fi
 
 # 2) 계약 문서 변경 감지 시 strict 검증
-if git diff --cached --name-only | grep -q "contract_doc_0203/.*\.md"; then
+if git diff --cached --name-only | grep -q "docs/contracts/.*\.md"; then
     echo "[pre-commit] 계약 문서 변경 감지 → strict 검증"
-    python src/v0203/tools_0203/commit_contracts_0203.py --dry-run --strict
+    python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 fi
 
 # 3) FE 자산 변경 감지 시 i18n 검증
-if git diff --cached --name-only | grep -q "data_v0203_src/html_v0203/.*\.js"; then
+if git diff --cached --name-only | grep -q "fe/src/html_v0204/.*\.js"; then
     echo "[pre-commit] FE 자산 변경 감지 → i18n 검증"
-    python src/v0203/tools_0203/check_i18n.py --strict
+    python src/v0204/tools/check_i18n.py --strict
 fi
 
 exit 0

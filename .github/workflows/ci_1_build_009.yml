@@ -127,8 +127,8 @@ jobs:
         shell: bash
         run: |
           set -e
-          echo "=== [1/1] commit_contracts_0203 (dry-run, strict) ==="
-          python3 src/v0203/tools_0203/commit_contracts_0203.py --dry-run --strict
+          echo "=== [1/1] commit_contracts_0204 (dry-run, strict) ==="
+          python3 src/v0204/tools/commit_contracts_0204.py --dry-run --strict
           echo "=== [OK] 계약 문서 검증 통과 ==="
 
       # ---------------------------------------------------------------
@@ -276,8 +276,8 @@ jobs:
         env:
           PLATFORMIO_CORE_DIR: /home/runner/.platformio
         run: |
-          DATA_DIR=$(python3 -c "import configparser; c=configparser.ConfigParser(); c.read('platformio.ini'); print(c.get('platformio', 'data_dir', fallback='data'))" 2>/dev/null || echo "src/v0203/data_v0203")
-          if [ -d "$DATA_DIR" ] || [ -d "data" ] || [ -d "src/data" ] || [ -d "src/v0203/data_v0203" ]; then
+          DATA_DIR=$(python3 -c "import configparser; c=configparser.ConfigParser(); c.read('platformio.ini'); print(c.get('platformio', 'data_dir', fallback='data'))" 2>/dev/null || echo "src/v0204/fe/dist")
+          if [ -d "$DATA_DIR" ] || [ -d "data" ] || [ -d "src/data" ] || [ -d "src/v0204/fe/dist" ]; then
             set +e
             echo -e "\n=== Starting buildfs target (data_dir: $DATA_DIR) ===" | tee -a pio-build.log
             pio run -e ${{ matrix.environments }} --target buildfs 2>&1 | tee -a pio-build.log

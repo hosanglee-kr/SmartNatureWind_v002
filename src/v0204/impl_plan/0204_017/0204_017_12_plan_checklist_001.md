@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | **문서 ID** | `0204_017_12_plan_checklist_001` |
-| **리비전 ID** | `R08` |
+| **리비전 ID** | `R10` |
 | **작성일** | 2026-12-21 |
 | **상태** | ⏳ 계획 확정 (D-7~D-12 확정 반영, 구현 착수 승인 대기) |
 | **근거** | [0204_017_10_req_001.md](0204_017_10_req_001.md) (R03) · [0204_017_11_design_001.md](0204_017_11_design_001.md) (R06, §3 영향도·§8 정리·통폐합) |
@@ -18,7 +18,7 @@
 |---|---|---|:---:|---|
 | **P0** | 기준선 측정 (빌드 RAM/Flash 바이트, 번들 6종 gz 바이트, 현행 E2E/계약/i18n) | — | ✅ 완료 (2026-12-21) | 롤백 태그 `rollback/0204_017_p0_baseline` → `38831ad` |
 | **P1** | 레거시(`[env:native]`) 제거 · 헤더 가드 원복 · `test/`→`tools/` 통폐합 · 경로 연동 | DS-01, DS-02 | ✅ 완료 (2026-12-21, 미커밋) | — |
-| **P2** | 번들 용량 예산 게이트(`warn`, 바이트 단위) · 통합 단위 러너 `run_unit_0204.py` | DS-03, DS-04 | ⏳ 대기 | — |
+| **P2** | 번들 용량 예산 게이트(`warn`, 바이트 단위) · 통합 단위 러너 `run_unit_0204.py` | DS-03, DS-04 | ✅ 완료 (2026-12-21) | (커밋 시 기입) |
 | **P3** | 공통 설정(`tool_config`) · **Mock API 코어** · E2E `--dist`/`--changed` · PR CI 워크플로 | DS-05, DS-06, DS-08(코어) | ⏳ 대기 | — |
 | **P4** | `esbuild` Minify(dist만) · 결정적 gzip + 해시 캐시 버스팅 · `--offline-only` · 예산 `strict` 재기준선 · **CBD 6문서 개정** | DS-07, DS-03(2차) | ⏳ 대기 | — |
 | **P5** | Mock API 확장(FSM·reset·fault) · `--online` E2E · 개정 이력 자동화 · Runbook | DS-08(확장), DS-09 | ⏳ 대기 | — |
@@ -113,17 +113,38 @@
 **계획 대비 변경**: `bundle-frontend` 스킬 본문 복원을 P4에서 P1로 앞당김(워크플로 포인터화 시 빈 스킬을 가리키는 공백 방지). `TEST_PLAN_L1_L5`·`L6_L8` 머리말 문구 정정에 따라 두 문서에도 개정 이력 행(v1.1) 추가.
 
 ### P2 — 번들 용량 예산 게이트 · 통합 단위 러너 (DS-03, DS-04)
-- [ ] `src/v0204/tools/lib/fe_budget_0204.py` 작성 (바이트 단위, `warn`/`strict`, 필수 에셋 누락 시 exit 1)
-- [ ] `BUDGET_0204.md §8.5` L282-283 청크명 현행화(6종 + 합계) + P0 실측 `ceil(×1.10)` 상한 반영 + 개정 이력 행
-- [ ] `pio_gzip_0204.py` `run_staging()`에 예산 판정 연동 (`copy_json_assets()` 이후, `--budget-mode` 옵션, `--zip-only`에서 생략)
-- [ ] `test_unit/check_js_syntax_0204.py` (`--src`/`--dist`, 해제본 `.js` 확장자), `check_offline_secrets_0204.py` (4개 대상, `AIza` 패턴, 값 마스킹 출력, `.env/` 제외) 작성
-- [ ] `test_unit/run_unit_0204.py` 작성 (`--only`/`--skip`/`--budget-mode`/`--json`, 실패 후 계속 실행 + 요약표, dist 오래됨 경고)
-- [ ] **보안 대응(설계 §2.4.4)**: `tools/pre-commit.sh`에 staged `fe/dist/**`·`fe/src/json/**` 대상 `check_offline_secrets_0204.py --staged` 추가, `build_offline_zip()` `geminiApiKey` 마스킹 사본 기록, `.agents/rules/security.md` 규칙 4항 추가
-- [ ] `check_i18n.py` L41·L99, `pio_gzip_0204.py` docstring L20-21의 `P010_bundle`/`P000_common` stale 참조 정리
-- [ ] `validate_contracts.py --no-i18n` 옵션 추가 → `pio_gzip`·`run_unit`에서 i18n 1회만 실행 (설계 §8.2 #3)
-- [ ] `build_offline_zip()` 최신 5개 보존 규칙 추가, 로컬 `dist/*.zip`(v0202 7개)·`compile_commands.json` 정리 (설계 §8.5)
-- [ ] `bundle-frontend` 스킬에 `run_unit_0204.py` 단계 추가 (워크플로는 P1에서 포인터화) → `sync-agent-configs.py`
-- [ ] `BUILD_S3`, `STAGING`, `UNIT`, `CONTRACTS`, `SYNC` 통과 확인 및 §3 기록
+- [x] `src/v0204/tools/lib/fe_budget_0204.py` 작성 (바이트 단위, `warn`/`strict`, 필수 에셋 누락 시 exit 1)
+- [x] `BUDGET_0204.md §8.5` L282-283 청크명 현행화(6종 + 합계) + P0 실측 `ceil(×1.10)` 상한 반영 + 개정 이력 행
+- [x] `pio_gzip_0204.py` `run_staging()`에 예산 판정 연동 (`copy_json_assets()` 이후, `--budget-mode` 옵션, `--zip-only`에서 생략)
+- [x] `test_unit/check_js_syntax_0204.py` (`--src`/`--dist`, 해제본 `.js` 확장자), `check_offline_secrets_0204.py` (4개 대상, `AIza` 패턴, 값 마스킹 출력, `.env/` 제외) 작성
+- [x] `test_unit/run_unit_0204.py` 작성 (`--only`/`--skip`/`--budget-mode`/`--json`, 실패 후 계속 실행 + 요약표, dist 오래됨 경고)
+- [x] **보안 대응(설계 §2.4.4)**: `tools/pre-commit.sh`에 staged `fe/dist/**`·`fe/src/json/**` 대상 `check_offline_secrets_0204.py --staged` 추가, `build_offline_zip()` `geminiApiKey` 마스킹 사본 기록, `.agents/rules/security.md` 규칙 4항 추가
+- [x] `check_i18n.py` L41·L99, `pio_gzip_0204.py` docstring L20-21의 `P010_bundle`/`P000_common` stale 참조 정리
+- [x] ~~`validate_contracts.py --no-i18n` 옵션 추가~~ → **불필요 판명**: `validate_contracts.py`는 i18n을 실제로 위임하지 않음(docstring만 존재) → docstring 정정으로 대체 (설계 §8.2 #3 정정)
+- [x] `build_offline_zip()` 최신 5개 보존 규칙 추가 (대상: `smart_nature_wind_offline_v0204_*.zip`)
+- [x] 로컬 산출물 삭제 (사용자 승인): `compile_commands.json`(8.9 MB), `dist/` v0202 오프라인 ZIP **28개** — ⚠️ 승인 요청 시 "7개"로 잘못 보고(목록 일부만 집계)했으나 실제 v0202 ZIP은 28개였음. 잔여: v0203 ZIP 100개 + v0204 1개(21 MB, 미삭제)
+- [x] `bundle-frontend` 스킬에 `run_unit_0204.py` 단계 추가 (워크플로는 P1에서 포인터화) → `sync-agent-configs.py`
+- [x] **(D-13) Wi‑Fi 자격 증명 분리**: 원본 `cfg_wifi_0204.json` `pass` 4건 비움 → 로컬 `src/v0204/.env/.wifi_secrets.json`(Git·AI ignore)로 이전, `.wifi_secrets.json.example` 추가, `pio_gzip` buildfs 한정 주입·`AddPostAction` 복원·ZIP 마스킹, dist 사본·오프라인 캐시 재생성, `SPEC §5.4.3`(v2.31)·`security.md` 갱신
+- [x] **pre-commit 훅 설치** (사용자 승인): `.git/hooks/pre-commit` → `tools/pre-commit.sh` 위임
+- [x] `BUILD_S3`, `STAGING`, `UNIT`, `CONTRACTS`, `SYNC` 통과 확인 및 §3 기록
+
+#### P2 실측 결과 (2026-12-21, 미커밋 작업 트리)
+
+| 게이트 | 결과 |
+|---|---|
+| BUILD_S3 | ✅ RAM **104,220 B** / Flash **1,539,292 B** (P0와 동일) |
+| STAGING | ✅ exit 0, `[fe_budget_0204] mode=warn` 7행 전부 OK(사용률 90.9%). `V0204_BUDGET_MODE=strict`도 PASS. 측정 후 `git restore src/v0204/fe` |
+| UNIT | ✅ **6/6 PASS** — `secrets`는 D-13 처리 전 FAIL(Wi‑Fi 비밀번호 12건) → 처리 후 PASS(대상 25개 파일) |
+| CONTRACTS / LINKS / SYNC | ✅ / ✅ / ✅ drift 0 |
+| ZIP 마스킹·보존 (임시 폴더 시험) | ✅ 가짜 키 → ZIP 내 `""`, 스테이징 원본 불변, 기존 7개 → 5개 보존 |
+| 민감 키 검사기 자가 시험 | ✅ `apiKey`·`apPassword` 실값·API Key 형식 검출, `tokenLimit`(숫자)·`YOUR_*`·`****` 허용 |
+
+**사용자 결정 반영 (2026-12-21)**
+1. **D-13 Wi‑Fi 자격 증명 → 분리**: 위 체크 항목 참조. 펌웨어(`C10_Config_Sys_0204.cpp` L312-336)는 AP `pass`가 비면 기본값 유지, STA는 빈 값 허용이므로 C++ 변경 없음. ⚠️ **기존 비밀번호는 Git 원격 이력에 남아 있으므로 해당 Wi‑Fi 비밀번호 변경(교체)을 권장**한다(이력 재작성은 수행하지 않음).
+2. **pre-commit 훅 → 설치**: 이후 커밋마다 sync drift·계약(strict)·i18n·민감 키(staged) 검사 실행.
+3. **로컬 산출물 → 삭제**: 위 체크 항목 참조 (개수 정정 포함).
+
+**계획 대비 변경**: ① `--no-i18n` 불필요 판명(위). ② 민감 키 키-값 검사는 데이터 파일(`*.json`, `998.offline_data_0204.js`)에만 적용하고, 코드 번들(`*.js.gz`)은 API Key 형식 검사만 적용 — 코드 문자열(`aiLiveToken: '/api/...'` 등) 오탐 9건 제거. ③ `BUDGET §8.5`를 §8.5.1(자동 판정 상한)/§8.5.2(기타 자원)로 분리(앵커 유지). ④ AGENTS.md §4에 통합 정적 게이트 행 추가.
 
 ### P3 — 공통 설정 · Mock API 코어 · E2E `--dist` / `--changed` · PR CI (DS-05, DS-06, DS-08 코어)
 - [ ] `tool_config_0204.jsonc`, `lib/tool_common_0204.py`, `lib/tool_common_0204.cjs` 작성 (`listen(0)` 우선, `.tmp/run_*` + `latest_*`, `keep_runs`, 예산 상한 `budget.limits_bytes` 이전)
@@ -187,7 +208,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **P0 기준선** | ✅ S3 104,220/1,539,292 · C3 95,236/1,643,243 B | — | ✅ 182,379 B | ✅ / ✅ | — | ✅ 24/24 | — | — | — | ✅ 0 drift | 2026-12-21 실측 (상세: §2 P0) |
 | **P1 완료** | ✅ 동일 (S3/C3) | ✅ | — | ✅ / ✅ | — | ✅ 24/24 | — | — | — | ✅ 0 drift | Native 제거·통폐합 (상세: §2 P1) |
-| **P2 완료** | ⏳ S3 | — | ⏳ (warn) | ⏳ / — | ⏳ | — | — | — | — | — | 단위 러너·예산 |
+| **P2 완료** | ✅ S3 동일 | — | ✅ 182,379 B (warn PASS) | ✅ / ✅ | ✅ 6/6 | — | — | — | — | ✅ 0 drift | 단위 러너·예산·D-13 (상세: §2 P2) |
 | **P3 완료** | ⏳ S3 | — | — | — | ⏳ | ⏳ | ⏳ | — | — | — | 공통설정·Mock 코어·이중 E2E·CI |
 | **P4 완료** | ⏳ S3 | — | ⏳ (strict) | — | ⏳ | ⏳ | ⏳ | — | ⏳ / ⏳ | ⏳ | Minify·결정적 gzip·재기준선 |
 | **P5 완료** | ⏳ S3 | — | — | ⏳ / — | ⏳ | ⏳ | ⏳ | ⏳ | — | — | Mock 확장·자동화 |
@@ -199,6 +220,8 @@
 
 | 리비전 | 날짜 | 변경 범위 | 내용 |
 |---|---|---|---|
+| R10 | 2026-12-21 | §0, §2 P2, §3 | 사용자 결정 반영: D-13 Wi‑Fi 자격 증명 분리 완료(UNIT 6/6), pre-commit 훅 설치, 로컬 산출물 삭제(v0202 ZIP 28개 — 승인 요청 시 7개로 오보고한 사실 기록), P2 완료 |
+| R09 | 2026-12-21 | §0, §2 P2, §3 | P2 구현 결과 기록: 예산 모듈·통합 러너·구문/민감 키 검사기·`pio_gzip` 연동·ZIP 마스킹/보존·pre-commit 단계·문서 갱신 완료, 게이트 결과, `--no-i18n` 불필요 판명, 결정 대기 3건(D-13 Wi‑Fi 자격 증명, pre-commit 훅 미설치, 로컬 산출물 삭제) |
 | R08 | 2026-12-21 | §1, §2 P2~P5, §3 | 빌드 게이트 운영 규칙 반영(사용자 지정): 단계 진행 중 `BUILD_S3`만 실행(P2~P5 게이트 항목 추가), `BUILD_C3`는 P6 최종 1회 |
 | R07 | 2026-12-21 | §0, §2 P1, §3 | P1 완료 기록: 전 항목 체크, S3/C3 RAM·Flash 바이트 P0와 동일, RESIDUAL·CONTRACTS·LINKS·E2E_SRC·SYNC 통과, 계획 대비 변경 2건(`bundle-frontend` 복원 선행, L1_L5·L6_L8 개정 이력 추가) |
 | R06 | 2026-12-21 | §0, §2 P0, §3 | P0 기준선 측정 완료 기록: S3/C3 RAM·Flash 바이트, 번들 6종 gz(합계 182,379 B)·P2 상한 확정, 정적 게이트·E2E 24/24, D-9 근거 실측, 잔존 승인 마커 회수 |

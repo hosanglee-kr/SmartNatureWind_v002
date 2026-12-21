@@ -25,5 +25,12 @@ if git diff --cached --name-only | grep -q "fe/src/html_v0204/.*\.js"; then
     python src/v0204/tools/check_i18n.py --strict
 fi
 
+# 4) 배포·오프라인 자산 민감 키 커밋 차단 (0204_017)
+#    buildfs 중단 시 fe/dist/json/cfg_system_0204.json 에 실키가 남을 수 있음
+if git diff --cached --name-only | grep -qE "^src/v0204/fe/(dist/|src/json/|src/html_v0204/js/998\.offline_data_0204\.js)"; then
+    echo "[pre-commit] 배포·오프라인 자산 변경 감지 → 민감 키 검사"
+    python src/v0204/tools/test_unit/check_offline_secrets_0204.py --staged
+fi
+
 exit 0
 

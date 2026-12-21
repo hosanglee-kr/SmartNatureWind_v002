@@ -52,3 +52,4 @@ src/v0204/tools/node_modules/
 # Local secrets (never commit or expose to AI agent)
 src_backup/v0203/.env/.gemini_key
 src/v0204/.env/.gemini_key
+src/v0204/.env/.wifi_secrets.json

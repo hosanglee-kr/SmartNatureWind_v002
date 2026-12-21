@@ -102,20 +102,20 @@ window.SNW = window.SNW || {};
                         "wifiModeDesc": "0:AP, 1:STA, 2: AP+STA",
                         "ap": {
                                 "ssid": "NatureWind",
-                                "pass": "2540"
+                                "pass": ""
                         },
                         "sta": [
                                 {
                                         "ssid": "U+NetE89C",
-                                        "pass": "38D#4FP001"
+                                        "pass": ""
                                 },
                                 {
                                         "ssid": "GalNote10-2540",
-                                        "pass": "91932542"
+                                        "pass": ""
                                 },
                                 {
                                         "ssid": "LSITC_WIFI_AP",
-                                        "pass": "1234554321"
+                                        "pass": ""
                                 }
                         ]
                 }

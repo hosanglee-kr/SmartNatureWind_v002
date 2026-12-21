@@ -1,31 +1,43 @@
 ---
 name: regression-run
-description: "v0204 회귀 테스트 실행. TEST_PLAN L1~L11 레이어별 항목, 릴리스 차단 필수 세트, e2e_stage8_4.py 디바이스 자동화 및 e2e_ui_browser_check_0204.cjs 웹 UI Playwright 자동화. 사용자가 '회귀 돌려', 'T-1 검증', '릴리스 게이트', 'UI 점검' 등을 요청할 때 사용."
+description: "v0204 회귀 테스트 실행. TEST_PLAN L1~L11 레이어별 항목, 릴리스 차단 필수 세트, e2e_stage8_4.py·e2e_phase2.py 디바이스 자동화 및 e2e_ui_browser_check_0204.cjs 웹 UI Playwright 자동화. 사용자가 '회귀 돌려', 'T-1 검증', '릴리스 게이트', 'UI 점검' 등을 요청할 때 사용."
 ---
 
 # 회귀 테스트 실행
+
+> 도구 위치: `src/v0204/tools/test_e2e/`(브라우저 UI), `src/v0204/tools/test_device/`(실기 장치). 카탈로그: `src/v0204/tools/README.md`
 
 ## 1. 프론트엔드 / 웹 UI Playwright E2E 점검
 PC 데스크톱(1280x800) 및 안드로이드 모바일(412x915) 환경에서 반응형 레이아웃, 3탭 전환, 드로어 인터랙션, 터치 타깃, 콘솔 에러를 점검합니다.
 
 ```bash
-# Node.js 직접 실행
-node src/v0204/test/e2e_ui/e2e_ui_browser_check_0204.cjs
+# Node.js 직접 실행 (권장)
+node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs
 
 # 또는 윈도우 원클릭 스크립트
-test\run_ui_check_0204.bat
+src\v0204\tools\test_e2e\run_ui_check_0204.bat
 ```
-- **결과 산출물**: `src/v0204/test/reports_ui/screenshot_desktop.png`, `src/v0204/test/reports_ui/screenshot_mobile.png`
-- **합격 판정 기준**: 21개 세부 점검 항목 100% PASS 및 브라우저 콘솔 에러 0건
+- **결과 산출물**: `src/v0204/tools/.tmp/latest_e2e_src/screenshot_desktop.png`, `screenshot_mobile.png` (gitignore)
+- **합격 판정 기준**: 24개 점검 항목 100% PASS 및 브라우저 콘솔 에러 0건
 
 ## 2. 하드웨어 / 디바이스 통신 E2E 회귀 테스트
-실제 ESP32 하드웨어 보드가 네트워크에 연결되어 있을 때 T-114 ~ T-120 (Stage 8 AI 및 핵심 REST API) 7대 시나리오를 일괄 점검합니다.
+실제 ESP32 보드가 네트워크에 연결되어 있을 때 실행합니다 (CI 자동 실행 대상 아님).
 
 ```bash
-python src/v0204/test/e2e_hw/e2e_stage8_4.py <DEVICE_IP>
+# T-114 ~ T-120 (Stage 8 AI 및 핵심 REST API) 7대 시나리오
+python src/v0204/tools/test_device/e2e_stage8_4.py <DEVICE_IP>
+
+# T-158 ~ T-168 (Phase 2 L12 회귀)
+python src/v0204/tools/test_device/e2e_phase2.py <DEVICE_IP>
 ```
+- 보드 REST 응답에 `geminiApiKey`가 포함될 수 있으므로 전체 JSON을 그대로 출력하지 않는다 (`security.md`).
 
 ## 3. CBD 계약 문서 검증 게이트
 ```bash
 python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
+python src/v0204/tools/enhance_index_links_0204.py --verify
 ```
+
+## 4. 회귀 항목 원문
+- 레이어별 T-항목: `src/v0204/docs/contracts/TEST_PLAN_L1_L5_0204.md` / `TEST_PLAN_L6_L8_0204.md` / `TEST_PLAN_L9_L11_0204.md` (해당 L 파일만 Read)
+- 릴리스 게이트·매트릭스: `TEST_PLAN_0204.md` §4, §6

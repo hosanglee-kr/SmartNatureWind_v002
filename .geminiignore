@@ -1,3 +1,7 @@
 src_backup/v0203/.env/.gemini_key
 src/v0204/.env/.gemini_key
 src/v0204/fe/dist/
+src/v0204/fe/src/html_v0204/app_*_0204.js
+src/v0204/fe/src/html_v0204/common_*_0204.css
+src/v0204/tools/node_modules/
+src/v0204/tools/.tmp/

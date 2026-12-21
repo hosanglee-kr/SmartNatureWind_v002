@@ -41,7 +41,8 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 | 인덱스 | `TEST_PLAN_0204.md` | 개요/매트릭스/게이트/트러블슈팅 |
 
 - 회귀 실행 시 해당 L 파일만 Read
-- 신규 T-항목 추가: 원본 `TEST_PLAN_0204.md` 직접 수정 금지 → 분할 파일에 추가 후 `split_test_plan.py --force` 재실행
-- 앵커 참조는 분할 후 `enhance_index_links.py --verify` 필수
+- 신규 T-항목 추가: 해당 분할 파일(`TEST_PLAN_L*_0204.md`)에 **직접 추가**하고, 인덱스(`TEST_PLAN_0204.md`)의 매트릭스·게이트를 함께 갱신
+- 분할 도구 `split_test_plan_0204.py`는 폐기됨(0204_017) — 인덱스는 분할 전 원본이 아니므로 재분할 불가
+- 편집 후 `python src/v0204/tools/enhance_index_links_0204.py --verify` 필수
 
 

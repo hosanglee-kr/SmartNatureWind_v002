@@ -30,7 +30,10 @@ echo [Graphify] Using Python: %PYTHON_CMD%
 echo [Graphify] Re-extracting changed code and updating graph (5-10s)...
 
 REM [2] AST based incremental update (C++, Python, Frontend JS)
-"%PYTHON_CMD%" -m graphify update . --force
+REM     --force is NOT applied by default: graphify refuses to overwrite when the new graph
+REM     has fewer nodes (protects against missing chunk files). Check the cause first, then
+REM     re-run explicitly with:  update_graph.bat --force
+"%PYTHON_CMD%" -m graphify update . %*
 
 REM [3] Propagate failure exit code
 if errorlevel 1 (

@@ -43,8 +43,10 @@ tools/__pycache__/
 # UI E2E 테스트 산출물 (스크린샷 이미지)
 src_backup/v0203/test/reports_ui/*.png
 !src_backup/v0203/test/reports_ui/.gitkeep
-src/v0204/test/reports_ui/*.png
-!src/v0204/test/reports_ui/.gitkeep
+
+# v0204 도구 실행 산출물·Node 의존성 (0204_017)
+src/v0204/tools/.tmp/
+src/v0204/tools/node_modules/
 
 
 # Local secrets (never commit or expose to AI agent)

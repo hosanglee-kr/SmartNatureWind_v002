@@ -84,8 +84,8 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 |---|---|---|
 | 빌드 + 플래시 | `pio run -e esp32-s3-zero -j 12 [--target upload/uploadfs]` (`BypassSandbox: true`, 미인식 시 `%USERPROFILE%\.platformio\penv\Scripts\pio.exe`) | `build-and-flash` |
 | 계약 갱신 | `commit_contracts_0204.py --dry-run --strict` | `contract-update` |
-| 회귀 실행 | `src/v0204/test/e2e_hw/e2e_stage8_4.py <IP>` / TEST_PLAN T-항목 | `regression-run` |
-| UI E2E 점검 | `node src/v0204/test/e2e_ui/e2e_ui_browser_check_0204.cjs` | `regression-run` |
+| 회귀 실행 | `python src/v0204/tools/test_device/e2e_stage8_4.py <IP>` / TEST_PLAN T-항목 | `regression-run` |
+| UI E2E 점검 | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs` | `regression-run` |
 | 프론트 번들 | `pio_gzip_0204.py` (+ `check_i18n.py --strict`) | `bundle-frontend` |
 | 그래프 질의 | `graphify query "<q>"` | `graphify` |
 | 그래프 갱신 | `graphify update . ; python tools/graphify_sync_docs.py` | `graphify` |

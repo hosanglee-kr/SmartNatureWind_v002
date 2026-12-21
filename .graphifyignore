@@ -38,6 +38,10 @@ intro_docs/              # 제품 소개 문서
 src/v0204/**/Ref/        # 구버전 참조 문서/스크립트
 src/v0204/fe/dist/         # LittleFS 배포용 스테이징 디렉토리 전체 제외
 **/*.gz                  # LittleFS 업로드용 Gzip 압축 바이너리 (.css.gz, .js.gz 등)
+src/v0204/fe/src/html_v0204/app_*_0204.js      # pio_gzip 생성 concat 번들 (원본 js/** 중복, D-10)
+src/v0204/fe/src/html_v0204/common_*_0204.css  # pio_gzip 생성 concat 번들 (원본 css/** 중복, D-10)
+src/v0204/tools/node_modules/  # Node 의존성 (esbuild, playwright)
+src/v0204/tools/.tmp/          # 도구 실행 로그·스크린샷 산출물
 
 /src/v0203/User_Introduce/etc/
 
@@ -58,4 +62,3 @@ src/v0204/fe/dist/         # LittleFS 배포용 스테이징 디렉토리 전체
 .cache/                  # 컴파일러/빌드 캐시
 compile_commands.json    # Clang 컴파일 데이터베이스 (pio run -t compiledb 생성물)
 graphify-out/            # Graphify 지식 그래프 산출물 및 임시 캐시
-.github/workflows_backup/ # 워크플로우 백업 디렉토리

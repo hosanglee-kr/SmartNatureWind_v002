@@ -8,7 +8,7 @@
 #  2) run_unit_0204.py            : i18n·contracts·JS 구문(원본/배포본)·민감 키·예산·mock-reset (CI는 --changed 사용 금지)
 #  3) E2E 원본                    : fe/src + ?offline=1 (24항목)
 #  4) E2E 배포본 --dist            : fe/dist 전용 + Mock API + ?prod (28항목)
-#  5) E2E 온라인 --online          : Mock 세션 FSM·설정 저장·fault·reset 시나리오 (8항목)
+#  5) E2E 온라인 --online          : Mock 세션 FSM·상태 경합 회귀·설정 저장·fault·reset 시나리오 (9항목)
 #  실패 여부와 무관하게 src/v0204/tools/.tmp/** 를 아티팩트로 업로드 (7일)
 #
 # =====================================================================

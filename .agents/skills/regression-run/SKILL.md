@@ -17,7 +17,7 @@ node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs
 # 배포본(fe/dist) 검증: Mock API + index.html?prod (온라인 경로)
 node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --dist
 
-# 온라인 시나리오: Mock 세션 FSM(ACTIVE→PAUSED→ACTIVE→COMPLETED)·설정 저장 유지·fault 409/503·reset (8항목)
+# 온라인 시나리오: Mock 세션 FSM(ACTIVE→PAUSED→ACTIVE→COMPLETED)·상태 경합 회귀·설정 저장 유지·fault 409/503·reset (9항목)
 node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --online          # 원본 서빙
 node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --online --dist   # 배포본 서빙
 
@@ -25,7 +25,7 @@ node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --online --dist   # 
 src\v0204\tools\test_e2e\run_ui_check_0204.bat [--dist]
 ```
 - **결과 산출물**: `src/v0204/tools/.tmp/latest_e2e_src/`, `latest_e2e_dist/`, `latest_e2e_online/` (스크린샷, gitignore)
-- **합격 판정 기준**: 원본 24항목·배포본 28항목·온라인 8항목 100% PASS 및 브라우저 콘솔 에러 0건(온라인은 의도 주입 오류 제외) — TEST_PLAN §6 `G-12.2~G-12.4`
+- **합격 판정 기준**: 원본 24항목·배포본 28항목·온라인 9항목 100% PASS 및 브라우저 콘솔 에러 0건(온라인은 의도 주입 오류 제외) — TEST_PLAN §6 `G-12.2~G-12.4`
 - 온라인 O-6 미구현 라우트 허용 목록: `src/v0204/tools/test_e2e/fixtures/online_unmocked_allow_0204.json` (현행 빈 목록). 새 FE 호출로 실패하면 Mock에 GET 응답을 추가하거나, D-4 범위 밖이면 사유와 함께 허용 목록에 등록
 - Mock 서버 단독 기동: `python src/v0204/tools/test_e2e/mock_api_0204.py --port 0 [--dist]` → `POST /api/mock/reset`, `POST /api/mock/fault {"path","status","count"}`
 - 배포본 검증 전에 `python src/v0204/tools/pio_gzip_0204.py --no-zip`으로 dist를 최신화한다.

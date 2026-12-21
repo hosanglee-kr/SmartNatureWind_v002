@@ -3,9 +3,9 @@
 | 항목 | 내용 |
 |---|---|
 | **문서 ID** | `0204_017_12_plan_checklist_001` |
-| **리비전 ID** | `R14` |
+| **리비전 ID** | `R15` |
 | **작성일** | 2026-12-21 |
-| **상태** | 🔄 진행 중 — P0~P4 완료, P5·P6 대기 |
+| **상태** | 🔄 진행 중 — P0~P5 완료, P6 대기 |
 | **근거** | [0204_017_10_req_001.md](0204_017_10_req_001.md) (R03) · [0204_017_11_design_001.md](0204_017_11_design_001.md) (R06, §3 영향도·§8 정리·통폐합) |
 
 > **상태 범례**: ✅ 완료 · 🔄 진행 · ⏳ 대기 · ⏸ 이연
@@ -21,7 +21,7 @@
 | **P2** | 번들 용량 예산 게이트(`warn`, 바이트 단위) · 통합 단위 러너 `run_unit_0204.py` | DS-03, DS-04 | ✅ 완료 (2026-12-21) | `b983373`~`f477b90` |
 | **P3** | 공통 설정(`tool_config`) · **Mock API 코어** · E2E `--dist`/`--changed` · PR CI 워크플로 | DS-05, DS-06, DS-08(코어) | ✅ 완료 (2026-12-21) · CI 통과 | `17f955c`~`90a187d` |
 | **P4** | `esbuild` Minify(dist만) · 결정적 gzip + 해시 캐시 버스팅 · `--offline-only` · 예산 `strict` 재기준선 · **CBD 6문서 개정** | DS-07, DS-03(2차) | ✅ 완료 (2026-12-21) · CI 통과 | `1c53ab2`~`bc309b4` |
-| **P5** | Mock API 확장(FSM·reset·fault) · `--online` E2E · 개정 이력 자동화 · Runbook | DS-08(확장), DS-09 | ⏳ 대기 | — |
+| **P5** | Mock API 확장(FSM·reset·fault) · `--online` E2E · 개정 이력 자동화 · Runbook | DS-08(확장), DS-09 | ✅ 완료 (2026-12-21) · CI 확인은 푸시 후 | (커밋 시 기입) |
 | **P6** | 전체 게이트 최종 통과 + 문서 3종 완료 동기화 + `graphify` 갱신 | 전체 | ⏳ 대기 | — |
 
 ---
@@ -227,15 +227,32 @@
 **계획 대비 변경**: ① 버전은 설계의 `esbuild ~0.25`/`playwright ~1.50` 대신 착수 시점 최신 `esbuild 0.28.2`와 로컬·CI 검증 완료된 `playwright 1.62.1`을 **정확 버전**으로 고정. ② **예산 강등 규칙 신설**: `strict` 상한이 Minify 결과 기준이므로, 폴백·우회로 원문 gzip 청크가 생긴 실행은 해당 실행만 `warn`으로 강등(그렇지 않으면 `FALLBACK` 게이트와 NFR-02가 충돌). CI는 `V0204_STRICT_MINIFY=1`로 폴백을 실패 처리하므로 예산 우회 경로가 되지 않음. ③ 스테이징 단계를 **첫 실패에서 중단**하도록 변경(기존 `rc |=` 누적 실행은 strict Minify 실패 후에도 CSS·HTML 단계가 dist를 부분 갱신). ④ **FALLBACK 게이트가 결함 발견**: SCons 훅에서는 `__file__`이 정의되지 않아 Minify 도구 경로 계산이 실패 → `project_root` 기준으로 수정. ⑤ 운영 주의: Windows에서 `pio` 출력을 파일로 리디렉션하면 cp949 인코딩 오류로 PlatformIO 출력 스레드가 중단(기존 로그의 `—` 문자)되어 빌드가 멈춤 → `PYTHONIOENCODING=utf-8` 필요(스킬 문서에 명시). 이 과정에서 중단된 `buildfs`가 비밀값 주입 사본을 남겨 즉시 `git checkout -- src/v0204/fe/dist/json/`으로 복원하고 `check_offline_secrets` PASS 확인. ⑥ SPEC §5.4.6의 stale LittleFS/Flash 용량 행은 근거 실측이 없어 삭제(RAM 행은 S3 실측으로 갱신). ⑦ 범위 밖 발견: SPEC §5.4.7·BUDGET §8.4의 HTTP 요청 수(3건)는 5청크 이전 기준으로 stale(실제 정적 6건) → 후속 과제로 등록.
 
 ### P5 — Mock API 확장 · `--online` E2E · 문서 자동화 (DS-08 확장, DS-09)
-- [ ] `mock_api_0204.py` 확장: 세션 FSM POST(`ACTIVE`/`PAUSED`/`COMPLETED`, 비허용 전이 409), `config/save` 반영, `/ws/state` 전이 브로드캐스트, `/api/mock/reset`, `/api/mock/fault`
-- [ ] `test_unit/check_mock_reset_0204.py` 작성 (휘발 필드 제거 목록 fixtures화) 및 `run_unit_0204.py` `mock-reset` 단계 편입
-- [ ] `e2e_ui_browser_check_0204.cjs --online` 시나리오 6종 추가, `unmocked_routes.json` 허용 목록 확정, `ci_4_ui_e2e_001.yml`에 연동
-- [ ] `commit_contracts_0204.py --add-revision`(컬럼명 매핑, 문서별 마이너 +1 또는 `--rev-ver`, 원자적 교체, `--dry-run` 미리보기) 구현 및 `CONTRACTS` 회귀 확인
-- [ ] `src/v0204/docs/contracts/README_0204.md §4`에 `--add-revision` 기재, `.agents/skills/contract-update/SKILL.md`에 `--add-revision` 절차 추가
-- [ ] `TEST_PLAN_0204.md` §6 릴리스 게이트에 `G-12.1 UNIT`~`G-12.4 E2E_ONLINE` 추가 + §9.2 승인 조건 범위 갱신 (개정 이력 행)
-- [ ] `.agents/skills/regression-run/SKILL.md`에 `--online`·`run_unit` 절차 추가 → `sync-agent-configs.py`
-- [ ] `src/v0204/tools/README.md` 도구 카탈로그·설치·Runbook·배포/롤백 체크리스트 완성 (`geminiApiKey` 마스킹 백업 절차 포함)
-- [ ] `BUILD_S3`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `E2E_ONLINE`, `CONTRACTS` 통과 확인 및 §3 기록
+- [x] `mock_api_0204.py` 확장: 세션 FSM POST(`ACTIVE`/`PAUSED`/`COMPLETED`, 비허용 전이 **400 `ok:false`** — 펌웨어 `W10_Web_Routes_Session_0204.cpp` 규약), `POST|PATCH /system` 딥 머지 + `config/save`(dirty 반영), `/ws/state` 전이 브로드캐스트, `/api/mock/reset`, `/api/mock/fault`(GET 잔여 조회), `POST /reload`(queued), `--exit-on-stdin-eof`
+- [x] `test_unit/check_mock_reset_0204.py` 작성 (휘발 필드 제거 목록 `fixtures/mock_volatile_fields_0204.json`) 및 `run_unit_0204.py` `mock-reset` 단계 편입 (`--changed`: `fe/src/json` → mock-reset)
+- [x] `e2e_ui_browser_check_0204.cjs --online` 시나리오 6종(+O-2b·콘솔 에러 = 8항목) 추가, 미구현 라우트 허용 목록 `fixtures/online_unmocked_allow_0204.json` 확정(**빈 목록** — 실측 미구현 호출 0건), `ci_4_ui_e2e_001.yml`에 연동, 래퍼 `.ps1 -Online`/`.bat --online`
+- [x] `commit_contracts_0204.py --add-revision`(헤더 이름 열 매핑, 문서별 마지막 자리 +1 또는 `--rev-ver`, `--author`/`--date`/`--revision-only`, 원자적 교체, `--dry-run` 미리보기) 구현 및 `CONTRACTS` 회귀 확인
+- [x] `src/v0204/docs/contracts/README_0204.md` v2.20 — §4.2·§5.1에 `--add-revision` 기재, `.agents/skills/contract-update/SKILL.md`에 `--add-revision` 절차 추가
+- [x] `TEST_PLAN_0204.md` v4.14 — §6 릴리스 게이트에 `G-12.1 UNIT`~`G-12.4 E2E_ONLINE` 추가 + §9.2 승인 조건 범위 갱신 (개정 이력 행)
+- [x] `.agents/skills/regression-run/SKILL.md`에 `--online`·`run_unit`·Mock 단독 기동 절차 추가 → `sync-agent-configs.py`
+- [x] `src/v0204/tools/README.md` 도구 카탈로그·설치·**Runbook**(변경 유형 4종별 실행 순서)·**실기 배포/롤백 체크리스트**(비밀값 마스킹 백업 스크립트 — Mock으로 실행 검증, 마스킹 필드 삭제 후 복원 주의) 완성
+- [x] `BUILD_S3`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `E2E_ONLINE`, `CONTRACTS` 통과 확인 및 §3 기록
+- [ ] ⏳ CI(`ci_4` `--online` 단계·`run_unit` 7단계) 실행 확인 — 푸시 후
+
+#### P5 실측 결과 (2026-12-21, 미커밋 작업 트리)
+
+| 게이트 | 결과 |
+|---|---|
+| BUILD_S3 | ✅ RAM 104,220 B / Flash 1,539,292 B (P0와 동일 — 펌웨어 무변경) |
+| UNIT | ✅ **7/7** PASS (`mock-reset` 신규: FSM 전이·비허용 400·dirty·fault 소진·reset 후 6개 엔드포인트 Deep Equal·미구현 0건) |
+| E2E_SRC / E2E_DIST | ✅ 24/24 / ✅ 28/28 (회귀 없음) |
+| E2E_ONLINE | ✅ **8/8** (원본 서빙 4회 연속·배포본 서빙 `--online --dist` 1회·`.ps1 -Online` 1회 모두 통과) |
+| CONTRACTS / LINKS / SYNC | ✅ / ✅ / ✅ 0 drift |
+| 고아 프로세스 | ✅ E2E 부모를 강제 종료(TerminateProcess)해도 Mock 자동 종료 (전 1 → 후 0), 게이트 실행 후 잔존 0 |
+| `--add-revision` | ✅ 임시 복사본에서 6문서 기록(최신 행 위 삽입, 버전 v2.32→v2.33 등), `--rev-ver` 동일 값, 1개 문서 헤더 손상 시 exit 1·전 문서 무수정·임시 파일 잔존 0 |
+
+**온라인 시나리오 (O-1~O-6)**: O-1 초기 로드(GET `/state` 200·`/ws/state` 수신·오프라인 어댑터 비활성) · O-2 Now Playing 카드 버튼으로 `ACTIVE→PAUSED→ACTIVE→COMPLETED` · O-2b COMPLETED에서 resume → 400 · O-3 설정 화면 `#log-maxEntries` 저장(`POST /system` → `/config/save`) 후 새로고침 유지 · O-4 `session/pause`에 409·503 주입 → 오류 토스트·상태 불변·후속 조작 정상 · O-5 reset → 초기 세션·설정 복원 + `/ws/state` 브로드캐스트 + UI 반영 · O-6 미구현 라우트 0건 · 콘솔 에러 0(주입 2건 제외)
+
+**계획 대비 변경**: ① **비허용 전이 응답 409 → 400**: 설계(§2.8.1)는 409였으나 펌웨어 실제 응답이 `400 {"ok":false,"error":"not_active_or_already_paused"|"not_paused"}`이므로 Mock을 펌웨어에 맞춤(`stop`은 항상 200, 비활성 시 `ok:false`). fault 주입으로 409는 별도 검증. ② 미구현 기록은 P3와 같이 파일 대신 `GET /api/mock/unmocked`, 허용 목록은 fixture 파일로 분리. ③ stdin EOF 종료는 수동 실행 시 오동작을 피하려 **옵트인 `--exit-on-stdin-eof`**로 구현(E2E·`check_mock_reset`이 사용) — 이 과정에서 이전 실행이 남긴 고아 Mock 1개(PID 27104, `--dist`) 발견·종료. ④ `--online`은 기본 원본 서빙(빠른 디버깅), `--dist` 병용 시 배포본 서빙. ⑤ 세션 조작 시작은 `SNW.Api.startFixed()`(FE API 경유), 일시정지·재개·정지는 UI 버튼 클릭 — 대시보드와 전역 미니 플레이어에 `[data-action="pause"]`가 2개 있어 `.snw-card--nowplaying`으로 범위 한정. ⑥ `--add-revision` 대상은 CBD 6문서로 한정(분할 TEST_PLAN·README는 수동).
 
 ### P6 — 마감 동기화
 - [ ] 전체 게이트(`BUILD_S3`, `BUILD_C3`, `RESIDUAL`, `STAGING`, `CONTRACTS`, `LINKS`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `E2E_ONLINE`, `FALLBACK`, `DIST_FRESH`, `SYNC`) 최종 실행 및 §3 최종 행 기록
@@ -263,7 +280,7 @@
 | **P2 완료** | ✅ S3 동일 | — | ✅ 182,379 B (warn PASS) | ✅ / ✅ | ✅ 6/6 | — | — | — | — | ✅ 0 drift | 단위 러너·예산·D-13 (상세: §2 P2) |
 | **P3 완료** | ✅ S3 동일 | — | — | ✅ / ✅ | ✅ 6/6 | ✅ 24/24 | ✅ 28/28 | — | — | ✅ 0 drift | 공통설정·Mock 코어·이중 E2E·CI (CI 실행은 푸시 후) |
 | **P4 완료** | ✅ S3 동일 | ✅ | ✅ 134,340 B (strict PASS) | ✅ / ✅ | ✅ 6/6 | ✅ 24/24 | ✅ 28/28 | — | ✅ / ✅ | ✅ 0 drift | Minify·결정적 gzip·재기준선 (상세: §2 P4) |
-| **P5 완료** | ⏳ S3 | — | — | ⏳ / — | ⏳ | ⏳ | ⏳ | ⏳ | — | — | Mock 확장·자동화 |
+| **P5 완료** | ✅ S3 동일 | — | — | ✅ / ✅ | ✅ 7/7 | ✅ 24/24 | ✅ 28/28 | ✅ 8/8 | — | ✅ 0 drift | Mock FSM·reset·fault·`--add-revision`·Runbook (상세: §2 P5) |
 | **P6 최종** | ⏳ S3+C3 | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | 최종 회귀 |
 
 ---
@@ -272,6 +289,7 @@
 
 | 리비전 | 날짜 | 변경 범위 | 내용 |
 |---|---|---|---|
+| R15 | 2026-12-21 | §0, §2 P5, §3 | P5 완료 기록: Mock 세션 FSM(펌웨어 400 규약)·설정 저장·reset·fault·WS 브로드캐스트, `check_mock_reset`(UNIT 7/7), `--online` 8/8, `--add-revision`, TEST_PLAN G-12.1~12.4, Runbook·배포/롤백 체크리스트, 계획 대비 변경 6건(409→400, 옵트인 stdin EOF 종료·고아 프로세스 1건 정리 등) |
 | R14 | 2026-12-21 | §0, §2 P4 | P4 커밋 해시 기입, PR #16 CI 결과 기록(DIST_FRESH 크로스 플랫폼 바이트 동일 확인, PR Build buildfs Minify·strict PASS) |
 | R13 | 2026-12-21 | §0, §2 P4, §3, 후속 과제 | P4 완료 기록: esbuild Minify(합계 gz 182,379 → 134,340 B, −26.3%)·결정적 gzip·내용 해시 `?v=`·`--offline-only`·예산 `strict` 재기준선(147,774 B)·CI `npm ci`/`DIST_FRESH`/`V0204_STRICT_MINIFY`·CBD 6문서+분할 3종+README 개정·에이전트 설정, 게이트 전 항목 통과, 계획 대비 변경 7건(예산 강등 규칙, 첫 실패 중단, SCons `__file__` 결함 수정 등). R12 행 정렬 정정 |
 | R12 | 2026-12-21 | §0, §2 P3, §3 | P2·P3 커밋 해시 기입, PR #16 CI 실행 결과 기록(PR UI E2E `50788511822`·PR Build `50788511724` 통과) |

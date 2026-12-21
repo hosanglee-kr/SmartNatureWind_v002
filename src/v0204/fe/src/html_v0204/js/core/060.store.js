@@ -150,15 +150,27 @@ window.SNW = window.SNW || {};
 	// =====================================================
 	// StoreBridge (WS → Store)
 	// =====================================================
+	// [0204_017 P5] 단조 시계 (WS 수신 시각 vs REST 요청 시각 비교용)
+	const _nowMono = () => ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+
 	SNW.StoreBridge = {
 		_started: false,
 		_unsubs: [],
+		_lastWsMs: -1, // 마지막 /ws/state 메시지 수신 시각 (_nowMono 기준)
 		normalizeSession: normalizeSession,
 
 		async refreshNow() {
 			if (!SNW.Api || typeof SNW.Api.getState !== 'function') return null;
+			// [0204_017 P5] 오래된 응답 덮어쓰기 방지:
+			//  GET /state 요청 이후 /ws/state 푸시가 도착했다면 WS 값이 더 새롭다.
+			//  (요청 시점 스냅샷이 늦게 도착해 정지·reset 결과를 되돌리는 경합 — CI E2E O-2/O-5에서 실측)
+			const reqAt = _nowMono();
 			try {
 				const st = await SNW.Api.getState();
+				if (this._lastWsMs > reqAt) {
+					SNW.LogUtil.debug('[StoreBridge] refreshNow 응답 폐기 (요청 후 WS 상태 수신)');
+					return st;
+				}
 				if (st && st.control) {
 					SNW.Store.set({
 						lastUpdateMs: Date.now(),
@@ -189,6 +201,7 @@ window.SNW = window.SNW || {};
 			}
 
 			const unsubMsg = wsState.onMessage((data) => {
+				this._lastWsMs = _nowMono();
 				const ctl = (data && data.control) || null;
 				const sim = (data && data.sim) || null;
 

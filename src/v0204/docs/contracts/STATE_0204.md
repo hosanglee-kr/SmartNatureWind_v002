@@ -383,6 +383,12 @@ stopSession()
 | `5~30분` | Step 유지, phase 재시작 | Step은 유지, 현재 Step 처음부터 |
 | `> 30분` | Step 1 리셋 | Step 1 처음부터 |
 
+#### 6.4.4 FE 세션 상태 반영 순서 (`060.store.js` `StoreBridge`, 0204_017 P5)
+
+- FE `SNW.Store.session`의 Writer는 `/ws/state` 수신 핸들러와 `StoreBridge.refreshNow()`(`GET /api/v001/state`) 두 경로다. 세션 제어 API(`startSession`/`pause`/`resume`/`stop`) 응답 후 `refreshNow()`가 호출된다.
+- **오래된 응답 폐기 규칙**: `refreshNow()`는 요청 시각(단조 시계)을 기록하고, 응답 도착 전에 `/ws/state` 메시지를 수신했다면 그 GET 응답을 Store에 반영하지 않는다. 요청 시점 스냅샷이 늦게 도착해 이후의 정지·전이 결과를 되돌리는 경합을 막는다(Mock 온라인 E2E O-2/O-5에서 실측: `GET` 요청 → `stop` → WS `COMPLETED` → `GET` 응답 `ACTIVE` 순으로 도착해 화면이 재생 중으로 남음).
+- WS 미연결(폴백 폴링) 상태에서는 WS 수신이 없으므로 `refreshNow()` 응답을 그대로 반영한다. 폐기된 응답 이후 상태는 다음 WS 푸시가 갱신한다.
+
 ---
 
 ## 7. AutoOff 래치 및 이벤트 상태
@@ -478,6 +484,7 @@ pauseMask == 0 일 때만 ENV_PAUSED 해소 (완전 재개)
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-21** | **v3.16** | **FE 세션 상태 경합 수정 (0204_017 P5)**: §6.4.4 신설 — `StoreBridge.refreshNow()`가 요청 이후 `/ws/state`를 수신하면 늦게 도착한 `GET /state` 응답을 폐기(정지·reset 결과가 오래된 스냅샷으로 되돌아가는 경합, CI 온라인 E2E에서 실측). 펌웨어 FSM·단일 Writer 무변경 | Claude Code |
 | **2026-12-21** | **v3.15** | **도구 체계 개정 (0204_017 P4) — 상태 계약 변경 없음**: FE 빌드 파이프라인(esbuild Minify·결정적 gzip·내용 해시 캐시 버스팅·번들 예산 `strict`) 개정에 따른 CBD 6문서 동시 개정 기록. RunCtx FSM·단일 Writer·위임 플래그·AutoOff 래치 무변경 | Claude Code |
 | **2026-11-22** | **v3.14** | **`_dirty*` 4플래그 Lock-Free(`std::atomic<bool>`) 전환 반영**: §1/§6.3 `markDirty()`·`consumeAllDirty()`의 `s_stateMutex` 의존 제거(`acquire`/`release`/`acq_rel`, `tickLoop` 내 재귀 데드락 해소) | Antigravity AI |
 | **2026-11-21** | **v3.13** | **FE 세션 정규화·초기 상태 동기화 규약 반영**: `060.store.js` `normalizeSession()` `active` 추론 규약(`s.active !== undefined ? Boolean(s.active) : true`), `StoreBridge.start()` 초기 `refreshNow()`, `999a.nowplaying.js` 초기 `render()` 보장 명시 | Antigravity AI |

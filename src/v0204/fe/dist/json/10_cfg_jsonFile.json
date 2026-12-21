@@ -1,0 +1,15 @@
+{
+	
+	"configJsonFile": {
+		"system"         : "/json/cfg_system_0204.json",
+		"wifi"           : "/json/cfg_wifi_0204.json",
+		"motion"         : "/json/cfg_motion_0204.json",
+		"nvsSpec"        : "/json/cfg_nvsSpec_0204.json",
+		"schedules"      : "/json/cfg_schedules_0204.json",
+		"userProfiles"   : "/json/cfg_userProfile_0204.json",
+		"windDict"       : "/json/cfg_windDict_0204.json",
+
+        "webPage"        : "/json/cfg_pages_0204.json"
+  }
+}
+

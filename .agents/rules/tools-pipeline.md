@@ -25,6 +25,7 @@ description: "v0204 빌드/검증 파이프라인 스크립트 규칙"
 - gzip은 `_write_gz_deterministic()`(mtime=0, 파일명 공백)만 사용 — `gzip.open()` 직접 호출 금지. 캐시 버스팅 `?v=`는 번들 5종 내용 SHA-256 10자리 (빌드 시각 금지)
 - 번들 예산 SSOT: `BUDGET_0204.md §8.5.1` ↔ `lib/fe_budget_0204.py` `DEFAULT_LIMITS_BYTES` (같은 커밋으로 갱신), 모드는 `tool_config_0204.jsonc` `budget.mode`(현행 `strict`)
 - SCons 훅 내부에서는 `__file__`이 정의되지 않으므로 경로는 `project_root`(`env["PROJECT_DIR"]`) 기준으로 계산
+- PlatformIO 훅(`pio_gzip_0204.py`)의 로그 문자열은 **cp949로 인코딩 가능한 문자만** 사용 (`—`·이모지 금지, `-`·`->` 사용). Windows에서 pio 출력을 파일로 리디렉션하면 비호환 문자에서 PlatformIO 출력 스레드가 중단돼 빌드가 멈춘다
 
 ## 계약 검증 (AGENTS.md 원칙 4)
 - `commit_contracts_0204.py --dry-run --strict`

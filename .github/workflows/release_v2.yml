@@ -30,6 +30,16 @@ jobs:
       - name: Install PlatformIO Core
         run: pip install --upgrade platformio
 
+      # [0204_017 P4] buildfs 훅의 esbuild Minify 의존성 — 릴리스 LittleFS 이미지 = Minify 결과 보장
+      - name: Set up Node (FE Minify)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install tool dependencies (npm ci)
+        working-directory: src/v0204/tools
+        run: npm ci --no-audit --no-fund
+
       - name: Get Environment List from platformio.ini
         id: get_envs
         run: |

@@ -1,14 +1,15 @@
 # =====================================================================
 # ci_4_ui_e2e_001.yml — v0204 FE 정적 게이트 + 원본/배포본 이중 UI E2E (0204_017 DS-06)
 #
-#  1) pio_gzip_0204.py --no-zip   : dist 재생성 (SSOT·i18n 게이트 + 번들 + 예산 판정)
+#  0) npm ci (src/v0204/tools)   : esbuild·playwright (package-lock.json 고정)
+#  1) pio_gzip_0204.py --no-zip   : dist 재생성 (SSOT·i18n 게이트 + 번들 + esbuild Minify + 예산 strict)
+#                                   V0204_STRICT_MINIFY=1 → Minify 폴백 금지
+#  1b) DIST_FRESH                 : 커밋된 fe/ 와 재생성 결과 바이트 동일 (결정적 gzip + 내용 해시 ?v=)
 #  2) run_unit_0204.py            : i18n·contracts·JS 구문(원본/배포본)·민감 키·예산 (CI는 --changed 사용 금지)
 #  3) E2E 원본                    : fe/src + ?offline=1 (24항목)
 #  4) E2E 배포본 --dist            : fe/dist 전용 + Mock API + ?prod (28항목)
 #  실패 여부와 무관하게 src/v0204/tools/.tmp/** 를 아티팩트로 업로드 (7일)
 #
-#  [P4 예정] package.json/package-lock.json(esbuild·playwright) 도입 시 npm ci 로 전환,
-#            결정적 gzip 적용 후 "Check committed dist is fresh" 단계 활성화
 #  [P5 예정] E2E --online (Mock FSM·fault·reset) 단계 추가
 # =====================================================================
 name: PR UI E2E
@@ -34,8 +35,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PLAYWRIGHT_VERSION: '1.62.1'
   PYTHONIOENCODING: utf-8
+  V0204_STRICT_MINIFY: '1'
 
 jobs:
   ui-e2e:
@@ -56,16 +57,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: npm
+          cache-dependency-path: src/v0204/tools/package-lock.json
 
-      - name: Install Playwright (pinned, P4 전 임시)
+      - name: Install tool dependencies (npm ci)
         working-directory: src/v0204/tools
-        run: npm install --no-save --no-package-lock "playwright@${PLAYWRIGHT_VERSION}"
+        run: npm ci --no-audit --no-fund
 
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ms-playwright-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+          key: ms-playwright-${{ runner.os }}-${{ hashFiles('src/v0204/tools/package-lock.json') }}
 
       - name: Install Chromium
         working-directory: src/v0204/tools
@@ -74,9 +77,12 @@ jobs:
       - name: Stage FE assets (dist 재생성)
         run: python src/v0204/tools/pio_gzip_0204.py --no-zip
 
-      # [P4 활성 예정 — 결정적 gzip 적용 후]
-      # - name: Check committed dist is fresh
-      #   run: git diff --exit-code -- src/v0204/fe
+      - name: Check committed dist is fresh (DIST_FRESH)
+        run: |
+          if ! git diff --exit-code --stat -- src/v0204/fe; then
+            echo "::error::커밋된 src/v0204/fe 가 재생성 결과와 다릅니다. 로컬에서 'python src/v0204/tools/pio_gzip_0204.py --no-zip' 실행 후 커밋하세요."
+            exit 1
+          fi
 
       - name: Unit / static gates
         run: python src/v0204/tools/test_unit/run_unit_0204.py --json

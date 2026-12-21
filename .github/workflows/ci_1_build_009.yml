@@ -275,13 +275,32 @@ jobs:
           exit $status
 
       # ---------------------------------------------------------------
+      # [0204_017 P4] buildfs 훅(pio_gzip_0204.py)의 esbuild Minify 의존성 설치
+      # - 미설치 시 concat 원문으로 폴백되어 LittleFS 이미지가 Minify 되지 않음
+      # ---------------------------------------------------------------
+      - name: Set up Node (FE Minify)
+        if: success()
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: src/v0204/tools/package-lock.json
+
+      - name: Install tool dependencies (npm ci)
+        if: success()
+        working-directory: src/v0204/tools
+        run: npm ci --no-audit --no-fund
+
+      # ---------------------------------------------------------------
       # [수정] buildfs 단계도 동일하게 PLATFORMIO_CORE_DIR 강제
+      # [0204_017 P4] V0204_STRICT_MINIFY=1 → Minify 폴백 시 실패 처리
       # ---------------------------------------------------------------
       - name: Build filesystem image
         if: success()
         shell: bash
         env:
           PLATFORMIO_CORE_DIR: /home/runner/.platformio
+          V0204_STRICT_MINIFY: '1'
         run: |
           DATA_DIR=$(python3 -c "import configparser; c=configparser.ConfigParser(); c.read('platformio.ini'); print(c.get('platformio', 'data_dir', fallback='data'))" 2>/dev/null || echo "src/v0204/fe/dist")
           if [ -d "$DATA_DIR" ] || [ -d "data" ] || [ -d "src/data" ] || [ -d "src/v0204/fe/dist" ]; then

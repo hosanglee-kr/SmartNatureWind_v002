@@ -18,6 +18,7 @@
 8. [Batch I 오프라인·다국어](#78-batch-i-오프라인다국어-offline-13)
 9. [프론트-백엔드 동기화](#79-sync-13)
 10. [Phase 1~6 감사 이력 (46건)](#710-phase-16-감사-이력-46건)
+11. [0204_017 빌드·검증·테스트 도구 체계 감사 (10건)](#712-2026-12-21-0204_017-빌드검증테스트-도구-체계-감사-10건)
 
 ---
 
@@ -230,3 +231,19 @@
 | **WS-LOCK-1** | 🔴 | `CT10_Ctl_0204.h`, `CT10_Ctl_IOWS_0204.cpp` | `tickLoop()` 내 `s_stateMutex` 보유 중 `markDirty()` 재진입 → 100ms 타임아웃으로 dirty 누락 | `_dirtyState/Metrics/Chart/Summary`를 `std::atomic<bool>` lock-free로 전환 |
 | **WS-BCAST-1** | 🔴 | `W10_Web_WS_0204.cpp::_broadcast` | `ESPAsyncWebServer 3.12.1` `client(id)`를 인덱스 루프 `0..count()-1`로 호출해 `client(0)==nullptr` 브로드캐스트 전량 누락 | `p_ws->textAll(v_json)` 공유 버퍼 전송으로 교체 |
 | **UI-EQ-1** | 🟠 | `115.ui.eq.js`, `_comp_form.css`, `999.app.js` | `prefers-reduced-motion: reduce`에서 `start()`가 `running=true` 후 rAF 미실행 → `push()` `if(!running)` 렌더 데드락, `body.snw-night-mode` `filter`로 전체 딤/z-order 왜곡 | `if (!running || reduceMotion) render();` 수정 및 `snw-night-mode` `filter` 비활성화 |
+
+### 7.12 2026-12-21 0204_017 빌드·검증·테스트 도구 체계 감사 (10건)
+> 근거: [0204_017_11_design_001.md](../../impl_plan/0204_017/0204_017_11_design_001.md) · [0204_017_12_plan_checklist_001.md](../../impl_plan/0204_017/0204_017_12_plan_checklist_001.md). 과거 `P010_bundle` 관련 기록(§7.6·§7.9)은 이력으로 보존한다.
+
+| ID | 심각도 | 위치 | 내용 | 해결 |
+|---|:---:|---|---|---|
+| **SEC-WIFI-1** | 🔴 | `fe/src/json/cfg_wifi_0204.json`, `fe/dist/json/`, `998.offline_data_0204.js` | Git 추적 파일에 Wi‑Fi 비밀번호 실값 보관 | 원본은 빈 값, Git 미추적 `src/v0204/.env/.wifi_secrets.json`에서 `buildfs`/`uploadfs` 시에만 스테이징 사본에 주입·복원, 오프라인 ZIP 마스킹, pre-commit `check_offline_secrets_0204.py --staged` (D-13) |
+| **SEC-KEY-1** | 🟠 | `pio_gzip_0204.py` (buildfs 훅) | 비밀값 주입된 `fe/dist/json`이 빌드 중단 시 복원되지 않고 커밋될 위험 | 복원 대상 `cfg_system`·`cfg_wifi` 확대, 중단 시 `git checkout -- src/v0204/fe/dist/json/` 절차 명문화(`security.md` 5항), 커밋 전 민감 키 검사 |
+| **FE-RACE-1** | 🔴 | `060.store.js` `StoreBridge.refreshNow()` | 요청 시점 `GET /state` 스냅샷이 늦게 도착해 이후 `/ws/state`(정지·reset 결과)를 덮어씀 → 화면이 '재생 중'으로 잔류 (CI 온라인 E2E 진단 타임라인으로 확정) | 요청 이후 WS 수신 시 GET 응답 폐기 (STATE §6.4.4), 결정적 회귀 O-2c |
+| **TOOL-SCONS-1** | 🔴 | `pio_gzip_0204.py` | SCons 훅에서 `__file__` 미정의 → Minify 도구 경로 계산 실패로 `buildfs` 중단 (FALLBACK 게이트에서 발견) | 경로를 `project_root` 기준으로 계산 |
+| **TOOL-STAGE-1** | 🟠 | `pio_gzip_0204.py::run_staging` | `rc \|=` 누적 실행으로 strict Minify 실패 후에도 후속 단계가 dist를 부분 갱신 | 첫 실패에서 중단 |
+| **TOOL-DET-1** | 🟠 | `pio_gzip_0204.py` | gzip 헤더 mtime·`?v=` 빌드 시각으로 동일 입력도 매 빌드 dist 변경 → Git diff 잡음, 최신성 검사 불가 | 결정적 gzip(mtime=0) + `?v=` 번들 SHA-256 10자리, CI `DIST_FRESH` (Linux/Windows 바이트 동일 확인) |
+| **DOC-URL-1** | 🟠 | `TEST_PLAN_L1_L5` T-9·T-11·T-29, `L6_L8` T-61, `L9_L11` T-121, `README_0204` §5.3 | 존재하지 않는 `P010_bundle_0204.js`/`P000_common_0204.css` URL로 실기 회귀 시 404 | 5청크 URL·`?v=` 해시 확인 절차로 정정 |
+| **DOC-BUDGET-1** | 🟡 | `BUDGET` §8.5, `SPEC` §5.4.1·§5.4.6 | 구식 청크명·stale 실측, SPEC(120 KB)↔BUDGET(125 KB) 목표 불일치 | BUDGET §8.5.1 SSOT(`lib/fe_budget_0204.py` 사본) + Minify 재기준선 `strict`(합계 134,340 B, P0 대비 −26.3%) |
+| **CI-ART-1** | 🟡 | `.github/workflows/ci_4_ui_e2e_001.yml` | `upload-artifact` v4.4+가 숨김 경로(`.tmp`)를 제외해 E2E 산출물 미업로드 | `include-hidden-files: true` |
+| **TOOL-ORPHAN-1** | 🟡 | `test_e2e/mock_api_0204.py` | 부모(E2E) 비정상 종료 시 Mock 서버 고아 프로세스 잔존(실측 1건) | `--exit-on-stdin-eof` + 부모 stdin 파이프 유지 (강제 종료 시 자동 종료 확인) |

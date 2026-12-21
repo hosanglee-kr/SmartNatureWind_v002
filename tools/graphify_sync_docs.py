@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """로컬 마크다운 문서(.md) 섹션 및 심볼 참조를 graphify-out/graph.json에 증분 동기화.
 
-- `graphify update .`는 코드 AST-only이므로, 계약 문서(contract_doc_0203/*.md),
+- `graphify update .`는 코드 AST-only이므로, 계약 문서(docs/contracts/*.md),
   AGENTS.md, README.md의 변경 사항을 API 비용 없이 로컬 파싱으로 보강한다.
 - 기존 `_origin == "local_md_sync"` 노드/링크를 교체하므로 멱등성이 보장된다.
 """

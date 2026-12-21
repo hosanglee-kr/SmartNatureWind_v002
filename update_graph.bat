@@ -6,7 +6,7 @@ REM Goal   : Incremental update of SmartNatureWind_v002 Graphify knowledge graph
 REM Flow   :
 REM   1. Prefer Python path in graphify-out\.graphify_python (fallback: python)
 REM   2. Run "python -m graphify update ." (AST-only for C++/Python/JS, no API cost)
-REM   3. Run "python tools\graphify_sync_docs.py" (sync contract_doc_0203/*.md, AGENTS.md, README.md)
+REM   3. Run "python tools\graphify_sync_docs.py" (sync docs/contracts/*.md, AGENTS.md, README.md)
 REM   4. Outputs:
 REM      - graphify-out\graph.html      : Interactive web visualization
 REM      - graphify-out\GRAPH_REPORT.md : Architecture/community summary report
@@ -39,8 +39,8 @@ if errorlevel 1 (
     exit /b %errorlevel%
 )
 
-REM [4] Sync Markdown docs locally (contract_doc_0203, AGENTS.md, README.md)
-echo [Graphify] Syncing markdown docs (contract_doc_0203, AGENTS.md, README.md)...
+REM [4] Sync Markdown docs locally (docs/contracts, AGENTS.md, README.md)
+echo [Graphify] Syncing markdown docs (docs/contracts, AGENTS.md, README.md)...
 "%PYTHON_CMD%" tools\graphify_sync_docs.py
 if errorlevel 1 (
     echo.

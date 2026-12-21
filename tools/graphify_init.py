@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v0203 graphify CLI 래퍼 (cross-platform).
+"""v0204 graphify CLI 래퍼 (cross-platform).
 
 `.agents/skills/graphify/SKILL.md`의 PowerShell 파이프라인을 위임받는다.
 fast path(graph.json 존재 시 query 직행)는 이 래퍼를 거치지 않아도 된다.
@@ -376,7 +376,7 @@ if __name__ == "__main__":
 #!/usr/bin/env python3
 """
 
-"""v0203 graphify CLI 래퍼 (cross-platform).
+"""v0204 graphify CLI 래퍼 (cross-platform).
 
 `.agents/skills/graphify/SKILL.md`의 PowerShell 파이프라인을 위임받는다.
 fast path(graph.json 존재 시 query 직행)는 이 래퍼를 거치지 않아도 된다.

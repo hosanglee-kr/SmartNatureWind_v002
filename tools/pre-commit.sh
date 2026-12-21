@@ -1,6 +1,6 @@
 #!/bin/sh
 # ============================================================
-# SmartNatureWind v0203 — .agents/ → .claude/ drift 방지
+# SmartNatureWind v0204 — .agents/ → .claude/ drift 방지
 # ============================================================
 
 set -e

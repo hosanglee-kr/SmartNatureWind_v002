@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""`.agents/` → `.claude/` 동기화 (SmartNatureWind v0203).
+"""`.agents/` → `.claude/` 동기화 (SmartNatureWind v0204).
 
 `.agents/` 를 canonical로 하고 `.claude/` 는 생성물로 취급한다.
 CI/pre-commit 에서 `--check` 로 drift 감지.

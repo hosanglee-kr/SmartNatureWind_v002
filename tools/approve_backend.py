@@ -4,7 +4,7 @@
 Usage:
     python tools/approve_backend.py \
         --purpose "Session FSM pause 버그 수정" \
-        --files "src/v0203/CT10_Ctl_Ctl_0203.cpp,src/v0203/CT10_Ctl_0203.h"
+        --files "src/v0204/fw/control/CT10_Ctl_Ctl_0204.cpp,src/v0204/fw/control/CT10_Ctl_0204.h"
 
 마커: .agents/state/backend-approval.json
 Hook(`.agents/hooks/require_backend_approval.py`)이 이 마커 존재 여부로 allow/deny 판정.
@@ -49,7 +49,7 @@ def main() -> int:
         return 1
 
     files = [f.strip() for f in args.files.split(",") if f.strip()]
-    bad = [f for f in files if not f.startswith("src/v0203/")]
+    bad = [f for f in files if not f.startswith("src/v0204/")]
     if bad:
         print(f"WARN: 백엔드 경로 아님: {bad}", file=sys.stderr)
 

@@ -5,12 +5,12 @@
 #  1) pio_gzip_0204.py --no-zip   : dist 재생성 (SSOT·i18n 게이트 + 번들 + esbuild Minify + 예산 strict)
 #                                   V0204_STRICT_MINIFY=1 → Minify 폴백 금지
 #  1b) DIST_FRESH                 : 커밋된 fe/ 와 재생성 결과 바이트 동일 (결정적 gzip + 내용 해시 ?v=)
-#  2) run_unit_0204.py            : i18n·contracts·JS 구문(원본/배포본)·민감 키·예산 (CI는 --changed 사용 금지)
+#  2) run_unit_0204.py            : i18n·contracts·JS 구문(원본/배포본)·민감 키·예산·mock-reset (CI는 --changed 사용 금지)
 #  3) E2E 원본                    : fe/src + ?offline=1 (24항목)
 #  4) E2E 배포본 --dist            : fe/dist 전용 + Mock API + ?prod (28항목)
+#  5) E2E 온라인 --online          : Mock 세션 FSM·설정 저장·fault·reset 시나리오 (8항목)
 #  실패 여부와 무관하게 src/v0204/tools/.tmp/** 를 아티팩트로 업로드 (7일)
 #
-#  [P5 예정] E2E --online (Mock FSM·fault·reset) 단계 추가
 # =====================================================================
 name: PR UI E2E
 
@@ -92,6 +92,9 @@ jobs:
 
       - name: UI E2E (배포본 --dist)
         run: node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --dist --headless
+
+      - name: UI E2E (온라인 --online, Mock FSM)
+        run: node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --online --headless
 
       - name: Upload tool artifacts
         if: always()

@@ -1,0 +1,727 @@
+{
+  "_meta": {
+    "source": "998.offline_0204.js 어댑터 GET 응답 추출 (0204_017 P3, 시각 필드 0 고정)",
+    "note": "설정류 GET(system/wifi/config/motion/schedules/user_profiles/windDict/config)은 mock_api_0204.py가 fe/src/json SSOT에서 직접 응답 — 본 파일에 두지 않음"
+  },
+  "routes": {
+    "/api/v001/state": {
+      "control": {
+        "active": true,
+        "profileMode": false,
+        "state": "SCHEDULE_RUN",
+        "stateCode": 3,
+        "reason": "SCHEDULE_ACTIVE",
+        "reasonCode": 4,
+        "runSource": 1,
+        "pauseReason": 0,
+        "triggerRt": {},
+        "time": {
+          "valid": true,
+          "hour": 10,
+          "min": 30,
+          "wday": 2
+        },
+        "sensor": {
+          "tempC": 24.5,
+          "humidity": 55,
+          "motionActive": true
+        },
+        "event": {
+          "ackRequired": false,
+          "holdUntilMs": 0,
+          "holdRemainMs": 0
+        },
+        "system": {
+          "uptimeMs": 1000,
+          "epochNowMs": 0
+        },
+        "schedule": {
+          "index": 0,
+          "schId": 1,
+          "schNo": 10,
+          "name": "아침 바람 (Morning Breeze)",
+          "fromRunSource": true
+        },
+        "profile": {
+          "index": -1,
+          "profileNo": 0,
+          "name": "",
+          "fromRunSource": false
+        },
+        "segment": {
+          "segId": 0,
+          "segNo": 0,
+          "scheduleRt": {
+            "index": -1,
+            "onPhase": false,
+            "phaseStartMs": 0,
+            "loopCount": 0
+          },
+          "profileRt": {
+            "index": -1,
+            "onPhase": false,
+            "phaseStartMs": 0,
+            "loopCount": 0
+          }
+        },
+        "override": {
+          "active": false,
+          "useFixed": false,
+          "remainSec": 0,
+          "fixedPercent": 0,
+          "presetCode": "",
+          "styleCode": ""
+        },
+        "dirty": {
+          "state": false,
+          "metrics": false,
+          "chart": false,
+          "summary": false
+        },
+        "pendingReload": false,
+        "lastReloadOk": true,
+        "session": {
+          "active": true,
+          "type": 1,
+          "typeName": "PLAYLIST",
+          "trigger": 1,
+          "state": "ACTIVE",
+          "profileId": 1,
+          "profileNo": 1,
+          "profileName": "숙면 자연풍 (오프라인)",
+          "currentStep": 1,
+          "totalSteps": 3,
+          "stepRemainSec": 540,
+          "currentStepStartMs": 0,
+          "currentStepDurationMs": 540000,
+          "loopCount": 0,
+          "pausedAccumMs": 0
+        }
+      },
+      "sim": {
+        "active": true,
+        "phase": "NORMAL",
+        "windSpeed": 4.5,
+        "targetWind": 5,
+        "pwmDuty": 55,
+        "presetCode": "OCEAN",
+        "styleCode": "BALANCE",
+        "intensity": 70,
+        "variability": 50,
+        "gustFreq": 45,
+        "fanLimit": 90,
+        "minFan": 10,
+        "turbSigma": 0.5,
+        "turbLenScale": 40,
+        "thermalStrength": 2,
+        "thermalRadius": 18,
+        "gustActive": false,
+        "thermalActive": false,
+        "fanPowerEnabled": true
+      },
+      "runtime": {
+        "runMode": 1,
+        "runSource": 2,
+        "lastScheduleNo": 10,
+        "lastUserProfileNo": -1
+      }
+    },
+    "/api/v001/version": {
+      "fw": "FW_Ver_2.0.4",
+      "control": "CT10_Ctl_0204",
+      "config": "C10_Config_0204",
+      "api": "W10_Web_0204",
+      "simul": "S10_Simul_0204"
+    },
+    "/api/v001/diag": {
+      "heap": 120000,
+      "fs_used": 160000,
+      "fs_total": 1000000
+    },
+    "/api/v001/metrics": {
+      "metrics": {
+        "active": true,
+        "runSource": 1,
+        "useProfileMode": false,
+        "overrideActive": false,
+        "overrideRemain": 0,
+        "simActive": true,
+        "simPhase": "NORMAL",
+        "simWind": 4.5,
+        "autoOffTimerArmed": true,
+        "autoOffTimerMinutes": 180,
+        "stateCode": 3,
+        "reasonCode": 4,
+        "holdUntilMs": 0,
+        "holdRemainMs": 0
+      }
+    },
+    "/api/v001/control/summary": {
+      "summary": {
+        "state": "SCHEDULE_RUN",
+        "reason": "SCHEDULE_ACTIVE",
+        "schNo": 10,
+        "segNo": 0,
+        "phase": "NORMAL",
+        "wind": 4.5,
+        "target": 5,
+        "pwmDuty": 55,
+        "override": false,
+        "useProfile": false
+      }
+    },
+    "/api/v001/session/current": {
+      "active": true,
+      "type": 1,
+      "typeName": "PLAYLIST",
+      "trigger": 1,
+      "state": "ACTIVE",
+      "profileId": 1,
+      "profileNo": 1,
+      "profileName": "숙면 자연풍 (오프라인)",
+      "currentStep": 1,
+      "totalSteps": 3,
+      "stepRemainSec": 540,
+      "currentStepStartMs": 0,
+      "currentStepDurationMs": 540000,
+      "loopCount": 0,
+      "pausedAccumMs": 0
+    },
+    "/api/v001/wifi/state": {
+      "wifi": {
+        "state": {
+          "mode": 2,
+          "mode_name": "AP+STA (Offline)",
+          "status": "CONNECTED",
+          "ssid": "(offline)",
+          "ip": "192.168.4.1",
+          "mac": "AA:BB:CC:DD:EE:FF",
+          "rssi": -50,
+          "hostname": "naturewind-offline",
+          "connected": false,
+          "timeSynced": false,
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    "/api/v001/config/dirty": {
+      "system": false,
+      "wifi": false,
+      "motion": false,
+      "schedules": false,
+      "userProfiles": false,
+      "windDict": false,
+      "nvsSpec": false,
+      "webPage": false
+    },
+    "/api/v001/comfort": {
+      "di": 71.5,
+      "level": 1,
+      "levelText": "약간 덥네요",
+      "tempC": 25.5,
+      "humidity": 60,
+      "recommend": {
+        "profileId": 1,
+        "presetCode": "COUNTRY_BREEZE",
+        "styleCode": "BALANCE"
+      }
+    },
+    "/api/v001/comfort/auto": {
+      "autoComfort": false,
+      "remainSec": 300
+    },
+    "/api/v001/sim/state": {
+      "sim": {
+        "active": true,
+        "phase": "NORMAL",
+        "windSpeed": 4.5,
+        "targetWind": 5,
+        "pwmDuty": 55,
+        "presetCode": "OCEAN",
+        "styleCode": "BALANCE",
+        "intensity": 70,
+        "variability": 50,
+        "gustFreq": 45,
+        "fanLimit": 90,
+        "minFan": 10,
+        "turbSigma": 0.5,
+        "turbLenScale": 40,
+        "thermalStrength": 2,
+        "thermalRadius": 18,
+        "gustActive": false,
+        "thermalActive": false,
+        "fanPowerEnabled": true
+      },
+      "control": {
+        "active": true,
+        "profileMode": false,
+        "state": "SCHEDULE_RUN",
+        "stateCode": 3,
+        "reason": "SCHEDULE_ACTIVE",
+        "reasonCode": 4,
+        "runSource": 1,
+        "pauseReason": 0,
+        "triggerRt": {},
+        "time": {
+          "valid": true,
+          "hour": 10,
+          "min": 30,
+          "wday": 2
+        },
+        "sensor": {
+          "tempC": 24.5,
+          "humidity": 55,
+          "motionActive": true
+        },
+        "event": {
+          "ackRequired": false,
+          "holdUntilMs": 0,
+          "holdRemainMs": 0
+        },
+        "system": {
+          "uptimeMs": 1000,
+          "epochNowMs": 0
+        },
+        "schedule": {
+          "index": 0,
+          "schId": 1,
+          "schNo": 10,
+          "name": "아침 바람 (Morning Breeze)",
+          "fromRunSource": true
+        },
+        "profile": {
+          "index": -1,
+          "profileNo": 0,
+          "name": "",
+          "fromRunSource": false
+        },
+        "segment": {
+          "segId": 0,
+          "segNo": 0,
+          "scheduleRt": {
+            "index": -1,
+            "onPhase": false,
+            "phaseStartMs": 0,
+            "loopCount": 0
+          },
+          "profileRt": {
+            "index": -1,
+            "onPhase": false,
+            "phaseStartMs": 0,
+            "loopCount": 0
+          }
+        },
+        "override": {
+          "active": false,
+          "useFixed": false,
+          "remainSec": 0,
+          "fixedPercent": 0,
+          "presetCode": "",
+          "styleCode": ""
+        },
+        "dirty": {
+          "state": false,
+          "metrics": false,
+          "chart": false,
+          "summary": false
+        },
+        "pendingReload": false,
+        "lastReloadOk": true,
+        "session": {
+          "active": true,
+          "type": 1,
+          "typeName": "PLAYLIST",
+          "trigger": 1,
+          "state": "ACTIVE",
+          "profileId": 1,
+          "profileNo": 1,
+          "profileName": "숙면 자연풍 (오프라인)",
+          "currentStep": 1,
+          "totalSteps": 3,
+          "stepRemainSec": 540,
+          "currentStepStartMs": 0,
+          "currentStepDurationMs": 540000,
+          "loopCount": 0,
+          "pausedAccumMs": 0
+        }
+      }
+    },
+    "/api/v001/simulation": {
+      "sim": {
+        "active": true,
+        "phase": "NORMAL",
+        "windSpeed": 4.5,
+        "targetWind": 5,
+        "pwmDuty": 55,
+        "presetCode": "OCEAN",
+        "styleCode": "BALANCE",
+        "intensity": 70,
+        "variability": 50,
+        "gustFreq": 45,
+        "fanLimit": 90,
+        "minFan": 10,
+        "turbSigma": 0.5,
+        "turbLenScale": 40,
+        "thermalStrength": 2,
+        "thermalRadius": 18,
+        "gustActive": false,
+        "thermalActive": false,
+        "fanPowerEnabled": true
+      }
+    },
+    "/api/v001/logs": {
+      "logs": [
+        {
+          "ts": 0,
+          "lv": 3,
+          "msg": "[Offline] mode active"
+        }
+      ]
+    },
+    "/api/v001/system/firmware/check": {
+      "status": "latest",
+      "current_version": "FW_Ver_2.0.4",
+      "latest_version": "FW_Ver_2.0.4"
+    },
+    "/api/v001/ai/cost-status": {
+      "resetDate": "2026-12-21",
+      "audioSec": 45,
+      "turnCount": 2,
+      "estCostUsdX1000": 14,
+      "capSec": 1800,
+      "remainingSec": 1755,
+      "level": "normal"
+    },
+    "/api/v001/ai/live-config": {
+      "voiceName": "Aoede",
+      "systemInstruction": "You are Smart Nature Wind AI Assistant (Offline Mock).",
+      "tools": []
+    },
+    "/api/v001/sim/chart": {
+      "chart": [
+        {
+          "t": 0,
+          "wind": 3.0,
+          "targetWind": 5.0,
+          "pwm": 40,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 1000,
+          "wind": 3.6,
+          "targetWind": 5.0,
+          "pwm": 43,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 2000,
+          "wind": 4.2,
+          "targetWind": 5.0,
+          "pwm": 46,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 3000,
+          "wind": 4.8,
+          "targetWind": 5.0,
+          "pwm": 49,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 4000,
+          "wind": 5.4,
+          "targetWind": 5.0,
+          "pwm": 52,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 5000,
+          "wind": 3.0,
+          "targetWind": 5.0,
+          "pwm": 55,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 6000,
+          "wind": 3.6,
+          "targetWind": 5.0,
+          "pwm": 58,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 7000,
+          "wind": 4.2,
+          "targetWind": 5.0,
+          "pwm": 40,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 8000,
+          "wind": 4.8,
+          "targetWind": 5.0,
+          "pwm": 43,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 9000,
+          "wind": 5.4,
+          "targetWind": 5.0,
+          "pwm": 46,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 10000,
+          "wind": 3.0,
+          "targetWind": 5.0,
+          "pwm": 49,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 11000,
+          "wind": 3.6,
+          "targetWind": 5.0,
+          "pwm": 52,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 12000,
+          "wind": 4.2,
+          "targetWind": 5.0,
+          "pwm": 55,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 13000,
+          "wind": 4.8,
+          "targetWind": 5.0,
+          "pwm": 58,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 14000,
+          "wind": 5.4,
+          "targetWind": 5.0,
+          "pwm": 40,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 15000,
+          "wind": 3.0,
+          "targetWind": 5.0,
+          "pwm": 43,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 16000,
+          "wind": 3.6,
+          "targetWind": 5.0,
+          "pwm": 46,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 17000,
+          "wind": 4.2,
+          "targetWind": 5.0,
+          "pwm": 49,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 18000,
+          "wind": 4.8,
+          "targetWind": 5.0,
+          "pwm": 52,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 19000,
+          "wind": 5.4,
+          "targetWind": 5.0,
+          "pwm": 55,
+          "gust": 0,
+          "thermal": 0
+        }
+      ],
+      "series": [
+        {
+          "t": 0,
+          "wind": 3.0,
+          "targetWind": 5.0,
+          "pwm": 40,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 1000,
+          "wind": 3.6,
+          "targetWind": 5.0,
+          "pwm": 43,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 2000,
+          "wind": 4.2,
+          "targetWind": 5.0,
+          "pwm": 46,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 3000,
+          "wind": 4.8,
+          "targetWind": 5.0,
+          "pwm": 49,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 4000,
+          "wind": 5.4,
+          "targetWind": 5.0,
+          "pwm": 52,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 5000,
+          "wind": 3.0,
+          "targetWind": 5.0,
+          "pwm": 55,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 6000,
+          "wind": 3.6,
+          "targetWind": 5.0,
+          "pwm": 58,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 7000,
+          "wind": 4.2,
+          "targetWind": 5.0,
+          "pwm": 40,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 8000,
+          "wind": 4.8,
+          "targetWind": 5.0,
+          "pwm": 43,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 9000,
+          "wind": 5.4,
+          "targetWind": 5.0,
+          "pwm": 46,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 10000,
+          "wind": 3.0,
+          "targetWind": 5.0,
+          "pwm": 49,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 11000,
+          "wind": 3.6,
+          "targetWind": 5.0,
+          "pwm": 52,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 12000,
+          "wind": 4.2,
+          "targetWind": 5.0,
+          "pwm": 55,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 13000,
+          "wind": 4.8,
+          "targetWind": 5.0,
+          "pwm": 58,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 14000,
+          "wind": 5.4,
+          "targetWind": 5.0,
+          "pwm": 40,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 15000,
+          "wind": 3.0,
+          "targetWind": 5.0,
+          "pwm": 43,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 16000,
+          "wind": 3.6,
+          "targetWind": 5.0,
+          "pwm": 46,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 17000,
+          "wind": 4.2,
+          "targetWind": 5.0,
+          "pwm": 49,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 18000,
+          "wind": 4.8,
+          "targetWind": 5.0,
+          "pwm": 52,
+          "gust": 0,
+          "thermal": 0
+        },
+        {
+          "t": 19000,
+          "wind": 5.4,
+          "targetWind": 5.0,
+          "pwm": 55,
+          "gust": 0,
+          "thermal": 0
+        }
+      ]
+    }
+  }
+}

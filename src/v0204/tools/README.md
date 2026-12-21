@@ -15,6 +15,7 @@ src/v0204/tools/
 ├── validate_contracts.py        #   〃
 ├── commit_contracts_0204.py     #   〃
 ├── enhance_index_links_0204.py  #   〃
+├── tool_config_0204.jsonc       # 도구 공통 설정 SSOT (경로·포트·타임아웃·예산 모드·.tmp 보존)
 ├── lib/                         # 2개 이상 도구가 공유하는 import 전용 모듈
 ├── test_unit/                   # 장치·브라우저 불필요한 정적·단위 검사 + 통합 러너
 ├── test_e2e/                    # 로컬 브라우저 UI E2E (Playwright)
@@ -22,7 +23,7 @@ src/v0204/tools/
 └── .tmp/                        # 실행 산출물 (gitignore) — 로그·스크린샷
 ```
 
-> 0204_017 후속 단계(P3~P5)에서 `tool_config_0204.jsonc`, `lib/tool_common_0204.{py,cjs}`, `package.json`, Mock API 서버가 추가될 예정입니다.
+> 0204_017 후속 단계(P4~P5)에서 `package.json`(esbuild·playwright 고정), `lib/fe_minify_0204.cjs`, Mock API 확장(세션 FSM·fault·reset)과 `--online` E2E가 추가될 예정입니다.
 > 설계: [0204_017_11_design_001.md](../impl_plan/0204_017/0204_017_11_design_001.md)
 
 ---
@@ -36,11 +37,14 @@ src/v0204/tools/
 | [`validate_contracts.py`](validate_contracts.py) | 계약 문서(SPEC) ↔ C++ 헤더 ↔ JS/JSON 3자 SSOT 정합성 검증 | ✅ | `docs/contracts/SPEC_0204.md`, `fw/`, `fe/src/` |
 | [`commit_contracts_0204.py`](commit_contracts_0204.py) | 필수 계약 문서 검증 및 일괄 Git 커밋 (CI Gate 겸용) | ✅ | `docs/contracts/*.md` |
 | [`enhance_index_links_0204.py`](enhance_index_links_0204.py) | 계약 문서 목차(TOC) 앵커 링크 검증 및 인덱스 보강 | ✅ | `docs/contracts/*.md` |
+| [`tool_config_0204.jsonc`](tool_config_0204.jsonc) | 도구 공통 설정 SSOT — 우선순위 `CLI > ENV(V0204_*) > 본 파일 > 기본값` | — (설정) | `tool_common_0204.{py,cjs}` |
+| [`lib/tool_common_0204.py`](lib/tool_common_0204.py) / [`.cjs`](lib/tool_common_0204.cjs) | 설정 로더(JSONC), 빈 포트 할당, `.tmp/run_<ts>_<kind>/` 생성·`latest_<kind>/` 미러링 (Python/Node 동등) | — (import) | `run_unit`, `pio_gzip`, `mock_api`, E2E |
 | [`lib/fe_budget_0204.py`](lib/fe_budget_0204.py) | FE 번들 gz 바이트 예산 판정 (`warn`/`strict`, 상한 SSOT `BUDGET_0204.md §8.5.1`) | — (import, `__main__` 자가 진단) | `pio_gzip_0204.py`, `run_unit_0204.py` |
 | [`test_unit/run_unit_0204.py`](test_unit/run_unit_0204.py) | **통합 정적 게이트 러너**: i18n · contracts · js-src · js-dist · secrets · budget | ✅ | 아래 `check_*`, `fe_budget_0204` |
 | [`test_unit/check_js_syntax_0204.py`](test_unit/check_js_syntax_0204.py) | 원본 `js/**/*.js` / 배포본 `*.js.gz` `node --check` (Node 필수) | ✅ | `fe/src/html_v0204/js`, `fe/dist/html_v0204` |
 | [`test_unit/check_offline_secrets_0204.py`](test_unit/check_offline_secrets_0204.py) | 배포·오프라인 자산 민감 키 실값·API Key 패턴 검사 (값 마스킹, `--staged` pre-commit 지원) | ✅ | `998.offline_data`, `fe/src/json`, `fe/dist/**` |
 | [`test_e2e/e2e_ui_browser_check_0204.cjs`](test_e2e/e2e_ui_browser_check_0204.cjs) | PC·안드로이드 브라우저 UI/UX 자동 점검 (Playwright, 24항목) | ✅ | `fe/src/html_v0204`, `fe/src/json` |
+| [`test_e2e/mock_api_0204.py`](test_e2e/mock_api_0204.py) | Mock REST/WS 서버 (P3 코어): 정적(원본/`--dist`) + 설정류 GET(`fe/src/json` SSOT) + 런타임 GET(fixture) + `/ws/*` + 미구현 경로 기록 | ✅ (상주) | `fixtures/mock_defaults_0204.json` |
 | [`test_e2e/capture_manual_screenshots_0204.cjs`](test_e2e/capture_manual_screenshots_0204.cjs) | 사용자 매뉴얼용 화면 캡처 | ✅ | `docs/manual/images/` |
 | [`test_e2e/run_ui_check_0204.ps1`](test_e2e/run_ui_check_0204.ps1) / [`.bat`](test_e2e/run_ui_check_0204.bat) | UI E2E Windows 래퍼 | ✅ | `e2e_ui_browser_check_0204.cjs` |
 | [`test_device/e2e_stage8_4.py`](test_device/e2e_stage8_4.py) | 실기 Stage 8 AI REST/WS 회귀 (T-114~T-120) | ✅ | 장치 IP |
@@ -84,12 +88,14 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict   # 계약 �
 python src/v0204/tools/test_unit/run_unit_0204.py                       # 전체 6단계
 python src/v0204/tools/test_unit/run_unit_0204.py --only i18n,js-src    # 일부만
 python src/v0204/tools/test_unit/run_unit_0204.py --skip js-dist --budget-mode strict
+python src/v0204/tools/test_unit/run_unit_0204.py --changed [origin/main]   # 변경 파일 기반 선택 실행 (로컬 전용)
 python src/v0204/tools/lib/fe_budget_0204.py [--mode strict] [--json]    # 예산만 단독 판정
 ```
 - 앞 단계가 실패해도 나머지를 계속 실행하고 요약(단계별 PASS/FAIL·소요 ms)을 출력합니다. 종료 코드 0 전체 PASS / 1 일부 FAIL / 2 사용법 오류.
 - 스테이징은 하지 않습니다. `js-dist`·`budget`은 현재 `fe/dist` 기준이며 원본이 더 새로우면 경고합니다.
 - 로그: `src/v0204/tools/.tmp/latest_unit/<step>.log`, `summary.json`
-- 예산 모드 우선순위: `--budget-mode` > ENV `V0204_BUDGET_MODE` > `warn`
+- 예산 모드 우선순위: `--budget-mode` > ENV `V0204_BUDGET_MODE` > `tool_config_0204.jsonc` `budget.mode` > `warn`
+- `--changed` 매핑: FE 원본 → i18n·js-src·secrets(+`000.const`/`010.config`/`fe/src/json` → contracts), `fe/dist` → js-dist·budget·secrets, 계약 문서·`fw/**/*.h` → contracts, `tools/` 또는 매핑 불명 → 전체 실행. CI에서는 사용하지 않습니다.
 
 ### 3. 계약 문서 관리 (`docs/contracts/`)
 ```bash
@@ -100,18 +106,26 @@ python src/v0204/tools/enhance_index_links_0204.py --verify   # TEST_PLAN 등 �
 
 ### 4. 브라우저 UI E2E (`test_e2e/`)
 ```bash
-# Node.js 직접 실행 (권장)
-node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--port 8899] [--headless]
+# 원본 모드: fe/src 정적 서빙 + index.html?offline=1 (오프라인 어댑터) — 24항목
+node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--port N] [--headless|--no-headless] [--report-dir DIR]
+
+# 배포본 모드: Mock API --dist(fe/dist 전용, 원본 폴백 없음) + index.html?prod(온라인 경로) — 24 + 배포본 4항목
+node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --dist
 
 # Windows 래퍼
-src\v0204\tools\test_e2e\run_ui_check_0204.bat
-.\src\v0204\tools\test_e2e\run_ui_check_0204.ps1 [-Port 8899] [-Headless]
+src\v0204\tools\test_e2e\run_ui_check_0204.bat [--dist]
+.\src\v0204\tools\test_e2e\run_ui_check_0204.ps1 [-Dist] [-Port N] [-Headless]
+
+# Mock API 단독 기동 (브라우저로 직접 확인 시: <URL>/index.html?prod)
+python src/v0204/tools/test_e2e/mock_api_0204.py [--dist] [--port 0] [--verbose]
 ```
+- 포트를 지정하지 않으면 OS가 빈 포트를 할당합니다(병렬 실행 충돌 없음).
+- 배포본 전용 점검: 번들 5종 gzip 서빙, HTTP 4xx/5xx 0건, 미구현 Mock API 호출 0건(`GET /api/mock/unmocked`), 오프라인 어댑터 비활성.
 - **사전 조건**: Node.js + Playwright Chromium (`npm i -g playwright` → `npx playwright install chromium`)
 - **점검 항목 (24건)**
   1. 데스크톱 (1280x800): ADR-10 영구 사이드바 2열 그리드, 햄버거·하단 내비 숨김, 대시보드 3탭([제어]/[환경]/[프리셋]) 렌더링·클릭, Comfort 자동 모드 스위치, 프리셋 그리드, ⏱️ 퀵 타이머·Now Playing Bar, 콘솔 에러 0건
   2. 모바일 (Pixel 7, 412x915): 반응형 뷰포트, 하단 내비 고정, 사이드바 오프스크린·드로어 개폐, 3탭 원터치 전환, 하단 탭 라우팅, 콘솔 에러 0건
-- **산출물**: `src/v0204/tools/.tmp/latest_e2e_src/screenshot_desktop.png`, `screenshot_mobile.png` (gitignore)
+- **산출물**: `src/v0204/tools/.tmp/run_<ts>_e2e_{src|dist}/` → `latest_e2e_{src|dist}/` (스크린샷 2종, gitignore, kind별 최근 10회 보존)
 
 ### 5. 실기 장치 E2E (`test_device/`, 장치 연결 시)
 ```bash
@@ -124,5 +138,5 @@ python src/v0204/tools/test_device/e2e_phase2.py <ESP32_IP>     # T-158~T-168 Ph
 ## 🔗 관련 문서 및 설정
 - 프로젝트 공통 가이드: [AGENTS.md](../../../AGENTS.md)
 - PlatformIO 빌드 설정: [platformio.ini](../../../platformio.ini)
-- CI 워크플로우: [agent-guards.yml](../../../.github/workflows/agent-guards.yml), [ci_1_build_009.yml](../../../.github/workflows/ci_1_build_009.yml)
+- CI 워크플로우: [agent-guards.yml](../../../.github/workflows/agent-guards.yml), [ci_1_build_009.yml](../../../.github/workflows/ci_1_build_009.yml), [ci_4_ui_e2e_001.yml](../../../.github/workflows/ci_4_ui_e2e_001.yml) (PR: 정적 게이트 + 원본/배포본 UI E2E)
 - 회귀 계획: [TEST_PLAN_0204.md](../docs/contracts/TEST_PLAN_0204.md)

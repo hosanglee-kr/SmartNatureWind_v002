@@ -675,9 +675,20 @@ def build_offline_zip(project_root: Path, include_gz: bool = True) -> int:
 #  - mode: warn(초과 시 경고) | strict(초과 시 exit 1). 필수 에셋 누락은 항상 1
 #  - 모듈 로드 실패 시 WARN 후 통과 (빌드 훅 중단 방지)
 # ============================================================
-def _resolve_budget_mode(cli_mode: str | None) -> str:
+def _resolve_budget_mode(cli_mode: str | None, project_root: Path | None = None) -> str:
+    # 우선순위: CLI > ENV V0204_BUDGET_MODE > tool_config_0204.jsonc budget.mode > warn
     import os
-    mode = cli_mode or os.environ.get("V0204_BUDGET_MODE") or "warn"
+    cfg_mode = None
+    if project_root is not None:
+        try:
+            lib_dir = project_root / "src" / "v0204" / "tools" / "lib"
+            if str(lib_dir) not in sys.path:
+                sys.path.insert(0, str(lib_dir))
+            import tool_common_0204  # type: ignore
+            cfg_mode = tool_common_0204.load_tool_config(repo=project_root)["budget"]["mode"]
+        except Exception:
+            cfg_mode = None
+    mode = cli_mode or os.environ.get("V0204_BUDGET_MODE") or cfg_mode or "warn"
     if mode not in ("warn", "strict"):
         _log(f"[WARN] 알 수 없는 budget mode {mode!r} → warn", tag="budget")
         mode = "warn"
@@ -695,7 +706,13 @@ def run_bundle_budget(project_root: Path, mode: str) -> int:
         return 0
     _log(f"[5.5] 번들 예산 판정 (mode={mode})", tag="budget")
     dist_html = project_root / "src" / "v0204" / "fe/dist" / "html_v0204"
-    rc, _rows = fe_budget_0204.check_bundle_budget(dist_html, mode=mode)
+    limits = None
+    try:
+        import tool_common_0204  # type: ignore
+        limits = tool_common_0204.load_tool_config(repo=project_root)["budget"].get("limits_bytes") or None
+    except Exception:
+        limits = None
+    rc, _rows = fe_budget_0204.check_bundle_budget(dist_html, mode=mode, limits_bytes=limits)
     if rc != 0:
         _log(f"[FAIL] 번들 예산 판정 실패 (mode={mode}) → staging 중단", tag="budget")
     return rc
@@ -762,7 +779,7 @@ def run_staging(
         rc |= process_other_assets(html_src, html_dst)
         rc |= copy_json_assets(project_root)
         if rc == 0:
-            rc |= run_bundle_budget(project_root, _resolve_budget_mode(budget_mode))
+            rc |= run_bundle_budget(project_root, _resolve_budget_mode(budget_mode, project_root))
 
     if make_zip and rc == 0:
         rc |= build_offline_zip(project_root, include_gz=include_gz)

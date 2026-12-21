@@ -7,16 +7,21 @@
  *            Playwright 헤드리스 브라우저 엔진을 구동하여 렌더링, 레이아웃 규약,
  *            대시보드 3탭 전환 및 인터랙션, 터치 타깃, 콘솔 에러를 정밀 점검하는 도구.
  * 
- * 사용법   : node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--port 8899] [--headless]
+ * 사용법   : node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--dist] [--port N] [--headless|--no-headless] [--report-dir DIR]
+ *   (기본)   : 원본 모드 — fe/src 정적 서빙 + index.html?offline=1 (오프라인 어댑터), 24항목
+ *   --dist   : 배포본 모드 — mock_api_0204.py --dist(fe/dist 전용, 원본 폴백 없음) + index.html?prod
+ *              (실제 온라인 경로), 24항목 + 배포본 전용 4항목(gzip 번들·4xx 0건·미구현 API 0건·오프라인 비활성)
+ *   산출물   : src/v0204/tools/.tmp/run_<ts>_e2e_{src|dist}/ → latest_e2e_{src|dist}/ (tool_common_0204.cjs)
  * ============================================================================
  */
 
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execSync, spawn } = require('child_process');
+const tc = require('../lib/tool_common_0204.cjs');
 
-// 1. Playwright 모듈 로드 (로컬 -> 글로벌 npm root -> Windows 표준 순서)
+// 1. Playwright 모듈 로드 (로컬 tools/node_modules → 글로벌 npm root)
 let playwright;
 try {
     playwright = require('playwright');
@@ -25,26 +30,57 @@ try {
         const globalRoot = execSync('npm root -g', { encoding: 'utf-8' }).trim();
         playwright = require(path.join(globalRoot, 'playwright'));
     } catch {
-        const fallbackPath = 'C:/Users/A003comlhsd/AppData/Roaming/npm/node_modules/playwright';
-        if (fs.existsSync(fallbackPath)) {
-            playwright = require(fallbackPath);
-        } else {
-            console.error('[ERROR] Playwright 패키지를 찾을 수 없습니다. (npm i -g playwright 실행 필요)');
-            process.exit(1);
-        }
+        console.error('[ERROR] Playwright 패키지를 찾을 수 없습니다. (cd src/v0204/tools && npm ci 또는 npm i -g playwright)');
+        process.exit(1);
     }
 }
 const { chromium, devices } = playwright;
 
-// 경로 설정
-const REPO_ROOT = path.resolve(__dirname, '../../../..');
-const HTML_DIR = path.join(REPO_ROOT, 'src/v0204/fe/src/html_v0204');
-const DIST_HTML_DIR = path.join(REPO_ROOT, 'src/v0204/fe/dist/html_v0204');
-const JSON_DIR = path.join(REPO_ROOT, 'src/v0204/fe/src/json');
-const REPORT_DIR = path.resolve(__dirname, '../.tmp/latest_e2e_src'); // 0204_017: 실행 산출물 .tmp 일원화 (P3에서 createRunDir 연동)
+// 0. CLI 인자
+function parseArgs(argv) {
+    const a = { dist: false, port: undefined, headless: undefined, reportDir: undefined };
+    for (let i = 0; i < argv.length; i++) {
+        const k = argv[i];
+        if (k === '--dist') a.dist = true;
+        else if (k === '--port') a.port = parseInt(argv[++i], 10);
+        else if (k === '--headless') a.headless = true;
+        else if (k === '--no-headless') a.headless = false;
+        else if (k === '--report-dir') a.reportDir = argv[++i];
+        else { console.error(`[ERROR] 알 수 없는 인자: ${k}`); process.exit(2); }
+    }
+    return a;
+}
+const ARGS = parseArgs(process.argv.slice(2));
+const CFG = tc.loadToolConfig({ ports: { e2e_static: ARGS.port }, e2e: { headless: ARGS.headless } });
 
-// 2. 경량 임베디드 정적 웹 서버 (LittleFS 시뮬레이션)
-function startStaticServer(initialPort = 8899) {
+// 경로 설정
+const REPO_ROOT = CFG._repo;
+const HTML_DIR = path.join(REPO_ROOT, CFG.paths.fe_src_html);
+const DIST_HTML_DIR = path.join(REPO_ROOT, CFG.paths.fe_dist_html);
+const JSON_DIR = path.join(REPO_ROOT, CFG.paths.fe_src_json);
+const RUN = ARGS.reportDir ? null : tc.createRunDir(ARGS.dist ? 'e2e_dist' : 'e2e_src', CFG);
+const REPORT_DIR = ARGS.reportDir ? path.resolve(ARGS.reportDir) : RUN.path;
+
+// 2-A. --dist: Mock API 서버(배포본 전용 서빙) 자식 프로세스 기동
+function startMockServer() {
+    const py = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+    const script = path.join(__dirname, 'mock_api_0204.py');
+    const port = CFG.ports.e2e_static || 0;
+    const child = spawn(py, [script, '--dist', '--port', String(port)], { cwd: REPO_ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+    let stderr = '';
+    child.stderr.on('data', (d) => { stderr += d.toString(); });
+    return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => { child.kill(); reject(new Error(`Mock 서버 기동 타임아웃\n${stderr}`)); }, CFG.timeouts_ms.server_ready);
+        child.stdout.on('data', (d) => {
+            const m = /MOCK_READY (http:\/\/\S+)/.exec(d.toString());
+            if (m) { clearTimeout(timer); resolve({ baseUrl: m[1], close: () => child.kill() }); }
+        });
+        child.on('exit', (code) => { clearTimeout(timer); reject(new Error(`Mock 서버 종료 (code=${code})\n${stderr}`)); });
+    });
+}
+
+// 2-B. 원본 모드: 경량 임베디드 정적 웹 서버 (LittleFS 시뮬레이션)
+function startStaticServer(preferredPort = 0) {
     const mimeTypes = {
         '.html': 'text/html; charset=utf-8',
         '.js': 'application/javascript; charset=utf-8',
@@ -102,33 +138,31 @@ function startStaticServer(initialPort = 8899) {
             fs.createReadStream(filePath).pipe(res);
         });
 
-        server.on('error', (err) => {
-            if (err.code === 'EADDRINUSE') {
-                console.log(`[Server] 포트 ${initialPort} 사용 중, ${initialPort + 1}로 재시도...`);
-                resolve(startStaticServer(initialPort + 1));
-            } else {
-                reject(err);
-            }
-        });
-
-        server.listen(initialPort, '127.0.0.1', () => {
-            resolve({ server, port: initialPort });
-        });
+        tc.listenFree(server, preferredPort, CFG.ports.fallback_base)
+            .then((port) => resolve({ baseUrl: `http://127.0.0.1:${port}`, close: () => server.close() }))
+            .catch(reject);
     });
 }
 
 // 3. 메인 E2E 검증 러너
 async function runE2EUIInspection() {
     console.log('================================================================');
-    console.log(' 🌐 Smart Nature Wind v0204 — PC & 안드로이드 브라우저 UI 정밀 점검');
+    console.log(` 🌐 Smart Nature Wind v0204 — PC & 안드로이드 브라우저 UI 정밀 점검 [${ARGS.dist ? '배포본 --dist' : '원본'}]`);
     console.log('================================================================');
 
     fs.mkdirSync(REPORT_DIR, { recursive: true });
 
-    const { server, port } = await startStaticServer(8899);
-    console.log(`[Server] 정적 서버 기동 완료: http://127.0.0.1:${port}`);
+    let srv;
+    try {
+        srv = ARGS.dist ? await startMockServer() : await startStaticServer(CFG.ports.e2e_static || 0);
+    } catch (e) {
+        console.error('[ERROR] 서버 기동 실패:', e.message);
+        process.exit(1);
+    }
+    const ENTRY_URL = ARGS.dist ? `${srv.baseUrl}/index.html?prod` : `${srv.baseUrl}/index.html?offline=1`;
+    console.log(`[Server] ${ARGS.dist ? 'Mock API(--dist)' : '정적 서버'} 기동 완료: ${srv.baseUrl} → ${ENTRY_URL}`);
 
-    const browser = await chromium.launch({ headless: true });
+    const browser = await chromium.launch({ headless: CFG.e2e.headless });
     let totalChecks = 0;
     let passedChecks = 0;
     let failedChecks = 0;
@@ -164,9 +198,27 @@ async function runE2EUIInspection() {
         const deskErrors = [];
         deskPage.on('console', msg => { if (msg.type() === 'error') deskErrors.push(msg.text()); });
         deskPage.on('pageerror', err => deskErrors.push(err.message));
+        const gzResponses = [];
+        const httpErrors = [];
+        deskPage.on('response', (r) => {
+            const u = new URL(r.url());
+            if (u.pathname.endsWith('.gz')) gzResponses.push({ path: u.pathname, status: r.status(), enc: r.headers()['content-encoding'] || '' });
+            if (r.status() >= 400) httpErrors.push(`${r.status()} ${u.pathname}`);
+        });
 
-        await deskPage.goto(`http://127.0.0.1:${port}/index.html?offline=1`, { waitUntil: 'networkidle' });
+        await deskPage.goto(ENTRY_URL, { waitUntil: 'networkidle' });
         await deskPage.waitForTimeout(600);
+
+        if (ARGS.dist) {
+            // [배포본 전용] D-1) 번들 5종 gzip 서빙  D-2) 4xx/5xx 0건  D-3) 미구현 API 0건  D-4) 오프라인 어댑터 비활성
+            const okGz = gzResponses.filter((g) => g.status === 200 && g.enc === 'gzip');
+            record('[dist] 번들 5종 gzip 서빙 (Content-Encoding: gzip)', okGz.length >= 5, `${okGz.length}/5 — ${okGz.map((g) => path.basename(g.path)).join(', ')}`);
+            record('[dist] HTTP 4xx/5xx 응답 0건 (원본 폴백 없음)', httpErrors.length === 0, httpErrors.slice(0, 5).join(', ') || '0건');
+            const unmocked = await (await fetch(`${srv.baseUrl}/api/mock/unmocked`)).json();
+            record('[dist] 미구현 Mock API 호출 0건', Object.keys(unmocked).length === 0, JSON.stringify(unmocked));
+            const offlineOff = await deskPage.evaluate(() => window.SNW_OFFLINE === false && !(window.SNW && SNW.Offline && SNW.Offline.active));
+            record('[dist] 온라인 경로 구동 (SNW_OFFLINE=false, 오프라인 어댑터 비활성)', offlineOff);
+        }
 
         // 1-1) ADR-10 데스크톱 영구 사이드바 상시 노출 & 햄버거 메뉴 은닉
         const deskSidebar = await deskPage.locator('#snw-sidebar').isVisible();
@@ -242,7 +294,7 @@ async function runE2EUIInspection() {
         mobPage.on('console', msg => { if (msg.type() === 'error') mobErrors.push(msg.text()); });
         mobPage.on('pageerror', err => mobErrors.push(err.message));
 
-        await mobPage.goto(`http://127.0.0.1:${port}/index.html?offline=1`, { waitUntil: 'networkidle' });
+        await mobPage.goto(ENTRY_URL, { waitUntil: 'networkidle' });
         await mobPage.waitForTimeout(600);
 
         // 2-1) 모바일 하단 5개 탭 바 (Material Design 표준)
@@ -318,7 +370,11 @@ async function runE2EUIInspection() {
         failedChecks++;
     } finally {
         await browser.close();
-        server.close();
+        srv.close();
+    }
+    if (RUN) {
+        const latest = RUN.finalize();
+        console.log(`\n📁 산출물: ${path.relative(REPO_ROOT, RUN.path)} → ${path.relative(REPO_ROOT, latest)}`);
     }
 
     console.log('\n================================================================');

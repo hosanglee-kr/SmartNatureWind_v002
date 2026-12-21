@@ -505,22 +505,36 @@ async function runOnlineScenarios(browser, srv, ENTRY_URL, record) {
     record('[online] O-2b 비허용 전이 거부 (COMPLETED에서 resume → 400 ok:false, 펌웨어 규약)',
         bad.status === 400 && bad.data && bad.data.ok === false, `${bad.status} ${JSON.stringify(bad.data)}`);
 
-    // O-2c) 경합 회귀: 요청 시점 스냅샷(오래된 GET /state 응답)이 이후 WS 푸시를 덮어쓰지 않는지 (STATE §6.4.4)
-    //       getState 를 '오래된 ACTIVE 를 600ms 뒤 반환'으로 바꾼 채 refreshNow → 그 사이 실제 stop(WS COMPLETED 푸시)
+    // O-2c) 경합 회귀 (STATE §6.4.4): 조작 이전에 보낸 GET /state 의 오래된 응답이 이후 WS 푸시를 덮어쓰지 않는지
+    //       getState 를 '_fetch GET dedupe 를 흉내 내며, 첫 요청은 오래된 ACTIVE 를 600ms 뒤 반환'으로 바꾼다.
+    //       refreshNow(A) → 실제 stop(WS COMPLETED 푸시) → 조작 후 refreshNow(B, 진행 중 요청과 겹침)
     await api('POST', '/api/v001/session/start', { type: 'FIXED', payload: { percent: 35 } });
     await waitFor(async () => (await storeSession()).startsWith('FIXED/ACTIVE'));
     await page.evaluate(() => {
         const stale = JSON.parse(JSON.stringify({ control: SNW.Store.get().control }));
-        window.__snwOrigGetState = SNW.Api.getState;
-        SNW.Api.getState = () => new Promise((r) => setTimeout(() => r(stale), 600));
-        window.__snwRefresh = SNW.StoreBridge.refreshNow();
+        const orig = SNW.Api.getState;
+        let pending = null, first = true;
+        window.__snwOrigGetState = orig;
+        SNW.Api.getState = () => {
+            if (pending) return pending;                       // _fetch 의 in-flight GET dedupe 와 동일
+            pending = first ? new Promise((r) => setTimeout(() => r(stale), 600)) : orig.call(SNW.Api);
+            first = false;
+            pending.finally(() => { pending = null; });
+            return pending;
+        };
+        window.__snwRefreshA = SNW.StoreBridge.refreshNow();
     });
     await new Promise((r) => setTimeout(r, 100));
     await api('POST', '/api/v001/session/stop');
-    await page.evaluate(async () => { await window.__snwRefresh; SNW.Api.getState = window.__snwOrigGetState; });
+    await waitFor(async () => (await storeSession()).startsWith('NONE/COMPLETED'), 2000, 20);   // WS 반영
+    await page.evaluate(async () => {
+        const b = SNW.StoreBridge.refreshNow();                // 조작 후 새로고침 (A 진행 중)
+        await Promise.all([window.__snwRefreshA, b]);
+        SNW.Api.getState = window.__snwOrigGetState;
+    });
     await page.waitForTimeout(200);
     const raceSess = await storeSession();
-    record('[online] O-2c 경합 회귀: 늦게 도착한 오래된 GET /state 가 WS COMPLETED 를 덮어쓰지 않음',
+    record('[online] O-2c 경합 회귀: 조작 이전 GET /state(dedupe 재사용 포함)가 WS COMPLETED 를 덮어쓰지 않음',
         raceSess.startsWith('NONE/COMPLETED') || raceSess.includes('active=false'), `store=${raceSess}`);
 
     // O-3) 설정 저장 후 새로고침 유지

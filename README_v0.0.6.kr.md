@@ -39,7 +39,7 @@
 * 🔄 [**STATE_0204.md (상태 및 7-State + Session 3-State FSM 명세서 v3.1)**](src/v0204/docs/contracts/STATE_0204.md) : 상태 소유권 매트릭스(§1 `s_aiDailyUsage`/`s_promptCache`/`runtimeAutoOff` 확장), §2.5 Session FSM ↔ runCtx FSM 관계(ADR-1), §6.4 Pause/Resume/Stop 위임 라이프사이클, S10 물리 엔진 상태, §8 E-2 AI 분할 상태 소유권.
 * 🔀 [**FLOW_0204.md (실행 흐름도 및 시퀀스 다이어그램 v3.0)**](src/v0204/docs/contracts/FLOW_0204.md) : 부팅 시퀀스, HTTP/WS 처리 루프, §4.1 Session 위임 시퀀스, §13 Stage 8 AI 제어 & Gemini Live 양방향 음성 시퀀스(AudioWorklet 16k/24k, Barge-in, Tool Call 위임, NVS 일일 리셋), `pio_gzip_0204.py` 빌드 전처리/오프라인 부트스트랩 시퀀스.
 * ⏱️ [**BUDGET_0204.md (자원 및 WCET 예산 v2.9)**](src/v0204/docs/contracts/BUDGET_0204.md) : SRAM/PSRAM/Flash 메모리 버짓, 태스크별 WCET, §3 async_tcp AI 라우트 8종 WCET, §10.4 Stage 8 AI 자원 영향표, 프론트엔드 Gzip 예산 (137.2 KB / 1MB LittleFS, RAM 30.7%, Flash 20.8%).
-* 🧪 [**TEST_PLAN_0204.md (회귀 테스트 및 검증 계획서 v3.2)**](src/v0204/docs/contracts/TEST_PLAN_0204.md) : 단위/통합/스트레스 테스트 케이스(§3.5 T-114~T-120 Stage 8 AI 회귀 7건, §3.6 T-121~T-148 28대 감사 회귀, 총 67건 필수 게이트, `test/e2e_stage8_4.py` 자동화 스크립트), §8 트러블슈팅 매트릭스.
+* 🧪 [**TEST_PLAN_0204.md (회귀 테스트 및 검증 계획서 v3.2)**](src/v0204/docs/contracts/TEST_PLAN_0204.md) : 단위/통합/스트레스 테스트 케이스(§3.5 T-114~T-120 Stage 8 AI 회귀 7건, §3.6 T-121~T-148 28대 감사 회귀, 총 67건 필수 게이트, `src/v0204/tools/test_device/e2e_stage8_4.py` 자동화 스크립트, §6 G-12.x 도구 게이트), §8 트러블슈팅 매트릭스. 빌드·검증 도구 카탈로그와 Runbook은 [`src/v0204/tools/README.md`](src/v0204/tools/README.md).
 
 ### 3. 개발 환경 및 AI 에이전트 협업 가이드 (Developer & Agent Setup)
 * 🤖 [**AGENTS.md (개발 환경 및 에이전트 협업 가이드)**](AGENTS.md)
@@ -83,8 +83,8 @@
   - **전역 플로팅 마이크 FAB**: 어느 화면에서든 원클릭으로 호출 가능한 실시간 음성 대화 바텀시트(`999b.ai-sheet.js`) 및 Audio Orb 시각화.
 * **10종 자연 환경 프리셋 × 5종 스타일 조합**  
   `OCEAN`, `COUNTRY_BREEZE`, `MEDITERRANEAN`, `MOUNTAIN`, `PLAINS`, `HARBOR_BREEZE`, `FOREST_CANOPY`, `URBAN_SUNSET`, `TROPICAL_RAIN`, `DESERT_NIGHT` 10종 프리셋에 `BALANCE`/`ACTIVE`/`FOCUS`/`RELAX`/`SLEEP` 5종 스타일을 조합하여 50가지 기류 특성 제공.
-* **초경량 SPA Web UI 대시보드 (Gzip Level 9, 총 137.2 KB gz / LittleFS 149.8 KB)**  
-  54개 JS, 20개 CSS를 단일 번들(`P010_bundle_0204.js` 120.7KB gz / `P000_common_0204.css` 14.8KB gz / `index.html` 1.7KB gz)로 패키징.  
+* **초경량 SPA Web UI 대시보드 (esbuild Minify + Gzip Level 9, 총 131.2 KB gz)**  
+  54개 JS, 20개 CSS를 5청크(JS `app_core`/`app_ui`/`app_pages_0204.js` 116.8 KB gz, CSS `common_base`/`common_pages_0204.css` 12.0 KB gz)와 `index.html`(2.4 KB gz)로 패키징하고, 배포본만 Minify·결정적 gzip·내용 해시 캐시 버스팅(`?v=`) 적용. 번들 예산은 빌드 시 자동 판정(BUDGET §8.5.1, `strict`).  
   - **데스크톱 영구 사이드바 & 모바일 슬라이드 드로어 분리 (ADR-10)**: 1024px 이상 대화면에서는 2열 그리드로 사이드바를 상시 노출하여 메뉴 증발을 차단하고, 모바일에서는 터치 드로어 및 딤 오버레이를 제공합니다.
   - **하단 뷰포트 레이아웃 동적 스택 (ADR-9)**: Now Playing Bar 가동 시 AI FAB과 토스트가 76px에서 124px로 0.25초 부상하며 본문 스크롤 가림을 해소합니다.
   - **원스톱 인터랙션**: 대시보드 상단 5종 바람 스타일 탭(44px 모바일 터치 최적화) + 하단 4x2 프리셋 그리드(10종) + 3대 물리 슬라이더 자동 동기화 및 `[수동 튜닝됨]` 뱃지 / `[기본값 원복]` 리셋 액션 + Now Playing Bar 상세 확장 모달(`showNowPlayingDetailsModal`) + 완전 한/영 다국어 + 오프라인 접이식 데모 툴바 탑재.
@@ -308,7 +308,8 @@ Smart Nature Wind v0204은 Google Gemini Live API와 WebSocket을 결합한 실�
    > - **i18n CI Gate** (`check_i18n.py --strict`) → 미정의 키 발견 시 staging 중단
    > - **C++ Enum → `000.const.js`** 자동 동기화 (FSM 상태/Reason)
    > - **JSON → `998.offline_data_0204.js`** Mock 캐시 자동 주입
-   > - **HTML/JS/CSS** 단일 번들링 및 Level 9 Gzip 압축 → `data_v0204` LittleFS
+   > - **JS 3청크·CSS 2청크** 번들링 → esbuild Minify(사전 `cd src/v0204/tools && npm ci`, 미설치 시 원문 폴백 + 경고) → 결정적 Level 9 Gzip → `fe/dist` LittleFS
+   > - **번들 예산 판정** (`strict`, 초과 시 staging 중단)
    > - 오프라인 모듈 2종(`998.offline_data_0204.js`, `998.offline_0204.js`)은 **LittleFS 배포에서 자동 제외**
 
 3. **긴급 배포 시 (i18n 검증 스킵)**:

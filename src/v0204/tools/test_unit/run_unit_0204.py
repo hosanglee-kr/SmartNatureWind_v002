@@ -9,6 +9,7 @@ run_unit_0204.py — v0204 통합 단위·정적 게이트 러너 (0204_017 DS-0
   js-dist   : test_unit/check_js_syntax_0204.py --dist     (node 필수)
   secrets   : test_unit/check_offline_secrets_0204.py
   budget    : lib/fe_budget_0204.check_bundle_budget()
+  mock-reset: test_unit/check_mock_reset_0204.py (Mock API reset 무결성, 127.0.0.1 loopback 기동)
 
 [옵션]
   --only <a,b>        지정 단계만 실행
@@ -46,7 +47,7 @@ OUT_DIR = TOOLS_DIR / ".tmp" / "latest_unit"
 FE_SRC = V0204_DIR / "fe" / "src" / "html_v0204"
 FE_DIST = V0204_DIR / "fe" / "dist" / "html_v0204"
 
-STEPS: list[str] = ["i18n", "contracts", "js-src", "js-dist", "secrets", "budget"]
+STEPS: list[str] = ["i18n", "contracts", "js-src", "js-dist", "secrets", "budget", "mock-reset"]
 
 
 def _py(script: Path, *args: str) -> list[str]:
@@ -60,6 +61,7 @@ COMMANDS: dict[str, list[str]] = {
     "js-dist": _py(UNIT_DIR / "check_js_syntax_0204.py", "--dist",
                    "--work-dir", str(OUT_DIR / "js_dist")),
     "secrets": _py(UNIT_DIR / "check_offline_secrets_0204.py"),
+    "mock-reset": _py(UNIT_DIR / "check_mock_reset_0204.py"),  # loopback Mock 기동 (네트워크 규칙 예외)
 }
 
 
@@ -102,7 +104,7 @@ def _dist_stale_warning() -> str | None:
 CHANGED_RULES: list[tuple[str, set[str]]] = [
     ("src/v0204/fe/src/html_v0204/js/core/000.const.js", {"i18n", "js-src", "secrets", "contracts"}),
     ("src/v0204/fe/src/html_v0204/js/core/010.config.js", {"i18n", "js-src", "secrets", "contracts"}),
-    ("src/v0204/fe/src/json/", {"secrets", "contracts"}),
+    ("src/v0204/fe/src/json/", {"secrets", "contracts", "mock-reset"}),
     ("src/v0204/fe/src/html_v0204/", {"i18n", "js-src", "secrets"}),
     ("src/v0204/fe/dist/", {"js-dist", "budget", "secrets"}),
     ("src/v0204/docs/contracts/", {"contracts"}),

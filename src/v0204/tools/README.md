@@ -24,8 +24,7 @@ src/v0204/tools/
 └── .tmp/                        # 실행 산출물 (gitignore) — 로그·스크린샷
 ```
 
-> **사전 준비**: Python 3.11+, Node.js 20+ 후 `cd src/v0204/tools && npm ci && npx playwright install chromium`.
-> 0204_017 P5에서 Mock API 확장(세션 FSM·fault·reset)과 `--online` E2E가 추가될 예정입니다.
+> **사전 준비**: Python 3.11+, Node.js 20+ 후 `cd src/v0204/tools && npm ci && npx playwright install chromium`. 변경 유형별 실행 순서는 [Runbook](#-runbook--변경-유형별-실행-순서)을 참고하세요.
 > 설계: [0204_017_11_design_001.md](../impl_plan/0204_017/0204_017_11_design_001.md)
 
 ---
@@ -43,11 +42,13 @@ src/v0204/tools/
 | [`lib/tool_common_0204.py`](lib/tool_common_0204.py) / [`.cjs`](lib/tool_common_0204.cjs) | 설정 로더(JSONC), 빈 포트 할당, `.tmp/run_<ts>_<kind>/` 생성·`latest_<kind>/` 미러링 (Python/Node 동등) | — (import) | `run_unit`, `pio_gzip`, `mock_api`, E2E |
 | [`lib/fe_minify_0204.cjs`](lib/fe_minify_0204.cjs) | esbuild transform Minify (공백·구문만, 식별자 유지, treeShaking off). 종료코드 0 성공 / 1 변환 오류 / 2 사용법 / 3 esbuild 미설치 | — (`pio_gzip` 하위 호출) | `pio_gzip_0204.py` |
 | [`lib/fe_budget_0204.py`](lib/fe_budget_0204.py) | FE 번들 gz 바이트 예산 판정 (`warn`/`strict`, 현행 `strict`, 상한 SSOT `BUDGET_0204.md §8.5.1`) | — (import, `__main__` 자가 진단) | `pio_gzip_0204.py`, `run_unit_0204.py` |
-| [`test_unit/run_unit_0204.py`](test_unit/run_unit_0204.py) | **통합 정적 게이트 러너**: i18n · contracts · js-src · js-dist · secrets · budget | ✅ | 아래 `check_*`, `fe_budget_0204` |
+| [`test_unit/run_unit_0204.py`](test_unit/run_unit_0204.py) | **통합 정적 게이트 러너**: i18n · contracts · js-src · js-dist · secrets · budget · mock-reset | ✅ | 아래 `check_*`, `fe_budget_0204` |
+| [`test_unit/check_mock_reset_0204.py`](test_unit/check_mock_reset_0204.py) | Mock API reset 무결성: 세션·설정·fault 변경 후 `POST /api/mock/reset` → 초기 스냅샷 Deep Equal (휘발 필드 제외). **127.0.0.1 loopback으로 Mock을 기동하는 유일한 `test_unit/` 예외** | ✅ | `test_e2e/mock_api_0204.py`, `fixtures/mock_volatile_fields_0204.json` |
 | [`test_unit/check_js_syntax_0204.py`](test_unit/check_js_syntax_0204.py) | 원본 `js/**/*.js` / 배포본 `*.js.gz` `node --check` (Node 필수) | ✅ | `fe/src/html_v0204/js`, `fe/dist/html_v0204` |
 | [`test_unit/check_offline_secrets_0204.py`](test_unit/check_offline_secrets_0204.py) | 배포·오프라인 자산 민감 키 실값·API Key 패턴 검사 (값 마스킹, `--staged` pre-commit 지원) | ✅ | `998.offline_data`, `fe/src/json`, `fe/dist/**` |
-| [`test_e2e/e2e_ui_browser_check_0204.cjs`](test_e2e/e2e_ui_browser_check_0204.cjs) | PC·안드로이드 브라우저 UI/UX 자동 점검 (Playwright, 24항목) | ✅ | `fe/src/html_v0204`, `fe/src/json` |
-| [`test_e2e/mock_api_0204.py`](test_e2e/mock_api_0204.py) | Mock REST/WS 서버 (P3 코어): 정적(원본/`--dist`) + 설정류 GET(`fe/src/json` SSOT) + 런타임 GET(fixture) + `/ws/*` + 미구현 경로 기록 | ✅ (상주) | `fixtures/mock_defaults_0204.json` |
+| [`test_e2e/e2e_ui_browser_check_0204.cjs`](test_e2e/e2e_ui_browser_check_0204.cjs) | PC·안드로이드 브라우저 UI/UX 자동 점검 (Playwright): 원본 24 / `--dist` 28 / `--online` 8항목 | ✅ | `fe/src/html_v0204`, `fe/dist`, `mock_api_0204.py` |
+| [`test_e2e/mock_api_0204.py`](test_e2e/mock_api_0204.py) | Mock REST/WS 서버: 정적(원본/`--dist`) + 설정류 GET(`fe/src/json` SSOT, 메모리 상태) + 런타임 GET(fixture) + **세션 FSM POST**(펌웨어 응답 규약, 비허용 전이 400) + `system` 패치·`config/save` + `/ws/*`(state 전이 브로드캐스트) + `/api/mock/{reset,fault,unmocked}` | ✅ (상주) | `fixtures/mock_defaults_0204.json` |
+| [`test_e2e/fixtures/`](test_e2e/fixtures/) | `mock_defaults_0204.json`(런타임 GET 응답) · `mock_volatile_fields_0204.json`(reset 비교 제외 필드) · `online_unmocked_allow_0204.json`(`--online` 미구현 라우트 허용 목록, 현행 빈 목록) | — (데이터) | Mock·E2E·`check_mock_reset` |
 | [`test_e2e/capture_manual_screenshots_0204.cjs`](test_e2e/capture_manual_screenshots_0204.cjs) | 사용자 매뉴얼용 화면 캡처 | ✅ | `docs/manual/images/` |
 | [`test_e2e/run_ui_check_0204.ps1`](test_e2e/run_ui_check_0204.ps1) / [`.bat`](test_e2e/run_ui_check_0204.bat) | UI E2E Windows 래퍼 | ✅ | `e2e_ui_browser_check_0204.cjs` |
 | [`test_device/e2e_stage8_4.py`](test_device/e2e_stage8_4.py) | 실기 Stage 8 AI REST/WS 회귀 (T-114~T-120) | ✅ | 장치 IP |
@@ -108,8 +109,10 @@ python src/v0204/tools/lib/fe_budget_0204.py [--mode strict] [--json]    # 예�
 ### 3. 계약 문서 관리 (`docs/contracts/`)
 ```bash
 python src/v0204/tools/commit_contracts_0204.py -m "docs(contracts): 계약 문서 갱신"
+python src/v0204/tools/commit_contracts_0204.py --add-revision "**제목**: 요지" --dry-run   # 6문서 개정 이력 일괄 추가 미리보기
 python src/v0204/tools/enhance_index_links_0204.py --verify   # TEST_PLAN 등 앵커 검증
 ```
+- `--add-revision`: SPEC·FLOW·CONTRACT·STATE·BUDGET·TEST_PLAN 개정 이력 표 최신 행 위에 같은 내용을 추가합니다(문서별 버전 +1 또는 `--rev-ver`, `--author`, `--date`, `--revision-only`). 하나라도 해석에 실패하면 전 문서 무수정 + exit 1. 상세: [README_0204 §5.1](../docs/contracts/README_0204.md#51-계약-문서-커밋-commit_contracts_0204py)
 - TEST_PLAN 인덱스·분할 파일(`TEST_PLAN_L*_0204.md`)은 **직접 편집** 후 위 `--verify`로 검증합니다.
 
 ### 4. 브라우저 UI E2E (`test_e2e/`)
@@ -120,20 +123,28 @@ node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--port N] [--headle
 # 배포본 모드: Mock API --dist(fe/dist 전용, 원본 폴백 없음) + index.html?prod(온라인 경로) — 24 + 배포본 4항목
 node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --dist
 
+# 온라인 모드: Mock API(세션 FSM·설정·fault·reset) + index.html?prod — 8항목 (--dist 병용 시 배포본 서빙)
+node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --online [--dist]
+
 # Windows 래퍼
-src\v0204\tools\test_e2e\run_ui_check_0204.bat [--dist]
-.\src\v0204\tools\test_e2e\run_ui_check_0204.ps1 [-Dist] [-Port N] [-Headless]
+src\v0204\tools\test_e2e\run_ui_check_0204.bat [--dist] [--online]
+.\src\v0204\tools\test_e2e\run_ui_check_0204.ps1 [-Dist] [-Online] [-Port N] [-Headless]
 
 # Mock API 단독 기동 (브라우저로 직접 확인 시: <URL>/index.html?prod)
-python src/v0204/tools/test_e2e/mock_api_0204.py [--dist] [--port 0] [--verbose]
+python src/v0204/tools/test_e2e/mock_api_0204.py [--dist] [--port 0] [--verbose] [--exit-on-stdin-eof]
+curl -X POST <URL>/api/mock/reset                                                     # 초기 상태 복원
+curl -X POST <URL>/api/mock/fault -H "Content-Type: application/json" \
+     -d '{"path":"/api/v001/session/pause","status":503,"count":1}'                  # 오류 주입 (400/401/403/404/409/500/503)
 ```
+- **온라인 시나리오 (8건)**: O-1 초기 로드(REST·`/ws/state`) · O-2 세션 UI 조작 `ACTIVE→PAUSED→ACTIVE→COMPLETED` · O-2b 비허용 전이 400 · O-3 설정 저장 후 새로고침 유지 · O-4 fault 409/503 → 오류 토스트·상태 불변·후속 조작 · O-5 reset → 복원·WS 브로드캐스트·UI 반영 · O-6 미구현 라우트 허용 목록 외 0건 · 콘솔 에러 0건(주입 오류 제외)
+- Mock은 설정 변경을 **메모리에만** 반영하고 파일에 기록하지 않습니다. E2E·`check_mock_reset`은 `--exit-on-stdin-eof`로 기동해 부모가 강제 종료돼도 Mock이 스스로 종료합니다.
 - 포트를 지정하지 않으면 OS가 빈 포트를 할당합니다(병렬 실행 충돌 없음).
 - 배포본 전용 점검: 번들 5종 gzip 서빙, HTTP 4xx/5xx 0건, 미구현 Mock API 호출 0건(`GET /api/mock/unmocked`), 오프라인 어댑터 비활성.
-- **사전 조건**: Node.js + Playwright Chromium (`npm i -g playwright` → `npx playwright install chromium`)
+- **사전 조건**: Node.js 20+ 후 `cd src/v0204/tools && npm ci && npx playwright install chromium`
 - **점검 항목 (24건)**
   1. 데스크톱 (1280x800): ADR-10 영구 사이드바 2열 그리드, 햄버거·하단 내비 숨김, 대시보드 3탭([제어]/[환경]/[프리셋]) 렌더링·클릭, Comfort 자동 모드 스위치, 프리셋 그리드, ⏱️ 퀵 타이머·Now Playing Bar, 콘솔 에러 0건
   2. 모바일 (Pixel 7, 412x915): 반응형 뷰포트, 하단 내비 고정, 사이드바 오프스크린·드로어 개폐, 3탭 원터치 전환, 하단 탭 라우팅, 콘솔 에러 0건
-- **산출물**: `src/v0204/tools/.tmp/run_<ts>_e2e_{src|dist}/` → `latest_e2e_{src|dist}/` (스크린샷 2종, gitignore, kind별 최근 10회 보존)
+- **산출물**: `src/v0204/tools/.tmp/run_<ts>_e2e_{src|dist|online}/` → `latest_e2e_{src|dist|online}/` (스크린샷, gitignore, kind별 최근 10회 보존)
 
 ### 5. 실기 장치 E2E (`test_device/`, 장치 연결 시)
 ```bash
@@ -143,8 +154,49 @@ python src/v0204/tools/test_device/e2e_phase2.py <ESP32_IP>     # T-158~T-168 Ph
 
 ---
 
+## 📒 Runbook — 변경 유형별 실행 순서
+
+> 사전 준비(1회): Python 3.11+, Node.js 20+, `cd src/v0204/tools && npm ci && npx playwright install chromium`.
+> PlatformIO 출력을 파일로 리디렉션할 때는 `PYTHONIOENCODING=utf-8`을 설정합니다(Windows cp949 오류 방지).
+
+| 변경 유형 | 실행 순서 | 커밋 전 확인 |
+|---|---|---|
+| **FE 원본** (`fe/src/html_v0204/**`, `fe/src/json/**`) | ① `python src/v0204/tools/pio_gzip_0204.py --no-zip` ② `python src/v0204/tools/test_unit/run_unit_0204.py` ③ `node …/e2e_ui_browser_check_0204.cjs` · `--dist` · `--online` | `git diff -- src/v0204/fe`의 dist 변화분을 원본과 같은 커밋에 포함 (CI `DIST_FRESH`) |
+| **BE C++** (`fw/**`) | ① 목적·기능 변화 정리 후 **사용자 승인** (AGENTS 원칙 1) ② `pio run -e esp32-s3-zero -j 12` ③ Enum·상수 변경 시 `pio_gzip_0204.py --no-zip`(000.const 동기화) + `run_unit_0204.py` ④ 실기 회귀(`test_device/`) | 인터페이스·FSM·스키마 변경이면 계약 6문서 동시 개정 |
+| **계약 문서** (`docs/contracts/**`) | ① 본문 수정 ② `commit_contracts_0204.py --add-revision "..." --revision-only`(6문서) 또는 수동 행 추가 ③ `commit_contracts_0204.py --dry-run --strict` ④ `enhance_index_links_0204.py --verify` | 동일 날짜 개정 이력, 문서+코드 원자적 커밋 |
+| **도구** (`tools/**`) | ① 수정 도구 단독 실행 ② `run_unit_0204.py`(`--changed`는 `tools/` 변경 시 전체 실행) ③ E2E 3모드 ④ 빌드 훅 변경 시 `pio run -e esp32-s3-zero --target buildfs` + node 제외 폴백 확인 | `.agents/` 수정 시 `python tools/sync-agent-configs.py` |
+
+### 실기 장치 배포 · 롤백 체크리스트
+
+`uploadfs`는 장치 LittleFS의 설정 JSON을 `fe/dist/json`(+ `.env` 비밀값 임시 주입)으로 **덮어씁니다**. 장치에서 바꾼 설정을 보존하려면 먼저 백업합니다.
+
+1. **백업 (비밀값 마스킹)** — 보드 응답에 `geminiApiKey` 등이 포함될 수 있으므로 원문을 출력·저장하지 않습니다.
+   ```bash
+   python - <<'PY'
+   import json, re, urllib.request, os, pathlib
+   ip, key = os.environ["SNW_IP"], os.environ.get("SNW_API_KEY", "")
+   out = pathlib.Path("src/v0204/tools/.tmp/device_backup"); out.mkdir(parents=True, exist_ok=True)
+   SECRET = re.compile(r"(key|pass|token|secret)", re.I)
+   def mask(o):
+       if isinstance(o, dict):
+           return {k: ("<masked>" if SECRET.search(k) and isinstance(v, str) and v else mask(v)) for k, v in o.items()}
+       return [mask(v) for v in o] if isinstance(o, list) else o
+   for ep in ("system", "wifi/config", "motion", "schedules", "user_profiles", "windDict"):
+       req = urllib.request.Request(f"http://{ip}/api/v001/{ep}", headers={"X-API-Key": key})
+       data = mask(json.load(urllib.request.urlopen(req, timeout=10)))
+       (out / (ep.replace("/", "_") + ".json")).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+   print("backup ->", out)
+   PY
+   ```
+   (`.tmp/`는 gitignore. 비밀값은 `src/v0204/.env/`에서 관리하며 백업에 포함하지 않습니다.)
+2. **펌웨어** `pio run -e esp32-s3-zero -j 12 --target upload` → 부팅 로그 확인
+3. **파일시스템** `pio run -e esp32-s3-zero -j 12 --target uploadfs` (사전 `npm ci` — Minify 적용 확인: 로그 `raw → min → gz`, 예산 `strict PASS`). 중단 시 `git checkout -- src/v0204/fe/dist/json/`
+4. **설정 복원** — 백업 JSON에서 `<masked>` 필드를 **삭제한 뒤** 필요한 항목만 `POST /api/v001/system` 등으로 패치하고 `POST /api/v001/config/save` (마스킹 값을 그대로 보내면 비밀값이 `<masked>`로 덮어써짐)
+5. **실기 확인** — `GET /api/v001/version` 버전, 웹 UI 로드(`/`), 세션 시작·일시정지·정지, 설정 저장 후 재부팅 유지, TEST_PLAN 필수 회귀(T-9 번들 5청크·`?v=` 해시, T-29 정적 요청 6건)
+6. **롤백** — 이전 릴리스 태그(또는 `rollback/*` 태그) 체크아웃 → 2·3단계 재실행 → 4단계 복원. FE만 문제면 3단계(uploadfs)만 되돌립니다.
+
 ## 🔗 관련 문서 및 설정
 - 프로젝트 공통 가이드: [AGENTS.md](../../../AGENTS.md)
 - PlatformIO 빌드 설정: [platformio.ini](../../../platformio.ini)
-- CI 워크플로우: [agent-guards.yml](../../../.github/workflows/agent-guards.yml), [ci_1_build_009.yml](../../../.github/workflows/ci_1_build_009.yml), [ci_4_ui_e2e_001.yml](../../../.github/workflows/ci_4_ui_e2e_001.yml) (PR: 정적 게이트 + 원본/배포본 UI E2E)
+- CI 워크플로우: [agent-guards.yml](../../../.github/workflows/agent-guards.yml), [ci_1_build_009.yml](../../../.github/workflows/ci_1_build_009.yml), [ci_4_ui_e2e_001.yml](../../../.github/workflows/ci_4_ui_e2e_001.yml) (PR: 정적 게이트 + 원본/배포본/온라인 UI E2E)
 - 회귀 계획: [TEST_PLAN_0204.md](../docs/contracts/TEST_PLAN_0204.md)

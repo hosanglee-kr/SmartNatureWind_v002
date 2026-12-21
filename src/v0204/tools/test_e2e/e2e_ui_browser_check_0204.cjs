@@ -38,10 +38,11 @@ const { chromium, devices } = playwright;
 
 // 0. CLI 인자
 function parseArgs(argv) {
-    const a = { dist: false, port: undefined, headless: undefined, reportDir: undefined };
+    const a = { dist: false, online: false, port: undefined, headless: undefined, reportDir: undefined };
     for (let i = 0; i < argv.length; i++) {
         const k = argv[i];
         if (k === '--dist') a.dist = true;
+        else if (k === '--online') a.online = true;
         else if (k === '--port') a.port = parseInt(argv[++i], 10);
         else if (k === '--headless') a.headless = true;
         else if (k === '--no-headless') a.headless = false;
@@ -58,22 +59,26 @@ const REPO_ROOT = CFG._repo;
 const HTML_DIR = path.join(REPO_ROOT, CFG.paths.fe_src_html);
 const DIST_HTML_DIR = path.join(REPO_ROOT, CFG.paths.fe_dist_html);
 const JSON_DIR = path.join(REPO_ROOT, CFG.paths.fe_src_json);
-const RUN = ARGS.reportDir ? null : tc.createRunDir(ARGS.dist ? 'e2e_dist' : 'e2e_src', CFG);
+const RUN_KIND = ARGS.online ? 'e2e_online' : (ARGS.dist ? 'e2e_dist' : 'e2e_src');
+const RUN = ARGS.reportDir ? null : tc.createRunDir(RUN_KIND, CFG);
+// --online 미구현 라우트 허용 목록 (FE가 호출하지만 D-4 범위 밖이라 모사하지 않는 경로)
+const ONLINE_UNMOCKED_ALLOW = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'online_unmocked_allow_0204.json'), 'utf8')).allow;
 const REPORT_DIR = ARGS.reportDir ? path.resolve(ARGS.reportDir) : RUN.path;
 
-// 2-A. --dist: Mock API 서버(배포본 전용 서빙) 자식 프로세스 기동
-function startMockServer() {
+// 2-A. --dist / --online: Mock API 서버 자식 프로세스 기동 (--dist 이면 배포본 전용 서빙)
+function startMockServer(dist = true) {
     const py = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
     const script = path.join(__dirname, 'mock_api_0204.py');
     const port = CFG.ports.e2e_static || 0;
-    const child = spawn(py, [script, '--dist', '--port', String(port)], { cwd: REPO_ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+    // stdin 파이프 유지: 부모(본 스크립트)가 어떤 이유로 종료돼도 파이프가 닫혀 Mock 이 스스로 종료 (--exit-on-stdin-eof)
+    const child = spawn(py, [script, ...(dist ? ['--dist'] : []), '--port', String(port), '--exit-on-stdin-eof'], { cwd: REPO_ROOT, stdio: ['pipe', 'pipe', 'pipe'] });
     let stderr = '';
     child.stderr.on('data', (d) => { stderr += d.toString(); });
     return new Promise((resolve, reject) => {
         const timer = setTimeout(() => { child.kill(); reject(new Error(`Mock 서버 기동 타임아웃\n${stderr}`)); }, CFG.timeouts_ms.server_ready);
         child.stdout.on('data', (d) => {
             const m = /MOCK_READY (http:\/\/\S+)/.exec(d.toString());
-            if (m) { clearTimeout(timer); resolve({ baseUrl: m[1], close: () => child.kill() }); }
+            if (m) { clearTimeout(timer); resolve({ baseUrl: m[1], close: () => { try { child.stdin.end(); } catch (_) { /* noop */ } child.kill(); } }); }
         });
         child.on('exit', (code) => { clearTimeout(timer); reject(new Error(`Mock 서버 종료 (code=${code})\n${stderr}`)); });
     });
@@ -147,20 +152,22 @@ function startStaticServer(preferredPort = 0) {
 // 3. 메인 E2E 검증 러너
 async function runE2EUIInspection() {
     console.log('================================================================');
-    console.log(` 🌐 Smart Nature Wind v0204 — PC & 안드로이드 브라우저 UI 정밀 점검 [${ARGS.dist ? '배포본 --dist' : '원본'}]`);
+    const modeLabel = ARGS.online ? `온라인 --online (Mock FSM, ${ARGS.dist ? '배포본' : '원본'})` : (ARGS.dist ? '배포본 --dist' : '원본');
+    console.log(` 🌐 Smart Nature Wind v0204 — PC & 안드로이드 브라우저 UI 정밀 점검 [${modeLabel}]`);
     console.log('================================================================');
 
     fs.mkdirSync(REPORT_DIR, { recursive: true });
 
     let srv;
     try {
-        srv = ARGS.dist ? await startMockServer() : await startStaticServer(CFG.ports.e2e_static || 0);
+        srv = ARGS.online ? await startMockServer(ARGS.dist)
+            : ARGS.dist ? await startMockServer(true) : await startStaticServer(CFG.ports.e2e_static || 0);
     } catch (e) {
         console.error('[ERROR] 서버 기동 실패:', e.message);
         process.exit(1);
     }
-    const ENTRY_URL = ARGS.dist ? `${srv.baseUrl}/index.html?prod` : `${srv.baseUrl}/index.html?offline=1`;
-    console.log(`[Server] ${ARGS.dist ? 'Mock API(--dist)' : '정적 서버'} 기동 완료: ${srv.baseUrl} → ${ENTRY_URL}`);
+    const ENTRY_URL = (ARGS.dist || ARGS.online) ? `${srv.baseUrl}/index.html?prod` : `${srv.baseUrl}/index.html?offline=1`;
+    console.log(`[Server] ${(ARGS.dist || ARGS.online) ? 'Mock API' : '정적 서버'} 기동 완료: ${srv.baseUrl} → ${ENTRY_URL}`);
 
     const browser = await chromium.launch({ headless: CFG.e2e.headless });
     let totalChecks = 0;
@@ -179,6 +186,9 @@ async function runE2EUIInspection() {
     }
 
     try {
+        if (ARGS.online) {
+            await runOnlineScenarios(browser, srv, ENTRY_URL, record);
+        } else {
         // -------------------------------------------------------------
         // [검증 1] PC 데스크톱 대화면 환경 (Viewport: 1280 × 800)
         // -------------------------------------------------------------
@@ -364,6 +374,7 @@ async function runE2EUIInspection() {
         const mobScreenshotPath = path.join(REPORT_DIR, 'screenshot_mobile.png');
         await mobPage.screenshot({ path: mobScreenshotPath });
         console.log(`  📸 모바일 스크린샷: ${mobScreenshotPath}`);
+        }
 
     } catch (err) {
         console.error('\n[ERROR] 테스트 실행 중 오류 발생:', err);
@@ -388,6 +399,145 @@ async function runE2EUIInspection() {
         console.log('🎉 모든 PC 및 안드로이드 브라우저 UI 점검 항목을 100% 통과하였습니다!');
         process.exit(0);
     }
+}
+
+// 4. --online: Mock API FSM·설정·fault·reset 시나리오 (0204_017 DS-08 §2.8.2)
+async function runOnlineScenarios(browser, srv, ENTRY_URL, record) {
+    const api = async (method, p, body) => {
+        const r = await fetch(`${srv.baseUrl}${p}`, {
+            method, headers: body ? { 'Content-Type': 'application/json' } : {},
+            body: body ? JSON.stringify(body) : undefined
+        });
+        let data = null;
+        try { data = await r.json(); } catch (_) { /* no body */ }
+        return { status: r.status, data };
+    };
+    const mockSession = async () => (await api('GET', '/api/v001/session/current')).data || {};
+    const waitFor = async (fn, timeoutMs = 4000, stepMs = 100) => {
+        const end = Date.now() + timeoutMs;
+        let last;
+        while (Date.now() < end) {
+            last = await fn();
+            if (last) return last;
+            await new Promise((r) => setTimeout(r, stepMs));
+        }
+        return last;
+    };
+
+    console.log('\n🔌  [O] 온라인 시나리오 (Mock API FSM · 설정 저장 · fault · reset)');
+    console.log('----------------------------------------------------------------');
+    await api('POST', '/api/mock/reset');
+    const initialSession = await mockSession();
+
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+        localStorage.setItem('snw.onboarded', '1');
+        localStorage.setItem('snw.level', 'L2');
+    });
+    const consoleErrors = [];
+    const injected = [];   // 의도적으로 주입한 HTTP 오류 (콘솔 에러 허용 목록)
+    page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+    page.on('pageerror', (e) => consoleErrors.push(e.message));
+    const stateResponses = [];
+    page.on('response', (r) => { if (new URL(r.url()).pathname === '/api/v001/state') stateResponses.push(r.status()); });
+    let wsStateFrames = 0;
+    page.on('websocket', (ws) => {
+        if (ws.url().endsWith('/ws/state')) ws.on('framereceived', () => { wsStateFrames++; });
+    });
+
+    // O-1) 초기 로드: REST state + /ws/state 수신, 오프라인 어댑터 비활성
+    await page.goto(ENTRY_URL, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(600);
+    const online = await page.evaluate(() => window.SNW_OFFLINE === false && !(window.SNW && SNW.Offline && SNW.Offline.active));
+    record('[online] O-1 초기 로드: GET /state 200 · /ws/state 수신 · 오프라인 어댑터 비활성',
+        online && stateResponses.includes(200) && wsStateFrames >= 1,
+        `state=${stateResponses.join('/')}, ws프레임=${wsStateFrames}`);
+
+    // O-2) 세션 FSM: start(FIXED) → pause → resume → stop (UI 버튼 조작)
+    const btnPause = page.locator('.snw-card--nowplaying [data-action="pause"]');
+    const btnStop = page.locator('.snw-card--nowplaying [data-action="stop"]');
+    await page.evaluate(() => SNW.Api.startFixed(40));
+    const s1 = await waitFor(async () => { const s = await mockSession(); return s.state === 'ACTIVE' && s.typeName === 'FIXED' ? s : null; });
+    const uiActive = await waitFor(async () => (await btnPause.isVisible()) && (await btnPause.textContent()).includes('⏸'));
+    await btnPause.click();
+    const s2 = await waitFor(async () => (await mockSession()).state === 'PAUSED');
+    const uiPaused = await waitFor(async () => (await btnPause.textContent()).includes('▶'));
+    await btnPause.click();
+    const s3 = await waitFor(async () => (await mockSession()).state === 'ACTIVE');
+    await btnStop.click();
+    const s4 = await waitFor(async () => { const s = await mockSession(); return s.state === 'COMPLETED' && s.active === false; });
+    const uiOff = await waitFor(async () => !(await btnPause.isVisible()));
+    record('[online] O-2 세션 FSM UI 조작 ACTIVE → PAUSED → ACTIVE → COMPLETED',
+        !!(s1 && uiActive && s2 && uiPaused && s3 && s4 && uiOff),
+        `start=${!!s1}/${!!uiActive} pause=${!!s2}/${!!uiPaused} resume=${!!s3} stop=${!!s4}/${!!uiOff}`);
+    const bad = await api('POST', '/api/v001/session/resume');
+    record('[online] O-2b 비허용 전이 거부 (COMPLETED에서 resume → 400 ok:false, 펌웨어 규약)',
+        bad.status === 400 && bad.data && bad.data.ok === false, `${bad.status} ${JSON.stringify(bad.data)}`);
+
+    // O-3) 설정 저장 후 새로고침 유지
+    await page.click('#snw-sidebar a[href="#/settings"]');
+    const maxInput = page.locator('#log-maxEntries');
+    await maxInput.waitFor({ state: 'visible', timeout: 4000 });
+    const reloadChk = page.locator('#save-and-reload');
+    if (await reloadChk.count()) await reloadChk.setChecked(false);
+    await maxInput.fill('77');
+    await page.locator('[data-action="save"]').first().click();
+    const saved = await waitFor(async () => {
+        const sys = (await api('GET', '/api/v001/system')).data || {};
+        const dirty = (await api('GET', '/api/v001/config/dirty')).data || {};
+        return ((sys.system || {}).logging || {}).maxEntries === 77 && dirty.system === false;
+    });
+    await page.goto(`${ENTRY_URL}#/settings`, { waitUntil: 'networkidle' });
+    await page.locator('#log-maxEntries').waitFor({ state: 'visible', timeout: 4000 });
+    const kept = await page.locator('#log-maxEntries').inputValue();
+    record('[online] O-3 설정 저장(POST /system → /config/save) 후 새로고침 유지', !!saved && kept === '77', `mock=${!!saved}, 재로드 값=${kept}`);
+
+    // O-4) fault 주입: 409 / 503 → 오류 토스트, 미크래시, 후속 조작 정상
+    await page.click('#snw-sidebar a[href="#/home"]');
+    await page.waitForTimeout(300);
+    await page.evaluate(() => SNW.Api.startFixed(30));
+    await waitFor(async () => (await btnPause.isVisible()) && (await btnPause.textContent()).includes('⏸'));
+    let toastOk = true;
+    for (const status of [409, 503]) {
+        await api('POST', '/api/mock/fault', { path: '/api/v001/session/pause', method: 'POST', status, count: 1 });
+        injected.push(status);
+        await page.evaluate(() => document.querySelectorAll('.snw-toast').forEach((t) => t.remove()));
+        await btnPause.click();
+        const toast = await waitFor(async () => (await page.locator('.snw-toast--error').count()) > 0, 3000);
+        const still = (await mockSession()).state === 'ACTIVE';
+        toastOk = toastOk && !!toast && still;
+    }
+    await btnPause.click();
+    const recovered = await waitFor(async () => (await mockSession()).state === 'PAUSED');
+    const pageAlive = await page.evaluate(() => !!(window.SNW && SNW.Store && SNW.Store.get));
+    record('[online] O-4 fault 409/503 주입 → 오류 토스트 · 상태 불변 · 후속 조작 정상', toastOk && !!recovered && pageAlive,
+        `toast=${toastOk}, 후속 pause=${!!recovered}`);
+
+    // O-5) reset → 초기 상태 복원 + WS 브로드캐스트로 UI 반영
+    const framesBefore = wsStateFrames;
+    const rs = await api('POST', '/api/mock/reset');
+    const afterSession = await mockSession();
+    const sys = (await api('GET', '/api/v001/system')).data || {};
+    const restored = JSON.stringify(afterSession) === JSON.stringify(initialSession)
+        && ((sys.system || {}).logging || {}).maxEntries !== 77;
+    const wsPushed = await waitFor(async () => wsStateFrames > framesBefore, 3000);
+    const uiRestored = await waitFor(async () => (await btnPause.isVisible()) && (await btnPause.textContent()).includes('⏸'));
+    record('[online] O-5 POST /api/mock/reset → 초기 상태 복원 · /ws/state 브로드캐스트 · UI 반영',
+        rs.status === 200 && restored && !!wsPushed && !!uiRestored, `복원=${restored}, ws=${!!wsPushed}, ui=${!!uiRestored}`);
+
+    // O-6) 미구현 라우트: 허용 목록 외 0건
+    const unmocked = (await api('GET', '/api/mock/unmocked')).data || {};
+    const extra = Object.keys(unmocked).filter((k) => !ONLINE_UNMOCKED_ALLOW.includes(k));
+    record('[online] O-6 미구현 Mock 라우트 허용 목록 외 0건', extra.length === 0,
+        extra.length ? extra.join(', ') : `허용 내 ${Object.keys(unmocked).length}종`);
+
+    // 콘솔 에러: 주입한 상태 코드의 리소스 로드 실패만 허용
+    const allowRe = injected.length ? new RegExp(`status of (${injected.join('|')})`) : null;
+    const realErrors = consoleErrors.filter((t) => !(allowRe && allowRe.test(t)));
+    record('[online] 콘솔 에러 0건 (주입 오류 제외)', realErrors.length === 0, realErrors.slice(0, 3).join(' | ') || `0건 (주입 ${consoleErrors.length - realErrors.length}건 제외)`);
+    await page.screenshot({ path: path.join(REPORT_DIR, 'screenshot_online.png') });
+    await ctx.close();
 }
 
 runE2EUIInspection();

@@ -14,11 +14,15 @@ PC 데스크톱(1280x800) 및 안드로이드 모바일(412x915) 환경에서 �
 # Node.js 직접 실행 (권장)
 node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs
 
+# 배포본(fe/dist) 검증: Mock API + index.html?prod (온라인 경로)
+node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --dist
+
 # 또는 윈도우 원클릭 스크립트
-src\v0204\tools\test_e2e\run_ui_check_0204.bat
+src\v0204\tools\test_e2e\run_ui_check_0204.bat [--dist]
 ```
-- **결과 산출물**: `src/v0204/tools/.tmp/latest_e2e_src/screenshot_desktop.png`, `screenshot_mobile.png` (gitignore)
-- **합격 판정 기준**: 24개 점검 항목 100% PASS 및 브라우저 콘솔 에러 0건
+- **결과 산출물**: `src/v0204/tools/.tmp/latest_e2e_src/`, `latest_e2e_dist/` (스크린샷, gitignore)
+- **합격 판정 기준**: 원본 24항목·배포본 28항목 100% PASS 및 브라우저 콘솔 에러 0건
+- 배포본 검증 전에 `python src/v0204/tools/pio_gzip_0204.py --no-zip`으로 dist를 최신화한다.
 
 ## 2. 하드웨어 / 디바이스 통신 E2E 회귀 테스트
 실제 ESP32 보드가 네트워크에 연결되어 있을 때 실행합니다 (CI 자동 실행 대상 아님).

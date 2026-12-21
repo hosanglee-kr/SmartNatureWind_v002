@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-test/e2e_stage8_4.py — Smart Nature Wind v0204 Stage 8 AI E2E 자동화 검증 스크립트
+src/v0204/tools/test_device/e2e_stage8_4.py — Smart Nature Wind v0204 Stage 8 AI E2E 자동화 검증 스크립트
 
 검증 시나리오:
  1. S1: add_profile (자연어 프로필 생성)

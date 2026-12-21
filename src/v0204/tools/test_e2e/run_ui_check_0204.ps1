@@ -5,8 +5,8 @@
     데스크톱(1280x800) 및 안드로이드(Pixel 7, 412x915) 환경에서 Playwright를 구동하여
     반응형 레이아웃, 대시보드 3탭, 모바일 드로어/바텀내비, 콘솔 에러를 정밀 점검합니다.
 .EXAMPLE
-    .\test\run_ui_check_0204.ps1
-    .\test\run_ui_check_0204.ps1 -Port 8899 -Headless
+    .\src\v0204\tools\test_e2e\run_ui_check_0204.ps1
+    .\src\v0204\tools\test_e2e\run_ui_check_0204.ps1 -Port 8899 -Headless
 #>
 [CmdletBinding()]
 param (

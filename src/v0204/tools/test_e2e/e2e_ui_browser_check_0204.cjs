@@ -1,13 +1,13 @@
 /**
  * ============================================================================
  * 파일명   : e2e_ui_browser_check_0204.cjs
- * 위치     : test/e2e_ui_browser_check_0204.cjs
+ * 위치     : src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs
  * 버전     : v0204 (Stage 10)
  * 목적     : PC(데스크톱 대화면) 및 안드로이드(모바일 반응형) 브라우저 환경에서
  *            Playwright 헤드리스 브라우저 엔진을 구동하여 렌더링, 레이아웃 규약,
  *            대시보드 3탭 전환 및 인터랙션, 터치 타깃, 콘솔 에러를 정밀 점검하는 도구.
  * 
- * 사용법   : node test/e2e_ui_browser_check_0204.cjs [--port 8899] [--headless]
+ * 사용법   : node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--port 8899] [--headless]
  * ============================================================================
  */
 
@@ -41,7 +41,7 @@ const REPO_ROOT = path.resolve(__dirname, '../../../..');
 const HTML_DIR = path.join(REPO_ROOT, 'src/v0204/fe/src/html_v0204');
 const DIST_HTML_DIR = path.join(REPO_ROOT, 'src/v0204/fe/dist/html_v0204');
 const JSON_DIR = path.join(REPO_ROOT, 'src/v0204/fe/src/json');
-const REPORT_DIR = path.resolve(__dirname, '../reports_ui');
+const REPORT_DIR = path.resolve(__dirname, '../.tmp/latest_e2e_src'); // 0204_017: 실행 산출물 .tmp 일원화 (P3에서 createRunDir 연동)
 
 // 2. 경량 임베디드 정적 웹 서버 (LittleFS 시뮬레이션)
 function startStaticServer(initialPort = 8899) {

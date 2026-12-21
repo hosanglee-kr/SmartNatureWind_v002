@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Phase 2 회귀 자동화 — T-158 ~ T-168
-사용: python test/e2e_phase2.py <DEVICE_IP>
+사용: python src/v0204/tools/test_device/e2e_phase2.py <DEVICE_IP>
 """
 import sys
 import time

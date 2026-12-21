@@ -54,9 +54,9 @@
     "semantic_hash": "89e8685375090d18561f69916e50fe8f"
   },
   "AGENTS.md": {
-    "mtime": 1797851548.896692,
-    "seen": 1797851745.8632605,
-    "ast_hash": "559a0d83191fa99fb5c7d6e224259474",
+    "mtime": 1797852865.1072228,
+    "seen": 1797853001.540804,
+    "ast_hash": "672ca7d177a870980a054f16b9f8292e",
     "semantic_hash": ""
   },
   "tools/approve_backend.py": {
@@ -1104,9 +1104,9 @@
     "semantic_hash": ""
   },
   "src/v0204/tools/pio_gzip_0204.py": {
-    "mtime": 1797851602.9122612,
-    "seen": 1797851745.8632605,
-    "ast_hash": "4a8f53e75d33f4926bccb3027e7d506d",
+    "mtime": 1797852355.4482684,
+    "seen": 1797853001.540804,
+    "ast_hash": "2a1f6c2bd1903a59a3b626c36813890f",
     "semantic_hash": ""
   },
   "src/v0204/tools/validate_contracts.py": {
@@ -1386,9 +1386,9 @@
     "semantic_hash": ""
   },
   "src/v0204/tools/README.md": {
-    "mtime": 1797851548.896692,
-    "seen": 1797851745.8632605,
-    "ast_hash": "7f854412c7b5c961ebfe1ae1dce0edec",
+    "mtime": 1797852890.3189223,
+    "seen": 1797853001.540804,
+    "ast_hash": "aecd611b3bfdd46c29df5bec83c19c02",
     "semantic_hash": ""
   },
   "src/v0204/tools/test_device/e2e_phase2.py": {
@@ -1428,21 +1428,21 @@
     "semantic_hash": ""
   },
   "src/v0204/impl_plan/0204_017/0204_017_11_design_001.md": {
-    "mtime": 1797850978.1356452,
-    "seen": 1797851024.4074252,
-    "ast_hash": "18c1b3d912bee8dbe7e31fa6e1ded451",
+    "mtime": 1797852983.2028437,
+    "seen": 1797853001.540804,
+    "ast_hash": "1b99d9e37bc96ddcb9fe3e11a7624c87",
     "semantic_hash": ""
   },
   "src/v0204/impl_plan/0204_017/0204_017_12_plan_checklist_001.md": {
-    "mtime": 1797851621.2053826,
-    "seen": 1797851745.8632605,
-    "ast_hash": "b74e0501a482520ac55ac29be5ebaf0f",
+    "mtime": 1797852983.2028437,
+    "seen": 1797853001.540804,
+    "ast_hash": "c3c8d56b527a70a225dda8fae6e98b79",
     "semantic_hash": ""
   },
   "src/v0204/tools/lib/fe_budget_0204.py": {
-    "mtime": 1797850368.7690854,
-    "seen": 1797851024.4074252,
-    "ast_hash": "aea3de1b291e8316f82f3f7c4e74b846",
+    "mtime": 1797852231.9893532,
+    "seen": 1797853001.540804,
+    "ast_hash": "3e613f87ce3e223a662ae5c5e020dc90",
     "semantic_hash": ""
   },
   "src/v0204/tools/test_unit/check_js_syntax_0204.py": {
@@ -1485,6 +1485,24 @@
     "mtime": 1797851330.3525825,
     "seen": 1797851745.8632605,
     "ast_hash": "88112f2f9d95fc19238d5ee11792bdfb",
+    "semantic_hash": ""
+  },
+  "src/v0204/tools/lib/fe_minify_0204.cjs": {
+    "mtime": 1797852064.9684656,
+    "seen": 1797853001.540804,
+    "ast_hash": "910e867355b8678287bdffadd3967738",
+    "semantic_hash": ""
+  },
+  "src/v0204/tools/package.json": {
+    "mtime": 1797852025.5637858,
+    "seen": 1797853001.540804,
+    "ast_hash": "b6bdc4cb4139de5ec3a8d69783ce5b8a",
+    "semantic_hash": ""
+  },
+  "src/v0204/tools/package-lock.json": {
+    "mtime": 1797852042.856179,
+    "seen": 1797853001.540804,
+    "ast_hash": "839dc211539eb655ce2ebb3fe31899d5",
     "semantic_hash": ""
   }
 }

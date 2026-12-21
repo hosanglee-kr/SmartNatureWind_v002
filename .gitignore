@@ -10,7 +10,7 @@ compile_commands.json
 
 
 src_backup/**/html_v0201/
-src/v0202/data_v0202/html_v0202/
+src_backup/**/html_v0202/
 dist/
 
 # --- Graphify Cache & Date Backups ---

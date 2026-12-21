@@ -3,9 +3,9 @@
 | 항목 | 내용 |
 |---|---|
 | **문서 ID** | `0204_017_12_plan_checklist_001` |
-| **리비전 ID** | `R12` |
+| **리비전 ID** | `R13` |
 | **작성일** | 2026-12-21 |
-| **상태** | ⏳ 계획 확정 (D-7~D-12 확정 반영, 구현 착수 승인 대기) |
+| **상태** | 🔄 진행 중 — P0~P4 완료, P5·P6 대기 |
 | **근거** | [0204_017_10_req_001.md](0204_017_10_req_001.md) (R03) · [0204_017_11_design_001.md](0204_017_11_design_001.md) (R06, §3 영향도·§8 정리·통폐합) |
 
 > **상태 범례**: ✅ 완료 · 🔄 진행 · ⏳ 대기 · ⏸ 이연
@@ -20,7 +20,7 @@
 | **P1** | 레거시(`[env:native]`) 제거 · 헤더 가드 원복 · `test/`→`tools/` 통폐합 · 경로 연동 | DS-01, DS-02 | ✅ 완료 (2026-12-21, 미커밋) | — |
 | **P2** | 번들 용량 예산 게이트(`warn`, 바이트 단위) · 통합 단위 러너 `run_unit_0204.py` | DS-03, DS-04 | ✅ 완료 (2026-12-21) | `b983373`~`f477b90` |
 | **P3** | 공통 설정(`tool_config`) · **Mock API 코어** · E2E `--dist`/`--changed` · PR CI 워크플로 | DS-05, DS-06, DS-08(코어) | ✅ 완료 (2026-12-21) · CI 통과 | `17f955c`~`90a187d` |
-| **P4** | `esbuild` Minify(dist만) · 결정적 gzip + 해시 캐시 버스팅 · `--offline-only` · 예산 `strict` 재기준선 · **CBD 6문서 개정** | DS-07, DS-03(2차) | ⏳ 대기 | — |
+| **P4** | `esbuild` Minify(dist만) · 결정적 gzip + 해시 캐시 버스팅 · `--offline-only` · 예산 `strict` 재기준선 · **CBD 6문서 개정** | DS-07, DS-03(2차) | ✅ 완료 (2026-12-21) · CI 확인은 푸시 후 | (커밋 시 기입) |
 | **P5** | Mock API 확장(FSM·reset·fault) · `--online` E2E · 개정 이력 자동화 · Runbook | DS-08(확장), DS-09 | ⏳ 대기 | — |
 | **P6** | 전체 게이트 최종 통과 + 문서 3종 완료 동기화 + `graphify` 갱신 | 전체 | ⏳ 대기 | — |
 
@@ -177,25 +177,54 @@
 **계획 대비 변경**: ① 미구현 경로 기록을 파일 대신 `GET /api/mock/unmocked`로 제공(E2E가 직접 조회). ② E2E Windows 래퍼에 `-Dist`·자동 포트 지원. ③ P4 전까지 CI는 Playwright를 버전 고정(`1.62.1`, 로컬과 동일)으로 직접 설치. ④ 예산 모드·상한 우선순위에 `tool_config_0204.jsonc` 반영(`pio_gzip`·`run_unit` 공통).
 
 ### P4 — `esbuild` Minify · 결정적 gzip · `--offline-only` · 예산 `strict` (DS-07, DS-03 2차)
-- [ ] `src/v0204/tools/package.json`(`private`, `esbuild ~0.25`, `playwright` 고정, `engines.node >=20`) 생성 및 `npm install` → `package-lock.json` 커밋
-- [ ] `lib/fe_minify_0204.cjs` 작성 (`minifyIdentifiers:false`, `treeShaking:false`, `format`/`target` 미지정, 종료코드 0/1/3)
-- [ ] `pio_gzip_0204.py` 연동: **dist `.gz`만 Minify, 원본 트리 `<chunk>.js/.css`는 concat 유지**(D-8), 청크 단위 폴백 + `--strict-minify`/`V0204_STRICT_MINIFY`, `V0204_NO_MINIFY` 긴급 우회
-- [ ] 결정적 gzip 헬퍼 `_write_gz_deterministic()`(`mtime=0`) 4곳 적용(D-9) + **캐시 버스팅 `?v=`를 번들 내용 SHA-256 10자리로 변경** → `DIST_FRESH` 확인 후 CI step 6 활성화
-- [ ] `pio_gzip_0204.py --offline-only` 옵션 추가 (`--zip-only`와 상호 배타)
-- [ ] Minify 적용 후 번들 `.gz` 실측 → `BUDGET_0204.md §8.5` 재기준선 확정 + `tool_config_0204.jsonc` `budget.mode = "strict"` 전환
-- [ ] `ci_1_build_009.yml`·`release_v2.yml`의 `buildfs` 이전에 `setup-node@v4` + `npm ci`(`src/v0204/tools`) 추가 (릴리스 이미지 Minify 보장)
-- [ ] **CBD 6문서 동시 개정** (설계 §3.2, 동일 날짜 개정 이력):
-  - [ ] `SPEC_0204.md` §5.4.1 실측(raw/min/gz), §5.4.3 5항 캐시 버스팅 해시, §5.4.4 `pageAssets[]` 5개 정정, §5.4.6 BUDGET §8.5 참조로 정합화
-  - [ ] `FLOW_0204.md` §11.1 다이어그램 (Minify·폴백·예산·결정적 gzip·해시, JSON 원천 `fe/src/json` 정정, "75 KB" 삭제)
-  - [ ] `CONTRACT_0204.md` §4.1 L162 청크 구성 정정
-  - [ ] `STATE_0204.md` 개정 이력 행 ("상태 계약 변경 없음")
-  - [ ] `BUDGET_0204.md` §8.5 strict 재기준선
-  - [ ] `TEST_PLAN_0204.md` §3.3 도구 준비 (Python 3.11·Node ≥ 20·`npm ci`·Playwright·`run_unit`)
-  - [ ] 분할 파일: `TEST_PLAN_L1_L5` T-9·T-11·T-29, `TEST_PLAN_L6_L8` L557, `TEST_PLAN_L9_L11` L88의 구식 번들 URL → 5청크 정정
-  - [ ] `README_0204.md` §5.2 `run_unit` 추가, §5.3 L179 curl 예시 정정
-  - [ ] `commit_contracts_0204.py --dry-run --strict` + `LINKS`
-- [ ] 에이전트 설정: `AGENTS.md` §1·§3 (Minify·예산·`run_unit`), `tools-pipeline.md` 예산·Minify·결정적 gzip 규칙, `bundle-frontend/SKILL.md` **전면 재작성**(끊긴 본문), `build-and-flash/SKILL.md` 예산·Minify 폴백 안내, `graphify/examples/v0204_queries.md` L48 → `sync-agent-configs.py`
-- [ ] `BUILD_S3`, `STAGING`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `FALLBACK`, `DIST_FRESH`, `CONTRACTS`, `LINKS`, `SYNC` 통과 확인 및 §3 기록
+- [x] `src/v0204/tools/package.json`(`private`, `esbuild 0.28.2`·`playwright 1.62.1` **정확 버전 고정**, `engines.node >=20`) 생성 및 `npm install` → `package-lock.json` 커밋 (`npm ci` 재현 확인, Linux용 `@esbuild/*` 항목 포함)
+- [x] `lib/fe_minify_0204.cjs` 작성 (`minifyIdentifiers:false`, `treeShaking:false`, `format`/`target` 미지정, 종료코드 0/1/2/3)
+- [x] `pio_gzip_0204.py` 연동: **dist `.gz`만 Minify, 원본 트리 `<chunk>.js/.css`는 concat 유지**(D-8), 청크 단위 폴백 + `--strict-minify`/`V0204_STRICT_MINIFY`, `--no-minify`/`V0204_NO_MINIFY` 긴급 우회, 로그 `raw → min → gz`
+- [x] 결정적 gzip 헬퍼 `_write_gz_deterministic()`(`mtime=0`) 4곳 적용(D-9) + **캐시 버스팅 `?v=`를 번들 내용 SHA-256 10자리로 변경** → `DIST_FRESH` 확인 후 CI step 활성화
+- [x] `pio_gzip_0204.py --offline-only` 옵션 추가 (`--zip-only`와 상호 배타 — 동시 지정 시 사용법 오류)
+- [x] Minify 적용 후 번들 `.gz` 실측 → `BUDGET_0204.md §8.5.1` 재기준선 확정 + `tool_config_0204.jsonc` `budget.mode = "strict"` 전환
+- [x] `ci_1_build_009.yml`·`release_v2.yml`의 `buildfs` 이전에 `setup-node@v4` + `npm ci`(`src/v0204/tools`) 추가 (`ci_1` buildfs는 `V0204_STRICT_MINIFY=1`), `ci_4`는 `npm ci` 전환 + `V0204_STRICT_MINIFY=1` + `DIST_FRESH` 단계 활성화
+- [x] **CBD 6문서 동시 개정** (설계 §3.2, 동일 날짜 2026-12-21 개정 이력):
+  - [x] `SPEC_0204.md` v2.32 — §5.4.1 실측(raw/min/gz), §5.4.3 5항 캐시 버스팅 해시·결정적 gzip, §5.4.4 `pageAssets[]` 5개 정정, §5.4.6 BUDGET §8.5.1 참조로 정합화
+  - [x] `FLOW_0204.md` v3.15 — §11.1 다이어그램 (게이트·Minify·폴백·결정적 gzip·해시·예산, JSON 원천 `fe/src/json` 정정, "75 KB" 삭제)
+  - [x] `CONTRACT_0204.md` v3.17 — §4.1 6항 청크 구성 정정
+  - [x] `STATE_0204.md` v3.15 — 개정 이력 행 ("상태 계약 변경 없음")
+  - [x] `BUDGET_0204.md` v3.17 — §8.5.1 strict 재기준선
+  - [x] `TEST_PLAN_0204.md` v4.13 — §3.3 도구 준비 (Python 3.11·Node ≥ 20·`npm ci`·Playwright·`run_unit`·UI E2E)
+  - [x] 분할 파일: `TEST_PLAN_L1_L5` v1.2 (T-9·T-11·T-29), `TEST_PLAN_L6_L8` v1.2 (T-61 URL), `TEST_PLAN_L9_L11` v1.8 (T-121 `pageAssets[]`) → 5청크 정정
+  - [x] `README_0204.md` v2.19 — §5.2 `run_unit` 추가, §5.3 curl 예시 정정
+  - [x] `commit_contracts_0204.py --dry-run --strict` + `LINKS`
+- [x] 에이전트 설정: `AGENTS.md` §1·§3·§4 (Minify·예산·`npm ci`), `tools-pipeline.md` Minify·결정적 gzip·예산 규칙 절 신설, `bundle-frontend/SKILL.md` **전면 재작성**, `build-and-flash/SKILL.md` 예산·Minify 폴백·인코딩·비밀값 복원 안내, `graphify/examples/v0204_queries.md` L48 → `sync-agent-configs.py`
+- [x] `BUILD_S3`, `STAGING`, `UNIT`, `E2E_SRC`, `E2E_DIST`, `FALLBACK`, `DIST_FRESH`, `CONTRACTS`, `LINKS`, `SYNC` 통과 확인 및 §3 기록
+- [ ] ⏳ CI(`ci_4` `DIST_FRESH`·`npm ci`, `ci_1` buildfs Minify) 실행 확인 — 푸시 후
+
+#### P4 실측 결과 (2026-12-21, 미커밋 작업 트리)
+
+| 게이트 | 결과 |
+|---|---|
+| BUILD_S3 | ✅ RAM 104,220 B / Flash 1,539,292 B (P0와 동일 — 펌웨어 무변경) |
+| STAGING | ✅ `mode=strict` PASS, 합계 **134,340 B** / 상한 147,774 B (90.9%) |
+| UNIT | ✅ 6/6 PASS (`budget-mode=strict`) |
+| E2E_SRC / E2E_DIST | ✅ 24/24 / ✅ **28/28** (Minify 배포본 + Mock API, 콘솔 에러 0) |
+| FALLBACK | ✅ `PATH`에서 `node` 제외 후 `pio run -e esp32-s3-zero --target buildfs` exit 0, 5청크 `[WARN] esbuild 미가용` + 예산 `strict→warn` 강등, 비밀값 복원 로그 확인 |
+| DIST_FRESH | ✅ 재스테이징 2회 `fe/` 전 파일 SHA-256 동일, `?v=` 내용 해시, 원본 트리 concat 번들 무변경 |
+| buildfs (node 있음) | ✅ SCons 훅 경로에서 Minify 적용·`strict` PASS |
+| CONTRACTS / LINKS / SYNC / RESIDUAL | ✅ / ✅ / ✅ 0 drift / ✅ (P1과 동일한 허용 잔존만) |
+| 음성 시험 | ✅ 구문 오류 청크 → `fallback-error`+WARN, `--strict-minify`+node 없음 → exit 1(첫 실패에서 중단, dist 부분 갱신 없음), `--offline-only --zip-only` → 사용법 오류, `fe_minify` 잘못된 인자 → exit 2 |
+
+**청크별 실측 (raw → min → gz, B)**
+
+| 청크 | raw (concat) | Minify | gz P4 | gz P0 | 증감 |
+|---|---:|---:|---:|---:|---:|
+| `app_core_0204.js` | 171,304 | 105,177 | 31,746 | 42,838 | −25.9% |
+| `app_ui_0204.js` | 133,471 | 77,486 | 21,148 | 31,227 | −32.3% |
+| `app_pages_0204.js` | 429,569 | 292,858 | 66,726 | 86,395 | −22.8% |
+| `common_base_0204.css` | 55,582 | 33,450 | 6,930 | 11,126 | −37.7% |
+| `common_pages_0204.css` | 47,502 | 30,467 | 5,308 | 8,297 | −36.0% |
+| `index.html` | 8,847 | — | 2,482 | 2,496 | −0.6% |
+| **합계** | **846,275** | — | **134,340** | **182,379** | **−26.3%** |
+
+**계획 대비 변경**: ① 버전은 설계의 `esbuild ~0.25`/`playwright ~1.50` 대신 착수 시점 최신 `esbuild 0.28.2`와 로컬·CI 검증 완료된 `playwright 1.62.1`을 **정확 버전**으로 고정. ② **예산 강등 규칙 신설**: `strict` 상한이 Minify 결과 기준이므로, 폴백·우회로 원문 gzip 청크가 생긴 실행은 해당 실행만 `warn`으로 강등(그렇지 않으면 `FALLBACK` 게이트와 NFR-02가 충돌). CI는 `V0204_STRICT_MINIFY=1`로 폴백을 실패 처리하므로 예산 우회 경로가 되지 않음. ③ 스테이징 단계를 **첫 실패에서 중단**하도록 변경(기존 `rc |=` 누적 실행은 strict Minify 실패 후에도 CSS·HTML 단계가 dist를 부분 갱신). ④ **FALLBACK 게이트가 결함 발견**: SCons 훅에서는 `__file__`이 정의되지 않아 Minify 도구 경로 계산이 실패 → `project_root` 기준으로 수정. ⑤ 운영 주의: Windows에서 `pio` 출력을 파일로 리디렉션하면 cp949 인코딩 오류로 PlatformIO 출력 스레드가 중단(기존 로그의 `—` 문자)되어 빌드가 멈춤 → `PYTHONIOENCODING=utf-8` 필요(스킬 문서에 명시). 이 과정에서 중단된 `buildfs`가 비밀값 주입 사본을 남겨 즉시 `git checkout -- src/v0204/fe/dist/json/`으로 복원하고 `check_offline_secrets` PASS 확인. ⑥ SPEC §5.4.6의 stale LittleFS/Flash 용량 행은 근거 실측이 없어 삭제(RAM 행은 S3 실측으로 갱신). ⑦ 범위 밖 발견: SPEC §5.4.7·BUDGET §8.4의 HTTP 요청 수(3건)는 5청크 이전 기준으로 stale(실제 정적 6건) → 후속 과제로 등록.
 
 ### P5 — Mock API 확장 · `--online` E2E · 문서 자동화 (DS-08 확장, DS-09)
 - [ ] `mock_api_0204.py` 확장: 세션 FSM POST(`ACTIVE`/`PAUSED`/`COMPLETED`, 비허용 전이 409), `config/save` 반영, `/ws/state` 전이 브로드캐스트, `/api/mock/reset`, `/api/mock/fault`
@@ -220,6 +249,8 @@
 - [ ] ⏸ `docs/spec/0204-v001/W10_Web_Static_0204.cpp.md` L5 `P010_bundle` stale 정정
 - [ ] ⏸ `build-and-flash` 스킬 L22 `esp32-s3-n16r8` 명령·잔존 참조 grep 경로(`src/v0204/fw/**`) 정정
 - [ ] ⏸ `ci_1_build_009.yml` L151 `PREFERRED`, `ci_2_report_008.yml` L342의 주석 처리된 `esp32-s3-n16r8` 잔재 정리
+- [ ] ⏸ `SPEC_0204.md §5.4.7`·`BUDGET_0204.md §8.4` HTTP 요청 수(정적 3건 → 실제 6건: HTML 1 + CSS 2 + JS 3) 현행화 (P4 발견)
+- [ ] ⏸ `pio_gzip_0204.py` 로그의 `—` 등 cp949 비호환 문자 정리 또는 PlatformIO 리디렉션 시 인코딩 안내 일원화 (P4 발견)
 
 ---
 
@@ -231,7 +262,7 @@
 | **P1 완료** | ✅ 동일 (S3/C3) | ✅ | — | ✅ / ✅ | — | ✅ 24/24 | — | — | — | ✅ 0 drift | Native 제거·통폐합 (상세: §2 P1) |
 | **P2 완료** | ✅ S3 동일 | — | ✅ 182,379 B (warn PASS) | ✅ / ✅ | ✅ 6/6 | — | — | — | — | ✅ 0 drift | 단위 러너·예산·D-13 (상세: §2 P2) |
 | **P3 완료** | ✅ S3 동일 | — | — | ✅ / ✅ | ✅ 6/6 | ✅ 24/24 | ✅ 28/28 | — | — | ✅ 0 drift | 공통설정·Mock 코어·이중 E2E·CI (CI 실행은 푸시 후) |
-| **P4 완료** | ⏳ S3 | — | ⏳ (strict) | — | ⏳ | ⏳ | ⏳ | — | ⏳ / ⏳ | ⏳ | Minify·결정적 gzip·재기준선 |
+| **P4 완료** | ✅ S3 동일 | ✅ | ✅ 134,340 B (strict PASS) | ✅ / ✅ | ✅ 6/6 | ✅ 24/24 | ✅ 28/28 | — | ✅ / ✅ | ✅ 0 drift | Minify·결정적 gzip·재기준선 (상세: §2 P4) |
 | **P5 완료** | ⏳ S3 | — | — | ⏳ / — | ⏳ | ⏳ | ⏳ | ⏳ | — | — | Mock 확장·자동화 |
 | **P6 최종** | ⏳ S3+C3 | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ / ⏳ | ⏳ | 최종 회귀 |
 
@@ -241,8 +272,9 @@
 
 | 리비전 | 날짜 | 변경 범위 | 내용 |
 |---|---|---|---|
-| R11 | 2026-12-21 | §0, §2 P3, §3 | P3 완료 기록: 공통 설정·유틸, Mock API 코어(GET 24종 실측 확정), E2E `--dist` 28/28, `--changed`, `ci_4_ui_e2e_001.yml`(실행 확인은 푸시 후), 계획 대비 변경 4건 |
+| R13 | 2026-12-21 | §0, §2 P4, §3, 후속 과제 | P4 완료 기록: esbuild Minify(합계 gz 182,379 → 134,340 B, −26.3%)·결정적 gzip·내용 해시 `?v=`·`--offline-only`·예산 `strict` 재기준선(147,774 B)·CI `npm ci`/`DIST_FRESH`/`V0204_STRICT_MINIFY`·CBD 6문서+분할 3종+README 개정·에이전트 설정, 게이트 전 항목 통과, 계획 대비 변경 7건(예산 강등 규칙, 첫 실패 중단, SCons `__file__` 결함 수정 등). R12 행 정렬 정정 |
 | R12 | 2026-12-21 | §0, §2 P3, §3 | P2·P3 커밋 해시 기입, PR #16 CI 실행 결과 기록(PR UI E2E `50788511822`·PR Build `50788511724` 통과) |
+| R11 | 2026-12-21 | §0, §2 P3, §3 | P3 완료 기록: 공통 설정·유틸, Mock API 코어(GET 24종 실측 확정), E2E `--dist` 28/28, `--changed`, `ci_4_ui_e2e_001.yml`(실행 확인은 푸시 후), 계획 대비 변경 4건 |
 | R10 | 2026-12-21 | §0, §2 P2, §3 | 사용자 결정 반영: D-13 Wi‑Fi 자격 증명 분리 완료(UNIT 6/6), pre-commit 훅 설치, 로컬 산출물 삭제(v0202 ZIP 28개 — 승인 요청 시 7개로 오보고한 사실 기록), P2 완료 |
 | R09 | 2026-12-21 | §0, §2 P2, §3 | P2 구현 결과 기록: 예산 모듈·통합 러너·구문/민감 키 검사기·`pio_gzip` 연동·ZIP 마스킹/보존·pre-commit 단계·문서 갱신 완료, 게이트 결과, `--no-i18n` 불필요 판명, 결정 대기 3건(D-13 Wi‑Fi 자격 증명, pre-commit 훅 미설치, 로컬 산출물 삭제) |
 | R08 | 2026-12-21 | §1, §2 P2~P5, §3 | 빌드 게이트 운영 규칙 반영(사용자 지정): 단계 진행 중 `BUILD_S3`만 실행(P2~P5 게이트 항목 추가), `BUILD_C3`는 P6 최종 1회 |

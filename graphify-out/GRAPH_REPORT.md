@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2aaba793`
+- Built from commit: `2dfca426`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -224,6 +224,7 @@
 - 998.overlay.onboarding.js
 - 2.1 우선순위 높음 (단기 도입 권장)
 - 032.util.log.js
+- 12 V Fan (Noctua NV‑FS1 Fan Kit or DIY)
 - 110.ui.slider.js
 - 147a.audio.capture.js
 - AIChatCore
@@ -233,36 +234,35 @@
 - Part 9. P2 / P3 마무리 패치 & Deprecated 최종 정리
 - Part 4. Stage 4 — 프론트엔드 2폴더 번호 체계 + CSS 10개 재편 + 3JS/2CSS 청크 번들
 - text_sensor
+- Smart Nature Wind (WindScape)
+- **Core Wind Metrics**
 - A-3. W10_Web_Util_0204.cpp
 - S20_resolveWindParams
 - 4. 비기능 요구사항
 - 290.page.automation.js
 - 030.util.level.js
 - 140.ui.simulation.js
+- **Weather System Status**
+- **Physics Engine Monitoring**
 - 1.3 🎵 Wind Playlist — 바람을 재생하다
 - 6.2 영향받는 파일 (구현 관점)
 - 10. Comfort DI 기반 추천 (v0204 신규)
 - 11. Session FSM & Wind Studio (v0204 신규)
 - 14. 시스템 및 네트워크 고급 설정 (`#/settings` / `#/network`)
+- **System Status Indicators**
 - 3.5 [F-AI-TTS] 음성 합성
-- 12 V Fan (Noctua NV‑FS1 Fan Kit or DIY)
+- 5 V Fan (DIY USB‑Powered & Simple)
 - 3.3 ⚙️ 자동화 (#/automation) — 3탭
 - 3.5 📊 모니터 (#/monitor) — 4탭
 - Part 2. Stage 2 — CT10 FSM 리팩토링 및 누락 파일 일괄 정합화
-- Smart Nature Wind (WindScape)
 - 1. JSON 설정 파일 현행화 (Stage 3 단일 스키마 적용)
 - 2. 프론트엔드 코드 결함 패치 (4건)
 - 2. Batch별 상세 작업 계획
 - 2. src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js (5곳 수정)
-- **Core Wind Metrics**
-- **Weather System Status**
 - wifi
-- **Physics Engine Monitoring**
-- **System Status Indicators**
 - 12. 모니터링 & 회고 (`#/monitor`, v0204 신규)
 - 3. 기기 연결 및 웹 대시보드 접속 (`index.html`)
 - 1. 개요
-- 5 V Fan (DIY USB‑Powered & Simple)
 - 0204_013_10보완_01.md
 - Part 5. 상태 배지 매트릭스
 - A-5. W10_Web_Gemini_0204.cpp
@@ -294,14 +294,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `1. 개발 환경` --references--> `find_project_root()`  [EXTRACTED]
   AGENTS.md → src/v0204/tools/pio_gzip_0204.py
-- `원칙 3 — 정적 에셋 파이프라인` --references--> `applyScenario()`  [EXTRACTED]
+- `원칙 2 — Graph-First` --references--> `path`  [EXTRACTED]
+  AGENTS.md → src/v0204/tools/lib/tool_common_0204.cjs
+- `원칙 3 — 정적 에셋 파이프라인` --references--> `setActive()`  [EXTRACTED]
   AGENTS.md → src/v0204/fe/src/html_v0204/js/998.offline_0204.js
-- `2.6 [FE-P1-NEW-3] `260.page.monitor.js` — 이퀄라이저 RAF 중복 생성 및 누수 제거` --references--> `_renderLive()`  [INFERRED]
-  src/v0204/impl_plan/0204_012/0204_012_31구현.md → src/v0204/fe/src/html_v0204/js/app/260.page.monitor.js
-- `2.3.3 `260.page.monitor.js` 수정` --references--> `_onLiveUpdate()`  [INFERRED]
-  src/v0204/impl_plan/0204_012/0204_012_31구현.md → src/v0204/fe/src/html_v0204/js/app/260.page.monitor.js
-- `6.2 신규 추가 회귀 테스트 케이스 (`T-149` ~ `T-156`)` --references--> `_onExpire()`  [INFERRED]
-  src/v0204/impl_plan/0204_012/0204_012_30이슈.md → src/v0204/fe/src/html_v0204/js/app/294.timer_panel.js
+- `4. 주요 CLI (상세는 Skill 참조)` --references--> `find_project_root()`  [EXTRACTED]
+  AGENTS.md → src/v0204/tools/pio_gzip_0204.py
+- `4. 주요 CLI (상세는 Skill 참조)` --references--> `check()`  [EXTRACTED]
+  AGENTS.md → src/v0204/tools/test_device/e2e_phase2.py
 
 ## Import Cycles
 - None detected.
@@ -1273,23 +1273,23 @@ Cohesion: 0.09
 Nodes (22): _A40__callerOrUnknown(), CL_A40_MuxGuard_Critical, CL_A40_muxGuard_Critical, _flagSpinlock, cloneStr2SharedStr_safe(), copyStr2Buffer_safe(), Dirty_clearAtomic(), Dirty_readAtomic() (+14 more)
 
 ## Knowledge Gaps
-- **503 isolated node(s):** `ADR-0002`, `ADR-0005`, `ADR-0005`, `ADR-0002`, `ADR-0005` (+498 more)
+- **503 isolated node(s):** `_dirty_motion`, `_dirty_nvsSpec`, `_dirty_schedules`, `_dirty_system`, `_dirty_userProfiles` (+498 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2063 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **33 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `CL_CT10_ControlManager` connect `CL_CT10_ControlManager` to `CL_S10_Simulation`, `CT10_Ctl_Basic_0204.cpp`, `.routeComfort`, `src_v0204_fw_control_ct10_ctl_0204`, `CT10_Ctl_IOWS_0204.cpp`, `millis`, `.decideRunSource`, `CL_CT10_ControlManager::exportStateJson_v02`, `.begin`, `ST_CT10_PausedExec`, `CL_W10_WebAPI::begin`, `.routeControl`, `CL_W10_WebAPI`, `C10_fromJson_TriggerRule`, `ST_CT10_SessionContext_t`, `A23_Com_ResetCfg_0204.h`, `CT10_Ctl_Ctl_0204.cpp`, `CL_M10_MotionLogic`, `executeAIAction`, `CL_P10_PWM`, `S20_resolveWindParams`, `W10_Web_WS_0204.cpp`, `4. 심층 버그 분석 및 코드 패치 명세 (P0 & P1 상세)`?**
-  _High betweenness centrality (0.113) - this node is a cross-community bridge._
+- **Why does `📋 v0204 통합 감사 리포트 및 28대 이슈 명세서` connect `0204_014 Frontend Core · Offline · Bundle 최종 정비 명세서 (0204_014_18_02)` to `020.i18n.js`, `999a.nowplaying.js`, `CT10_Ctl_Ctl_0204.cpp`, `0204_012_10이슈.md`, `executeAIAction`, `ST_A20_WebPageConfig_t`?**
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `CL_CT10_ControlManager` (e.g. with `.routeChartHistory()` and `.routeControl()`) actually correct?**
   _`CL_CT10_ControlManager` has 9 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `ADR-0002`, `ADR-0005`, `ADR-0005` to the rest of the system?**
+- **What connects `_dirty_motion`, `_dirty_nvsSpec`, `_dirty_schedules` to the rest of the system?**
   _503 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `SmartNatureWind v0204 — 빌드·검증·테스트 도구 체계 고도화 요구사항 정의서 (0204_017)` be split into smaller, more focused modules?**
   _Cohesion score 0.06451612903225806 - nodes in this community are weakly interconnected._
-- **Why does `` connect `src_v0204_fw_control_ct10_ctl_0204` to `ST_CT10_PausedExec`, `CL_CT10_ControlManager`, `CT10_Ctl_Basic_0204.cpp`, `CT10_Monitor_0204.h`, `.routeComfort`, `src_v0204_fw_core_d10_logger_0204`, `CT10_Ctl_IOWS_0204.cpp`, `millis`, `A23_Com_ResetCfg_0204.h`, `e2e_stage8_4.py`, `CT10_Ctl_Ctl_0204.cpp`, `.decideRunSource`, `executeAIAction`, `ST_CT10_SessionContext_t`, `W10_Web_Gemini_0204.cpp`, `CL_CT10_ControlManager::exportStateJson_v02`, `S20_resolveWindParams`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
+- **Why does `CL_CT10_ControlManager` connect `CL_CT10_ControlManager` to `CL_S10_Simulation`, `CT10_Ctl_Basic_0204.cpp`, `.routeComfort`, `src_v0204_fw_control_ct10_ctl_0204`, `CT10_Ctl_IOWS_0204.cpp`, `millis`, `.decideRunSource`, `CL_CT10_ControlManager::exportStateJson_v02`, `.begin`, `ST_CT10_PausedExec`, `CL_W10_WebAPI::begin`, `.routeControl`, `CL_W10_WebAPI`, `C10_fromJson_TriggerRule`, `ST_CT10_SessionContext_t`, `A23_Com_ResetCfg_0204.h`, `CT10_Ctl_Ctl_0204.cpp`, `CL_M10_MotionLogic`, `executeAIAction`, `CL_P10_PWM`, `S20_resolveWindParams`, `W10_Web_WS_0204.cpp`, `4. 심층 버그 분석 및 코드 패치 명세 (P0 & P1 상세)`?**
+  _High betweenness centrality (0.080) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `CL_W10_WebAPI` (e.g. with `10. 개정 이력` and `1.1 배경 및 목적`) actually correct?**
   _`CL_W10_WebAPI` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `CL_C10_ConfigManager` be split into smaller, more focused modules?**

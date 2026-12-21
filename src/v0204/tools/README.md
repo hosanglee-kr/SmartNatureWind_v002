@@ -46,7 +46,7 @@ src/v0204/tools/
 | [`test_unit/check_mock_reset_0204.py`](test_unit/check_mock_reset_0204.py) | Mock API reset 무결성: 세션·설정·fault 변경 후 `POST /api/mock/reset` → 초기 스냅샷 Deep Equal (휘발 필드 제외). **127.0.0.1 loopback으로 Mock을 기동하는 유일한 `test_unit/` 예외** | ✅ | `test_e2e/mock_api_0204.py`, `fixtures/mock_volatile_fields_0204.json` |
 | [`test_unit/check_js_syntax_0204.py`](test_unit/check_js_syntax_0204.py) | 원본 `js/**/*.js` / 배포본 `*.js.gz` `node --check` (Node 필수) | ✅ | `fe/src/html_v0204/js`, `fe/dist/html_v0204` |
 | [`test_unit/check_offline_secrets_0204.py`](test_unit/check_offline_secrets_0204.py) | 배포·오프라인 자산 민감 키 실값·API Key 패턴 검사 (값 마스킹, `--staged` pre-commit 지원) | ✅ | `998.offline_data`, `fe/src/json`, `fe/dist/**` |
-| [`test_e2e/e2e_ui_browser_check_0204.cjs`](test_e2e/e2e_ui_browser_check_0204.cjs) | PC·안드로이드 브라우저 UI/UX 자동 점검 (Playwright): 원본 24 / `--dist` 28 / `--online` 8항목 | ✅ | `fe/src/html_v0204`, `fe/dist`, `mock_api_0204.py` |
+| [`test_e2e/e2e_ui_browser_check_0204.cjs`](test_e2e/e2e_ui_browser_check_0204.cjs) | PC·안드로이드 브라우저 UI/UX 자동 점검 (Playwright): 원본 24 / `--dist` 28 / `--online` 9항목 | ✅ | `fe/src/html_v0204`, `fe/dist`, `mock_api_0204.py` |
 | [`test_e2e/mock_api_0204.py`](test_e2e/mock_api_0204.py) | Mock REST/WS 서버: 정적(원본/`--dist`) + 설정류 GET(`fe/src/json` SSOT, 메모리 상태) + 런타임 GET(fixture) + **세션 FSM POST**(펌웨어 응답 규약, 비허용 전이 400) + `system` 패치·`config/save` + `/ws/*`(state 전이 브로드캐스트) + `/api/mock/{reset,fault,unmocked}` | ✅ (상주) | `fixtures/mock_defaults_0204.json` |
 | [`test_e2e/fixtures/`](test_e2e/fixtures/) | `mock_defaults_0204.json`(런타임 GET 응답) · `mock_volatile_fields_0204.json`(reset 비교 제외 필드) · `online_unmocked_allow_0204.json`(`--online` 미구현 라우트 허용 목록, 현행 빈 목록) | — (데이터) | Mock·E2E·`check_mock_reset` |
 | [`test_e2e/capture_manual_screenshots_0204.cjs`](test_e2e/capture_manual_screenshots_0204.cjs) | 사용자 매뉴얼용 화면 캡처 | ✅ | `docs/manual/images/` |
@@ -123,7 +123,7 @@ node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--port N] [--headle
 # 배포본 모드: Mock API --dist(fe/dist 전용, 원본 폴백 없음) + index.html?prod(온라인 경로) — 24 + 배포본 4항목
 node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --dist
 
-# 온라인 모드: Mock API(세션 FSM·설정·fault·reset) + index.html?prod — 8항목 (--dist 병용 시 배포본 서빙)
+# 온라인 모드: Mock API(세션 FSM·설정·fault·reset) + index.html?prod — 9항목 (--dist 병용 시 배포본 서빙)
 node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --online [--dist]
 
 # Windows 래퍼
@@ -136,7 +136,7 @@ curl -X POST <URL>/api/mock/reset                                               
 curl -X POST <URL>/api/mock/fault -H "Content-Type: application/json" \
      -d '{"path":"/api/v001/session/pause","status":503,"count":1}'                  # 오류 주입 (400/401/403/404/409/500/503)
 ```
-- **온라인 시나리오 (8건)**: O-1 초기 로드(REST·`/ws/state`) · O-2 세션 UI 조작 `ACTIVE→PAUSED→ACTIVE→COMPLETED` · O-2b 비허용 전이 400 · O-3 설정 저장 후 새로고침 유지 · O-4 fault 409/503 → 오류 토스트·상태 불변·후속 조작 · O-5 reset → 복원·WS 브로드캐스트·UI 반영 · O-6 미구현 라우트 허용 목록 외 0건 · 콘솔 에러 0건(주입 오류 제외)
+- **온라인 시나리오 (9건)**: O-1 초기 로드(REST·`/ws/state`) · O-2 세션 UI 조작 `ACTIVE→PAUSED→ACTIVE→COMPLETED` · O-2b 비허용 전이 400 · O-2c 상태 경합 회귀(늦게 도착한 `GET /state`가 WS 푸시를 덮어쓰지 않음, STATE §6.4.4) · O-3 설정 저장 후 새로고침 유지 · O-4 fault 409/503 → 오류 토스트·상태 불변·후속 조작 · O-5 reset → 복원·WS 브로드캐스트·UI 반영 · O-6 미구현 라우트 허용 목록 외 0건 · 콘솔 에러 0건(주입 오류 제외)
 - Mock은 설정 변경을 **메모리에만** 반영하고 파일에 기록하지 않습니다. E2E·`check_mock_reset`은 `--exit-on-stdin-eof`로 기동해 부모가 강제 종료돼도 Mock이 스스로 종료합니다.
 - 포트를 지정하지 않으면 OS가 빈 포트를 할당합니다(병렬 실행 충돌 없음).
 - 배포본 전용 점검: 번들 5종 gzip 서빙, HTTP 4xx/5xx 0건, 미구현 Mock API 호출 0건(`GET /api/mock/unmocked`), 오프라인 어댑터 비활성.

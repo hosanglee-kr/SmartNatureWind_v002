@@ -72,33 +72,33 @@
     "semantic_hash": ""
   },
   "tools/approve_backend.py": {
-    "mtime": 1794187068.5972688,
-    "seen": 1794222465.9457436,
-    "ast_hash": "5861d0677eaaf0e22f59ad1cc5918df8",
-    "semantic_hash": "5861d0677eaaf0e22f59ad1cc5918df8"
+    "mtime": 1797818260.2963667,
+    "seen": 1797818289.9860456,
+    "ast_hash": "a51bf9b0800b66d167d4882b4f5bb6ca",
+    "semantic_hash": ""
   },
   "tools/graphify_init.py": {
-    "mtime": 1795480220.7852755,
-    "seen": 1797814391.969762,
-    "ast_hash": "3a0b2250699df8eec2d5f89d46813f40",
+    "mtime": 1797818260.3121126,
+    "seen": 1797818289.9860456,
+    "ast_hash": "6ba966f4fac2b8b31c9a7885d1adc738",
     "semantic_hash": ""
   },
   "tools/pre-commit.sh": {
-    "mtime": 1797816667.290222,
-    "seen": 1797817129.1850653,
-    "ast_hash": "8e59844a0560ab1585a11e7cb534f26e",
+    "mtime": 1797818260.327032,
+    "seen": 1797818289.9860456,
+    "ast_hash": "bb080c6e5057c3f957b9b2911512de53",
     "semantic_hash": ""
   },
   "tools/sync-agent-configs.py": {
-    "mtime": 1794186097.518972,
-    "seen": 1794222465.9457436,
-    "ast_hash": "61557676411cb381804d0f237608d526",
-    "semantic_hash": "61557676411cb381804d0f237608d526"
+    "mtime": 1797818260.327032,
+    "seen": 1797818289.9860456,
+    "ast_hash": "3608fcb851cf7178402350ab1e7186a5",
+    "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1794186309.0650864,
-    "seen": 1794222765.9710207,
-    "ast_hash": "93fb3cb081f567927682c54eb2917215",
+    "mtime": 1797818260.2963667,
+    "seen": 1797818289.9860456,
+    "ast_hash": "1ee2ad86621a451e655e6bbd4707d14d",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "tools/graphify_sync_docs.py": {
-    "mtime": 1797816667.2609875,
-    "seen": 1797817129.1850653,
-    "ast_hash": "1fc33333f3a4659de296ce168c1dbac5",
+    "mtime": 1797818260.3121126,
+    "seen": 1797818289.9860456,
+    "ast_hash": "a68a136ee806db66c7f61ac27204bb34",
     "semantic_hash": ""
   },
   "src/v0204/fe/src/html_v0204/app_core_0204.js": {

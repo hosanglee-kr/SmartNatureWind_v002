@@ -61,7 +61,7 @@ SNW.Page = SNW.Page || {};
             if (rule.tempLow && rule.tempLow.enabled) items.push(`🌡️${rule.tempLow.mode}`);
             if (rule.diLow && rule.diLow.enabled)     items.push(`☀️${rule.diLow.mode}`);
             if (rule.pirPause && rule.pirPause.enabled) items.push(`👤${rule.pirPause.holdSec}s`);
-            if (rule.smartComfort && rule.smartComfort.enabled) items.push(`✨auto`);
+            if (rule.smartComfort && rule.smartComfort.enabled && Number(rule.smartComfort.level ?? 2) > 0) items.push(Number(rule.smartComfort.level ?? 2) === 1 ? `🔔notify` : `✨auto`);
             return items.length > 0 ? items.join(' · ') : '미설정';
         }
 

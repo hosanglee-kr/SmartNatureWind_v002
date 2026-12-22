@@ -151,6 +151,13 @@ void CL_CT10_ControlManager::tickAutoComfort() {
 
     auto& self = instance();
 
+    // [0204_019 DS-10] 사용자 조작으로 수동 전환된 AUTO 세션은 재평가 생략 (CONTRACT [PAUSE-STOP-6])
+    if ((self._session.type == EN_CT10_SESSION_AUTO_FULL || self._session.type == EN_CT10_SESSION_AUTO_SELECT) &&
+        self._session.trigger == EN_CT10_TRIGGER_MANUAL) {
+        CL_D10_Logger::log(EN_L10_LOG_DEBUG, "[CT10] AUTO re-eval skipped (manual takeover)");
+        return;
+    }
+
     // ─── 1) AUTO_FULL 세션 재평가 (s_autoComfortEnabled와 독립 동작) ───
     if (self._session.type  == EN_CT10_SESSION_AUTO_FULL &&
         self._session.state == EN_SESSION_ACTIVE) {
@@ -249,5 +256,206 @@ void CL_CT10_ControlManager::tickAutoComfort() {
     if (recPreset && strlen(recPreset) > 0) {
         self.startPresetManual(recPreset, getRecommendedStyleCode());
         self._session.trigger = EN_CT10_TRIGGER_AUTO_COMFORT;
+    }
+}
+
+// =========================================================
+// [0204_019] 규칙 스마트 쾌적(rule.smartComfort) 제어 반영
+//  - 실행 단위: PRESET 세션 / PLAYLIST·프로필 실행 / 스케줄 실행 (설계 DS-01)
+//  - level 2 = 스타일만 조정, level 1 = 추천 알림, level 0 = 없음 (DEC-019-01 ③)
+//  - 실효 주기 = max(intervalMin, 5)분, 첫 평가는 실행 시작 후 1주기 (DEC-019-02 ①, 08 ①)
+//  - 모든 함수는 s_stateMutex 보유 컨텍스트(tickLoop / 위임 경로)에서 호출
+// =========================================================
+EN_CT10_rc_unit_t CL_CT10_ControlManager::getRuleComfortUnit() const {
+    // AUTO 세션은 기존 tickAutoComfort 로직이 담당 (규칙 개입 제외)
+    if (_session.type == EN_CT10_SESSION_AUTO_FULL || _session.type == EN_CT10_SESSION_AUTO_SELECT) {
+        return EN_CT10_RC_UNIT_NONE;
+    }
+    if (_session.type == EN_CT10_SESSION_FIXED) return EN_CT10_RC_UNIT_NONE;
+    if (_session.type != EN_CT10_SESSION_NONE && _session.state != EN_SESSION_ACTIVE) return EN_CT10_RC_UNIT_NONE;
+
+    if (_session.type == EN_CT10_SESSION_PRESET) {
+        if (overrideState.active && !overrideState.useFixed) return EN_CT10_RC_UNIT_PRESET;
+        return EN_CT10_RC_UNIT_NONE;
+    }
+
+    // 세그먼트 실행 중 사용자 오버라이드가 우선 적용 중이면 개입하지 않음
+    if (overrideState.active) return EN_CT10_RC_UNIT_NONE;
+
+    if (runSource == EN_CT10_RUN_USER_PROFILE && curProfileIndex >= 0) return EN_CT10_RC_UNIT_PROFILE;
+    if (runSource == EN_CT10_RUN_SCHEDULE && curScheduleIndex >= 0) return EN_CT10_RC_UNIT_SCHEDULE;
+    return EN_CT10_RC_UNIT_NONE;
+}
+
+bool CL_CT10_ControlManager::isRuleComfortActive() const {
+    const ST_A20_TriggerSmartComfort_t& v_sc = _session.rule.smartComfort;
+    if (!v_sc.enabled || v_sc.level == 0) return false;
+    return getRuleComfortUnit() != EN_CT10_RC_UNIT_NONE;
+}
+
+uint32_t CL_CT10_ControlManager::getRuleComfortPeriodMs() const {
+    uint16_t v_min = _session.rule.smartComfort.intervalMin;
+    if (v_min < RULE_COMFORT_MIN_PERIOD_MIN) v_min = RULE_COMFORT_MIN_PERIOD_MIN;
+    return (uint32_t)v_min * 60000UL;
+}
+
+// 현재 ON 구간의 PRESET 세그먼트 (OFF 구간·REST·FIXED 스텝이면 nullptr)
+const ST_A20_UserProfileSegment_t* CL_CT10_ControlManager::getRuleComfortSegment() const {
+    ST_A20_ConfigRoot_t v_snap;
+    CL_C10_ConfigManager::getRootSnapshot(v_snap);
+    if (!v_snap.userProfiles) return nullptr;
+
+    const ST_A20_UserProfileItem_t* v_prof = nullptr;
+    const ST_CT10_SegmentRuntime_t* v_rt   = nullptr;
+
+    if (runSource == EN_CT10_RUN_USER_PROFILE) {
+        if (curProfileIndex < 0 || (uint8_t)curProfileIndex >= v_snap.userProfiles->count) return nullptr;
+        v_prof = &v_snap.userProfiles->items[(uint8_t)curProfileIndex];
+        v_rt   = &profileSegRt;
+    } else if (runSource == EN_CT10_RUN_SCHEDULE) {
+        if (!v_snap.schedules || curScheduleIndex < 0 || (uint8_t)curScheduleIndex >= v_snap.schedules->count) return nullptr;
+        const uint8_t v_pid = v_snap.schedules->items[(uint8_t)curScheduleIndex].profileId;
+        for (uint8_t v_i = 0; v_i < v_snap.userProfiles->count; v_i++) {
+            if (v_snap.userProfiles->items[v_i].profileId == v_pid) {
+                v_prof = &v_snap.userProfiles->items[v_i];
+                break;
+            }
+        }
+        v_rt = &scheduleSegRt;
+    }
+    if (!v_prof || !v_rt) return nullptr;
+    if (v_rt->index < 0 || (uint8_t)v_rt->index >= v_prof->segCount || !v_rt->onPhase) return nullptr;
+
+    const ST_A20_UserProfileSegment_t& v_seg = v_prof->segments[(uint8_t)v_rt->index];
+    if (v_seg.type != EN_A20_STEP_TYPE_PRESET || v_seg.mode != EN_A20_SEG_MODE_PRESET) return nullptr;
+    return &v_seg;
+}
+
+bool CL_CT10_ControlManager::applyRuleComfortStyle(EN_CT10_rc_unit_t                  p_unit,
+                                                   const ST_A20_UserProfileSegment_t* p_seg,
+                                                   const char*                        p_style) {
+    if (!p_style || !p_style[0]) return false;
+
+    if (p_unit == EN_CT10_RC_UNIT_PRESET) {
+        // 프리셋 코드 유지 + 스타일만 교체 (applyPresetToSession과 동일 경로, isUserManual=false)
+        char v_preset[A20_Const::MAX_CODE_LEN];
+        memset(v_preset, 0, sizeof(v_preset));
+        strlcpy(v_preset, _session.payload.preset.presetCode, sizeof(v_preset));
+        const ST_A20_SegmentOverride_t v_ovr = _session.payload.preset.override;
+
+        startOverridePreset(v_preset, p_style, &v_ovr, 0, true, false);
+        if (!overrideState.active) return false;
+
+        A40_ComFunc::copyStr2Buffer_safe(_session.payload.preset.styleCode, p_style,
+                                         sizeof(_session.payload.preset.styleCode));
+        return true;
+    }
+
+    // 세그먼트 실행: override 없이 현재 세그먼트를 추천 스타일로 재해석 (스텝 진행 유지, 설계 F-2)
+    if (!p_seg) return false;
+    ST_A20_ConfigRoot_t v_snap;
+    CL_C10_ConfigManager::getRootSnapshot(v_snap);
+    if (!v_snap.windDict) return false;
+
+    ST_A20_ResolvedWind_t v_resolved;
+    memset(&v_resolved, 0, sizeof(v_resolved));
+    const bool v_ok = S20_resolveWindParams(*v_snap.windDict, p_seg->presetCode, p_style, &p_seg->override, v_resolved);
+    if (!v_ok || !v_resolved.valid) {
+        CL_D10_Logger::log(EN_L10_LOG_WARN, "[CT10] RuleComfort resolve failed preset=%s style=%s",
+                           p_seg->presetCode, p_style);
+        triggerRt.rcStyle[0] = '\0';
+        return false;
+    }
+
+    memset(triggerRt.rcStyle, 0, sizeof(triggerRt.rcStyle));
+    strlcpy(triggerRt.rcStyle, p_style, sizeof(triggerRt.rcStyle));
+    sim.applyResolvedWind(v_resolved);
+    markDirty("chart");
+    return true;
+}
+
+void CL_CT10_ControlManager::tickRuleComfort() {
+    const ST_A20_TriggerSmartComfort_t& v_sc = _session.rule.smartComfort;
+    if (!v_sc.enabled || v_sc.level == 0) return;
+
+    const EN_CT10_rc_unit_t v_unit = getRuleComfortUnit();
+    if (v_unit == EN_CT10_RC_UNIT_NONE) return;
+
+    // 금지 조건 (REQ-05): AutoOff 래치·정지, 환경 일시정지
+    if (_autoOffLatched || runCtx.state == EN_CT10_STATE_AUTOOFF_STOPPED || runCtx.state == EN_CT10_STATE_ENV_PAUSED) return;
+    if (triggerRt.pauseMask != 0) return;
+
+    const uint32_t v_now = millis();
+    if (v_now - triggerRt.rcLastEvalMs < getRuleComfortPeriodMs()) return;
+
+    // 세그먼트 실행은 ON 구간의 PRESET 스텝에서만 평가 (OFF·REST·FIXED는 주기를 소모하지 않음)
+    const ST_A20_UserProfileSegment_t* v_seg = nullptr;
+    if (v_unit != EN_CT10_RC_UNIT_PRESET) {
+        v_seg = getRuleComfortSegment();
+        if (!v_seg) return;
+    }
+
+    triggerRt.rcLastEvalMs = v_now;
+
+    if (triggerRt.rcPaused) {
+        CL_D10_Logger::log(EN_L10_LOG_DEBUG, "[CT10] RuleComfort skipped (paused by user)");
+        return;
+    }
+
+    const char* v_rec = getRecommendedStyleCode();
+    if (!v_rec || !v_rec[0]) return;
+
+    const char* v_cur = (v_unit == EN_CT10_RC_UNIT_PRESET)
+                            ? _session.payload.preset.styleCode
+                            : (triggerRt.rcStyle[0] ? triggerRt.rcStyle : v_seg->styleCode);
+
+    memset(triggerRt.rcRecStyle, 0, sizeof(triggerRt.rcRecStyle));
+    strlcpy(triggerRt.rcRecStyle, v_rec, sizeof(triggerRt.rcRecStyle));
+
+    if (strcasecmp(v_cur, v_rec) == 0) {
+        if (triggerRt.rcLastAction != EN_CT10_RC_ACTION_NONE) markDirty("state");
+        triggerRt.rcLastAction = EN_CT10_RC_ACTION_NONE;
+        return;
+    }
+
+    if (v_sc.level == 1) {
+        triggerRt.rcLastAction = EN_CT10_RC_ACTION_HINT;
+        markDirty("state");
+        CL_D10_Logger::log(EN_L10_LOG_INFO, "[CT10] RuleComfort hint: %s -> %s (level 1)", v_cur, v_rec);
+        return;
+    }
+
+    // level >= 2 (스키마 범위 밖 값은 2로 취급)
+    char v_prev[A20_Const::MAX_CODE_LEN];
+    memset(v_prev, 0, sizeof(v_prev));
+    strlcpy(v_prev, v_cur, sizeof(v_prev));
+
+    if (!applyRuleComfortStyle(v_unit, v_seg, v_rec)) return;
+
+    triggerRt.rcLastAction = EN_CT10_RC_ACTION_ADJUSTED;
+    snprintf(_session.autoSwitchReason, sizeof(_session.autoSwitchReason), "rule_comfort_style:%s->%s", v_prev, v_rec);
+    _session.autoSwitchAtMs = v_now;
+    markDirty("state");
+    CL_D10_Logger::log(EN_L10_LOG_INFO, "[CT10] RuleComfort style: %s -> %s (unit=%u)", v_prev, v_rec, (unsigned)v_unit);
+}
+
+// 사용자 수동 변경 감지 (DS-04 / DS-10): 감지 지점에서 기존 상태를 바꾸기 전에 호출
+void CL_CT10_ControlManager::markUserManualChange(const char* p_src) {
+    // 1) 규칙 자동 개입 일시 중지 (실행 단위 종료까지, DEC-019-04 ②)
+    if (isRuleComfortActive() && !triggerRt.rcPaused) {
+        triggerRt.rcPaused     = true;
+        triggerRt.rcStyle[0]   = '\0';
+        triggerRt.rcLastAction = EN_CT10_RC_ACTION_NONE;
+        markDirty("state");
+        CL_D10_Logger::log(EN_L10_LOG_INFO, "[CT10] RuleComfort paused by user (%s)", p_src ? p_src : "-");
+    }
+
+    // 2) AUTO 세션 수동 전환 (CONTRACT [PAUSE-STOP-6], DEC-019-10 ①)
+    if ((_session.type == EN_CT10_SESSION_AUTO_FULL || _session.type == EN_CT10_SESSION_AUTO_SELECT) &&
+        _session.state == EN_SESSION_ACTIVE && _session.trigger != EN_CT10_TRIGGER_MANUAL) {
+        _session.trigger = EN_CT10_TRIGGER_MANUAL;
+        markDirty("state");
+        CL_D10_Logger::log(EN_L10_LOG_INFO, "[CT10] AUTO manual takeover (type=%u, %s)",
+                           (unsigned)_session.type, p_src ? p_src : "-");
     }
 }

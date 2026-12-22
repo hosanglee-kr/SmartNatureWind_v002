@@ -202,8 +202,19 @@ SNW.UI = SNW.UI || {};
                     <label><input type="checkbox" data-rule="smartComfort.enabled" ${r.smartComfort.enabled ? 'checked' : ''}> ${t('rule.smartComfort.interval')}</label>
                     <div class="snw-rule-inputs">
                         <input type="number" min="1" max="60" data-rule="smartComfort.intervalMin" value="${_nz(r.smartComfort.intervalMin, 5)}" class="snw-input-sm">
-                        <span class="snw-rule-unit">분 주기</span>
+                        <span class="snw-rule-unit">${t('rule.smartComfort.period')}</span>
                     </div>
+                </div>
+                <div class="snw-rule-row">
+                    <label>${t('rule.smartComfort.level')}</label>
+                    <div class="snw-rule-inputs">
+                        <select data-rule="smartComfort.level" data-rule-number class="snw-input-sm">
+                            ${[2, 1, 0].map(lv => `<option value="${lv}" ${Number(_nz(r.smartComfort.level, 2)) === lv ? 'selected' : ''}>${t('rule.smartComfort.level' + lv)}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+                <div class="snw-rule-row">
+                    <span class="snw-rule-hint">${t('rule.smartComfort.hint')}</span>
                 </div>
                 <div class="snw-rule-row">
                     <label><input type="checkbox" data-always-on ${(SNW.Store && SNW.Store.get().autoComfortEnabled) ? 'checked' : ''}> ${t('rule.smartComfort.alwaysOn')}</label>
@@ -282,7 +293,7 @@ SNW.UI = SNW.UI || {};
                         const path = el.getAttribute('data-rule');
                         if (el.type === 'checkbox') {
                             _setPath(working, path, el.checked);
-                        } else if (el.type === 'number') {
+                        } else if (el.type === 'number' || el.hasAttribute('data-rule-number')) {
                             _setPath(working, path, Number(el.value) || 0);
                         } else {
                             _setPath(working, path, el.value);

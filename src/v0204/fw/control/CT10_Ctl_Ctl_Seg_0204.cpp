@@ -327,9 +327,12 @@ void CL_CT10_ControlManager::applySegmentOn(const ST_A20_ScheduleSegment_t& p_se
     ST_A20_ResolvedWind_t v_resolved;
     memset(&v_resolved, 0, sizeof(v_resolved));
 
+    // [0204_019 DS-03] 규칙 스마트 쾌적: 스타일만 치환 (프리셋·override·스텝 진행 유지)
+    const char* v_style = (triggerRt.rcStyle[0] != '\0') ? triggerRt.rcStyle : p_seg.styleCode;
+
     bool v_ok = S20_resolveWindParams(*g_A20_config_root.windDict,
                                      p_seg.presetCode,
-                                     p_seg.styleCode,
+                                     v_style,
                                      &p_seg.override,
                                      v_resolved);
 
@@ -339,18 +342,18 @@ void CL_CT10_ControlManager::applySegmentOn(const ST_A20_ScheduleSegment_t& p_se
         markDirty("chart");
 
         const char* v_presetName = findPresetNameByCode(p_seg.presetCode);
-        const char* v_styleName  = findStyleNameByCode(p_seg.styleCode);
+        const char* v_styleName  = findStyleNameByCode(v_style);
 
         CL_D10_Logger::log(EN_L10_LOG_INFO,
                            "[CT10] SegmentOn(SCH) PRESET=%s(%s) STYLE=%s(%s) on=%u off=%u",
                            p_seg.presetCode, v_presetName,
-                           p_seg.styleCode,  v_styleName,
+                           v_style,          v_styleName,
                            (unsigned)p_seg.onMinutes,
                            (unsigned)p_seg.offMinutes);
     } else {
         CL_D10_Logger::log(EN_L10_LOG_WARN,
                            "[CT10] SegmentOn(SCH) resolve failed preset=%s style=%s",
-                           p_seg.presetCode, p_seg.styleCode);
+                           p_seg.presetCode, v_style);
     }
 }
 
@@ -384,9 +387,12 @@ void CL_CT10_ControlManager::applySegmentOn(const ST_A20_UserProfileSegment_t& p
     ST_A20_ResolvedWind_t v_resolved;
     memset(&v_resolved, 0, sizeof(v_resolved));
 
+    // [0204_019 DS-03] 규칙 스마트 쾌적: 스타일만 치환 (프리셋·override·스텝 진행 유지)
+    const char* v_style = (triggerRt.rcStyle[0] != '\0') ? triggerRt.rcStyle : p_seg.styleCode;
+
     bool v_ok = S20_resolveWindParams(*g_A20_config_root.windDict,
                                      p_seg.presetCode,
-                                     p_seg.styleCode,
+                                     v_style,
                                      &p_seg.override,
                                      v_resolved);
 
@@ -396,18 +402,18 @@ void CL_CT10_ControlManager::applySegmentOn(const ST_A20_UserProfileSegment_t& p
         markDirty("chart");
 
         const char* v_presetName = findPresetNameByCode(p_seg.presetCode);
-        const char* v_styleName  = findStyleNameByCode(p_seg.styleCode);
+        const char* v_styleName  = findStyleNameByCode(v_style);
 
         CL_D10_Logger::log(EN_L10_LOG_INFO,
                            "[CT10] SegmentOn(PROFILE) PRESET=%s(%s) STYLE=%s(%s) on=%u off=%u",
                            p_seg.presetCode, v_presetName,
-                           p_seg.styleCode,  v_styleName,
+                           v_style,          v_styleName,
                            (unsigned)p_seg.onMinutes,
                            (unsigned)p_seg.offMinutes);
     } else {
         CL_D10_Logger::log(EN_L10_LOG_WARN,
                            "[CT10] SegmentOn(PROFILE) resolve failed preset=%s style=%s",
-                           p_seg.presetCode, p_seg.styleCode);
+                           p_seg.presetCode, v_style);
     }
 }
 

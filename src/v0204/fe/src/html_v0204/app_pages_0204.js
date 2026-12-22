@@ -1,5 +1,5 @@
 
-/* ---- 200.page.dashboard.js (76941 bytes) ---- */
+/* ---- 200.page.dashboard.js (79275 bytes) ---- */
 // =========================================================
 // 200.page.dashboard.js — 홈 (Stage 5 UX 완성형)
 // Layer 4 (페이지 로직)
@@ -875,27 +875,38 @@ SNW.Page = SNW.Page || {};
             const isPaused = s.state === 'PAUSED' || s.state === 1;
             let title = '', sub = '';
 
+            // [0204_019 DS-11] 사용자 조작으로 수동 전환된 AUTO 세션 / [DS-07] 규칙 스마트 쾌적 상태
+            const isAutoManual = (typeName === 'AUTO_FULL' || typeName === 'AUTO_SELECT' || s.type === 4 || s.type === 5)
+                && (s.trigger === 1 || s.triggerName === 'MANUAL');
+            const rc = s.ruleComfort || null;
+            let rcSub = '';
+            if (rc && rc.active) {
+                if (rc.paused) rcSub = ` · ${SNW.I18n.t('session.ruleComfortPaused')}`;
+                else if (rc.lastAction === 'HINT' && rc.recStyle) rcSub = ` · ${SNW.I18n.t('session.ruleComfortHint')}: ${(SNW.I18n.styleName) ? SNW.I18n.styleName(rc.recStyle, rc.recStyle) : rc.recStyle}`;
+                else if (rc.lastAction === 'ADJUSTED' && s.autoSwitchReason) rcSub = ` · ✨ ${s.autoSwitchReason}`;
+            }
+
             if (typeName === 'AUTO_FULL' || s.type === 4) {
                 title = SNW.I18n.t('session.autoFull');
-                sub = isPaused ? '일시정지' : (s.autoSwitchReason ? `✨ ${s.autoSwitchReason}` : '실시간 100% 자율 제어');
+                sub = isPaused ? '일시정지' : (isAutoManual ? SNW.I18n.t('session.autoManual') : (s.autoSwitchReason ? `✨ ${s.autoSwitchReason}` : '실시간 100% 자율 제어'));
             } else if (typeName === 'AUTO_SELECT' || s.type === 5) {
                 const profLabel = (SNW.NowPlaying && SNW.NowPlaying.getProfileDisplayName)
                     ? SNW.NowPlaying.getProfileDisplayName(s)
                     : (s.profileName || '');
                 const baseLabel = profLabel || (s.presetCode ? SNW.I18n.t('preset.' + s.presetCode) : '');
                 title = baseLabel ? `${baseLabel} ${SNW.I18n.t('session.autoSelectSuffix')}` : SNW.I18n.t('session.autoSelect');
-                sub = isPaused ? '일시정지' : (s.autoSwitchReason ? `🎯 ${s.autoSwitchReason}` : '바람 기준 고정 · 자동 세기 조절');
+                sub = isPaused ? '일시정지' : (isAutoManual ? SNW.I18n.t('session.autoManual') : (s.autoSwitchReason ? `🎯 ${s.autoSwitchReason}` : '바람 기준 고정 · 자동 세기 조절'));
             } else if (typeName === 'PLAYLIST') {
                 title = (SNW.NowPlaying && SNW.NowPlaying.getProfileDisplayName)
                     ? SNW.NowPlaying.getProfileDisplayName(s)
                     : (s.profileName || s.name || `프로필 #${s.profileNo || s.profileId || ''}`);
                 const remain = this._fmtRemain(s.stepRemainSec || s.remainSec || 0);
-                sub = `Step ${s.currentStep || s.stepNo || 1}/${s.totalSteps || 1} · ${remain}`;
+                sub = `Step ${s.currentStep || s.stepNo || 1}/${s.totalSteps || 1} · ${remain}` + rcSub;
             } else if (typeName === 'PRESET') {
                 title = (SNW.NowPlaying && SNW.NowPlaying.getPresetStyleDisplayName)
                     ? SNW.NowPlaying.getPresetStyleDisplayName(s.presetCode, s.styleCode)
                     : `${s.presetCode || ''} · ${s.styleCode || ''}`;
-                sub = isPaused ? '일시정지' : '재생 중';
+                sub = isPaused ? '일시정지' : ('재생 중' + rcSub);
             } else if (typeName === 'FIXED') {
                 const spd = s.percent ?? s.fixedPercent ?? s.fixedSpeed ?? (ctl.override && ctl.override.fixedPercent) ?? 0;
                 const isEn = SNW.I18n && SNW.I18n.getLang && SNW.I18n.getLang() === 'en';
@@ -1237,7 +1248,7 @@ SNW.Page = SNW.Page || {};
                         const sess = st.session;
                         const sType = sess ? (sess.typeName || (['NONE', 'PLAYLIST', 'PRESET', 'FIXED', 'AUTO_FULL', 'AUTO_SELECT'][Number(sess.type)] || 'NONE')) : 'NONE';
                         if (sType === 'PRESET' && sess && sess.state !== 'COMPLETED' && SNW.Api && typeof SNW.Api.startPreset === 'function') {
-                            await SNW.Api.startPreset(sess.presetCode || (st.sim && st.sim.presetCode) || 'OCEAN', styleCode);
+                            await this._restartPresetKeepRule(sess.presetCode || (st.sim && st.sim.presetCode) || 'OCEAN', styleCode);
                         } else if (SNW.Api && typeof SNW.Api.patchSim === 'function') {
                             await SNW.Api.patchSim({ styleCode });
                         }
@@ -1248,6 +1259,25 @@ SNW.Page = SNW.Page || {};
                     }
                 };
             });
+        }
+
+        // =========================================================
+        // [0204_019 DS-06] PRESET 세션 중 스타일·프리셋 변경: 현재 규칙 승계 + 자동 개입 일시 중지 (DEC-019-07 ②)
+        //  - 규칙이 없거나 PRESET 세션이 아니면 기존과 동일하게 startPreset
+        // =========================================================
+        async _restartPresetKeepRule(presetCode, styleCode) {
+            const st = (SNW.Store && SNW.Store.get) ? SNW.Store.get() : {};
+            const sess = (st.control && st.control.session) || st.session || null;
+            const sType = sess ? (sess.typeName || (['NONE', 'PLAYLIST', 'PRESET', 'FIXED', 'AUTO_FULL', 'AUTO_SELECT'][Number(sess.type)] || 'NONE')) : 'NONE';
+            const rule = sess && sess.rule;
+            const isActivePreset = sType === 'PRESET' && sess.state !== 'COMPLETED' && sess.state !== 2;
+            if (!isActivePreset || !rule || typeof rule !== 'object') {
+                return SNW.Api.startPreset(presetCode, styleCode);
+            }
+            const sc = rule.smartComfort || {};
+            const payload = { presetCode, styleCode, rule };
+            if (sc.enabled && Number(sc.level ?? 2) > 0) payload.ruleComfortPaused = true;
+            return SNW.Api.startSession({ type: 'PRESET', payload });
         }
 
         // =========================================================
@@ -1291,7 +1321,7 @@ SNW.Page = SNW.Page || {};
                     try {
                         const curStyle = (SNW.Store && SNW.Store.get && SNW.Store.get().sim && SNW.Store.get().sim.styleCode) || 'BALANCE';
                         if (SNW.Api && typeof SNW.Api.startPreset === 'function') {
-                            await SNW.Api.startPreset(presetCode, curStyle);
+                            await this._restartPresetKeepRule(presetCode, curStyle);
                             if (SNW.StoreBridge && SNW.StoreBridge.refreshNow) SNW.StoreBridge.refreshNow();
                             if (SNW.Haptic) SNW.Haptic.stepChange();
                             const pLabel = (SNW.I18n && SNW.I18n.presetName) ? SNW.I18n.presetName(presetCode) : presetCode;
@@ -4843,7 +4873,7 @@ SNW.Page = SNW.Page || {};
 })(window.SNW);
 
 
-/* ---- 291.studio.js (34673 bytes) ---- */
+/* ---- 291.studio.js (34771 bytes) ---- */
 // =========================================================
 // 291.studio.js — Wind Design Studio (작곡)
 // Layer 3 (Studio 패널 컴포넌트)
@@ -5390,7 +5420,7 @@ window.SNW = window.SNW || {};
                 if (r.tempLow?.enabled) items.push(`🌡️${r.tempLow.mode}`);
                 if (r.diLow?.enabled) items.push(`☀️${r.diLow.mode}`);
                 if (r.pirPause?.enabled) items.push(`👤${r.pirPause.holdSec}s`);
-                if (r.smartComfort?.enabled) items.push(`✨auto`);
+                if (r.smartComfort?.enabled && Number(r.smartComfort.level ?? 2) > 0) items.push(Number(r.smartComfort.level ?? 2) === 1 ? `🔔notify` : `✨auto`);
                 ruleSummaryEl.textContent = items.length > 0 ? items.join(' · ') : '규칙 미설정 (클릭하여 추가)';
             };
             _updateRuleSummary();
@@ -6887,7 +6917,7 @@ SNW.Page = SNW.Page || {};
     };
 })(window.SNW);
 
-/* ---- 310.page.rules.js (6615 bytes) ---- */
+/* ---- 310.page.rules.js (6719 bytes) ---- */
 // =========================================================
 // app/310.page.rules.js — 규칙 관리 페이지 (자동화 탭)
 // Layer 4 (Page) — 프로파일/스케줄 규칙 통합 관리
@@ -6951,7 +6981,7 @@ SNW.Page = SNW.Page || {};
             if (rule.tempLow && rule.tempLow.enabled) items.push(`🌡️${rule.tempLow.mode}`);
             if (rule.diLow && rule.diLow.enabled)     items.push(`☀️${rule.diLow.mode}`);
             if (rule.pirPause && rule.pirPause.enabled) items.push(`👤${rule.pirPause.holdSec}s`);
-            if (rule.smartComfort && rule.smartComfort.enabled) items.push(`✨auto`);
+            if (rule.smartComfort && rule.smartComfort.enabled && Number(rule.smartComfort.level ?? 2) > 0) items.push(Number(rule.smartComfort.level ?? 2) === 1 ? `🔔notify` : `✨auto`);
             return items.length > 0 ? items.join(' · ') : '미설정';
         }
 
@@ -7707,7 +7737,7 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 999a.nowplaying.js (34960 bytes) ---- */
+/* ---- 999a.nowplaying.js (35983 bytes) ---- */
 // =========================================================
 // 999a.nowplaying.js — 전역 Now Playing Bar (Stage 5 UX 완성형)
 // Layer 3 (애플리케이션 전역 컴포넌트)
@@ -7902,6 +7932,8 @@ window.SNW = window.SNW || {};
         // ─── 2. 타이틀 & AUTO 배지 ───
         const isManual = (s.trigger === 1 || s.trigger === 'MANUAL' || s.triggerName === 'MANUAL');
         const triggerIcon = isManual ? '✋' : '⏰';
+        // [0204_019 DS-11] 사용자 조작으로 수동 전환된 AUTO 세션 (CONTRACT [PAUSE-STOP-6])
+        const isAutoManual = (type === 4 || type === 5 || typeName === 'AUTO_FULL' || typeName === 'AUTO_SELECT') && isManual;
         let title = '';
         if (typeName === 'AUTO_FULL' || type === 4) {
             const af = SNW.I18n.t('session.autoFull');
@@ -7926,10 +7958,23 @@ window.SNW = window.SNW || {};
         } else {
             title = '재생 중';
         }
+        if (isAutoManual && !title.startsWith('✋')) title = `✋ ${title}`;
         barEl.title.textContent = title;
 
+        // [0204_019 DS-07] 규칙 스마트 쾌적: 일시 중지 / 추천 알림(level 1)
+        const rc = s.ruleComfort || null;
+        let rcText = '';
+        if (rc && rc.active) {
+            if (rc.paused) {
+                rcText = ` · ${SNW.I18n.t('session.ruleComfortPaused')}`;
+            } else if (rc.lastAction === 'HINT' && rc.recStyle) {
+                const rsLabel = (SNW.I18n.styleName) ? SNW.I18n.styleName(rc.recStyle, rc.recStyle) : rc.recStyle;
+                rcText = ` · ${SNW.I18n.t('session.ruleComfortHint')}: ${rsLabel}`;
+            }
+        }
+
         // ─── 3. 서브 정보 & 최단 종료 시각 단일 표기 (로컬 TimerManager + 서버 triggerRt 통합) ───
-        let subReason = s.autoSwitchReason ? ` · ${s.autoSwitchReason}` : '';
+        let subReason = (s.autoSwitchReason ? ` · ${s.autoSwitchReason}` : '') + rcText;
         const timerStatus = (SNW.TimerManager && typeof SNW.TimerManager.getStatus === 'function')
             ? SNW.TimerManager.getStatus()
             : null;
@@ -7970,7 +8015,9 @@ window.SNW = window.SNW || {};
             const defaultSub = (typeName === 'AUTO_FULL' || type === 4)
                 ? '실시간 100% 자율 제어'
                 : ((typeName === 'AUTO_SELECT' || type === 5) ? '바람 기준 고정 · 자동 세기 조절' : '');
-            barEl.step.textContent = s.autoSwitchReason || defaultSub;
+            barEl.step.textContent = isAutoManual
+                ? SNW.I18n.t('session.autoManual')
+                : ((s.autoSwitchReason || defaultSub) + rcText);
             barEl.time.textContent = isPaused ? '일시정지' : (shortestSec > 0 ? formatTime(shortestSec) : '가동 중');
         }
 
@@ -8018,7 +8065,7 @@ window.SNW = window.SNW || {};
 
         // ─── 7. Auto Comfort & 실시간 환경 센서 배지 ───
         if (barEl.autoBadge) {
-            const isAuto = !!store.autoComfortEnabled || (s && (s.trigger === 3 || s.triggerName === 'AUTO_COMFORT' || type === 4 || type === 5));
+            const isAuto = !!store.autoComfortEnabled || (s && (s.trigger === 3 || s.triggerName === 'AUTO_COMFORT' || ((type === 4 || type === 5) && !isAutoManual)));
             barEl.autoBadge.hidden = !isAuto;
             if (isAuto) {
                 const sen = (ctl && ctl.sensor) || {};

@@ -412,7 +412,7 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 020.i18n.js (84988 bytes) ---- */
+/* ---- 020.i18n.js (86342 bytes) ---- */
 // =========================================================
 // 020.i18n.js — 다국어 완전판 (ko/en)
 // =========================================================
@@ -1193,8 +1193,17 @@ window.SNW = window.SNW || {};
             'rule.timer.suffix': '분 후 종료',
             'rule.offTime.enabled': '예약 시각',
             'rule.offTime.suffix': '종료',
-            'rule.smartComfort.interval': '자동 개입',
-            'rule.smartComfort.alwaysOn': '상시 쾌적 감시 (더워지면 스스로 켜기)',
+            'rule.smartComfort.interval': '실행 중 쾌적 자동 개입',
+            'rule.smartComfort.alwaysOn': '상시 쾌적 감시 (꺼져 있을 때 더워지면 스스로 켜기)',
+            'rule.smartComfort.period': '분 주기 (최소 5분)',
+            'rule.smartComfort.level': '개입 강도',
+            'rule.smartComfort.level0': '끔',
+            'rule.smartComfort.level1': '알림만',
+            'rule.smartComfort.level2': '스타일 자동 조정',
+            'rule.smartComfort.hint': '바람 종류는 그대로 두고 실내 쾌적도에 맞춰 스타일만 조정합니다. 직접 바꾸면 이번 실행 동안 멈춥니다.',
+            'session.ruleComfortPaused': '자동 개입 일시 중지',
+            'session.ruleComfortHint': '추천',
+            'session.autoManual': '수동 조정 중 · 자동 재평가 중지',
             'rule.tipModes': '⦿일시정지 = 자동 재개 / ○완전 종료 = 사용자 확인까지 유지',
             'rule.tipBabySafe': '유아방·수면에는 완전 종료를 권장합니다',
             'rule.validate.saveDisabled': '규칙 입력값을 확인하세요',
@@ -1937,8 +1946,17 @@ window.SNW = window.SNW || {};
             'rule.timer.suffix': 'min later stop',
             'rule.offTime.enabled': 'Scheduled stop',
             'rule.offTime.suffix': 'stop',
-            'rule.smartComfort.interval': 'Auto intervention',
-            'rule.smartComfort.alwaysOn': 'Always-on comfort (auto-restart if hot)',
+            'rule.smartComfort.interval': 'Comfort auto-adjust while running',
+            'rule.smartComfort.alwaysOn': 'Always-on comfort (auto-start when off and hot)',
+            'rule.smartComfort.period': 'min interval (min. 5)',
+            'rule.smartComfort.level': 'Intensity',
+            'rule.smartComfort.level0': 'Off',
+            'rule.smartComfort.level1': 'Notify only',
+            'rule.smartComfort.level2': 'Auto style adjust',
+            'rule.smartComfort.hint': 'Keeps the wind type and adjusts only the style to indoor comfort. Manual changes pause it for this run.',
+            'session.ruleComfortPaused': 'Auto-adjust paused',
+            'session.ruleComfortHint': 'Suggested',
+            'session.autoManual': 'Manual control · auto re-eval stopped',
             'rule.tipModes': '⦿Pause = auto-resume / ○Stop = persist until user confirm',
             'rule.tipBabySafe': 'Use Stop mode for baby room & sleep',
             'rule.validate.saveDisabled': 'Check rule inputs',

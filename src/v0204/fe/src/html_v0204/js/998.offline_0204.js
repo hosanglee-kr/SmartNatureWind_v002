@@ -454,7 +454,8 @@ window.SNW = window.SNW || {};
                 active: true,
                 type: sessionTypeNum,
                 typeName: isPlaylist ? 'PLAYLIST' : (isPreset ? 'PRESET' : (isFixed ? 'FIXED' : (isAutoFull ? 'AUTO_FULL' : 'AUTO_SELECT'))),
-                trigger: trigger.startsWith('SCHEDULE') ? 2 : 1,
+                // [0204_019] 펌웨어와 동일 트리거 번호 (AUTO_FULL=4, AUTO_SELECT=5 — 1은 수동 전환 상태 표시에 사용)
+                trigger: trigger.startsWith('SCHEDULE') ? 2 : (isAutoFull ? 4 : (isAutoSelect ? 5 : 1)),
                 triggerName: trigger,
                 state: 'ACTIVE',                                    // [6.3 N-13]
                 profileId, profileNo, profileName,
@@ -469,6 +470,8 @@ window.SNW = window.SNW || {};
                 loopCount: 0,
                 pausedAccumMs: 0,
                 rule: payload.rule || {},
+                // [0204_019 DS-07] 규칙 스마트 쾌적 런타임 (오프라인은 개입 시뮬레이션 없이 표시용 기본값)
+                ruleComfort: { active: false, level: Number((payload.rule && payload.rule.smartComfort && payload.rule.smartComfort.level) ?? 2), periodMin: 5, nextEvalSec: 0, paused: !!(payload && payload.ruleComfortPaused), lastAction: 'NONE', recStyle: '' },
             };
 
             if (SNW.Store) {
@@ -1056,7 +1059,7 @@ window.SNW = window.SNW || {};
                 const elapsed = Date.now() - sess.currentStepStartMs;
                 const remainMs = Math.max(0, sess.currentStepDurationMs - elapsed);
                 sess.stepRemainSec = Math.floor(remainMs / 1000);
-                if ((sess.type === 4 || sess.type === 5) && !sess.autoSwitchReason) {
+                if ((sess.type === 4 || sess.type === 5) && sess.trigger !== 1 && !sess.autoSwitchReason) {
                     const di = (runtime.control.sensor && runtime.control.sensor.di != null) ? runtime.control.sensor.di : 71.5;
                     sess.autoSwitchReason = (sess.type === 4)
                         ? `DI ${Number(di).toFixed(1)} · 자동 프리셋/스타일 최적화`

@@ -22,6 +22,7 @@ void CL_CT10_ControlManager::startOverrideFixed(float p_percent, uint32_t p_seco
     if (!v_guard.isAcquired()) return;
 
     if (p_isUserManual) {
+        markUserManualChange(__func__); // [0204_019 DS-04/DS-10] 규칙 자동 개입 일시 중지 · AUTO 수동 전환
         _autoOffLatched     = false;
         triggerRt.pauseMask = 0;
         runCtx.pauseReason  = EN_CT10_PAUSE_NONE;
@@ -102,6 +103,7 @@ void CL_CT10_ControlManager::applyManualResolved(const ST_A20_ResolvedWind_t& p_
     }
 
     if (p_isUserManual) {
+        markUserManualChange(__func__); // [0204_019 DS-04/DS-10] 규칙 자동 개입 일시 중지 · AUTO 수동 전환
         _autoOffLatched     = false;
         triggerRt.pauseMask = 0;
         runCtx.pauseReason  = EN_CT10_PAUSE_NONE;

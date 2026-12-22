@@ -419,9 +419,25 @@ if (intensitySlider) {
 - **T-163. `AUTO_FULL` 세션 + 5분 재평가**: `type=4, trigger=4` 강제 매핑, 5분 주기 프리셋 자동 전환 및 `autoSwitchReason` 기록.
 - **T-164. `AUTO_SELECT` (PRESET base)**: `type=5`, `presetCode` 고정 유지 + `styleCode` 5분 주기 자동 변경.
 - **T-165. `AUTO_SELECT` (PLAYLIST base)**: `type=5`, `profileNo` 유지 + step별 스타일 자동 진행.
-- **T-166. AUTO 중 사용자 개입**: AUTO 세션 중 슬라이더/프리셋 조작 즉시 `trigger=1(MANUAL)` 전환 및 5분 재평가 스킵.
+- **T-166. AUTO 중 사용자 개입**: AUTO 세션 중 프리셋·스타일 변경 또는 오버라이드 즉시 `trigger=1(MANUAL)` 전환, **`type` 유지**(예: `AUTO_FULL`이면 4), 이후 5분 재평가 스킵. *(v1.9 정정: 기존 자동화 기대값 `type == 3`은 계약 `[PAUSE-STOP-6]`과 불일치 → `type == 4`. 세기 슬라이더는 대상 아님 — T-177)*
 - **T-167. PIR 시작 직후 유예 (`graceActive`) & 수동 재개 1시간 유예**: 시작 직후 `holdSec` 미만 시 Pause 유예, `POST /session/resume` 시 `pauseBypassUntilMs` 1시간 유예 즉시 재개.
 - **T-168. `PATCH /api/v001/session/rule` 실시간 규칙 갱신**: 가동 중 규칙 변경 시 `timerStartMs`/`pausedAccumMs` 보존 및 즉시 적용.
+
+---
+
+### 3.9 규칙 스마트 쾌적 · AUTO 수동 전환 회귀 (T-169 ~ T-177, 0204_019)
+
+> **자동화 E2E 스크립트**: `python src/v0204/tools/test_device/e2e_phase2.py <DEVICE_IP> --suite 019` (약 30분, 5분 대기 4회). 시작 스타일은 `GET /api/v001/comfort`의 `recommend.styleCode`와 **다른** 값으로 고르고, 판정 시점에 추천을 다시 읽어 비교한다(온습도 주입 API 없음).
+
+- **T-169. PRESET + `level 2` 스타일 자동 조정**: `rule.smartComfort={enabled:true, intervalMin:5, level:2}`로 PRESET 세션 시작 → 1주기(5분) 후 `session.styleCode == 추천`, `presetCode` 불변, `autoSwitchReason`이 `rule_comfort_style:`로 시작, `ruleComfort.lastAction == "ADJUSTED"`.
+- **T-170. PRESET + `level 1` 추천 알림**: 1주기 후 `styleCode` 불변, `ruleComfort.lastAction == "HINT"`, `ruleComfort.recStyle == 추천`.
+- **T-171. 수동 변경 시 일시 중지**: `level 2` PRESET 세션 중 `POST /simulation {sim:{styleCode}}` → 즉시 `ruleComfort.paused == true`, 1주기 후에도 개입 없음.
+- **T-172. 실효 주기 하한**: `intervalMin=1` → `ruleComfort.periodMin == 5`, 시작 직후 `nextEvalSec` 240~300.
+- **T-173. 대상 아님**: `level 0` / `enabled false` / `FIXED` 세션 → `ruleComfort.active == false`.
+- **T-174. PLAYLIST + `level 2` (스텝 유지)**: 1주기 후 `control.override.active == false`, 세션 `type == 1` 유지, sim 스타일 == 추천, `autoSwitchReason` 기록.
+- **T-175. 규칙 승계 재시작 (`ruleComfortPaused`)**: 규칙(`timer` 포함)이 있는 PRESET 세션에서 `POST /session/start {type:"PRESET", payload:{..., rule, ruleComfortPaused:true}}` → 새 세션 `rule.smartComfort.enabled == true`, `rule.timer` 유지, `ruleComfort.paused == true`.
+- **T-176. `AUTO_SELECT` 수동 전환 (X-1)**: `AUTO_SELECT`(PRESET base) 중 `POST /simulation {sim:{styleCode}}` → 즉시 `trigger == 1`, `type == 5` 유지, 1주기 후 sim 스타일 = 사용자 값, 시리얼 `AUTO re-eval skipped (manual takeover)`.
+- **T-177. 세기 슬라이더는 수동 전환 아님**: `AUTO_FULL` 중 `POST /simulation {sim:{intensity}}`(세기만) → `trigger == 4` 유지.
 
 ---
 
@@ -429,6 +445,7 @@ if (intensitySlider) {
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-22** | **v1.9** | **규칙 스마트 쾌적 · AUTO 수동 전환 회귀 (0204_019_10)**: §3.9 신설 T-169~T-177(`e2e_phase2.py --suite 019`), T-166 판정을 계약 `[PAUSE-STOP-6]` 기준(`type` 유지)으로 정정 | Claude Code |
 | **2026-12-21** | **v1.8** | **번들 자산 확인 항목 현행화 (0204_017 P4)**: T-121 `pageAssets[]` 판정의 stale `P010_bundle_0204.js`를 5청크로 정정 | Claude Code |
 | **2026-12-21** | **v1.7** | **도구 체계 통폐합 경로 현행화 (0204_017 P1)**: Stage 8·Phase 2 실기 자동화(`test_device/`), Stage 9/10 UI 자동화(`test_e2e/`) 스크립트 경로 갱신. 판정 기준 변경 없음 | Claude Code |
 | **2026-11-21** | **v1.6** | **FE 다국어·온보딩·Now Playing 즉시 동기화 실기 검증 기준 반영**: 온보딩 4단계 완주·중간 취소, 한/영 전환 시 프리셋/스타일/플레이리스트/Now Playing Bar/환경 추천 표시, 플레이리스트(`#/wind/playlist`) 재생 직후 Now Playing Bar 즉시 노출 검증 반영 | Antigravity AI |

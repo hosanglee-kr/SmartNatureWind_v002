@@ -8,7 +8,7 @@
 | SOP / 진행 현황 | [Agent SOP 적용본 §8](Impl_method/0204_Impl_method_R007.md#8-진행-현황--백로그-관리) / [0204_impl_progress_01.md](0204_impl_progress_01.md) |
 
 > 잔여·결정 항목의 **유일한 원천**. 해소 항목은 삭제하지 않고 §4로 이동한다. 규칙은 SOP §8.3을 따른다.
-> **다음 ID**: `BL-023` / `DEC-04`  (ID 대역: `BL-00x` 기능·정합성 · `BL-01x` 문서 위생 · `BL-02x` 후속 백로그 그룹 이관분)
+> **다음 ID**: `BL-024` / `DEC-04`  (ID 대역: `BL-00x` 기능·정합성 · `BL-01x` 문서 위생 · `BL-02x` 후속 백로그 그룹 이관분)
 
 ---
 
@@ -26,6 +26,7 @@
 | `BL-020` | 080 | P2 | 수면·유아 시나리오 본체 LED 자동 소등 `rule.ledOff` (`A20`, `CT10`, `A30_LED`, JSON, `SPEC §4.6`) — [0204_080_10_01.md §1](0204_080/0204_080_10_01.md) | `grep -rl ledOff src/v0204 --include=*.h --include=*.cpp` → ≥1 | **필요**(C++·CBD 6문서) | ⏸ | `DEC-03` 결과에 따름 |
 | `BL-021` | 080 | P3 | 목표/실측 PWM 이중 게이지 + `(약 N단 세기)` 환산 뱃지 (`200.page.dashboard.js`, `_dashboard.css`) — [0204_080_10_01.md §2](0204_080/0204_080_10_01.md) | `/state` 실측 필드 노출 여부 선확인 | 조건부(`/state` 확장 시 C++) | ⏸ | |
 | `BL-022` | — | P3 | Agent SOP 지원 도구 3종: `plan_sync`(§0 커밋 열 자동 생성, SOP §7.2) · `progress_audit`(진행 현황·백로그 점검, SOP §8.6) · `agent-guards` CI trailer·마감 정합성 검사(SOP §7.5) | `ls tools/plan_sync.py tools/progress_audit.py` 존재 + `.github/workflows/agent-guards.yml`에 trailer 검사 단계 | 불필요(도구) | ⏳ | 착수 시 M 트랙 신규 그룹으로 승격. 그 전까지 SOP 조회 명령 수동 실행 |
+| `BL-023` | 014 | P1 | `rule.smartComfort`(프로필·스케줄·세션 규칙의 스마트 쾌적 설정)가 저장·노출되지만 제어에 반영되지 않음 — `tickAutoComfort()`는 전역 `s_autoComfortEnabled`만 참조(`CT10_Ctl_Comfort_0204.cpp` L147-244). 0204_014 로드맵 Phase 3 "tickAutoComfort 프로파일 규칙 참조" 미구현 | `grep -rn "rule.smartComfort" src/v0204/fw/control --include=*.cpp \| grep -v "v_rule\["` → ≥1 (평가 로직 존재) | **필요**(C++, 계약 SPEC·STATE·FLOW) | ⏳ | 0204_018 BL-013 대조에서 발견(2026-12-22). 기능 요구 확인 후 신규 그룹 권장 |
 
 ---
 

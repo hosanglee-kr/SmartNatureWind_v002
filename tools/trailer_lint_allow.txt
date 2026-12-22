@@ -1,0 +1,3 @@
+# tools/plan_sync.py --lint-range 예외 목록 (Agent SOP §7.5, 0204_019_23 DS-07)
+# 형식: <커밋 해시(7자 이상)> <사유>  — trailer_since 이후 trailer 없이 확인된 커밋만 등록한다.
+ce61bf3 사용자 직접 커밋(0204_019_20 PRD 수정, trailer 없음) — 2026-12-23 0204_019_23 확인

@@ -70,6 +70,7 @@ SNW.Page = SNW.Page || {};
                     <div class="snw-kv"><span>Heap</span><b>${dg.heap != null ? dg.heap + ' B' : '-'}</b></div>
                     <div class="snw-kv"><span>FS Used</span><b>${dg.fs_used != null ? dg.fs_used + ' B' : '-'}</b></div>
                     <div class="snw-kv"><span>FS Total</span><b>${dg.fs_total != null ? dg.fs_total + ' B' : '-'}</b></div>
+                    <div class="snw-kv"><span>Stack min (${dg.stack_task || 'async_tcp'})</span><b>${dg.stack_hwm != null ? dg.stack_hwm + ' B' : '-'}</b></div>
 
                     <h3>Sim</h3>
                     <div class="snw-kv"><span>phase</span><b>${sim.phase || '-'}</b></div>

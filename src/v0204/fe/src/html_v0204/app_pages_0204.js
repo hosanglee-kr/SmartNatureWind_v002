@@ -2985,7 +2985,7 @@ SNW.Page = SNW.Page || {};
         }) (window.SNW);
 
 
-/* ---- 250.page.diagnostics.js (6522 bytes) ---- */
+/* ---- 250.page.diagnostics.js (6683 bytes) ---- */
 /*
  * ------------------------------------------------------
  * 소스명   : 250.page.diagnostics.js
@@ -3058,6 +3058,7 @@ SNW.Page = SNW.Page || {};
                     <div class="snw-kv"><span>Heap</span><b>${dg.heap != null ? dg.heap + ' B' : '-'}</b></div>
                     <div class="snw-kv"><span>FS Used</span><b>${dg.fs_used != null ? dg.fs_used + ' B' : '-'}</b></div>
                     <div class="snw-kv"><span>FS Total</span><b>${dg.fs_total != null ? dg.fs_total + ' B' : '-'}</b></div>
+                    <div class="snw-kv"><span>Stack min (${dg.stack_task || 'async_tcp'})</span><b>${dg.stack_hwm != null ? dg.stack_hwm + ' B' : '-'}</b></div>
 
                     <h3>Sim</h3>
                     <div class="snw-kv"><span>phase</span><b>${sim.phase || '-'}</b></div>

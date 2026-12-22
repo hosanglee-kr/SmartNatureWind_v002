@@ -17,9 +17,9 @@
 | 문서명 | 3단계 문서 기반 구현 및 게이트 검증 표준 절차 (Agent SOP) — SmartNatureWind v0204 적용본 |
 | 문서 ID | `0204_impl_method` |
 | 파일 버전 | **R007** (파일명 `0204_Impl_method_R007.md`) |
-| 문서 리비전 | **r06** (전체 표기: `0204-R007-r06`) |
+| 문서 리비전 | **r07** (전체 표기: `0204-R007-r07`) |
 | 적용 기준 원본 | [Impl_method_R007.md](Impl_method_R007.md) `R007-r09` |
-| 최초 작성일 / 최종 수정일 | 2026-12-22 / 2026-12-22 |
+| 최초 작성일 / 최종 수정일 | 2026-12-22 / 2026-12-23 |
 | 상태 | 🔄 운영 중 |
 | 문서 성격 | 프로젝트 적용본 (공통 원본 + 프로젝트 바인딩 + 프로젝트 전용 규칙) |
 | 적용 대상 | SmartNatureWind v0204 (`src/v0204/`)의 기능·개선·도구 작업 |
@@ -112,7 +112,7 @@
 | `index_path` | 진행 현황 파일 경로 (§8) | `src/v0204/impl_plan/0204_impl_progress_01.md` |
 | `backlog_path` | 백로그 파일 경로 (§8) | `src/v0204/impl_plan/0204_impl_backlog_01.md` |
 | `archive_path` | 대체된 이력 파일 보관 폴더 (§1.3, §8.1) | `src_backup/v0204_backup/impl_plan_backup/` |
-| `audit_tool` | 정합성 점검 도구 명령(선택, §8.6) | 미구현 — §8.5 절차 수동 실행 (`BL-022`) |
+| `audit_tool` | 정합성 점검 도구 명령(선택, §8.6) | `python tools/progress_audit.py [--run-checks]` (CI: `--check`, 경고만) — 0204_019_23 |
 | `project_version` | 파일명 접두 버전 | `0204` → 작업 문서명 `0204_<그룹>_<작업순번>_<유형>_<파일리비전>.md` (예: `0204_019_10_prd_01.md`, 원본 §1.3) |
 | `ssot` | 마감 시 동반 갱신 대상 SSOT 목록 | `AGENTS.md`, 계약 6문서(SPEC·FLOW·CONTRACT·STATE·BUDGET·TEST_PLAN), `README_0204.md`, `.agents/rules`·`.agents/skills`, `.github/workflows/*` |
 | `gates` | 게이트 ID별 명령·통과 기준·등급 | §5.2 |
@@ -122,7 +122,8 @@
 | `branch_pattern` | 그룹 작업 브랜치 명명 규칙 (§7.3) | `<type>/0204_<그룹>-<slug>` (예: `feat/0204_018-smart-auto`) |
 | `trailer_required` | 필수 커밋 trailer 키 (§7.1) | `Refs`, `Phase` (그룹 무관 커밋은 `Refs: none`) |
 | `merge_strategy` | PR 병합 방식 (§7.3) | `merge` |
-| `plan_sync` | §0 커밋 열 자동 생성 도구 명령 (§7.2) | 미구현 — §7.2 조회 명령 수동 실행 (`BL-022`) |
+| `plan_sync` | §0 커밋 열 자동 생성 도구 명령 (§7.2) | `python tools/plan_sync.py <plan_checklist> [--write\|--check]` · trailer 검사 `--lint-range <A..B>` — 0204_019_23 |
+| `trailer_since` | trailer 검사 시작 커밋 (§7.5, 이전 이력 제외) | `1710cf3` (SOP 도입 커밋, 2026-12-22). 이후 예외는 `tools/trailer_lint_allow.txt` |
 | `track_override` | 트랙 판정 기준 프로젝트 보정 | C++ 수정 또는 계약 6문서 변경이 포함되면 최소 M 트랙 |
 
 ---
@@ -404,6 +405,7 @@
 | `LINKS` | `python src/v0204/tools/enhance_index_links_0204.py --verify` | exit 0 | full |
 | `SYNC` | `python tools/sync-agent-configs.py --check` | exit 0 | full |
 | `DEVICE` | `python src/v0204/tools/test_device/e2e_stage8_4.py <IP>` | 실기 PASS | full (실기 가능 시) |
+| `LINT` | `python tools/plan_sync.py --lint-range main..HEAD` | 오류 0 (`trailer_since` 이후, 예외 목록 제외) | full (`Pn`·병합 전 로컬 — CI는 `main` 대상 PR에서만 실행) |
 
 > `BUILD_C3`는 시간이 오래 걸리므로 단계 진행 중에는 실행하지 않고 `Pn`에서 1회 실행한다. 게이트 정의 근거: `0204_017` plan_checklist §1.
 
@@ -615,9 +617,10 @@ git log --format='%h %s' --grep='^Req: .*REQ-02'
 | P-06 | §6.1, §8.4 | 문서·코드 변경 후 `graphify update . ; python tools/graphify_sync_docs.py`로 지식 그래프를 갱신하고, 산출물은 `chore(graphify)` + `Refs: none`으로 분리 커밋한다 | 그래프 기반 탐색 유지 |
 | P-07 | §4.5, §0 `forbidden` | `buildfs`/`uploadfs` 중단 시 `fe/dist/json/`에 비밀값이 남을 수 있으므로 커밋 전 `git checkout -- src/v0204/fe/dist/json/`으로 복원하고, 커밋 대상은 `check_offline_secrets_0204.py --staged`로 검사한다(`.agents/rules/security.md`) | 비밀키 노출 방지 |
 | P-08 | §8.2 | 기존 그룹 `0204_010`~`0204_015`, `0204_017`, `0204_020`(구 `0204_016`), `0204_080`, `0204_090`은 레거시 문서로 재작성하지 않으며, 재개·승격 시에만 SOP 양식 새 파일로 정리한다 | SOP 도입 이전 이력 보존 |
-| P-09 | §7.2, §8.6 | `plan_sync`·`audit_tool`이 구현되기 전까지 SOP의 조회 명령을 수동 실행한다(`BL-022`) | 도구 미구현 |
+| P-09 | §7.2, §8.6 | `plan_sync`·`audit_tool`을 사용한다(§0). 도구가 실패하거나 판정할 수 없는 항목(수동 검증 명령 등)만 SOP 조회 명령·절차를 수동 실행한다. 그룹 브랜치 병합은 로컬이라 CI가 돌지 않으므로 `LINT`를 `Pn`·병합 전에 로컬 실행한다 | 0204_019_23에서 도구 구현(`BL-022` 해소) |
 | P-10 | §1.3 | 작업순번 규칙은 `0204_019`부터 적용한다. 도입 이전 SOP 그룹 `0204_018`(`0204_018_prd_01.md` 등)은 개명하지 않는다. `0204_019`는 작업 단위 `1x`(규칙 스마트 쾌적: `10` prd · `11` design · `12` plan_checklist)와 `2x`(`20` prd, 4MB OTA 파티션·SSOT·예산 정합화)로 구성된다 | 링크 안정성, 그룹 내 작업 단위 구분 |
 | P-11 | §1.3, 부록 C.2 | **파일 리비전(`_01`→`_02`…) 상승 시 기존 문서를 삭제하거나 `archive_path`로 이동하지 않는다.** 이전 파일은 그룹 폴더 제자리에 보존한 채 상단 상태만 `🗄 대체됨 → <새 파일 링크>`로 표시하고, 파일 버전만 올린 새 파일을 같은 폴더에 생성한다(백업 이동은 사용자 명시 요청 시에만 수행) | 작업 폴더 내 이력 연속성·비교 편의 |
+| P-12 | §7.1, §7.2 | **trailer 확장 표기**: `Refs`는 쉼표 구분 복수값 허용(예: `0204_019_10, 0204_019_20`). `Phase`는 `Pk`·범위 `Pa-Pb`·목록 `Pa, Pb`·없음 `—`와 착수 전 문서 단계 `prd`·`design`·`plan`(§3 Phase 1·2, §0 집계 제외)을 허용한다. `Refs: none` 커밋은 `Phase`를 검사하지 않는다. trailer는 커밋 본문 줄(`^Refs:`)로 판정한다(trailer 블록 뒤 빈 줄 + `Co-Authored-By`가 오면 git 내장 `%(trailers)`가 인식하지 못함) | 실제 이력 표기 명문화 (0204_019_23 F-12·F-23) |
 
 ---
 
@@ -945,3 +948,4 @@ Doc-Rev: <prd=Rxx design=Rxx plan=Rxx>   (문서 리비전 상승 시에만)
 | r04 | `R007-r08` | 2026-12-22 | 원본 r08 전파 | 공통 원본 §4.6 의사결정 요청 작성 원칙과 §2.1·Phase 1·2·§8.3·부록 B.1 연동 변경을 공통 절에 반영(계기: `0204_018` PRD 결정 사항 상세화 요청) |
 | r05 | `R007-r09` | 2026-12-22 | 원본 r09 전파 | 공통 원본 §1.3 작업순번 규칙과 용어·§7.1·§7.2·부록 B 연동 변경을 공통 절에 반영. §0 `project_version` 작업 문서명 예시 갱신, §P P-10(작업순번 적용 시점·`0204_018` 개명 제외·`0204_019` 작업 단위 구성) 추가 (계기: `0204_019` 문서 개명) |
 | r06 | `R007-r09` | 2026-12-22 | §P P-11 신설 | 파일 리비전 상승 시 기존 문서를 삭제/백업 이동하지 않고 그룹 폴더 제자리에 보존(`🗄 대체됨` 표시)하며 새 파일 버전만 생성하는 원칙 추가 |
+| r07 | `R007-r09` | 2026-12-23 | SOP 지원 도구 바인딩 | §0 `plan_sync`·`audit_tool` 도구 명령, `trailer_since` 신설, §5.2 `LINT` 게이트, §P P-09 도구 사용으로 갱신·P-12 trailer 확장 표기 신설 (0204_019_23, `BL-022`) |

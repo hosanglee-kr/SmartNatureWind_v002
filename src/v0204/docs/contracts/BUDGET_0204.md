@@ -1,4 +1,6 @@
-# BUDGET_0204.md — 시간 및 시스템 자원 예산 (v3.20)
+# BUDGET_0204.md — 시간 및 시스템 자원 예산
+
+> 버전: 문서 끝 개정 이력 표의 첫 행이 최신이다(제목에는 버전을 적지 않는다 — 0204_019_23 DS-01).
 
 > **기준**: v0204 정적 감사 + 런타임 실측 반영 (Batch A~G 완료).  
 > **핵심 성과**: F-05(reload 위임)/F-06(motion sim 위임)으로 `async_tcp` 블로킹 제거, D-1(WS mutex 배치)/D-4(atomic)/D-5(고정 배열)로 loopTask 지터 감소, B-1(NVS 단일 commit 10ms)/B-9(스냅샷 캐시 2ms) 성능 최적화.  
@@ -111,6 +113,7 @@
 | **`POST /api/v001/simulation`** | `CT10::patchSimFromJson()` (**A-2**) | **< 10 ms** | 위임 경유 |
 | **`GET /api/v001/simulation`** | `CT10::exportSimJson()` (**A-2**) | **< 5 ms** | 위임 경유 |
 | **`GET /api/v001/state`** | `exportStateJson_v02` (`lastReloadOk` 포함) | **< 2 ms** | N-1 atomic load 지연 0 |
+| **`GET /api/v001/diag`** | heap·LittleFS 조회 + `uxTaskGetStackHighWaterMark` 스택 스캔 1회 (0204_019_23) | **< 2 ms** | 스캔은 미사용 스택 크기 비례(µs 수준), 락 없음 |
 | **`POST /api/v001/system`** (POST/PATCH) | **F-2 `_routeSystemPatchBody`** | **< 5 ms** | 헬퍼로 응답 동일 |
 | **`POST /api/v001/wifi/config`** (POST/PATCH) | **F-3 `_routeWifiConfigPatchBody`** | **< 10 ms** | 헬퍼, `requestReconnect` 즉시 |
 | `POST /api/v001/config/save` | `saveDirtyConfigs()` | 50 ~ 200 ms | 명시적 저장 요청 (동기 I/O 허용) |
@@ -155,7 +158,7 @@
 | 태스크 | 할당 | 최대 사용 추정 | 안전 마진 | 관리 |
 |---|---|---|---|---|
 | `loopTask` | 8,192 B | 3,500~4,500 B | ~3.5 KB | 재귀 깊이 최소화 |
-| `async_tcp` | 4,096 B | 2,500~3,200 B | ~1.0 KB | **[F-10 관측]** 8KB 상향 후보 |
+| `async_tcp` | 라이브러리 설정값(`ESP32Async/AsyncTCP`, 미확인) — 기존 기재 4,096 B는 **실측과 모순**(여유만 13.7 KB) | 부팅 후 여유 13,748 B → 부하 후 **13,396 B** (2026-12-23 실측) | **13,396 B** (≫ 판정 819 B) | **[F-10 해소]** `GET /diag` `stack_hwm` 실측(T-178): 병렬 부하 20초(`/config` 158·`/user_profiles` 204·`/state` 227회 + AI 1건) — 상향 불필요. 업로드·OTA 경로는 미포함 |
 | `WF10_Reconnect` | 8,192 B | 3,000~4,000 B | ~4.0 KB | HighWaterMark 로깅 |
 | `esp_event_loop` | 3,584 B | 2,000~2,500 B | ~1.0 KB | 프레임워크 기본 |
 
@@ -530,6 +533,7 @@ Phase 5에서 `020.i18n.js`에 **~250키** (ko/en × 125) 대량 추가. 번들 
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-23** | **v3.21** | **`async_tcp` 스택 실측 수단 (0204_019_23 · `BL-028`)**: §3 `GET /diag` WCET 행 추가, §5 `async_tcp` 행 실측 반영(부하 후 최소 여유 13,396 B, 판정 ≥ 819 B 통과 — 기존 할당 기재 4,096 B는 실측과 모순되어 라이브러리 설정값으로 정정), 계약 문서 제목에서 버전 표기 제거(버전 원천 = 개정 이력 첫 행, `BL-024`) | Claude Code |
 | **2026-12-22** | **v3.20** | **규칙 스마트 쾌적 예산 영향 (0204_019_10)**: §2 `tickRuleComfort()` loopTask WCET(조기 반환 < 1 μs / 평가 < 300 μs 추정) 행, AUTO 재평가 표·Phase 2 영향 요약에 규칙 개입 행, §9에 P1 실측 증가분(S3 RAM +160 B, Flash +3,348 B, FE gz 91.8%)과 PRESET 개입 NVS 기록 빈도 추가 | Claude Code |
 | **2026-12-22** | **v3.19** | **4MB OTA 파티션 단일화 및 SSOT 정합 (`0204_019_20`)**: 제목·목차(`Batch A~G`), 구버전 절(`[과거 이력]` 태그), §8.4 `max-age=86400` 통일, §8.5.1 현행 실측(`app_core` 31,973 B / 합계 134,567 B / JSON 25,386 B), §9 `boards/partitions_4mb_ota_0204.csv` (`app0/1` 1,900,544 B · `spiffs` 262,144 B · `coredump` 64 KB) 및 S3 실측 갱신 | Antigravity AI |
 | **2026-12-21** | **v3.18** | **HTTP 요청 예산 실측 현행화 (0204_017 후속)**: §8.4를 배포본·Mock 실측으로 갱신 — 첫 방문 정적 6(HTML 1 + CSS 2 + JS 3)·REST 5·WS 4(L3+ 5), 화면 전환 정적 0, 새로고침 HTML 1(no-cache, 304 미발생)·번들 캐시. 5청크 이전 기준(정적 3·새로고침 0(304)·WS 5) 판정 폐기 | Claude Code |

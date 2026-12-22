@@ -39,6 +39,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # trailer lint 범위 조회 (0204_019_23 DS-07)
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -70,6 +72,22 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: |
           python src/v0204/tools/test_unit/run_unit_0204.py --only i18n,contracts
+
+      # ── 4. 커밋 trailer 검사 (Agent SOP §7.5, 0204_019_23 DS-07) ──
+      #  - 적용본 §0 trailer_since 이전 커밋 제외, tools/trailer_lint_allow.txt 예외
+      - name: Commit trailer lint (SOP §7.5)
+        if: github.event_name == 'pull_request'
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          git fetch --no-tags origin ${{ github.base_ref }}
+          python tools/plan_sync.py --lint-range origin/${{ github.base_ref }}..HEAD
+
+      # ── 5. 진행 현황·백로그 정합성 (경고만, SOP §8.6) ──
+      - name: Progress/backlog audit (warning only)
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python tools/progress_audit.py --check
 
   diff-size-guard:
     name: PR Diff Size Guard (경고)

@@ -195,7 +195,7 @@ window.SNW = window.SNW || {};
         A.getWifiConfig = async () => cache.wifi;
         A.getWifiState = async () => ({ wifi: { state: { mode: 2, mode_name: 'AP+STA (Offline)', status: 'CONNECTED', ssid: '(offline)', ip: '192.168.4.1', mac: 'AA:BB:CC:DD:EE:FF', rssi: -50, hostname: 'naturewind-offline', connected: false, timeSynced: false, reconnectAttempts: 0 } } });
         A.getLogs = async () => ({ logs: [{ ts: 0, lv: 3, msg: '[Offline] mode active' }] });
-        A.diag = async () => ({ heap: 120000, fs_used: 160000, fs_total: 1000000 });
+        A.diag = async () => ({ heap: 120000, fs_used: 160000, fs_total: 1000000, stack_hwm: 1800, stack_task: 'async_tcp' });
         A.version = async () => ({ fw: 'FW_Ver_2.0.4', control: 'CT10_Ctl_0204', config: 'C10_Config_0204', api: 'W10_Web_0204', simul: 'S10_Simul_0204' });
         A.checkFw = async () => ({ status: 'latest', current_version: 'FW_Ver_2.0.4', latest_version: 'FW_Ver_2.0.4' });
         A.getConfigDirty = async () => ({ system: false, wifi: false, motion: false, schedules: false, userProfiles: false, windDict: false, nvsSpec: false, webPage: false });

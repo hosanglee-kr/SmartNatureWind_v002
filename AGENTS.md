@@ -33,7 +33,7 @@
 | **TEST_PLAN_0204.md** | 레이어 개요/매트릭스/게이트 | §1, §4, §6 | [§1 링크](src/v0204/docs/contracts/TEST_PLAN_0204.md#1-분할-파일-링크) · [§4 매트릭스](src/v0204/docs/contracts/TEST_PLAN_0204.md#4-회귀-매트릭스-요약) |
 | **TEST_PLAN_L1_L5_0204.md** | T-1~T-45 실행 | §2~§6 | [L1_L5](src/v0204/docs/contracts/TEST_PLAN_L1_L5_0204.md) |
 | **TEST_PLAN_L6_L8_0204.md** | T-46~T-113 실행 | §3.1~§3.4 | [L6_L8](src/v0204/docs/contracts/TEST_PLAN_L6_L8_0204.md) |
-| **TEST_PLAN_L9_L11_0204.md** | T-114~T-152 실행 (Stage 8/9) | §3.5~§3.7 | [L9_L11](src/v0204/docs/contracts/TEST_PLAN_L9_L11_0204.md) |
+| **TEST_PLAN_L9_L11_0204.md** | T-114~T-178 실행 (Stage 8/9, Phase 2, 규칙 스마트 쾌적, 진단·자원) | §3.5~§3.10 | [L9_L11](src/v0204/docs/contracts/TEST_PLAN_L9_L11_0204.md) |
 | **AUDIT_LOG_0204.md** | **감사 이력** | §1~§11 | [AUDIT_LOG](src/v0204/docs/contracts/AUDIT_LOG_0204.md) |
 | **AGENT_OPERATIONS_0204.md** | **운영 표준** | §1~§5 | [OPS](src/v0204/docs/contracts/AGENT_OPERATIONS_0204.md) |
 | README_0204.md | CBD 워크플로/커밋 도구 | §4, §5 | [README §4](src/v0204/docs/contracts/README_0204.md) |
@@ -90,7 +90,7 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 |---|---|---|
 | 빌드 + 플래시 | `pio run -e esp32-s3-zero -j 12 [--target upload/uploadfs]` (`BypassSandbox: true`, 미인식 시 `%USERPROFILE%\.platformio\penv\Scripts\pio.exe`) | `build-and-flash` |
 | 계약 갱신 | `commit_contracts_0204.py --dry-run --strict` | `contract-update` |
-| 회귀 실행 | `python src/v0204/tools/test_device/e2e_stage8_4.py <IP>` / TEST_PLAN T-항목 | `regression-run` |
+| 회귀 실행 | `python src/v0204/tools/test_device/e2e_stage8_4.py <IP> [--suite base\|015\|all]` · `e2e_phase2.py <IP> [--suite base\|019\|all]` (기기 API 키: 환경 변수 `SNW_API_KEY`) / TEST_PLAN T-항목 | `regression-run` |
 | UI E2E 점검 | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--dist]` (원본 / 배포본+Mock API) | `regression-run` |
 | 프론트 번들 | `pio_gzip_0204.py` (+ `check_i18n.py --strict`, esbuild Minify, 번들 예산 `strict`) | `bundle-frontend` |
 | 통합 정적 게이트 | `python src/v0204/tools/test_unit/run_unit_0204.py` (i18n·SSOT·JS 구문·민감 키·예산) | `bundle-frontend` |
@@ -129,7 +129,7 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 
 ## 7. 구현 방법론 (Agent SOP) 바인딩
 
-신규 기능·개선·도구 작업은 [Agent SOP 적용본 `0204-R007-r06`](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md)(공통 원본 `R007-r09` 기준)을 따른다. 아래는 요약이며 전체 값은 적용본 §0, 게이트는 적용본 §5.2, 프로젝트 전용 규칙은 적용본 §P가 원천이다.
+신규 기능·개선·도구 작업은 [Agent SOP 적용본 `0204-R007-r07`](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md)(공통 원본 `R007-r09` 기준)을 따른다. 아래는 요약이며 전체 값은 적용본 §0, 게이트는 적용본 §5.2, 프로젝트 전용 규칙은 적용본 §P가 원천이다.
 
 | 문서 | 역할 | 수정 조건 |
 |---|---|---|

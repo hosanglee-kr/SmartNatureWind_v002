@@ -1,9 +1,9 @@
 # TEST_PLAN_L9_L11_0204.md — Stage 회귀 (L9~L11)
 
-> **범위**: T-114 ~ T-152 (Stage 8 AI/Live, 통합 감사 28건, Stage 9 UI/UX).
+> **범위**: T-114 ~ T-178 (Stage 8 AI/Live, 통합 감사 28건, Stage 9 UI/UX, Phase 2·규칙 스마트 쾌적, 진단·자원 계측).
 > **원본 §번호 유지**: §3.5~§3.7 원본 번호 그대로.
 > **참조**: 개요/환경/사전 준비/매트릭스/릴리스 게이트는 [`TEST_PLAN_0204.md`](TEST_PLAN_0204.md).
-> **자동화**: `python src/v0204/tools/test_device/e2e_stage8_4.py <DEVICE_IP>` (Stage 8 7건).
+> **자동화**: `python src/v0204/tools/test_device/e2e_stage8_4.py <DEVICE_IP> [--suite base|015|all|stack]` (Stage 8 7건 · TC-05~07 · T-178) / `e2e_phase2.py <DEVICE_IP> [--suite base|019|all]` (T-158~T-177). 기기 API 키는 환경 변수 `SNW_API_KEY`(값 비출력).
 > 이 파일은 **직접 편집**하고 `python src/v0204/tools/enhance_index_links_0204.py --verify`로 앵커를 검증합니다. (최초 분할 도구 `split_test_plan_0204.py`는 0204_017에서 폐기)
 
 ## 🔍 AI 빠른 참조 (이 파일)
@@ -13,6 +13,9 @@
 | §3.5 Stage 8 | T-114 ~ T-120 | **7/7** |
 | §3.6 통합 감사 | T-121 ~ T-148 | **P0 5/5 (T-121~T-125) + P1 10/10 (T-126~T-135)** |
 | §3.7 Stage 9 UI | T-149 ~ T-152 | **4/4** |
+| §3.8 Phase 2 | T-158 ~ T-168 | 권장 |
+| §3.9 규칙 스마트 쾌적 | T-169 ~ T-177 | 권장 |
+| §3.10 진단·자원 계측 | T-178 | 권장 |
 
 **사전 준비**: [`TEST_PLAN_0204.md §3`](TEST_PLAN_0204.md#3-검증-환경-및-공통-사전-준비) 참조.
 
@@ -20,7 +23,7 @@
 
 ### 3.5 Stage 8 AI 제어 및 Gemini Live 실시간 음성 회귀 (T-114 ~ T-120)
 
-> **자동화 E2E 스크립트 제공**: `python src/v0204/tools/test_device/e2e_stage8_4.py <DEVICE_IP>`를 실행하면 T-114 ~ T-120 7대 시나리오가 일괄 자동 검증됩니다.
+> **자동화 E2E 스크립트 제공**: `python src/v0204/tools/test_device/e2e_stage8_4.py <DEVICE_IP>`를 실행하면 T-114 ~ T-120 7대 시나리오가 일괄 자동 검증됩니다. 옵션 `--suite base|015|all|stack`(기본 `base`), 기기 API 키는 환경 변수 `SNW_API_KEY`(값 비출력). 외부 패키지 불필요(0204_019_23).
 
 #### T-114. REST 비동기 워커 대화 및 폴링 (`/api/v001/ai/gemini`)
 **목적**: `gemini_worker` (`T-ai`) 비동기 분리 후 `POST 202 {jobId}` + `GET ?jobId=` 폴링, `async_tcp` 무블로킹, 1-turn/2-turn 응답 검증.
@@ -439,12 +442,19 @@ if (intensitySlider) {
 - **T-176. `AUTO_SELECT` 수동 전환 (X-1)**: `AUTO_SELECT`(PRESET base) 중 `POST /simulation {sim:{styleCode}}` → 즉시 `trigger == 1`, `type == 5` 유지, 1주기 후 sim 스타일 = 사용자 값, 시리얼 `AUTO re-eval skipped (manual takeover)`.
 - **T-177. 세기 슬라이더는 수동 전환 아님**: `AUTO_FULL` 중 `POST /simulation {sim:{intensity}}`(세기만) → `trigger == 4` 유지.
 
+### 3.10 진단·자원 계측 회귀 (T-178, 0204_019_23)
+
+> **자동화**: `python src/v0204/tools/test_device/e2e_stage8_4.py <IP> --suite stack [--stack-min 819] [--load-sec 20]`
+
+- **T-178. `async_tcp` 스택 여유 (`/diag`)**: `GET /api/v001/diag` 응답에 `stack_hwm`(B)·`stack_task` 존재, `stack_task == "async_tcp"`. 병렬 부하(`GET /config`·`/user_profiles`·`/state` 반복 + `POST /ai/gemini` 1건, 20초) 후 `stack_hwm >= 819 B`(BUDGET §5). 미만이면 스택 상향 검토 `BL` 등록. 부하용 `/config` 응답 본문은 출력하지 않는다(비밀 필드).
+
 ---
 
 ## 개정 이력
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-23** | **v1.10** | **진단·자원 계측 (0204_019_23)**: §3.10 T-178(`/diag` `stack_hwm`, `--suite stack`) 신설, 상단 범위 T-114~T-178(기존 T-152 표기 낡음 정정)·빠른 참조 표 §3.8~§3.10 행, §3.5 `--suite`·`SNW_API_KEY` 안내(`BL-025`) | Claude Code |
 | **2026-12-22** | **v1.9** | **규칙 스마트 쾌적 · AUTO 수동 전환 회귀 (0204_019_10)**: §3.9 신설 T-169~T-177(`e2e_phase2.py --suite 019`), T-166 판정을 계약 `[PAUSE-STOP-6]` 기준(`type` 유지)으로 정정 | Claude Code |
 | **2026-12-21** | **v1.8** | **번들 자산 확인 항목 현행화 (0204_017 P4)**: T-121 `pageAssets[]` 판정의 stale `P010_bundle_0204.js`를 5청크로 정정 | Claude Code |
 | **2026-12-21** | **v1.7** | **도구 체계 통폐합 경로 현행화 (0204_017 P1)**: Stage 8·Phase 2 실기 자동화(`test_device/`), Stage 9/10 UI 자동화(`test_e2e/`) 스크립트 경로 갱신. 판정 기준 변경 없음 | Claude Code |

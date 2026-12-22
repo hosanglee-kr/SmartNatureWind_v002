@@ -41,11 +41,12 @@ python src/v0204/tools/test_unit/run_unit_0204.py --changed  # 로컬 변경분�
 
 ```bash
 # T-114 ~ T-120 (Stage 8 AI 및 핵심 REST API) 7대 시나리오
-python src/v0204/tools/test_device/e2e_stage8_4.py <DEVICE_IP>
+python src/v0204/tools/test_device/e2e_stage8_4.py <DEVICE_IP> [--suite base|015|all] [--soak N] [--state-max-ms MS]
 
-# T-158 ~ T-168 (Phase 2 L12 회귀)
-python src/v0204/tools/test_device/e2e_phase2.py <DEVICE_IP>
+# T-158 ~ T-168 (Phase 2 L12 회귀) / T-169 ~ T-177 (규칙 스마트 쾌적, --suite 019 약 30분)
+python src/v0204/tools/test_device/e2e_phase2.py <DEVICE_IP> [--suite base|019|all] [--period-wait SEC]
 ```
+- 기기에 REST API 키가 설정된 경우 환경 변수 `SNW_API_KEY`로 전달한다(값은 출력·기록하지 않음).
 - 보드 REST 응답에 `geminiApiKey`가 포함될 수 있으므로 전체 JSON을 그대로 출력하지 않는다 (`security.md`).
 
 ## 3. CBD 계약 문서 검증 게이트

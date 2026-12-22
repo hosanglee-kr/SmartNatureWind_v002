@@ -167,9 +167,9 @@ void CL_W10_WebAPI::W10_registerStaticRoute(const char* p_uri, const char* p_fil
         return;
     }
 
-    // [신규] 자산별 Cache-Control 정책 (HTML은 no-cache, 나머지는 1시간)
+    // [신규] 자산별 Cache-Control 정책 (HTML은 no-cache, 나머지는 24시간 — onNotFound 경로와 통일)
     const bool  v_is_html    = W10_pathEndsWith(p_file, ".html");
-    const char* v_cache_ctrl = v_is_html ? "no-cache, must-revalidate" : "public, max-age=3600";
+    const char* v_cache_ctrl = v_is_html ? "no-cache, must-revalidate" : "public, max-age=86400";
 
     s_server->on(v_uri.get(), HTTP_GET, [v_file, v_gz_file, v_mime, v_cache_ctrl](AsyncWebServerRequest* r) {
         // [B-5] RFC 7231 준수 gzip 판정

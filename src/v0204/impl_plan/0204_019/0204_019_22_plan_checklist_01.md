@@ -18,11 +18,11 @@
 
 | 단계 | 내용 | 설계(DS) | 요구사항 | 상태 | 커밋 |
 |---|---|---|---|:-:|---|
-| P0 | 롤백 태그, 기준선 바이너리 크기 기록 | — | — | ✅ | *(미커밋)* |
-| P1 | `boards/partitions_4mb_ota_0204.csv` 신설, `platformio.ini` 정비, `W10_Web_Static_0204.cpp` 캐시 통일 | DS-01~03 | REQ-01~03, NFR-01~02 | ✅ | *(미커밋)* |
-| P2 | `BUDGET_0204.md` v3.19 단일화, `SPEC`·`README`·`TEST_PLAN*`·`AGENTS.md`·`SKILL.md` 정합화 | DS-04~05 | REQ-04~05, NFR-03 | ✅ | *(미커밋)* |
+| P0 | 롤백 태그, 기준선 바이너리 크기 기록 | — | — | ✅ | `rollback/0204_019_20_p0_baseline` |
+| P1 | `boards/partitions_4mb_ota_0204.csv` 신설, `platformio.ini` 정비, `W10_Web_Static_0204.cpp` 캐시 통일 | DS-01~03 | REQ-01~03, NFR-01~02 | ✅ | `e634f01` |
+| P2 | `BUDGET_0204.md` v3.19 단일화, `SPEC`·`README`·`TEST_PLAN*`·`AGENTS.md`·`SKILL.md` 정합화 | DS-04~05 | REQ-04~05, NFR-03 | ✅ | `2388bcd`, `aa0f7e8` |
 | P3 | 실기 최초 1회 USB 동시 플래시(`upload`+`uploadfs`) 및 `Cache-Control` 확인 | DS-06 | REQ-06 | ⏸ | — |
-| P4 (Pn) | `BUILD_C3`, 최종 게이트, 진행 현황 마감 | — | 전체 | ✅ | *(미커밋)* |
+| P4 (Pn) | `BUILD_C3`, 최종 게이트, 진행 현황 마감 | — | 전체 | ✅ | `37cb05f`, `247218f` |
 
 > 커밋 trailer: `Refs: 0204_019_20`, `Phase: P0`~`P4`. 커밋은 사용자 요청 시에만(`commit_policy: on-request`).
 
@@ -46,7 +46,8 @@
 ## §2. 단계별 체크리스트
 
 ### P0 — 기준선
-- [x] 기준선 기록: S3 `firmware.bin` `1,583,312 B`, C3 `firmware.bin` `1,742,448 B`, LittleFS payload `159,953 B` *(롤백 태그는 커밋 요청 시 생성)*
+- [x] 롤백 태그 생성: `rollback/0204_019_20_p0_baseline` (`e634f01~1` 기준)
+- [x] 기준선 기록: S3 `firmware.bin` `1,583,312 B`, C3 `firmware.bin` `1,742,448 B`, LittleFS payload `159,953 B`
 
 ### P1 — 파티션 · 빌드 설정 · 캐시 통일 (`DS-01`~`DS-03`)
 - [x] `boards/partitions_4mb_ota_0204.csv` 생성 (`0x1D0000` × 2, `0x040000`, `0x010000`)

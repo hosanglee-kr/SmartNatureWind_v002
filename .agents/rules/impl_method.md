@@ -6,7 +6,7 @@ description: "구현 계획 문서(impl_plan) 작성·수정 시 Agent SOP 적�
 
 # 구현 계획 문서 규칙 (Agent SOP)
 
-기준: [Agent SOP 적용본 `0204-R007-r03`](../../src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md) (바인딩 §0 · 게이트 §5.2 · 프로젝트 전용 규칙 §P) · 요약: `AGENTS.md` §7 · [공통 원본 `R007-r07`](../../src/v0204/impl_plan/Impl_method/Impl_method_R007.md)
+기준: [Agent SOP 적용본 `0204-R007-r04`](../../src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md) (바인딩 §0 · 게이트 §5.2 · 프로젝트 전용 규칙 §P) · 요약: `AGENTS.md` §7 · [공통 원본 `R007-r08`](../../src/v0204/impl_plan/Impl_method/Impl_method_R007.md)
 
 ## 1. 신규 그룹
 - 그룹 번호는 [진행 현황](../../src/v0204/impl_plan/0204_impl_progress_01.md) 레지스트리 기준 다음 번호를 제안하고, 등록 시 레지스트리에 `📝` 행을 추가한다.
@@ -22,6 +22,7 @@ description: "구현 계획 문서(impl_plan) 작성·수정 시 Agent SOP 적�
 ## 3. 승인 지점 (STOP)
 - **STOP-1** `prd` 확정 · **STOP-2** 설계·착수 승인 · **STOP-3** 범위·설계 변경 재승인 — 명시적 승인 전에는 다음 단계를 시작하지 않는다.
 - C++ 수정은 `AGENTS.md` 원칙 1, 인터페이스·FSM·스키마 변경은 원칙 4(CBD 6문서)를 STOP-2에서 함께 승인받는다.
+- **결정 요청 작성(SOP §4.6)**: 결정마다 `현재 동작 → 문제점 → 방안별 동작 차이(표: 바뀌는 것·사용자에게 보이는 동작·장단점·작업량/승인) → 권장안과 사유` 순서로, 사용자가 구현 세부 없이 판단할 수 있게 쓴다. 사실에는 근거(`파일:라인`)를 붙이고, 여러 건이면 요약 표를 먼저 둔다.
 
 ## 4. 진행 현황 · 백로그
 - 잔여·후속 과제·결정 필요 사항은 그룹 문서에 흩어 두지 말고 [백로그](../../src/v0204/impl_plan/0204_impl_backlog_01.md)에 `BL-xxx`/`DEC-xx`로 등록한다(**검증 명령 필수**, ID 재사용 금지).

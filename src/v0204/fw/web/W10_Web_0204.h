@@ -66,6 +66,16 @@ namespace W10_AI_Limits {
 #include "WF10_WiFiMgr_0204.h"
 
 // ------------------------------------------------------
+// [0204_019 BL-029] 상위 경로 정확 일치 필터
+//  - ESPAsyncWebServer는 "/X" 등록 라우트가 "/X/..." 요청도 매칭(접두 매칭)
+//  - 하위 경로 라우트(/X/sub)를 가진 상위 경로 GET/POST/PATCH 핸들러에 적용해
+//    등록 순서와 무관하게 하위 라우트로 도달시킨다 (/{id}를 처리하는 PUT/DELETE에는 적용 금지)
+// ------------------------------------------------------
+inline ArRequestFilterFunction W10_exactUri(const char* p_uri) {
+    return [p_uri](AsyncWebServerRequest* p_request) { return p_request->url() == p_uri; };
+}
+
+// ------------------------------------------------------
 // WebAPI Manager
 // ------------------------------------------------------
 class CL_W10_WebAPI {

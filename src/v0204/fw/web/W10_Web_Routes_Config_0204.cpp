@@ -34,7 +34,7 @@ void CL_W10_WebAPI::routeConfigDirtySave() {
         JsonDocument v_doc;
         CL_C10_ConfigManager::toJson_All(v_snap, v_doc);
         sendJson(p_request, v_doc);
-    });
+    }).setFilter(W10_exactUri(W10_Const::HTTP_API_CONFIG));
 
     // POST /api/v001/config/save
     s_server->on(W10_Const::HTTP_API_CONFIG_SAVE, HTTP_POST, [](AsyncWebServerRequest* p_request) {

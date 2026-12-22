@@ -142,7 +142,7 @@ void CL_W10_WebAPI::routeSystem() {
             CL_C10_ConfigManager::toJson_System(*v_snap.system, v_doc);
         }
         sendJson(p_request, v_doc);
-    });
+    }).setFilter(W10_exactUri(W10_Const::HTTP_API_SYSTEM));
 
     // [F-2] POST + PATCH 공통 헬퍼
     auto v_emptyBodyCheck = [](AsyncWebServerRequest* p_request) {
@@ -152,9 +152,9 @@ void CL_W10_WebAPI::routeSystem() {
         }
     };
     s_server->on(W10_Const::HTTP_API_SYSTEM, HTTP_POST,
-                 v_emptyBodyCheck, nullptr, _routeSystemPatchBody);
+                 v_emptyBodyCheck, nullptr, _routeSystemPatchBody).setFilter(W10_exactUri(W10_Const::HTTP_API_SYSTEM));
     s_server->on(W10_Const::HTTP_API_SYSTEM, HTTP_PATCH,
-                 v_emptyBodyCheck, nullptr, _routeSystemPatchBody);
+                 v_emptyBodyCheck, nullptr, _routeSystemPatchBody).setFilter(W10_exactUri(W10_Const::HTTP_API_SYSTEM));
 }
 
 // ======================================================
@@ -228,7 +228,7 @@ void CL_W10_WebAPI::routeMotion() {
             CL_C10_ConfigManager::toJson_Motion(*v_snap.motion, v_doc);
         }
         sendJson(p_request, v_doc);
-    });
+    }).setFilter(W10_exactUri(W10_Const::HTTP_API_MOTION));
 
     // [B-6] POST + PATCH 공통 헬퍼 (60→1)
     auto v_emptyBodyCheck = [](AsyncWebServerRequest* p_request) {
@@ -238,9 +238,9 @@ void CL_W10_WebAPI::routeMotion() {
         }
     };
     s_server->on(W10_Const::HTTP_API_MOTION, HTTP_POST,
-                 v_emptyBodyCheck, nullptr, _routeMotionPatchBody);
+                 v_emptyBodyCheck, nullptr, _routeMotionPatchBody).setFilter(W10_exactUri(W10_Const::HTTP_API_MOTION));
     s_server->on(W10_Const::HTTP_API_MOTION, HTTP_PATCH,
-                 v_emptyBodyCheck, nullptr, _routeMotionPatchBody);
+                 v_emptyBodyCheck, nullptr, _routeMotionPatchBody).setFilter(W10_exactUri(W10_Const::HTTP_API_MOTION));
 }
 
 

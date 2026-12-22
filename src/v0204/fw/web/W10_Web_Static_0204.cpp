@@ -239,6 +239,22 @@ void CL_W10_WebAPI::W10_registerGzipServe() {
         const char* v_cache_ctrl = W10_pathEndsWith(v_url.c_str(), ".html") ? "no-cache, must-revalidate"
                                                                             : "public, max-age=86400";
 
+        // [BL-026] `.gz` 직접 요청(예: /html_v0204/app_core_0204.js.gz): 원래 자산의 MIME + Content-Encoding: gzip
+        //  - 등록 경로(W10_registerStaticRoute의 `.gz` URI 매핑)와 동일한 응답으로 정합 (기존: octet-stream, 인코딩 헤더 없음)
+        if (W10_pathEndsWith(v_url.c_str(), ".gz") && LittleFS.exists(v_url)) {
+            const String v_base      = v_url.substring(0, v_url.length() - 3);
+            const char*  v_base_mime = W10_guessMime(v_base.c_str());
+            const char*  v_base_cc   = W10_pathEndsWith(v_base.c_str(), ".html") ? "no-cache, must-revalidate"
+                                                                                 : "public, max-age=86400";
+            auto* v_resp = r->beginResponse(LittleFS, v_url, v_base_mime);
+            v_resp->addHeader("Content-Encoding", "gzip");
+            v_resp->addHeader("Vary", "Accept-Encoding");
+            v_resp->addHeader("Cache-Control", v_base_cc);
+            _applyHeaders(v_resp, false);
+            r->send(v_resp);
+            return;
+        }
+
         // [B-5] RFC 7231 준수
         if (W10_acceptsGzip(r) && LittleFS.exists(v_gzPath)) {
             auto* v_resp = r->beginResponse(LittleFS, v_gzPath, v_mime);

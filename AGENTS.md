@@ -37,6 +37,9 @@
 | **AGENT_OPERATIONS_0204.md** | **운영 표준** | §1~§5 | [OPS](src/v0204/docs/contracts/AGENT_OPERATIONS_0204.md) |
 | README_0204.md | CBD 워크플로/커밋 도구 | §4, §5 | [README §4](src/v0204/docs/contracts/README_0204.md) |
 | **UserManual_0204_*.md** | **개발 시 참조하지 않음** (사용자 문서) | — | — |
+| **0204_Impl_method_R007.md** | **구현 작업 절차(Agent SOP) 프로젝트 적용본** — 신규 그룹 착수·문서 작성·마감·커밋 | §0, §3, §5.2, §7, §8, §P | [적용본](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md) · [§3 워크플로](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md#3-에이전트-실행-워크플로-4-phase-sop) · [§8 진행 관리](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md#8-진행-현황--백로그-관리) · [공통 원본](src/v0204/impl_plan/Impl_method/Impl_method_R007.md) |
+| **0204_impl_progress_01.md** | 전체 그룹 진행 현황 · 세션 재개 시작점 | §1, §2 | [진행 현황](src/v0204/impl_plan/0204_impl_progress_01.md) |
+| **0204_impl_backlog_01.md** | 잔여 작업(`BL`)·결정 대기(`DEC`) 원천 | §1, §2 | [백로그](src/v0204/impl_plan/0204_impl_backlog_01.md) |
 
 ---
 
@@ -119,6 +122,35 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 | `src/v0204/fe/src/**/*.css` | `.agents/rules/frontend-css.md` |
 | `src/v0204/docs/contracts/**/*.md` | `.agents/rules/contracts.md` |
 | `src/v0204/tools/*.py` | `.agents/rules/tools-pipeline.md` |
+| `src/v0204/impl_plan/**/*.md` | `.agents/rules/impl_method.md` |
+
+---
+
+## 7. 구현 방법론 (Agent SOP) 바인딩
+
+신규 기능·개선·도구 작업은 [Agent SOP 적용본 `0204-R007-r02`](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md)(공통 원본 `R007-r07` 기준)을 따른다. 아래는 요약이며 전체 값은 적용본 §0, 게이트는 적용본 §5.2, 프로젝트 전용 규칙은 적용본 §P가 원천이다.
+
+| 문서 | 역할 | 수정 조건 |
+|---|---|---|
+| [공통 원본 `Impl_method_R007.md`](src/v0204/impl_plan/Impl_method/Impl_method_R007.md) | 여러 프로젝트에 공통 적용하는 일반화된 방법론 | **다른 프로젝트에도 공통으로 필요한 사항만** 프로젝트 고유 값을 제거·일반화해 개정 → 적용본에 전파 |
+| [적용본 `0204_Impl_method_R007.md`](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md) | 본 프로젝트에 바인딩해 적용하는 방법론 | 본 프로젝트에만 해당하는 값·규칙·예외 → 문서 일반 정보·§0·§5.2·**§P**에만 반영(공통 절 직접 수정 금지) |
+
+| 키 | 값 |
+|---|---|
+| `docs_path` | `src/v0204/impl_plan/0204_<그룹번호>/` |
+| `index_path` / `backlog_path` | `src/v0204/impl_plan/0204_impl_progress_01.md` / `0204_impl_backlog_01.md` |
+| `archive_path` | `src_backup/v0204_backup/impl_plan_backup/` |
+| `project_version` | `0204` → 작업 문서명 `0204_<그룹>_<유형>_<파일리비전>.md` (예: `0204_018_prd_01.md`) |
+| `approval_required` | C++ 수정(원칙 1), 인터페이스·FSM·스키마·동시성 변경(원칙 4) |
+| `commit_policy` | `on-request` |
+| `branch_pattern` | `<type>/0204_<그룹>-<slug>` |
+| `trailer_required` | `Refs`, `Phase` (그룹 무관 커밋은 `Refs: none`) |
+| `gates` | 적용본 §5.2 (`BUILD_S3`·`UNIT`·`STAGING`·`E2E_*`·`CONTRACTS`·`LINKS`·`SYNC`·`BUILD_C3`·`DEVICE`) |
+
+- **기존 그룹(`0204_010`~`0204_017`, `080`, `090`)**: SOP 이전 양식(레거시)이므로 재작성하지 않는다. 재개·승격 시점에만 SOP 양식으로 새 파일을 만든다(SOP §8.2).
+- **세션 시작 시**: 구현 작업이면 진행 현황 파일 → 대상 그룹 `plan_checklist` §0 재개 정보 순으로 확인한다(SOP §4.2).
+- **변경 위치 판정**: "다른 프로젝트에도 그대로 필요한가?" → 예: 공통 원본 / 아니오: 적용본 §P / 판단이 어려우면 적용본 §P에 먼저 두고 다른 프로젝트에서도 필요해질 때 승격(공통 원본 "관리 원칙").
+- **공통 원본 개정 시**: 적용본의 공통 절을 원본과 맞추고(§0·§5.2·§P 보존) 적용본 리비전과 "적용 기준 원본", 본 절·`.agents/rules/impl_method.md`의 인용 리비전을 함께 갱신한다.
 
 ---
 

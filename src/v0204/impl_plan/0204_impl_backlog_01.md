@@ -8,7 +8,7 @@
 | SOP / 진행 현황 | [Agent SOP 적용본 §8](Impl_method/0204_Impl_method_R007.md#8-진행-현황--백로그-관리) / [0204_impl_progress_01.md](0204_impl_progress_01.md) |
 
 > 잔여·결정 항목의 **유일한 원천**. 해소 항목은 삭제하지 않고 §4로 이동한다. 규칙은 SOP §8.3을 따른다.
-> **다음 ID**: `BL-028` / `DEC-04`  (ID 대역: `BL-00x` 기능·정합성 · `BL-01x` 문서 위생 · `BL-02x` 후속 백로그 그룹 이관분)
+> **다음 ID**: `BL-029` / `DEC-04`  (ID 대역: `BL-00x` 기능·정합성 · `BL-01x` 문서 위생 · `BL-02x` 후속 백로그 그룹 이관분)
 
 ---
 
@@ -24,6 +24,7 @@
 | `BL-025` | — | P3 | 실기 측정 옵션(`e2e_stage8_4.py --suite 015/all`, `SNW_API_KEY`) 안내를 `TEST_PLAN_L9_L11_0204.md` T-114·`TEST_PLAN_0204.md`·스킬 `regression-run`·`AGENTS.md` §4에 추가 | 4곳에 `--suite` 문자열 존재 | 불필요(문서, 계약·SSOT 갱신) | ⏳ | 0204_018 후속 과제(`tools/README.md`는 반영 완료) |
 | `BL-026` | 014 | P3 | 정적 서빙 `onNotFound` 경로로 `.gz` 파일을 직접 요청하면(`/html_v0204/app_core_0204.js.gz`) `Content-Encoding: gzip` 없이 `application/octet-stream`으로 응답 — 브라우저가 압축 해제·실행하지 못함(`W10_Web_Static_0204.cpp` L252-258). 현재 화면은 등록 경로(`/app_core_0204.js.gz`)만 사용해 영향 없음 | `curl -s -D - -o /dev/null http://<IP>/html_v0204/app_core_0204.js.gz` → `Content-Encoding: gzip` | **필요**(C++) | ⏳ | 0204_018 P3 실측(2026-12-22) |
 | `BL-027` | — | P3 | 실기 시험 `test_rate_limit`(S5) 구조 결함: 첫 요청 결과까지 대기 후 1초 뒤 재요청 → 접수 후 5초 경과로 레이트 리밋 미발동. 레이트 리밋 자체는 정상(연속 `POST` → `429`) | 수정 후 `e2e_stage8_4.py <IP>` S5 PASS | 불필요(도구) | ⏳ | 0204_018 P3 실측. 수정안: 첫 `POST` 202 직후 즉시 2차 `POST` |
+| `BL-028` | 019 | P3 | `async_tcp` 태스크 스택(`4,096 B`) AI 라우트·업로드 동시 부하 시 실측 HighWaterMark 확인 및 필요 시 8 KB 상향 검토 (`BUDGET_0204.md` §5 `[F-10 관측]`) | 실기 동시 부하 시험 후 `stack_hwm` ≥ 20%(~819 B) 기록 | 불필요(측정) · 상향 시 C++ | ⏳ | `0204_019_20` 현황 파악에서 실기 후속 분리(2026-12-22) |
 
 ---
 

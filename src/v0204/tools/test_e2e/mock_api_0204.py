@@ -213,6 +213,23 @@ class MockState:
             if not 0 < pct <= 100:
                 return 400, {"ok": False, "error": "start_failed"}
             sess["percent"] = pct
+        # [0204_019] 세션 규칙·규칙 스마트 쾌적 런타임 (실기와 같은 키, 개입 시뮬레이션 없음)
+        rule = payload.get("rule") if isinstance(payload.get("rule"), dict) else {}
+        sc = rule.get("smartComfort") if isinstance(rule.get("smartComfort"), dict) else {}
+        try:
+            level = int(sc.get("level", 2))
+        except (TypeError, ValueError):
+            level = 2
+        try:
+            period = max(int(sc.get("intervalMin", 5)), 5)
+        except (TypeError, ValueError):
+            period = 5
+        rc_unit = type_str in ("PRESET", "PLAYLIST")
+        sess["rule"] = rule
+        sess["ruleComfort"] = {"active": bool(sc.get("enabled")) and level > 0 and rc_unit, "level": level,
+                               "periodMin": period, "nextEvalSec": period * 60,
+                               "paused": bool(payload.get("ruleComfortPaused")) and rc_unit,
+                               "lastAction": "NONE", "recStyle": ""}
         with self.lock:
             self.session = sess
         return 200, {"ok": True, "result": "session_started", "type": type_str}

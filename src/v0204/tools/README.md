@@ -52,7 +52,7 @@ src/v0204/tools/
 | [`test_e2e/capture_manual_screenshots_0204.cjs`](test_e2e/capture_manual_screenshots_0204.cjs) | 사용자 매뉴얼용 화면 캡처 | ✅ | `docs/manual/images/` |
 | [`test_e2e/run_ui_check_0204.ps1`](test_e2e/run_ui_check_0204.ps1) / [`.bat`](test_e2e/run_ui_check_0204.bat) | UI E2E Windows 래퍼 | ✅ | `e2e_ui_browser_check_0204.cjs` |
 | [`test_device/e2e_stage8_4.py`](test_device/e2e_stage8_4.py) | 실기 Stage 8 AI REST/WS 회귀 (T-114~T-120) | ✅ | 장치 IP |
-| [`test_device/e2e_phase2.py`](test_device/e2e_phase2.py) | 실기 Phase 2 L12 회귀 (T-158~T-168) | ✅ | 장치 IP |
+| [`test_device/e2e_phase2.py`](test_device/e2e_phase2.py) | 실기 Phase 2 L12 회귀 (T-158~T-168) · 규칙 스마트 쾌적·AUTO 수동 전환 (T-169~T-177, `--suite 019`) | ✅ | 장치 IP |
 
 **레거시 명칭 예외 (4종)**: `check_i18n.py`, `validate_contracts.py`, `e2e_stage8_4.py`, `e2e_phase2.py` — 외부 참조(TEST_PLAN·CI·스킬) 보호를 위해 `_0204` 접미사 규칙의 예외로 유지합니다. 신규 파일은 `<역할접두>_<대상>_0204.<ext>` 규칙을 따릅니다.
 
@@ -151,7 +151,8 @@ curl -X POST <URL>/api/mock/fault -H "Content-Type: application/json" \
 python src/v0204/tools/test_device/e2e_stage8_4.py <ESP32_IP>   # T-114~T-120 Stage 8 AI 회귀
 python src/v0204/tools/test_device/e2e_stage8_4.py <ESP32_IP> --suite 015   # 0204_015 실기 측정 TC-05~07 (--suite all: 전체)
 # 기기에 API 키가 설정된 경우: SNW_API_KEY 환경 변수로 전달 (값은 출력하지 않음)
-python src/v0204/tools/test_device/e2e_phase2.py <ESP32_IP>     # T-158~T-168 Phase 2 L12 회귀
+python src/v0204/tools/test_device/e2e_phase2.py <ESP32_IP>     # T-158~T-168 Phase 2 L12 회귀 (--suite base, 기본)
+python src/v0204/tools/test_device/e2e_phase2.py <ESP32_IP> --suite 019   # 0204_019 T-169~T-177 (5분 주기 대기 4회, 약 30분 / --suite all: 전체)
 ```
 
 ---

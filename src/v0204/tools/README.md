@@ -149,6 +149,8 @@ curl -X POST <URL>/api/mock/fault -H "Content-Type: application/json" \
 ### 5. 실기 장치 E2E (`test_device/`, 장치 연결 시)
 ```bash
 python src/v0204/tools/test_device/e2e_stage8_4.py <ESP32_IP>   # T-114~T-120 Stage 8 AI 회귀
+python src/v0204/tools/test_device/e2e_stage8_4.py <ESP32_IP> --suite 015   # 0204_015 실기 측정 TC-05~07 (--suite all: 전체)
+# 기기에 API 키가 설정된 경우: SNW_API_KEY 환경 변수로 전달 (값은 출력하지 않음)
 python src/v0204/tools/test_device/e2e_phase2.py <ESP32_IP>     # T-158~T-168 Phase 2 L12 회귀
 ```
 

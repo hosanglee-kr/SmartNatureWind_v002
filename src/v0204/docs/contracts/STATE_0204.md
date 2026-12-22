@@ -16,6 +16,7 @@
 | S10 물리 엔진 | [§3](#3-s10-시뮬레이션-물리-엔진-상태) |
 | M10 PIR 단일 판정 (C-3) | [§3.1](#31-m10-모션-감지-상태-c-3-반영) |
 | WF10 Wi-Fi / TM10 SNTP | [§4](#4-wf10-wi-fi-상태머신), [§5](#5-tm10-시간-동기화-상태) |
+| W10 AI 프록시 Job 슬롯 (0204_015) | [§5.1](#51-w10-ai-프록시-job-슬롯-상태머신-0204_015) |
 | 위임 플래그 라이프사이클 (F-05/F-06/D-1) | [§6.1](#61-f-05-pending-reload)~[§6.3](#63-batch-d-1-dirty-배치-소비) |
 | Session Pause/Resume/Stop | [§6.4](#64-session-pauseresumestop-위임-라이프사이클) |
 | AutoOff 래치·이벤트 ACK | [§7](#7-autooff-래치-및-이벤트-상태) |
@@ -42,6 +43,7 @@
    - [3.1 M10 모션 감지 상태 (C-3 반영)](#31-m10-모션-감지-상태-c-3-반영)
 4. [WF10 Wi-Fi 상태머신](#4-wf10-wi-fi-상태머신)
 5. [TM10 시간 동기화 상태](#5-tm10-시간-동기화-상태)
+   - [5.1 W10 AI 프록시 Job 슬롯 상태머신 (0204_015)](#51-w10-ai-프록시-job-슬롯-상태머신-0204_015)
 6. [위임 플래그 라이프사이클 (F-05, F-06)](#6-위임-플래그-라이프사이클-f-05-f-06)
    - [6.1 F-05 Pending Reload](#61-f-05-pending-reload)
    - [6.2 F-06 Pending Motion.Sim Apply](#62-f-06-pending-motionsim-apply)
@@ -92,6 +94,7 @@
 | `triggerRt.pauseBypassUntilMs` | T-async (`resumeSession`) | T-loop (`checkTriggers`) | `CT10::s_stateMutex` | **수동 재개 1시간 유예 만료 시각** |
 | `_session.autoSwitchReason` | T-loop (`tickAutoComfort`) | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | **AUTO 프리셋/스타일 전환 사유** |
 | `s_uploadOwner` (W10) | T-async (`routeUpload`, `routeUpdate`, `onDisconnect`) | T-async (`routeUpload`, `routeUpdate`) | T-async 단일 태스크 | **업로드/OTA 단일 세션 점유 포인터 (`429` busy 및 비정상 종료 시 자동 해제)** |
+| `s_aiJob` (W10 `ST_W10_AiJobSlot_t`: `state`, `jobId`, `enqueuedMs`, `finishedMs`, `httpStatus`, 요청·응답 버퍼) | T-async (`POST /ai/gemini` 접수 → `RUNNING`, `GET ?jobId=` TTL 만료 → `IDLE`), T-ai (`gemini_worker` 처리 완료 → `DONE`/`ERROR`) | T-async (`GET ?jobId=` 폴링) | `W10::s_aiJobMutex` (100ms) | 단일 슬롯. 전이 규칙 [§5.1](#51-w10-ai-프록시-job-슬롯-상태머신-0204_015) (0204_015) |
 
 ---
 
@@ -276,6 +279,29 @@ t=240s  : isActive()==false
 - `s_waitingCallback`: SNTP 응답 대기 (15초 초과 시 다음 fallback 서버)
 - `s_wifiUp == false` 시 SNTP 실행 안 함
 - **Batch C**: `_isTimeSane()`이 `A20_Const::G_TIME_EPOCH_SANE_MIN` / `G_TIME_YEAR_MIN/MAX` 사용
+
+## 5.1 W10 AI 프록시 Job 슬롯 상태머신 (0204_015)
+
+`POST /api/v001/ai/gemini`는 요청을 **단일 Job 슬롯**(`s_aiJob`, `W10_Web_Gemini_0204.cpp`)에 등록하고 `202`로 즉시 응답한다. 실제 Gemini 호출은 전용 워커 `T-ai`(`gemini_worker`, 10,240 B, Core 1)가 처리하며, 클라이언트는 `GET ?jobId=`로 결과를 폴링한다. 상태는 `IDLE` / `RUNNING` / `DONE` / `ERROR` 4종이며, 완료 결과 보존 TTL은 `W10_AI_Limits::G_AI_JOB_TTL_MS = 30000`(`W10_Web_0204.h`)이다. 모든 상태 읽기·쓰기는 `s_aiJobMutex`(100 ms) 안에서 수행한다.
+
+**상태 전이표**
+
+| 현재 상태 | 이벤트 (실행 태스크) | 조건 | 다음 상태 | HTTP 응답 |
+|---|---|---|---|---|
+| `IDLE`·`DONE`·`ERROR` | `POST /ai/gemini` (T-async) | 인증·크기(12KB)·레이트 리밋 통과 | `RUNNING` (새 `jobId` 발급) | `202 {ok:true, jobId, status:"pending"}` |
+| `RUNNING` | `POST /ai/gemini` (T-async) | — | `RUNNING` (변화 없음) | `429 {"error":"ai_busy"}` |
+| `RUNNING` | 워커 처리 완료 (T-ai) | 최종 HTTP 200 | `DONE` | — |
+| `RUNNING` | 워커 처리 완료 (T-ai) | 최종 HTTP ≠ 200 (400 잘못된 JSON, 502 업스트림 실패·응답 초과) | `ERROR` | — |
+| `DONE`·`ERROR` | `GET ?jobId=` (T-async) | `jobId` 일치, 완료 후 TTL 이내 | 유지 | 저장된 `httpStatus` + 결과 본문 |
+| `DONE`·`ERROR` | `GET ?jobId=` (T-async) | `jobId` 일치, 완료 후 TTL 초과 | `IDLE` (`jobId` 초기화) | `404 {"error":"job_expired"}` |
+
+**조회 전용 응답** (상태 변화 없음): `RUNNING` 중 `GET` → `202 pending` / `IDLE`이거나 `jobId` 불일치 → `404 {"error":"job_not_found"}` / 뮤텍스 획득 실패 → `503 busy` / `jobId` 파라미터 누락 → `400`.
+
+**불변식**
+- 슬롯은 1개이며 `RUNNING`은 동시에 1건만 존재한다(동시 요청은 `429 ai_busy`).
+- `DONE`·`ERROR` 결과는 다음 `POST`가 즉시 덮어쓴다. 클라이언트가 결과를 회수하지 않아도 슬롯이 고착되지 않는다.
+- TTL 만료는 **`GET` 시점에만** 판정한다(별도 타이머 없음). 만료된 결과를 아무도 조회하지 않으면 다음 `POST`까지 `DONE`·`ERROR`로 남는다.
+- 레이트 리밋(5초)은 상태 전이와 별도로 `POST` 접수 단계에서 먼저 판정한다(`429 rate limited`).
 
 ---
 
@@ -475,7 +501,7 @@ pauseMask == 0 일 때만 ENV_PAUSED 해소 (완전 재개)
 | `CT10_Ctl_AIPrompt_0204.cpp` | `s_promptCache`, `s_promptCacheValidUntil` (30초 캐시) | - |
 | `CT10_Ctl_AIAction_0204.cpp` | 13개 안전 도구 디스패처 (set_timer 포함, CT10 공개 함수 위임) | - |
 | `W10_Web_Routes_AILive_0204.cpp` | Live 토큰 / 30분 상한 판정 및 일일 비용 라우팅 핸들러 | - |
-| `W10_Web_Gemini_0204.cpp` | AI 프록시 비동기 Job 슬롯 (`IDLE/RUNNING/DONE/ERROR`, 30s TTL) | `s_aiJobMutex` |
+| `W10_Web_Gemini_0204.cpp` | AI 프록시 비동기 Job 슬롯 (`IDLE/RUNNING/DONE/ERROR`, 30s TTL, 전이 규칙 [§5.1](#51-w10-ai-프록시-job-슬롯-상태머신-0204_015)) | `s_aiJobMutex` |
 
 > **F-10 계약**: 분할 .cpp 간 공유 매크로는 `*_Internal_0204.h` 승격 필수. 파일 스코프 정의 금지.
 
@@ -485,6 +511,7 @@ pauseMask == 0 일 때만 ENV_PAUSED 해소 (완전 재개)
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-22** | **v3.18** | **AI 프록시 Job 슬롯 상태 명세 보완 (0204_018) — 동작 변경 없음**: §1 `s_aiJob` 소유권 행, §5.1 상태 전이표·조회 응답·불변식 신설(0204_015 구현 기준 문서화). 타 계약 문서 변경 없음 | Claude Code |
 | **2026-12-21** | **v3.17** | **FE 세션 상태 경합 수정 보완 (0204_017 P6)**: §6.4.4에 진행 중 재호출 규칙 추가 — `refreshNow()`가 진행 중 재호출을 기존 요청에 합치지 않고 종료 후 새 GET 1회 재조회(`_fetch` GET dedupe로 조작 이전 요청이 재사용돼 v3.16 판정이 우회되던 경우, CI에서 재발 실측) | Claude Code |
 | **2026-12-21** | **v3.16** | **FE 세션 상태 경합 수정 (0204_017 P5)**: §6.4.4 신설 — `StoreBridge.refreshNow()`가 요청 이후 `/ws/state`를 수신하면 늦게 도착한 `GET /state` 응답을 폐기(정지·reset 결과가 오래된 스냅샷으로 되돌아가는 경합, CI 온라인 E2E에서 실측). 펌웨어 FSM·단일 Writer 무변경 | Claude Code |
 | **2026-12-21** | **v3.15** | **도구 체계 개정 (0204_017 P4) — 상태 계약 변경 없음**: FE 빌드 파이프라인(esbuild Minify·결정적 gzip·내용 해시 캐시 버스팅·번들 예산 `strict`) 개정에 따른 CBD 6문서 동시 개정 기록. RunCtx FSM·단일 Writer·위임 플래그·AutoOff 래치 무변경 | Claude Code |

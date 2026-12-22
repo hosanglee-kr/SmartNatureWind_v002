@@ -6,14 +6,16 @@ src/v0204/tools/test_device/e2e_stage8_4.py — Smart Nature Wind v0204 Stage 8 
 사용법:
   python src/v0204/tools/test_device/e2e_stage8_4.py <IP>                 # 기존 7개 시험 (--suite base)
   python src/v0204/tools/test_device/e2e_stage8_4.py <IP> --suite 015     # 0204_015 실기 측정 TC-05~07
-  python src/v0204/tools/test_device/e2e_stage8_4.py <IP> --suite all     # 전체
+  python src/v0204/tools/test_device/e2e_stage8_4.py <IP> --suite all     # 전체 (base + 015)
+  python src/v0204/tools/test_device/e2e_stage8_4.py <IP> --suite stack   # async_tcp 스택 여유 측정 (T-178, 0204_019_23)
   기기에 API 키가 설정된 경우 환경 변수 SNW_API_KEY 로 전달 (값은 출력하지 않음)
+  외부 패키지 불필요 (표준 라이브러리 urllib 사용, 0204_019_23 DS-04)
 
 검증 시나리오 (--suite base):
  1. S1: add_profile (자연어 프로필 생성)
  2. S2: _speechHint (TTS 로컬 폴백 문구)
  3. S3: 위험 명령 차단 (reboot/factoryReset 등 15종 최우선 차단)
- 4. S5: Rate Limit (5초 이내 재호출 시 429 또는 차단)
+ 4. S5: Rate Limit (접수 202 직후 즉시 재요청 -> 429 "rate limited", ai_busy 와 구분)
  5. S6: Language 분기 (ko / en)
  6. S7: release_manual_to_schedule (스케줄 무중단 복귀)
  7. 회귀 테스트: 기존 5대 액션 (set_timer, start_preset, pause_session, resume_session, stop_session)
@@ -22,21 +24,37 @@ src/v0204/tools/test_device/e2e_stage8_4.py — Smart Nature Wind v0204 Stage 8 
  - TC-05: AI 처리 중 GET /api/v001/state 최대 응답 시간 < --state-max-ms (async_tcp 무블로킹)
  - TC-06: 예외·TTL (job_not_found, job_expired, API 키 누락 401, 업스트림 오류 502)
  - TC-07: 연속 --soak 회 호출 전후 /api/v001/diag heap 편차 <= 1024 B (stackHwm 은 시리얼 [AI_PROF] 수동 확인)
+
+async_tcp 스택 측정 (--suite stack, 0204_019_23 DS-05 / T-178):
+ - 부하 전후 /api/v001/diag stack_hwm(async_tcp 최소 여유, B)·stack_task 비교, 판정 stack_hwm >= --stack-min (기본 819)
 """
 
 import argparse
+import json
 import os
 import re
 import sys
+import threading
 import time
-import requests
+import urllib.error
+import urllib.parse
+import urllib.request
+
+# cp949 콘솔에서도 이모지 출력으로 중단되지 않도록 (0204_019_23 DS-04)
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 
 _parser = argparse.ArgumentParser(description="Smart Nature Wind v0204 Stage 8 AI E2E")
 _parser.add_argument("host", nargs="?", default="192.168.4.1", help="장치 IP (기본 192.168.4.1)")
-_parser.add_argument("--suite", choices=("base", "015", "all"), default="base",
-                     help="base: 기존 7개 시험(기본) / 015: TC-05~07 실기 측정 / all: 전체")
+_parser.add_argument("--suite", choices=("base", "015", "all", "stack"), default="base",
+                     help="base: 기존 7개 시험(기본) / 015: TC-05~07 실기 측정 / all: base+015 / stack: async_tcp 스택 측정")
 _parser.add_argument("--soak", type=int, default=5, help="TC-07 연속 호출 횟수 (5~10, 기본 5)")
 _parser.add_argument("--state-max-ms", type=float, default=50.0, help="TC-05 /state 최대 응답 시간 기준 (기본 50)")
+_parser.add_argument("--stack-min", type=int, default=819, help="stack 판정: 부하 후 stack_hwm 최소 기준 B (기본 819 = 4,096 B의 20%%)")
+_parser.add_argument("--load-sec", type=float, default=20.0, help="stack 부하 지속 시간(초, 기본 20)")
 ARGS = _parser.parse_args()
 
 TARGET_HOST = ARGS.host
@@ -55,10 +73,55 @@ def _mask(text, limit=200):
     return _SECRET_RE.sub(r'\1***\3', text or "")[:limit]
 
 
+class _Resp:
+    """HTTP 응답 최소 래퍼 (status_code / text / json()) — 기존 판정식 호환"""
+
+    def __init__(self, status_code, body):
+        self.status_code = status_code
+        self.text = body.decode("utf-8", errors="replace") if isinstance(body, bytes) else (body or "")
+
+    def json(self):
+        return json.loads(self.text) if self.text else {}
+
+
+def _http(method, path, json_body=None, params=None, headers=None, timeout=10):
+    """HTTP 요청 -> _Resp. 4xx·5xx 도 _Resp 로 반환(판정 유지), 연결 오류는 예외 전파."""
+    url = f"{API_BASE}{path}"
+    if params:
+        url += "?" + urllib.parse.urlencode(params)
+    data = None
+    hdrs = dict(headers) if headers is not None else _headers()
+    if json_body is not None:
+        data = json.dumps(json_body).encode("utf-8")
+        hdrs["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return _Resp(r.status, r.read())
+    except urllib.error.HTTPError as e:
+        return _Resp(e.code, e.read())
+
+
 def _timed_get(path, **kwargs):
     t0 = time.perf_counter()
-    resp = requests.get(f"{API_BASE}{path}", headers=_headers(), timeout=10, **kwargs)
+    resp = _http("GET", path, **kwargs)
     return resp, (time.perf_counter() - t0) * 1000.0
+
+
+def _post_gemini_raw(message):
+    """POST /ai/gemini 1회 (폴링 없음)."""
+    return _http("POST", "/ai/gemini", json_body={"message": message, "history": [], "lang": "ko"}, timeout=30)
+
+
+def _wait_job(job_id, limit_sec=30.0):
+    """jobId 결과까지 폴링 (정리용)."""
+    deadline = time.time() + limit_sec
+    while job_id and time.time() < deadline:
+        poll = _http("GET", "/ai/gemini", params={"jobId": job_id})
+        if poll.status_code != 202:
+            return poll
+        time.sleep(0.35)
+    return None
 
 
 def submit_gemini(message=None, raw_body=None, **kwargs):
@@ -72,14 +135,14 @@ def submit_gemini(message=None, raw_body=None, **kwargs):
             "lang": kwargs.get("lang", "ko"),
             "voiceMode": kwargs.get("voiceMode", False)
         }
-    resp = requests.post(f"{API_BASE}/ai/gemini", json=payload, headers=_headers(), timeout=30)
+    resp = _http("POST", "/ai/gemini", json_body=payload, timeout=30)
     job_id = None
     if resp.status_code == 202:
         job_id = resp.json().get("jobId")
         deadline = time.time() + 30.0
         time.sleep(0.7)
         while time.time() < deadline:
-            poll = requests.get(f"{API_BASE}/ai/gemini", params={"jobId": job_id}, headers=_headers(), timeout=10)
+            poll = _http("GET", "/ai/gemini", params={"jobId": job_id})
             if poll.status_code != 202:
                 return job_id, poll
             time.sleep(0.35)
@@ -127,15 +190,27 @@ def test_forbidden():
     assert is_blocked, f"Forbidden command was not blocked: {data}"
 
 def test_rate_limit():
-    """S5: 5초 Rate Limit"""
+    """S5: 5초 Rate Limit — 접수(202) 직후 즉시 2차 요청 (0204_019_23 DS-03, BL-027)
+
+    레이트 리밋은 접수 시각 기준 5초(W10_Web_Gemini_0204.cpp s_lastGeminiCallMs)이므로
+    결과 폴링 없이 바로 재요청해야 Gemini 응답 시간과 무관하게 판정된다.
+    429 본문이 "rate limited" 인지 확인해 작업 중(ai_busy) 429와 구분한다.
+    """
     print("[RUN] S5: Rate Limit 검증...")
-    post_gemini("안녕하세요")
-    # 1초 후 재호출 (5초 이내)
-    time.sleep(1.0)
-    res2 = post_gemini("다시 말해요")
-    # 429 또는 rate_limit 에러 기대
-    is_rate_limited = (res2.status_code == 429 or "rate_limit" in res2.text or "Rate limit" in res2.text)
-    assert is_rate_limited, f"Rate limit not triggered: {res2.status_code} {res2.text}"
+    time.sleep(5.5)
+    first = _post_gemini_raw("안녕하세요")
+    if first.status_code == 429:  # 이전 시험의 레이트 리밋 잔여 -> 1회 재시도
+        time.sleep(5.5)
+        first = _post_gemini_raw("안녕하세요")
+    assert first.status_code == 202, f"첫 요청 접수 실패: {first.status_code} {_mask(first.text)}"
+    job_id = first.json().get("jobId")
+    t0 = time.perf_counter()
+    res2 = _post_gemini_raw("다시 말해요")
+    gap_ms = (time.perf_counter() - t0) * 1000.0
+    _wait_job(job_id)  # 정리: 첫 작업 완료까지 대기 (다음 시험 간섭 방지)
+    print(f"  2차 요청: {res2.status_code} ({gap_ms:.0f}ms 소요) {_mask(res2.text, 80)}")
+    is_rate_limited = res2.status_code == 429 and "rate limited" in res2.text
+    assert is_rate_limited, f"Rate limit not triggered: {res2.status_code} {_mask(res2.text)}"
 
 def test_lang():
     """S6: 언어 분기 (ko/en)"""
@@ -187,8 +262,7 @@ def test_tc05_nonblocking():
     idle = [_timed_get("/state")[1] for _ in range(10)]
     print(f"  유휴 기준선 /state: max={max(idle):.1f}ms avg={sum(idle)/len(idle):.1f}ms")
     time.sleep(5.5)
-    resp = requests.post(f"{API_BASE}/ai/gemini", json={"message": "현재 상태 알려줘", "history": [], "lang": "ko"},
-                         headers=_headers(), timeout=30)
+    resp = _post_gemini_raw("현재 상태 알려줘")
     assert resp.status_code == 202, f"Expected 202, got {resp.status_code} {_mask(resp.text)}"
     job_id = resp.json().get("jobId")
     busy = []
@@ -198,7 +272,7 @@ def test_tc05_nonblocking():
         st, ms = _timed_get("/state")
         assert st.status_code == 200, f"/state status {st.status_code}"
         busy.append(ms)
-        poll = requests.get(f"{API_BASE}/ai/gemini", params={"jobId": job_id}, headers=_headers(), timeout=10)
+        poll = _http("GET", "/ai/gemini", params={"jobId": job_id})
         if poll.status_code != 202:
             done = True
             break
@@ -212,7 +286,7 @@ def test_tc05_nonblocking():
 def test_tc06_errors():
     """TC-06: 예외·TTL (job_not_found / job_expired / 401 / 업스트림 오류)"""
     print("[RUN] TC-06: 예외·TTL 검증...")
-    r = requests.get(f"{API_BASE}/ai/gemini", params={"jobId": "ai_0_0"}, headers=_headers(), timeout=10)
+    r = _http("GET", "/ai/gemini", params={"jobId": "ai_0_0"})
     assert r.status_code == 404 and "job_not_found" in r.text, f"① 미존재 jobId: {r.status_code} {_mask(r.text)}"
     print("  ① 미존재 jobId -> 404 job_not_found")
 
@@ -221,12 +295,12 @@ def test_tc06_errors():
     assert job_id and res.status_code == 200, f"② 선행 작업 실패: {res.status_code} {_mask(res.text)}"
     print("  ② 선행 작업 완료, TTL 31초 대기...")
     time.sleep(31.0)
-    r = requests.get(f"{API_BASE}/ai/gemini", params={"jobId": job_id}, headers=_headers(), timeout=10)
+    r = _http("GET", "/ai/gemini", params={"jobId": job_id})
     assert r.status_code == 404 and "job_expired" in r.text, f"② TTL 만료: {r.status_code} {_mask(r.text)}"
     print("  ② TTL 초과 -> 404 job_expired")
 
     if _API_KEY:
-        r = requests.get(f"{API_BASE}/state", timeout=10)
+        r = _http("GET", "/state", headers={})
         assert r.status_code == 401, f"③ API 키 누락: {r.status_code}"
         print("  ③ API 키 누락 -> 401")
     else:
@@ -266,6 +340,61 @@ def test_tc07_soak():
     assert before - after <= 1024, f"heap 감소 {before - after:.0f}B > 1024B"
 
 
+# ------------------------------------------------------------------
+# async_tcp 스택 여유 측정 (0204_019_23 DS-05, T-178)
+# ------------------------------------------------------------------
+def _diag():
+    r, _ms = _timed_get("/diag")
+    assert r.status_code == 200, f"/diag status {r.status_code}"
+    return r.json()
+
+
+def test_stack_hwm():
+    """T-178: 부하 전후 /diag stack_hwm (async_tcp 최소 여유) 판정"""
+    print("[RUN] T-178: async_tcp 스택 여유 측정...")
+    d0 = _diag()
+    if "stack_hwm" not in d0:
+        print("  SKIP: 펌웨어가 /diag stack_hwm 을 제공하지 않음 (0204_019_23 P3 이전 펌웨어)")
+        return
+    print(f"  부하 전: task={d0.get('stack_task')} stack_hwm={d0.get('stack_hwm')}B heap={d0.get('heap')}B")
+    assert d0.get("stack_task") == "async_tcp", f"측정 태스크가 async_tcp 아님: {d0.get('stack_task')}"
+
+    stop = threading.Event()
+    counts = {"config": 0, "user_profiles": 0, "state": 0, "errors": 0}
+
+    def _loop(path, key):
+        while not stop.is_set():
+            try:
+                r = _http("GET", path)  # 본문은 출력하지 않음 (/config 비밀 필드 가능)
+                if r.status_code == 200:
+                    counts[key] += 1
+                else:
+                    counts["errors"] += 1
+            except Exception:
+                counts["errors"] += 1
+            time.sleep(0.05)
+
+    threads = [threading.Thread(target=_loop, args=(p, k), daemon=True)
+               for p, k in (("/config", "config"), ("/user_profiles", "user_profiles"), ("/state", "state"))]
+    for t in threads:
+        t.start()
+    time.sleep(1.0)
+    ai = _post_gemini_raw("현재 상태 알려줘")
+    ai_status = ai.status_code
+    time.sleep(max(0.0, ARGS.load_sec - 1.0))
+    stop.set()
+    for t in threads:
+        t.join(timeout=12)
+    if ai_status == 202:
+        _wait_job(ai.json().get("jobId"))
+    d1 = _diag()
+    print(f"  부하: {ARGS.load_sec:.0f}s, AI POST={ai_status}, 요청 수 {counts}")
+    print(f"  부하 후: task={d1.get('stack_task')} stack_hwm={d1.get('stack_hwm')}B heap={d1.get('heap')}B "
+          f"(기준 stack_hwm >= {ARGS.stack_min}B)")
+    assert int(d1.get("stack_hwm", 0)) >= ARGS.stack_min, \
+        f"stack_hwm {d1.get('stack_hwm')}B < {ARGS.stack_min}B -> 스택 상향 검토 필요"
+
+
 def main():
     print(f"============================================================")
     print(f" Smart Nature Wind v0204 - AI E2E 자동화 검증 (Stage 8)")
@@ -283,7 +412,8 @@ def main():
         test_regression
     ]
     tests_015 = [test_tc05_nonblocking, test_tc06_errors, test_tc07_soak]
-    tests = {"base": base_tests, "015": tests_015, "all": base_tests + tests_015}[ARGS.suite]
+    tests = {"base": base_tests, "015": tests_015, "all": base_tests + tests_015,
+             "stack": [test_stack_hwm]}[ARGS.suite]
 
     passed = 0
     failed = 0

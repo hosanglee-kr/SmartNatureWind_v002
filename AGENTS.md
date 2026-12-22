@@ -128,7 +128,7 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 
 ## 7. 구현 방법론 (Agent SOP) 바인딩
 
-신규 기능·개선·도구 작업은 [Agent SOP 적용본 `0204-R007-r04`](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md)(공통 원본 `R007-r08` 기준)을 따른다. 아래는 요약이며 전체 값은 적용본 §0, 게이트는 적용본 §5.2, 프로젝트 전용 규칙은 적용본 §P가 원천이다.
+신규 기능·개선·도구 작업은 [Agent SOP 적용본 `0204-R007-r05`](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md)(공통 원본 `R007-r09` 기준)을 따른다. 아래는 요약이며 전체 값은 적용본 §0, 게이트는 적용본 §5.2, 프로젝트 전용 규칙은 적용본 §P가 원천이다.
 
 | 문서 | 역할 | 수정 조건 |
 |---|---|---|
@@ -140,7 +140,7 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 | `docs_path` | `src/v0204/impl_plan/0204_<그룹번호>/` |
 | `index_path` / `backlog_path` | `src/v0204/impl_plan/0204_impl_progress_01.md` / `0204_impl_backlog_01.md` |
 | `archive_path` | `src_backup/v0204_backup/impl_plan_backup/` |
-| `project_version` | `0204` → 작업 문서명 `0204_<그룹>_<유형>_<파일리비전>.md` (예: `0204_018_prd_01.md`) |
+| `project_version` | `0204` → 작업 문서명 `0204_<그룹>_<작업순번>_<유형>_<파일리비전>.md` (예: `0204_019_10_prd_01.md`; 작업순번 = 작업 단위 `1x`·`2x`… + 문서 순서 `x0` prd · `x1` design · `x2` plan_checklist) |
 | `approval_required` | C++ 수정(원칙 1), 인터페이스·FSM·스키마·동시성 변경(원칙 4) |
 | `commit_policy` | `on-request` |
 | `branch_pattern` | `<type>/0204_<그룹>-<slug>` |

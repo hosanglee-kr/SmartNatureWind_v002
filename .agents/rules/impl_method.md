@@ -6,12 +6,14 @@ description: "구현 계획 문서(impl_plan) 작성·수정 시 Agent SOP 적�
 
 # 구현 계획 문서 규칙 (Agent SOP)
 
-기준: [Agent SOP 적용본 `0204-R007-r04`](../../src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md) (바인딩 §0 · 게이트 §5.2 · 프로젝트 전용 규칙 §P) · 요약: `AGENTS.md` §7 · [공통 원본 `R007-r08`](../../src/v0204/impl_plan/Impl_method/Impl_method_R007.md)
+기준: [Agent SOP 적용본 `0204-R007-r05`](../../src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md) (바인딩 §0 · 게이트 §5.2 · 프로젝트 전용 규칙 §P) · 요약: `AGENTS.md` §7 · [공통 원본 `R007-r09`](../../src/v0204/impl_plan/Impl_method/Impl_method_R007.md)
 
 ## 1. 신규 그룹
 - 그룹 번호는 [진행 현황](../../src/v0204/impl_plan/0204_impl_progress_01.md) 레지스트리 기준 다음 번호를 제안하고, 등록 시 레지스트리에 `📝` 행을 추가한다.
 - 착수 시 **트랙(S/M/L)을 판정해 보고**한다. S: 문서 없음 · M: `prd_design` + `plan_checklist` · L: `prd` + `design` + `plan_checklist`.
-- 파일명: `0204_<그룹>_<유형>_<파일리비전>.md` (예: `0204_018_prd_01.md`), 위치: `src/v0204/impl_plan/0204_<그룹>/`.
+- 파일명: `0204_<그룹>_<작업순번>_<유형>_<파일리비전>.md` (예: `0204_019_10_prd_01.md`), 위치: `src/v0204/impl_plan/0204_<그룹>/`.
+  - 작업순번 두 자리: 십의 자리 = 그룹 내 작업 단위(`1x`, `2x` … 별도 `prd`·승인 주기), 일의 자리 = 문서 순서(`x0` prd/prd_design · `x1` design · `x2` plan_checklist · `x3`~`x9` 보조). M 트랙은 `x1`을 비운다.
+  - 도입 이전 파일(`0204_018` 등)은 개명하지 않는다(적용본 §P P-10).
 - 양식은 SOP §2와 부록 B 골격을 따른다. 게이트는 적용본 §5.2에서 고른다(`BUILD_C3`는 `Pn`에서 1회).
 
 ## 2. 리비전

@@ -43,16 +43,18 @@ def main() -> int:
     links: list[dict] = [e for e in data.get("links", []) if e.get("_origin") != "local_md_sync"]
 
     # 기존 코드 노드 인덱스 (label / source_file 매칭용)
-    label_to_id: dict[str, str] = {}
+    #  - [BL-033] 여러 노드가 공유하는 라벨·파일명(예: 지역 변수 `path`)은 연결하지 않는다.
+    #    "먼저 나온 노드" 선택은 graphify 노드 순서에 따라 실행마다 대상이 바뀌어(비결정)
+    #    의미 없는 참조 링크를 만들었다.
+    candidates: dict[str, set[str]] = {}
     for n in nodes:
         lbl = n.get("label", "")
-        if lbl and lbl not in label_to_id:
-            label_to_id[lbl] = n["id"]
+        if lbl:
+            candidates.setdefault(lbl, set()).add(n["id"])
         sf = n.get("source_file", "")
         if sf:
-            fname = Path(sf).name
-            if fname not in label_to_id:
-                label_to_id[fname] = n["id"]
+            candidates.setdefault(Path(sf).name, set()).add(n["id"])
+    label_to_id: dict[str, str] = {k: next(iter(v)) for k, v in candidates.items() if len(v) == 1}
 
     added_nodes = 0
     added_links = 0

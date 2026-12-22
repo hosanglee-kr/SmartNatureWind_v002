@@ -20,6 +20,7 @@ tools/graphify_hook.py — graphify Git 훅 위임 대상 (BL-033)
 로그: ~/.cache/graphify-rebuild.log
 """
 
+import json
 import os
 import subprocess
 import sys
@@ -106,18 +107,38 @@ def rebuild():
             pass
 
 
+_DERIVED = {"community", "community_name"}
+
+
+def _graph_key(g):
+    """그래프 내용 비교 키: 노드·링크·하이퍼엣지 집합 (순서·군집 번호/이름·built_at_commit 무시).
+
+    군집(community)은 실행마다 배정이 흔들리고 built_at_commit 은 커밋마다 바뀌는 파생 값이다.
+    """
+    def items(xs):
+        return sorted(json.dumps({k: v for k, v in x.items() if k not in _DERIVED}, sort_keys=True, ensure_ascii=False)
+                      for x in xs)
+    return items(g.get("nodes", [])), items(g.get("links", [])), items(g.get("hyperedges", []))
+
+
 def drop_cosmetic_churn():
     """graph.json 이 커밋본과 같으면(그래프 내용 불변) graphify-out/ 을 커밋본으로 되돌린다.
 
-    graphify 재생성은 graph.json 이 같아도 GRAPH_REPORT.md(근사 중심성 수치)·
-    .graphify_build_state.json(mtime) 이 실행마다 달라져, 내용 변화 없는 브랜치 전환에도
-    작업 트리가 더러워진다(BL-033 실측). 내용이 바뀐 경우에는 손대지 않는다.
+    graphify 재생성은 내용이 같아도 GRAPH_REPORT.md(근사 중심성 수치)·.graphify_build_state.json(mtime)·
+    graph.json(built_at_commit, 군집 배정·순서)이 실행마다 달라져, 내용 변화 없는 브랜치 전환에도
+    작업 트리가 더러워진다(BL-033 실측). 노드·링크 내용이 바뀐 경우에는 손대지 않는다.
     """
     rel = f"{OUT.name}/graph.json"
     if not git("ls-files", rel):
         return
-    r = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", rel], cwd=ROOT)
-    if r.returncode == 0:
+    committed = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=ROOT, capture_output=True,
+                               text=True, encoding="utf-8", errors="replace")
+    try:
+        same = committed.returncode == 0 and _graph_key(json.loads(committed.stdout)) == \
+            _graph_key(json.loads((ROOT / rel).read_text(encoding="utf-8")))
+    except (ValueError, OSError):
+        same = False
+    if same:
         subprocess.run(["git", "checkout", "--", OUT.name + "/"], cwd=ROOT, capture_output=True)
         log("graph.json 커밋본과 동일 — graphify-out 부수 변경(보고서 수치·mtime) 복원")
     else:
@@ -150,7 +171,9 @@ def install():
             "#!/bin/sh\n"
             f"{MARK}\n"
             "# 재설치: python tools/graphify_hook.py install  |  끄기: GRAPHIFY_SKIP_HOOK=1\n"
-            f'exec python "$(git rev-parse --show-toplevel)/tools/graphify_hook.py" {h} "$@"\n',
+            '_GFY_HOOK="$(git rev-parse --show-toplevel)/tools/graphify_hook.py"\n'
+            '[ -f "$_GFY_HOOK" ] || exit 0  # 도구가 없는 이전 브랜치에서는 아무것도 하지 않음\n'
+            f'exec python "$_GFY_HOOK" {h} "$@"\n',
             encoding="utf-8", newline="\n")
         try:
             p.chmod(0o755)

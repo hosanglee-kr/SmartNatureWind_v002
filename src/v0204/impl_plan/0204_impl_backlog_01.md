@@ -8,7 +8,7 @@
 | SOP / 진행 현황 | [Agent SOP 적용본 §8](Impl_method/0204_Impl_method_R007.md#8-진행-현황--백로그-관리) / [0204_impl_progress_01.md](0204_impl_progress_01.md) |
 
 > 잔여·결정 항목의 **유일한 원천**. 해소 항목은 삭제하지 않고 §4로 이동한다. 규칙은 SOP §8.3을 따른다.
-> **다음 ID**: `BL-030` / `DEC-04`  (ID 대역: `BL-00x` 기능·정합성 · `BL-01x` 문서 위생 · `BL-02x` 후속 백로그 그룹 이관분)
+> **다음 ID**: `BL-033` / `DEC-04`  (ID 대역: `BL-00x` 기능·정합성 · `BL-01x` 문서 위생 · `BL-02x` 후속 백로그 그룹 이관분)
 
 ---
 
@@ -19,10 +19,13 @@
 | `BL-020` | 080 | P2 | 수면·유아 시나리오 본체 LED 자동 소등 `rule.ledOff` (`A20`, `CT10`, `A30_LED`, JSON, `SPEC §4.6`) — [0204_080_10_01.md §1](0204_080/0204_080_10_01.md) | `grep -rl ledOff src/v0204 --include=*.h --include=*.cpp` → ≥1 | **필요**(C++·CBD 6문서) | ⏸ | `DEC-03` 결과에 따름 |
 | `BL-021` | 080 | P3 | 목표/실측 PWM 이중 게이지 + `(약 N단 세기)` 환산 뱃지 (`200.page.dashboard.js`, `_dashboard.css`) — [0204_080_10_01.md §2](0204_080/0204_080_10_01.md) | `/state` 실측 필드 노출 여부 선확인 | 조건부(`/state` 확장 시 C++) | ⏸ | |
 | `BL-022` | — | P3 | Agent SOP 지원 도구 3종: `plan_sync`(§0 커밋 열 자동 생성, SOP §7.2) · `progress_audit`(진행 현황·백로그 점검, SOP §8.6) · `agent-guards` CI trailer·마감 정합성 검사(SOP §7.5) | `ls tools/plan_sync.py tools/progress_audit.py` 존재 + `.github/workflows/agent-guards.yml`에 trailer 검사 단계 | 불필요(도구) | ⏳ | 착수 시 M 트랙 신규 그룹으로 승격. 그 전까지 SOP 조회 명령 수동 실행 |
-| `BL-024` | — | P3 | `STATE_0204.md` 제목의 버전 표기 `(v3.7)`가 개정 이력 최신(v3.18)과 불일치 | 제목 버전 = §9 최신 버전 | 불필요(문서) | ⏳ | 0204_018 후속 과제 |
+| `BL-024` | — | P3 | `STATE_0204.md` 제목의 버전 표기 `(v3.7)`가 개정 이력 최신(v3.19, 2026-12-22 재확인)과 불일치 | 제목 버전 = §9 최신 버전 | 불필요(문서) | ⏳ | 0204_018 후속 과제 |
 | `BL-025` | — | P3 | 실기 측정 옵션(`e2e_stage8_4.py --suite 015/all`, `SNW_API_KEY`) 안내를 `TEST_PLAN_L9_L11_0204.md` T-114·`TEST_PLAN_0204.md`·스킬 `regression-run`·`AGENTS.md` §4에 추가 | 4곳에 `--suite` 문자열 존재 | 불필요(문서, 계약·SSOT 갱신) | ⏳ | 0204_018 후속 과제(`tools/README.md`는 반영 완료) |
-| `BL-027` | — | P3 | 실기 시험 `test_rate_limit`(S5) 구조 결함: 첫 요청 결과까지 대기 후 1초 뒤 재요청 → 접수 후 5초 경과로 레이트 리밋 미발동. 레이트 리밋 자체는 정상(연속 `POST` → `429`) | 수정 후 `e2e_stage8_4.py <IP>` S5 PASS | 불필요(도구) | ⏳ | 0204_018 P3 실측. 수정안: 첫 `POST` 202 직후 즉시 2차 `POST` |
+| `BL-027` | — | P3 | 실기 시험 `test_rate_limit`(S5) 구조 결함: 첫 요청 결과까지 대기 후 1초 뒤 재요청 → 접수 후 5초 경과로 레이트 리밋 미발동. 레이트 리밋 자체는 정상(연속 `POST` → `429`) | 수정 후 `e2e_stage8_4.py <IP>` S5 PASS | 불필요(도구) | ⏳ | 0204_018 P3 실측. 수정안: 첫 `POST` 202 직후 즉시 2차 `POST` · 2026-12-22 `0204_019_10` P4 실행에서는 S5 PASS(`SNW_API_KEY` 미설정·설정 초기화 상태) — 시험 코드 무변경이므로 미해소 유지 |
 | `BL-028` | 019 | P3 | `async_tcp` 태스크 스택(`4,096 B`) AI 라우트·업로드 동시 부하 시 실측 HighWaterMark 확인 및 필요 시 8 KB 상향 검토 (`BUDGET_0204.md` §5 `[F-10 관측]`) | 실기 동시 부하 시험 후 `stack_hwm` ≥ 20%(~819 B) 기록 | 불필요(측정) · 상향 시 C++ | ⏳ | `0204_019_20` 현황 파악에서 실기 후속 분리(2026-12-22) |
+| `BL-030` | 012 | P3 | `0204_012_40_agent_01.md` §5 "세션 종료 체크리스트"(L2528~2539) 미체크 8건 — 세션별 반복 운영 루틴(완료 개념 없음). `BL-011`(`_02` 판)과 같은 방식으로 일반 목록 전환 + 주석 | `grep -c -- "- \[ \]" src/v0204/impl_plan/0204_012/0204_012_40_agent_01.md` → 0 | 불필요(문서) | ⏳ | 2026-12-22 백로그 점검(010~019)에서 발견 — `BL-011` 처리 시 `_01` 판 누락 |
+| `BL-031` | 019 | P3 | 세션 유지형 스타일 변경 API — PRESET 세션을 재시작하지 않고 스타일만 바꾸는 경로(`DEC-019-07` ③ 미선택안). 현재 대시보드 스타일 버튼은 PRESET 세션 재시작(`_restartPresetKeepRule`) 또는 `POST /simulation` | `0204_020`(Override 정책) 검토 시 채택 여부 결정 → 채택 시 SPEC §5.1.1 API 추가 | **필요**(C++·CBD 6문서) | ⏳ | `0204_019_12` 부록 후속 과제. 0204_020 문서 미반영 확인(2026-12-22) |
+| `BL-032` | — | P3 | `e2e_stage8_4.py` 실행 환경: 시스템 Python에 `requests` 미설치 시 `ModuleNotFoundError`, cp949 콘솔에서 이모지 출력 `UnicodeEncodeError` — 현재 우회: PlatformIO Python + `PYTHONIOENCODING=utf-8` | 시스템 Python에서 `python src/v0204/tools/test_device/e2e_stage8_4.py <IP>` 정상 출력(의존성 안내 또는 `urllib` 전환, stdout UTF-8 재설정) | 불필요(도구) | ⏳ | `0204_019_10` P4 실행에서 발견(2026-12-22) |
 
 ---
 

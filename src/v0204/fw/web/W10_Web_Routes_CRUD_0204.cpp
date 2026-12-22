@@ -287,7 +287,7 @@ void CL_W10_WebAPI::routeUserProfiles() {
             CL_C10_ConfigManager::toJson_UserProfiles(*v_snap.userProfiles, v_doc);
         }
         sendJson(p_request, v_doc);
-    });
+    }).setFilter(W10_exactUri(W10_Const::HTTP_API_USER_PROFILES));
 
     // POST: 신규 생성
     s_server->on(W10_Const::HTTP_API_USER_PROFILES,
@@ -310,7 +310,7 @@ void CL_W10_WebAPI::routeUserProfiles() {
                          v_res["error"] = "creation failed or validation error";
                          sendJson(p_request, v_res, 400);
                      }
-                 });
+                 }).setFilter(W10_exactUri(W10_Const::HTTP_API_USER_PROFILES));
 }
 
 // --------------------------------------------------

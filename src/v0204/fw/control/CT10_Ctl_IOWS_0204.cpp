@@ -706,6 +706,27 @@ void CL_CT10_ControlManager::exportStateJson_v02(JsonDocument& p_doc) {
             v_sess["autoSwitchReason"] = _session.autoSwitchReason;
             v_sess["autoSwitchAtMs"]   = _session.autoSwitchAtMs;
         }
+
+        // [0204_019 DS-05] 규칙 스마트 쾌적 런타임 노출
+        {
+            JsonObject v_rc        = A40_ComFunc::Json_ensureObject(v_sess["ruleComfort"]);
+            const bool v_rcActive  = isRuleComfortActive();
+            const uint32_t v_perMs = getRuleComfortPeriodMs();
+            uint32_t v_nextSec     = 0;
+            if (v_rcActive) {
+                const uint32_t v_elapsed = millis() - triggerRt.rcLastEvalMs;
+                v_nextSec = (v_elapsed >= v_perMs) ? 0 : (v_perMs - v_elapsed) / 1000UL;
+            }
+            v_rc["active"]      = v_rcActive;
+            v_rc["level"]       = _session.rule.smartComfort.level;
+            v_rc["periodMin"]   = v_perMs / 60000UL;
+            v_rc["nextEvalSec"] = v_nextSec;
+            v_rc["paused"]      = triggerRt.rcPaused;
+            v_rc["lastAction"]  = (triggerRt.rcLastAction == EN_CT10_RC_ACTION_ADJUSTED) ? "ADJUSTED"
+                                 : (triggerRt.rcLastAction == EN_CT10_RC_ACTION_HINT)    ? "HINT"
+                                                                                         : "NONE";
+            v_rc["recStyle"]    = triggerRt.rcRecStyle;
+        }
     }
 
     // 10) Simulation snapshot 병합

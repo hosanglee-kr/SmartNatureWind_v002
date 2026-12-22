@@ -1,4 +1,4 @@
-# BUDGET_0204.md — 시간 및 시스템 자원 예산 (v3.19)
+# BUDGET_0204.md — 시간 및 시스템 자원 예산 (v3.20)
 
 > **기준**: v0204 정적 감사 + 런타임 실측 반영 (Batch A~G 완료).  
 > **핵심 성과**: F-05(reload 위임)/F-06(motion sim 위임)으로 `async_tcp` 블로킹 제거, D-1(WS mutex 배치)/D-4(atomic)/D-5(고정 배열)로 loopTask 지터 감소, B-1(NVS 단일 commit 10ms)/B-9(스냅샷 캐시 2ms) 성능 최적화.  
@@ -77,6 +77,7 @@
 | **[F-05] `reloadAll()`** | **100 ~ 500 ms** | Reload 발생 주기에만 1회 스파이크 (WDT 안전) |
 | `CT10::tick()` | 1 ~ 5 ms | 40ms 스로틀, FSM + 물리 |
 | **[Stage 10] `tickAutoComfort()`** | **< 0.1 μs** (게이트 미도달) / **< 150 μs** (기동 시) | 5분 게이트, 평상 조기 반환, 만료 시 추천 산출 및 프리셋 세션 시작 |
+| **[0204_019] `tickRuleComfort()`** | **< 1 μs** (규칙 비활성·주기 미도달 조기 반환) / **< 300 μs** (평가 시, 추정) | 실효 주기 `max(intervalMin,5)`분. 평가 시 추천 산출 + `level 2`에서 `S20_resolveWindParams` 1회(세그먼트) 또는 `startOverridePreset`(PRESET). 세그먼트 OFF 구간에서는 매 tick 스냅샷 포인터 캡처(portMUX)만 수행 |
 | **[F-06] `_pendingMotionSimApply` 소비** | **< 100 μs** | atomic exchange + 파라미터 복사 |
 | `CT10_WS_tick()` | 1 ~ 10 ms | **[D-1]** `consumeAllDirty` `std::atomic<bool>` lock-free (mutex 0회) |
 | **[F-03] `g_M10_motionLogic->tick()`** | **< 100 μs** | PIR holdSec 감쇠 |
@@ -91,6 +92,7 @@
 | **`checkTriggers()` (Stage 6)** | **< 100 μs** (게이트 내) / **< 5 μs** (게이트 밖) | **PIR 매 tick / 온도·DI 1초 게이트** |
 | **`initRuleFromPayload()` (세션 시작)** | **< 50 μs** | 세션 시작 1회 (AUTO 계열) |
 | **`tickAutoComfort()` AUTO 재평가** | **< 200 μs** | 5분 주기, `AUTO_FULL`/`AUTO_SELECT` 세션 한정 |
+| **`tickRuleComfort()` 규칙 개입** | **< 300 μs** (추정, 실측 대상) | 최대 5분 1회, PRESET·프로필·스케줄 실행 한정 (0204_019) |
 
 - **평상시 총**: 15~25 ms / 10ms 주기 → 오버런 평균화
 - **차트 브로드캐스트**: +10ms
@@ -356,6 +358,7 @@ Phase 5에서 `020.i18n.js`에 **~250키** (ko/en × 125) 대량 추가. 번들 
 | **C3 Flash (`firmware.bin`)** | 1,742,432 B (91.7%) *(ELF 1,643,219 B / 86.5%)* | 1,900,544 B (`app0`) | 158,112 B (8.3%) | ✅ OTA 2슬롯 확보 |
 | **LittleFS payload (`fe/dist`)** | 159,953 B (61.0%, `gz` 134,567 + `json` 25,386) | 262,144 B (`spiffs`) | 102,191 B (39.0%, 메타데이터 제외) | ✅ `littlefs.bin` 256 KB 수납 |
 | **.bss 증가 (D-5)** | +4.8 KB (`s_snapshot`) | - | - | heap 회피, RAM 여유 흡수 |
+| **0204_019_10 증가분 (P1 실측)** | S3 RAM **+160 B** (104,380 B / 31.9%), S3 Flash ELF **+3,348 B** (1,542,620 B / 81.2%) — `triggerRt.rc*`(2×`MAX_CODE_LEN`+6 B), 비교 기준 버퍼 2×`MAX_CODE_LEN`, 신규 함수 7개. FE 번들 `_total_fe_gz` 135,611 / 147,774 B (91.8%, strict PASS). `/state` `control.session.ruleComfort` 약 150 B 증가(P4 실측). C3는 P5 `BUILD_C3`로 확인 | - | - | ✅ 여유 내 |
 
 > **4MB Flash 및 향후 후보 보드 정합 (`2026-12-22`)**:
 > - **ESP32-S3 Zero (기본)**: 4MB Flash / 2MB PSRAM. `app0`/`app1` 각 1,856 KB(OTA 2슬롯) + LittleFS 256 KB + coredump 64 KB.
@@ -505,6 +508,7 @@ Phase 5에서 `020.i18n.js`에 **~250키** (ko/en × 125) 대량 추가. 번들 
 | **`checkTriggers()` WCET** | PIR 판정 < 5 μs / 온도·DI < 100 μs (1초 게이트) | ✅ loopTask 20ms 예산 대비 < 0.5% |
 | **`initRuleFromPayload()` WCET** | < 50 μs | ✅ 세션 시작 1회 |
 | **`tickAutoComfort` 재평가** | < 200 μs | ✅ 5분 주기 |
+| **`tickRuleComfort` 규칙 개입 (0204_019)** | < 300 μs (추정) | ✅ 최대 5분 1회, PRESET 개입 시 NVS 기록(`setOverridePreset`) — CONTRACT `[RULE-COMFORT-4]` |
 | **JSON 파일 크기** | `rule` 추가로 +30% (`cfg_userProfile`: ~4KB) | ✅ LittleFS 여유 |
 | **`rule` 5탭 UI (FE)** | `_rules.css` 3.5 KB raw | ✅ |
 | **i18n +60 키** | +3.2 KB raw (ko+en) | ✅ gz +1.5 KB |
@@ -526,6 +530,7 @@ Phase 5에서 `020.i18n.js`에 **~250키** (ko/en × 125) 대량 추가. 번들 
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-22** | **v3.20** | **규칙 스마트 쾌적 예산 영향 (0204_019_10)**: §2 `tickRuleComfort()` loopTask WCET(조기 반환 < 1 μs / 평가 < 300 μs 추정) 행, AUTO 재평가 표·Phase 2 영향 요약에 규칙 개입 행, §9에 P1 실측 증가분(S3 RAM +160 B, Flash +3,348 B, FE gz 91.8%)과 PRESET 개입 NVS 기록 빈도 추가 | Claude Code |
 | **2026-12-22** | **v3.19** | **4MB OTA 파티션 단일화 및 SSOT 정합 (`0204_019_20`)**: 제목·목차(`Batch A~G`), 구버전 절(`[과거 이력]` 태그), §8.4 `max-age=86400` 통일, §8.5.1 현행 실측(`app_core` 31,973 B / 합계 134,567 B / JSON 25,386 B), §9 `boards/partitions_4mb_ota_0204.csv` (`app0/1` 1,900,544 B · `spiffs` 262,144 B · `coredump` 64 KB) 및 S3 실측 갱신 | Antigravity AI |
 | **2026-12-21** | **v3.18** | **HTTP 요청 예산 실측 현행화 (0204_017 후속)**: §8.4를 배포본·Mock 실측으로 갱신 — 첫 방문 정적 6(HTML 1 + CSS 2 + JS 3)·REST 5·WS 4(L3+ 5), 화면 전환 정적 0, 새로고침 HTML 1(no-cache, 304 미발생)·번들 캐시. 5청크 이전 기준(정적 3·새로고침 0(304)·WS 5) 판정 폐기 | Claude Code |
 | **2026-12-21** | **v3.17** | **FE 번들 Minify 재기준선 및 `strict` 전환 (0204_017 P4)**: §8.5.1 상한을 esbuild Minify 후 실측(합계 134,340 B, P0 대비 −26.3%) × 1.10 = 147,774 B로 재설정하고 판정 모드를 `strict`로 전환. Minify 폴백 실행의 `warn` 강등 규칙(NFR-02)·CI `V0204_STRICT_MINIFY` 명시, 장기 목표(JS < 125 KB·합계 < 150 KB) 전 항목 충족 기록 | Claude Code |

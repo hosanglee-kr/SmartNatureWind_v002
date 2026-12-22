@@ -64,7 +64,7 @@ void CL_W10_WebAPI::routeComfort() {
         v_rec["styleCode"]  = CL_CT10_ControlManager::getRecommendedStyleCode();
 
         sendJson(p_request, v_doc, 200);
-    });
+    }).setFilter(W10_exactUri(W10_Const::HTTP_API_COMFORT));
 
     // ======================================================
     // POST /api/v001/comfort/auto — Comfort 자동 모드 On/Off 설정

@@ -111,6 +111,7 @@ void CL_CT10_ControlManager::applyRuleToTriggerRt(const ST_A20_TriggerRule_t& p_
 
     triggerRt.timerArmed     = _session.rule.timer.enabled;
     triggerRt.timerStartMs   = millis();
+    triggerRt.rcLastEvalMs   = millis(); // [0204_019] 첫 규칙 쾌적 평가는 실행 시작 후 1주기 (DEC-019-08 ①)
     triggerRt.timerMinutes   = _session.rule.timer.minutes;
     triggerRt.offTimeEnabled = _session.rule.offTime.enabled;
     triggerRt.offTimeMinutes = A40_parseHHMMtoMin_24h(_session.rule.offTime.time);

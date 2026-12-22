@@ -192,6 +192,8 @@ window.SNW = window.SNW || {};
         // ─── 2. 타이틀 & AUTO 배지 ───
         const isManual = (s.trigger === 1 || s.trigger === 'MANUAL' || s.triggerName === 'MANUAL');
         const triggerIcon = isManual ? '✋' : '⏰';
+        // [0204_019 DS-11] 사용자 조작으로 수동 전환된 AUTO 세션 (CONTRACT [PAUSE-STOP-6])
+        const isAutoManual = (type === 4 || type === 5 || typeName === 'AUTO_FULL' || typeName === 'AUTO_SELECT') && isManual;
         let title = '';
         if (typeName === 'AUTO_FULL' || type === 4) {
             const af = SNW.I18n.t('session.autoFull');
@@ -216,10 +218,23 @@ window.SNW = window.SNW || {};
         } else {
             title = '재생 중';
         }
+        if (isAutoManual && !title.startsWith('✋')) title = `✋ ${title}`;
         barEl.title.textContent = title;
 
+        // [0204_019 DS-07] 규칙 스마트 쾌적: 일시 중지 / 추천 알림(level 1)
+        const rc = s.ruleComfort || null;
+        let rcText = '';
+        if (rc && rc.active) {
+            if (rc.paused) {
+                rcText = ` · ${SNW.I18n.t('session.ruleComfortPaused')}`;
+            } else if (rc.lastAction === 'HINT' && rc.recStyle) {
+                const rsLabel = (SNW.I18n.styleName) ? SNW.I18n.styleName(rc.recStyle, rc.recStyle) : rc.recStyle;
+                rcText = ` · ${SNW.I18n.t('session.ruleComfortHint')}: ${rsLabel}`;
+            }
+        }
+
         // ─── 3. 서브 정보 & 최단 종료 시각 단일 표기 (로컬 TimerManager + 서버 triggerRt 통합) ───
-        let subReason = s.autoSwitchReason ? ` · ${s.autoSwitchReason}` : '';
+        let subReason = (s.autoSwitchReason ? ` · ${s.autoSwitchReason}` : '') + rcText;
         const timerStatus = (SNW.TimerManager && typeof SNW.TimerManager.getStatus === 'function')
             ? SNW.TimerManager.getStatus()
             : null;
@@ -260,7 +275,9 @@ window.SNW = window.SNW || {};
             const defaultSub = (typeName === 'AUTO_FULL' || type === 4)
                 ? '실시간 100% 자율 제어'
                 : ((typeName === 'AUTO_SELECT' || type === 5) ? '바람 기준 고정 · 자동 세기 조절' : '');
-            barEl.step.textContent = s.autoSwitchReason || defaultSub;
+            barEl.step.textContent = isAutoManual
+                ? SNW.I18n.t('session.autoManual')
+                : ((s.autoSwitchReason || defaultSub) + rcText);
             barEl.time.textContent = isPaused ? '일시정지' : (shortestSec > 0 ? formatTime(shortestSec) : '가동 중');
         }
 
@@ -308,7 +325,7 @@ window.SNW = window.SNW || {};
 
         // ─── 7. Auto Comfort & 실시간 환경 센서 배지 ───
         if (barEl.autoBadge) {
-            const isAuto = !!store.autoComfortEnabled || (s && (s.trigger === 3 || s.triggerName === 'AUTO_COMFORT' || type === 4 || type === 5));
+            const isAuto = !!store.autoComfortEnabled || (s && (s.trigger === 3 || s.triggerName === 'AUTO_COMFORT' || ((type === 4 || type === 5) && !isAutoManual)));
             barEl.autoBadge.hidden = !isAuto;
             if (isAuto) {
                 const sen = (ctl && ctl.sensor) || {};

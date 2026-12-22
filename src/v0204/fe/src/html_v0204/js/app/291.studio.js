@@ -544,7 +544,7 @@ window.SNW = window.SNW || {};
                 if (r.tempLow?.enabled) items.push(`🌡️${r.tempLow.mode}`);
                 if (r.diLow?.enabled) items.push(`☀️${r.diLow.mode}`);
                 if (r.pirPause?.enabled) items.push(`👤${r.pirPause.holdSec}s`);
-                if (r.smartComfort?.enabled) items.push(`✨auto`);
+                if (r.smartComfort?.enabled && Number(r.smartComfort.level ?? 2) > 0) items.push(Number(r.smartComfort.level ?? 2) === 1 ? `🔔notify` : `✨auto`);
                 ruleSummaryEl.textContent = items.length > 0 ? items.join(' · ') : '규칙 미설정 (클릭하여 추가)';
             };
             _updateRuleSummary();

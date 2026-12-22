@@ -34,7 +34,7 @@ void CL_W10_WebAPI::routeMonitor() {
         }
 
         sendJson(p_request, v_doc);
-    });
+    }).setFilter(W10_exactUri(W10_Const::HTTP_API_MONITOR));
 
     // 2. [MON-E] GET /api/v001/monitor/events?days=7
         s_server->on(G_W10_PATH_MONITOR_EVENTS, HTTP_GET, [](AsyncWebServerRequest* p_request) {

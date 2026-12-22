@@ -92,7 +92,9 @@
 | `triggerRt.pauseMask` | T-loop (`checkTriggers`) | T-loop | `CT10::s_stateMutex` | **다중 Pause 비트마스크 (MOTION=1, TEMP=2, DI=4)** |
 | `_session.rule` | T-async (`initRuleFrom*`) | T-loop (`checkTriggers`), T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | **세션 스냅샷 (세션 중 불변)** |
 | `triggerRt.pauseBypassUntilMs` | T-async (`resumeSession`) | T-loop (`checkTriggers`) | `CT10::s_stateMutex` | **수동 재개 1시간 유예 만료 시각** |
-| `_session.autoSwitchReason` | T-loop (`tickAutoComfort`) | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | **AUTO 프리셋/스타일 전환 사유** |
+| `_session.autoSwitchReason` | T-loop (`tickAutoComfort`, `tickRuleComfort`) | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | **AUTO 프리셋/스타일 전환 사유**, 규칙 스마트 쾌적 개입 시 `rule_comfort_style:<이전>-><추천>` (0204_019) |
+| `_session.trigger` | T-async (`startSession`), T-loop (`tickAutoComfort` 상시 감시 기동 → 3), T-async·T-loop (`markUserManualChange` → 1) | T-async (`exportStateJson_v02`, 모니터 이벤트), T-loop (`tickAutoComfort`, 예약 표시 계산) | `CT10::s_stateMutex` | **AUTO 세션(4·5) 중 사용자 프리셋·스타일 변경·오버라이드 시 1(MANUAL)로 전환, `type` 유지** — 이후 AUTO 재평가 생략 (CONTRACT `[PAUSE-STOP-6]`, 0204_019) |
+| `triggerRt.rc*` (`rcLastEvalMs`, `rcPaused`, `rcLastAction`, `rcStyle`, `rcRecStyle`) | T-loop (`tickRuleComfort`, `applySegmentOn` 읽기), T-async·T-loop (`applyRuleToTriggerRt` 초기화, `resumeSession` 평가 시각 재설정, `markUserManualChange` → `rcPaused`, `startSession` PRESET `ruleComfortPaused`) | T-async (`exportStateJson_v02` → `control.session.ruleComfort`), T-loop | `CT10::s_stateMutex` | **규칙 스마트 쾌적 런타임** — 실행 단위(PRESET 세션·프로필·스케줄 실행) 수명. `triggerRt` 초기화 시 함께 리셋 (0204_019) |
 | `s_uploadOwner` (W10) | T-async (`routeUpload`, `routeUpdate`, `onDisconnect`) | T-async (`routeUpload`, `routeUpdate`) | T-async 단일 태스크 | **업로드/OTA 단일 세션 점유 포인터 (`429` busy 및 비정상 종료 시 자동 해제)** |
 | `s_aiJob` (W10 `ST_W10_AiJobSlot_t`: `state`, `jobId`, `enqueuedMs`, `finishedMs`, `httpStatus`, 요청·응답 버퍼) | T-async (`POST /ai/gemini` 접수 → `RUNNING`, `GET ?jobId=` TTL 만료 → `IDLE`), T-ai (`gemini_worker` 처리 완료 → `DONE`/`ERROR`) | T-async (`GET ?jobId=` 폴링) | `W10::s_aiJobMutex` (100ms) | 단일 슬롯. 전이 규칙 [§5.1](#51-w10-ai-프록시-job-슬롯-상태머신-0204_015) (0204_015) |
 
@@ -162,7 +164,7 @@
 ### 2.5.2 핵심 계약
 1. `decideRunSource()`는 **절대 `_session`을 참조하지 않음**.
 2. `_session`은 `startSession`에서 위임된 실행 컨텍스트(`runSource`/`overrideState`/`curProfileIndex`)의 "사용자 명시 세션 여부"만 미러링.
-3. `_session.trigger`: 1=MANUAL, 2=SCHEDULE, 3=AUTO_COMFORT (Comfort 자동 모드에 의한 세션 기동 식별).
+3. `_session.trigger`: 1=MANUAL, 2=SCHEDULE, 3=AUTO_COMFORT (Comfort 자동 모드에 의한 세션 기동 식별), 4=MANUAL_AUTO_FULL, 5=MANUAL_AUTO_SELECT. AUTO 세션(4·5)은 사용자 프리셋·스타일 변경·오버라이드 시 1로 전환된다(§1, 0204_019).
 4. **하드웨어 타이머 만료 (Stage 10.1)**: `runtimeAutoOffMin` 경과 시 `runCtx.reason = EN_CT10_REASON_AUTOOFF_TIMER` (9) 설정 후 `stopSession()` 및 `setAutoComfort(false)`를 호출하여 Comfort 자동 모드를 영구 해제한다.
 5. 따라서 **FSM이 IDLE이어도 `_session.state=PAUSED`일 수 있음** (pause 시 실행 상태 해제 → FSM IDLE, 하지만 _session은 PAUSED 유지).
 6. **resume 시**:
@@ -511,6 +513,7 @@ pauseMask == 0 일 때만 ENV_PAUSED 해소 (완전 재개)
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-22** | **v3.19** | **규칙 스마트 쾌적 런타임 · AUTO 수동 전환 소유권 (0204_019_10)**: §1에 `_session.trigger`(수동 전환 Writer `markUserManualChange`)·`triggerRt.rc*`(규칙 스마트 쾌적 런타임, 실행 단위 수명) 행 추가, `_session.autoSwitchReason` Writer에 `tickRuleComfort` 추가. §2.5.2 `trigger` 열거값 4·5 보완(기존 누락) | Claude Code |
 | **2026-12-22** | **v3.18** | **AI 프록시 Job 슬롯 상태 명세 보완 (0204_018) — 동작 변경 없음**: §1 `s_aiJob` 소유권 행, §5.1 상태 전이표·조회 응답·불변식 신설(0204_015 구현 기준 문서화). 타 계약 문서 변경 없음 | Claude Code |
 | **2026-12-21** | **v3.17** | **FE 세션 상태 경합 수정 보완 (0204_017 P6)**: §6.4.4에 진행 중 재호출 규칙 추가 — `refreshNow()`가 진행 중 재호출을 기존 요청에 합치지 않고 종료 후 새 GET 1회 재조회(`_fetch` GET dedupe로 조작 이전 요청이 재사용돼 v3.16 판정이 우회되던 경우, CI에서 재발 실측) | Claude Code |
 | **2026-12-21** | **v3.16** | **FE 세션 상태 경합 수정 (0204_017 P5)**: §6.4.4 신설 — `StoreBridge.refreshNow()`가 요청 이후 `/ws/state`를 수신하면 늦게 도착한 `GET /state` 응답을 폐기(정지·reset 결과가 오래된 스냅샷으로 되돌아가는 경합, CI 온라인 E2E에서 실측). 펌웨어 FSM·단일 Writer 무변경 | Claude Code |

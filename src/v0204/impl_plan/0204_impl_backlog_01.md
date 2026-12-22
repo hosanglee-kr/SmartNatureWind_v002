@@ -8,7 +8,7 @@
 | SOP / 진행 현황 | [Agent SOP 적용본 §8](Impl_method/0204_Impl_method_R007.md#8-진행-현황--백로그-관리) / [0204_impl_progress_01.md](0204_impl_progress_01.md) |
 
 > 잔여·결정 항목의 **유일한 원천**. 해소 항목은 삭제하지 않고 §4로 이동한다. 규칙은 SOP §8.3을 따른다.
-> **다음 ID**: `BL-029` / `DEC-04`  (ID 대역: `BL-00x` 기능·정합성 · `BL-01x` 문서 위생 · `BL-02x` 후속 백로그 그룹 이관분)
+> **다음 ID**: `BL-030` / `DEC-04`  (ID 대역: `BL-00x` 기능·정합성 · `BL-01x` 문서 위생 · `BL-02x` 후속 백로그 그룹 이관분)
 
 ---
 
@@ -19,10 +19,8 @@
 | `BL-020` | 080 | P2 | 수면·유아 시나리오 본체 LED 자동 소등 `rule.ledOff` (`A20`, `CT10`, `A30_LED`, JSON, `SPEC §4.6`) — [0204_080_10_01.md §1](0204_080/0204_080_10_01.md) | `grep -rl ledOff src/v0204 --include=*.h --include=*.cpp` → ≥1 | **필요**(C++·CBD 6문서) | ⏸ | `DEC-03` 결과에 따름 |
 | `BL-021` | 080 | P3 | 목표/실측 PWM 이중 게이지 + `(약 N단 세기)` 환산 뱃지 (`200.page.dashboard.js`, `_dashboard.css`) — [0204_080_10_01.md §2](0204_080/0204_080_10_01.md) | `/state` 실측 필드 노출 여부 선확인 | 조건부(`/state` 확장 시 C++) | ⏸ | |
 | `BL-022` | — | P3 | Agent SOP 지원 도구 3종: `plan_sync`(§0 커밋 열 자동 생성, SOP §7.2) · `progress_audit`(진행 현황·백로그 점검, SOP §8.6) · `agent-guards` CI trailer·마감 정합성 검사(SOP §7.5) | `ls tools/plan_sync.py tools/progress_audit.py` 존재 + `.github/workflows/agent-guards.yml`에 trailer 검사 단계 | 불필요(도구) | ⏳ | 착수 시 M 트랙 신규 그룹으로 승격. 그 전까지 SOP 조회 명령 수동 실행 |
-| `BL-023` | 014 | P1 | `rule.smartComfort`(프로필·스케줄·세션 규칙의 스마트 쾌적 설정)가 저장·노출되지만 제어에 반영되지 않음 — `tickAutoComfort()`는 전역 `s_autoComfortEnabled`만 참조(`CT10_Ctl_Comfort_0204.cpp` L147-244). 0204_014 로드맵 Phase 3 "tickAutoComfort 프로파일 규칙 참조" 미구현 | `grep -rn "rule.smartComfort" src/v0204/fw/control --include=*.cpp \| grep -v "v_rule\["` → ≥1 (평가 로직 존재) | **필요**(C++, 계약 SPEC·STATE·FLOW) | ⏳ | 0204_018 BL-013 대조에서 발견(2026-12-22). 기능 요구 확인 후 신규 그룹 권장 · → `0204_019` 이관 |
 | `BL-024` | — | P3 | `STATE_0204.md` 제목의 버전 표기 `(v3.7)`가 개정 이력 최신(v3.18)과 불일치 | 제목 버전 = §9 최신 버전 | 불필요(문서) | ⏳ | 0204_018 후속 과제 |
 | `BL-025` | — | P3 | 실기 측정 옵션(`e2e_stage8_4.py --suite 015/all`, `SNW_API_KEY`) 안내를 `TEST_PLAN_L9_L11_0204.md` T-114·`TEST_PLAN_0204.md`·스킬 `regression-run`·`AGENTS.md` §4에 추가 | 4곳에 `--suite` 문자열 존재 | 불필요(문서, 계약·SSOT 갱신) | ⏳ | 0204_018 후속 과제(`tools/README.md`는 반영 완료) |
-| `BL-026` | 014 | P3 | 정적 서빙 `onNotFound` 경로로 `.gz` 파일을 직접 요청하면(`/html_v0204/app_core_0204.js.gz`) `Content-Encoding: gzip` 없이 `application/octet-stream`으로 응답 — 브라우저가 압축 해제·실행하지 못함(`W10_Web_Static_0204.cpp` L252-258). 현재 화면은 등록 경로(`/app_core_0204.js.gz`)만 사용해 영향 없음 | `curl -s -D - -o /dev/null http://<IP>/html_v0204/app_core_0204.js.gz` → `Content-Encoding: gzip` | **필요**(C++) | ⏳ | 0204_018 P3 실측(2026-12-22) |
 | `BL-027` | — | P3 | 실기 시험 `test_rate_limit`(S5) 구조 결함: 첫 요청 결과까지 대기 후 1초 뒤 재요청 → 접수 후 5초 경과로 레이트 리밋 미발동. 레이트 리밋 자체는 정상(연속 `POST` → `429`) | 수정 후 `e2e_stage8_4.py <IP>` S5 PASS | 불필요(도구) | ⏳ | 0204_018 P3 실측. 수정안: 첫 `POST` 202 직후 즉시 2차 `POST` |
 | `BL-028` | 019 | P3 | `async_tcp` 태스크 스택(`4,096 B`) AI 라우트·업로드 동시 부하 시 실측 HighWaterMark 확인 및 필요 시 8 KB 상향 검토 (`BUDGET_0204.md` §5 `[F-10 관측]`) | 실기 동시 부하 시험 후 `stack_hwm` ≥ 20%(~819 B) 기록 | 불필요(측정) · 상향 시 C++ | ⏳ | `0204_019_20` 현황 파악에서 실기 후속 분리(2026-12-22) |
 
@@ -62,6 +60,9 @@
 
 | ID | 그룹 | 내용 | 해소일 | 해소 근거 | 해소 방식 |
 |---|---|---|---|---|---|
+| `BL-023` | 014 | `rule.smartComfort`가 저장·노출되지만 제어에 반영되지 않음 | 2026-12-22 | `0204_019_10` — `tickRuleComfort()`(실행 단위별 평가·level 1 알림/2 스타일 조정·수동 변경 시 일시 중지), `/state` `control.session.ruleComfort` 노출, 계약 6문서(SPEC v2.34 등). 재판정: `grep -rn "rule.smartComfort" src/v0204/fw/control --include=*.cpp \| grep -v "v_rule\["` → 6. 실기 T-169~T-177 9/9 PASS | 신규 그룹 구현 (0204_019_10) |
+| `BL-029` | 019 | API 라우트 하위 경로 가로채기(라이브러리 접두 매칭으로 상위 경로 핸들러가 `/X/...` 요청 처리) | 2026-12-22 | `W10_exactUri` 정확 일치 필터를 상위 경로 GET·POST·PATCH 11곳에 적용(PUT·DELETE `/{id}` 유지). 실기: 하위 8경로 고유 응답(`/monitor/timeline`→`events`, `/config/dirty`→dirty 플래그, `/comfort/auto`→`autoComfort`, `/system/firmware/check`, `/monitor/events`·`session-summary`, `/user_profiles/patch`→`updated`, `/motion/pir/feed`→`fed`), 상위 6경로 불변, `e2e_phase2` base 10/10·`e2e_stage8_4` 7/7. SPEC v2.35 §5 | C++ 수정 (0204_019_10 P4, 사용자 요청) |
+| `BL-026` | 014 | 정적 서빙 `onNotFound` 경로의 `.gz` 직접 요청이 `Content-Encoding` 없이 `octet-stream`으로 응답 | 2026-12-22 | 실기(`192.168.123.110`, `Accept-Encoding: gzip`): `/html_v0204/app_core_0204.js.gz` → `200`, `Content-Encoding: gzip`, `application/javascript`, `Cache-Control: public, max-age=86400`, `Vary`. 회귀: 등록 경로 `/app_core_0204.js.gz` 동일, `/index.html` `no-cache` 유지. `0204_019_22` P5 | C++ 수정 (`W10_Web_Static_0204.cpp`, 0204_019_20 P5) |
 | `BL-004` | 014 | 실기 `.gz` 응답 헤더 확인 | 2026-12-22 | `FW_Ver_2.0.4` 실기(`192.168.123.110`): `/app_core_0204.js`(gzip 협상)·`/app_core_0204.js.gz` → `200`, `Content-Encoding: gzip`, JS MIME, `nosniff`, `Vary`. `0204_014_18_02.md` L353 `[x]`. `onNotFound` 경로 결함은 `BL-026` | 실기 측정 (0204_018 P3) |
 | `BL-005` | 015 | 실기 TC-05~07 | 2026-12-22 | `e2e_stage8_4.py --suite 015 --state-max-ms 86` 3/3 PASS: TC-05 처리 중 평균 38.6 ms(유휴 40.7 ms), TC-06 PASS, TC-07 heap 편차 0 B·`stackHwm` 최솟값 4,636 B. `0204_015_10_02.md` §9 | 실기 측정 (0204_018 P3) |
 | `BL-003` | 015 | `STATE_0204.md` AI Job 슬롯 FSM 반영 + `0204_015` 문서 현행화 | 2026-12-22 | `6eaa9fc` — STATE v3.18 §1 `s_aiJob` 행·§5.1 전이표, `0204_015_10_01/02` 구현 완료·§2.2 정정·§9 결과. 재판정: `grep -c "s_aiJob" src/v0204/docs/contracts/STATE_0204.md` → 5 | 문서 보완 (0204_018) |

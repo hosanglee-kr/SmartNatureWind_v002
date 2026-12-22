@@ -235,8 +235,30 @@ uint32_t pausedAccumMs;
 uint32_t pauseStartedMs;
 uint32_t pauseBypassUntilMs;
 uint32_t lastEnvCheckMs;
+
+// [0204_019 DS-01] 규칙 스마트 쾌적(rule.smartComfort) 런타임
+//  - applyRuleToTriggerRt()의 triggerRt = {} 로 실행 단위 교체 시 자동 리셋
+uint32_t rcLastEvalMs;                     // 마지막 평가 시각 (규칙 초기화·재개 시 now)
+bool     rcPaused;                         // 사용자 수동 변경으로 실행 단위 종료까지 일시 중지 (DEC-019-04 ②)
+uint8_t  rcLastAction;                     // EN_CT10_RC_ACTION_* (마지막 평가 결과)
+char     rcStyle[A20_Const::MAX_CODE_LEN];    // 세그먼트 실행 시 치환 스타일 ("" = 치환 없음)
+char     rcRecStyle[A20_Const::MAX_CODE_LEN]; // 마지막 평가의 추천 스타일 (level 1 알림용)
 }
 ST_CT10_TriggerRuntime_t;
+
+// [0204_019] 규칙 스마트 쾌적 실행 단위 / 평가 결과
+typedef enum : uint8_t {
+    EN_CT10_RC_UNIT_NONE     = 0,
+    EN_CT10_RC_UNIT_PRESET   = 1, // PRESET 세션 (override 경로)
+    EN_CT10_RC_UNIT_PROFILE  = 2, // PLAYLIST 세션 · 프로필 실행 (세그먼트 경로)
+    EN_CT10_RC_UNIT_SCHEDULE = 3, // 스케줄 실행 (세그먼트 경로)
+} EN_CT10_rc_unit_t;
+
+typedef enum : uint8_t {
+    EN_CT10_RC_ACTION_NONE     = 0,
+    EN_CT10_RC_ACTION_ADJUSTED = 1, // level 2: 스타일 조정
+    EN_CT10_RC_ACTION_HINT     = 2, // level 1: 추천 알림만
+} EN_CT10_rc_action_t;
 
 const char* CT10_stateToString(EN_CT10_state_t p_s);
 const char* CT10_reasonToString(EN_CT10_reason_t p_r);
@@ -321,6 +343,11 @@ class CL_CT10_ControlManager {
     static void     tickAutoComfort();
 
     // ======================================================
+    // [0204_019] 규칙 스마트 쾌적(rule.smartComfort) · 사용자 수동 변경 감지
+    // ======================================================
+    static constexpr uint16_t RULE_COMFORT_MIN_PERIOD_MIN = 5; // 실효 주기 하한 (DEC-019-02 ①)
+
+    // ======================================================
     // [F-05] Pending reload (atomic CAS)
     // ======================================================
     static bool requestReload() {
@@ -378,6 +405,15 @@ class CL_CT10_ControlManager {
     void stopOverride();
 
     void tickLoop();
+
+    // [0204_019] 규칙 스마트 쾌적 (s_stateMutex 보유 컨텍스트에서 호출)
+    void              tickRuleComfort();
+    EN_CT10_rc_unit_t getRuleComfortUnit() const;
+    bool              isRuleComfortActive() const;
+    uint32_t          getRuleComfortPeriodMs() const;
+    const ST_A20_UserProfileSegment_t* getRuleComfortSegment() const;
+    bool              applyRuleComfortStyle(EN_CT10_rc_unit_t p_unit, const ST_A20_UserProfileSegment_t* p_seg, const char* p_style);
+    void              markUserManualChange(const char* p_src);
 
     // Dirty 플래그
     void markDirty(const char* p_key);
@@ -442,6 +478,10 @@ class CL_CT10_ControlManager {
 
     // [F-06] pending motion.sim apply flag
     std::atomic<bool> _pendingMotionSimApply{false};
+
+    // [0204_019 DS-04] 마지막으로 반영한 motion.sim 프리셋·스타일 (사용자 변경 감지용 비교값)
+    char _rcSeenSimPreset[A20_Const::MAX_CODE_LEN] = {0};
+    char _rcSeenSimStyle[A20_Const::MAX_CODE_LEN]  = {0};
 
     // [B-1b] 상태 일관성 보호용 재귀 뮤텍스
     static SemaphoreHandle_t s_stateMutex;

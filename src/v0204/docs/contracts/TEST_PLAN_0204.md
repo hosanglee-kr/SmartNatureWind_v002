@@ -13,7 +13,7 @@
 |---|---|---|---|
 | L1~L5 | [`TEST_PLAN_L1_L5_0204.md`](TEST_PLAN_L1_L5_0204.md) | T-1 ~ T-45 | [§6](#6-phase-7-릴리스-게이트) G-7.0, G-7.1 |
 | L6~L8 | [`TEST_PLAN_L6_L8_0204.md`](TEST_PLAN_L6_L8_0204.md) | T-46 ~ T-113 | [§6](#6-phase-7-릴리스-게이트) G-7.2~G-8.2 |
-| L9~L11 | [`TEST_PLAN_L9_L11_0204.md`](TEST_PLAN_L9_L11_0204.md) | T-114 ~ T-156 | [§6](#6-phase-7-릴리스-게이트) G-9.1~G-11.1 |
+| L9~L11 | [`TEST_PLAN_L9_L11_0204.md`](TEST_PLAN_L9_L11_0204.md) | T-114 ~ T-177 | [§6](#6-phase-7-릴리스-게이트) G-9.1~G-11.1 |
 
 ---
 
@@ -35,7 +35,7 @@
 |---|---|---|---|
 | **L1~L5** | [`TEST_PLAN_L1_L5_0204.md`](TEST_PLAN_L1_L5_0204.md) | T-1 ~ T-45 | T-1, T-3, T-5, T-10, T-14, T-16, T-27, T-29~T-35 |
 | **L6~L8** | [`TEST_PLAN_L6_L8_0204.md`](TEST_PLAN_L6_L8_0204.md) | T-46 ~ T-113 | P0 5/5, P1 8/8, T-70~T-72, T-90~T-113 中 10건 |
-| **L9~L11** | [`TEST_PLAN_L9_L11_0204.md`](TEST_PLAN_L9_L11_0204.md) | T-114 ~ T-156 | Stage 8 7/7, AUDIT P0 5+P1 10, Stage 9 4/4, Stage 10 3/3, UI 1/1 |
+| **L9~L11** | [`TEST_PLAN_L9_L11_0204.md`](TEST_PLAN_L9_L11_0204.md) | T-114 ~ T-177 | Stage 8 7/7, AUDIT P0 5+P1 10, Stage 9 4/4, Stage 10 3/3, UI 1/1, Phase 2 L12(T-158~T-168), 규칙 스마트 쾌적(T-169~T-177) |
 | (본 인덱스) | `TEST_PLAN_0204.md` | 개요/매트릭스/게이트 | — |
 
 **자동화**: `python src/v0204/tools/test_device/e2e_stage8_4.py <IP>` (Stage 8 T-114~T-120 7건)
@@ -84,6 +84,8 @@ L10 통합 감사 회귀 (28건) ─── 릴리스 차단 필수 15건
 L11 Stage 9~10 UI/UX 레이아웃 표준화 및 IA 회귀 (7건) ─── 릴리스 차단 필수 7건
     T-149 ~ T-152 (모바일 뷰포트 스택, 스크롤 하단 여백 연동, 44px 터치, NowPlaying/Studio 인터랙션)
     T-153 ~ T-154-FE (Dashboard 3탭, Comfort 자동모드, 자동화 Playwright: src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs)
+L12 Phase 2 Pause/Stop·AUTO 회귀 (11건) + 규칙 스마트 쾌적·AUTO 수동 전환 (9건, 0204_019)
+    T-158 ~ T-168 (e2e_phase2.py --suite base), T-169 ~ T-177 (e2e_phase2.py --suite 019, 약 30분)
 ```
 
 ---
@@ -176,6 +178,7 @@ node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --dist
 | **L9 Stage 8 AI/Live** | **T-114 ~ T-120 (7건)** | **60분** | **7/7 필수** (REST 2-turn, 위험명령 차단, 30분 상한, NVS 누적 등) |
 | **L10 통합 감사** | **T-121 ~ T-148 (28건)** | **220분** | **15건 필수** (P0 5건 + P1 10건) |
 | **L11 Stage 9 UI/UX** | **T-149 ~ T-152 (4건)** | **30분** | **4/4 필수** (T-149, T-150, T-151, T-152) |
+| **L12 Phase 2 · 규칙 스마트 쾌적** | **T-158 ~ T-177 (20건)** | **45분** | T-163~T-166·T-169·T-171·T-174·T-176 권장 (`e2e_phase2.py --suite all`, T-166은 v4.15 정정 기대값) |
 
 ### 릴리스 차단 필수 세트 (최소 50건)
 
@@ -381,6 +384,7 @@ git push origin v0204-release-2026-10-26
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-22** | **v4.15** | **규칙 스마트 쾌적 회귀 반영 (0204_019_10)**: §1 L9~L11 범위 T-114~T-177로 갱신(기존 표기 T-156은 §3.8 T-158~T-168 누락), §2 L12 계층 추가, §4 매트릭스에 L12(T-158~T-177) 행 추가. T-166 기대값 정정(`type` 유지) | Claude Code |
 | **2026-12-21** | **v4.14** | **도구 릴리스 게이트 추가 (0204_017 P5)**: §6 게이트 체크리스트에 `G-12.1 UNIT`(7/7, mock-reset 포함)·`G-12.2 E2E_SRC`(24/24)·`G-12.3 E2E_DIST`(28/28)·`G-12.4 E2E_ONLINE`(9/9, Mock 세션 FSM·상태 경합 회귀·설정 저장·fault·reset) 추가, §9.2 승인 조건 범위를 G-7.0~G-12.4로 확장(장치 불필요 자동 게이트이며 실기 회귀 대체 아님 명시) | Claude Code |
 | **2026-12-21** | **v4.13** | **도구 준비·번들 URL 현행화 (0204_017 P4)**: §3.3에 Python 3.11·Node ≥ 20·`npm ci`(esbuild·playwright)·`run_unit_0204.py`·UI E2E 원본/배포본 준비 절차 추가. 분할 파일 T-9·T-11·T-29(L1_L5), L6_L8 번들 URL, L9_L11 `pageAssets[]` 확인 항목의 stale `P010_bundle_0204.js`/`P000_common_0204.css`를 5청크(`app_core/app_ui/app_pages_0204.js`, `common_base/common_pages_0204.css`)·`?v=` 내용 해시 확인으로 정정 | Claude Code |
 | **2026-12-21** | **v4.12** | **도구 체계 통폐합 경로 현행화 (0204_017 P1)**: 실기·UI 자동화 스크립트 경로를 `src/v0204/test/` → `src/v0204/tools/test_device/`·`test_e2e/`로 갱신, 인덱스·분할 파일 직접 편집 + `enhance_index_links_0204.py --verify` 운영으로 전환(`split_test_plan_0204.py` 폐기). 회귀 항목·판정 기준 변경 없음 | Claude Code |

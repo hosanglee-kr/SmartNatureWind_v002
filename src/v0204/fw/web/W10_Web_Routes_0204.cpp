@@ -137,7 +137,7 @@ void CL_W10_WebAPI::begin(AsyncWebServer& p_server, CL_CT10_ControlManager& p_co
     routeAILive();
 
     // 8. 피드/Static/Upload/OTA/WS
-    routeMotionFeed();      // Control
+    routeMotionFeed();      // Control (상위 /motion은 정확 일치 필터 — BL-029)
     routeStaticAssets();    // W10_Web_Static_0204.cpp
     routeUpload();          // W10_Web_Upload_0204.cpp
     routeUpdate();          // W10_Web_Upload_0204.cpp

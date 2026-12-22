@@ -26,6 +26,7 @@
 #include "A40_Com_Utils_0204.h" // A40_ComFunc / CL_A40_MutexGuard_Semaphore
 #include "N10_NvsManager_0204.h"
 #include "CT10_Monitor_0204.h"
+#include <strings.h>
 
 // 외부 전역(프로젝트 기존 전역 PWM)
 extern CL_P10_PWM g_P10_pwm;
@@ -119,6 +120,17 @@ bool CL_CT10_ControlManager::reloadAll() {
     v_inst.runCtx.lastStateChangeMs = v_inst.runCtx.lastDecisionMs;
 
     v_inst.sim.stop();
+    {
+        // [0204_019 DS-04] motion.sim 프리셋·스타일 비교 기준 초기화 (부팅·재로드 직후 오감지 방지)
+        ST_A20_ConfigRoot_t v_rcSnap;
+        CL_C10_ConfigManager::getRootSnapshot(v_rcSnap);
+        memset(v_inst._rcSeenSimPreset, 0, sizeof(v_inst._rcSeenSimPreset));
+        memset(v_inst._rcSeenSimStyle, 0, sizeof(v_inst._rcSeenSimStyle));
+        if (v_rcSnap.motion) {
+            strlcpy(v_inst._rcSeenSimPreset, v_rcSnap.motion->sim.presetCode, sizeof(v_inst._rcSeenSimPreset));
+            strlcpy(v_inst._rcSeenSimStyle, v_rcSnap.motion->sim.styleCode, sizeof(v_inst._rcSeenSimStyle));
+        }
+    }
 
     v_inst.markDirty("state");
     v_inst.markDirty("metrics");
@@ -192,6 +204,17 @@ void CL_CT10_ControlManager::begin(CL_P10_PWM& p_pwm) {
     s_autoComfortLastEvalMs = 0;
 
     sim.begin(p_pwm);
+    {
+        // [0204_019 DS-04] motion.sim 프리셋·스타일 비교 기준 초기화 (부팅·재로드 직후 오감지 방지)
+        ST_A20_ConfigRoot_t v_rcSnap;
+        CL_C10_ConfigManager::getRootSnapshot(v_rcSnap);
+        memset(_rcSeenSimPreset, 0, sizeof(_rcSeenSimPreset));
+        memset(_rcSeenSimStyle, 0, sizeof(_rcSeenSimStyle));
+        if (v_rcSnap.motion) {
+            strlcpy(_rcSeenSimPreset, v_rcSnap.motion->sim.presetCode, sizeof(_rcSeenSimPreset));
+            strlcpy(_rcSeenSimStyle, v_rcSnap.motion->sim.styleCode, sizeof(_rcSeenSimStyle));
+        }
+    }
 
     active = true;
 
@@ -219,6 +242,18 @@ void CL_CT10_ControlManager::applyMotionSimConfigToSim() {
     if (!g_A20_config_root.motion) return;
 
     const ST_A20_MotSimCfg_t& v_src = g_A20_config_root.motion->sim;
+
+    // [0204_019 DS-04/DS-10] 사용자가 프리셋·스타일을 바꾼 경우만 수동 변경으로 감지 (세기·변동성 슬라이더 제외, DEC-019-11 ①)
+    //  - 비교 기준은 직전에 반영한 설정값 (현재 sim 값은 세션·자동 개입이 바꿀 수 있으므로 사용하지 않음)
+    const bool v_presetChanged = v_src.presetCode[0] && strcasecmp(v_src.presetCode, _rcSeenSimPreset) != 0;
+    const bool v_styleChanged  = v_src.styleCode[0] && strcasecmp(v_src.styleCode, _rcSeenSimStyle) != 0;
+    if (v_presetChanged || v_styleChanged) {
+        markUserManualChange("simulation");
+    }
+    memset(_rcSeenSimPreset, 0, sizeof(_rcSeenSimPreset));
+    strlcpy(_rcSeenSimPreset, v_src.presetCode, sizeof(_rcSeenSimPreset));
+    memset(_rcSeenSimStyle, 0, sizeof(_rcSeenSimStyle));
+    strlcpy(_rcSeenSimStyle, v_src.styleCode, sizeof(_rcSeenSimStyle));
 
     sim.userIntensity   = A40_ComFunc::clampVal<float>(v_src.intensity, 0.0f, 100.0f);
     sim.userVariability = A40_ComFunc::clampVal<float>(v_src.variability, 0.0f, 100.0f);
@@ -287,6 +322,9 @@ void CL_CT10_ControlManager::tickLoop() {
     // [Stage 10 Phase 3] Comfort 자동 모드 주기 평가 호출
     tickAutoComfort();
 
+    // [0204_019 DS-02] 규칙 스마트 쾌적(rule.smartComfort) 주기 평가
+    tickRuleComfort();
+
     // 0) 이벤트 상태 hold/ack 유지
     if (!overrideState.active && shouldHoldEventState()) {
         maybePushMetricsDirty();
@@ -349,6 +387,19 @@ bool CL_CT10_ControlManager::patchSimFromJson(const JsonDocument& p_doc) {
     if (!v_guard.isAcquired()) {
         CL_D10_Logger::log(EN_L10_LOG_DEBUG, "[CT10] patchSimFromJson: Mutex busy");
         return false;
+    }
+
+    // [0204_019 DS-04/DS-10] POST /simulation(대시보드 스타일 버튼 등)으로 프리셋·스타일을 실제로 바꾸는 경우만 수동 변경 감지
+    //  - 비교 기준: 현재 재생 중인 sim 값 (세기·변동성 등 다른 필드만 바꾸면 감지하지 않음, DEC-019-11 ①)
+    {
+        JsonObjectConst v_req   = p_doc["sim"].as<JsonObjectConst>();
+        const char*     v_preset = v_req["presetCode"].is<const char*>() ? v_req["presetCode"].as<const char*>() : nullptr;
+        const char*     v_style  = v_req["styleCode"].is<const char*>() ? v_req["styleCode"].as<const char*>() : nullptr;
+        const bool v_presetChange = v_preset && v_preset[0] && strcasecmp(v_preset, sim.presetCode) != 0;
+        const bool v_styleChange  = v_style && v_style[0] && strcasecmp(v_style, sim.styleCode) != 0;
+        if (v_presetChange || v_styleChange) {
+            markUserManualChange("simulation");
+        }
     }
     return sim.patchFromJson(p_doc);
 }
@@ -498,6 +549,12 @@ bool CL_CT10_ControlManager::startSession(EN_CT10_session_type_t p_type,
                     A20_resetTriggerRuleDefault(v_rule);
                 }
                 self.initRuleFromPayload(v_rule);
+
+                // [0204_019 DS-06] 화면 스타일·프리셋 변경으로 재시작된 세션: 규칙 승계 + 자동 개입 일시 중지 (DEC-019-07 ②)
+                if (A40_ComFunc::Json_getBool(p, "ruleComfortPaused", false)) {
+                    self.triggerRt.rcPaused = true;
+                    CL_D10_Logger::log(EN_L10_LOG_INFO, "[CT10] RuleComfort paused by user (session restart)");
+                }
             }
             break;
         }
@@ -564,7 +621,39 @@ bool CL_CT10_ControlManager::startSession(EN_CT10_session_type_t p_type,
                 uint8_t pid = A40_ComFunc::Json_getNum<uint8_t>(p, "profileId", 0);
                 self._session.autoSelect.baseType      = EN_CT10_SESSION_PLAYLIST;
                 self._session.autoSelect.baseProfileId = pid;
-                v_ok = self.startUserProfileByNo(pid);
+
+                // [0204_019] profileId → profileNo 해석 (PLAYLIST 분기와 동일). 기존: profileId를 profileNo로 오전달 → 400
+                ST_A20_ConfigRoot_t v_snap;
+                CL_C10_ConfigManager::getRootSnapshot(v_snap);
+                const ST_A20_UserProfileItem_t* v_profPtr = nullptr;
+                if (v_snap.userProfiles && pid > 0) {
+                    for (uint8_t v_i = 0; v_i < v_snap.userProfiles->count; v_i++) {
+                        if (v_snap.userProfiles->items[v_i].profileId == pid) {
+                            v_profPtr = &v_snap.userProfiles->items[v_i];
+                            break;
+                        }
+                    }
+                }
+                if (!v_profPtr || !v_profPtr->enabled || v_profPtr->segCount == 0) {
+                    CL_D10_Logger::log(EN_L10_LOG_WARN,
+                                       "[CT10] startSession(AUTO_SELECT/PLAYLIST): profile unavailable (id=%u)",
+                                       (unsigned)pid);
+                    return false;
+                }
+                v_ok = self.startUserProfileByNo(v_profPtr->profileNo);
+                if (v_ok) {
+                    self.setProfileMode(true); // schedule 배제 (PLAYLIST 분기와 동일)
+                    self._session.payload.playlist.profileId = pid;
+                    self._session.payload.playlist.profileNo = v_profPtr->profileNo;
+                    A40_ComFunc::copyStr2Buffer_safe(self._session.payload.playlist.profileName,
+                                                     v_profPtr->name,
+                                                     sizeof(self._session.payload.playlist.profileName));
+                    self._session.payload.playlist.totalSteps         = v_profPtr->segCount;
+                    self._session.payload.playlist.currentStepIdx     = 0;
+                    self._session.payload.playlist.currentStepStartMs = millis();
+                    self._session.payload.playlist.currentStepDurationMs =
+                        (uint32_t)v_profPtr->segments[0].durationMin * 60000UL;
+                }
                 if (hasExplicitRule) {
                     self.initRuleFromPayload(v_rule); // 명시 규칙이 있을 때만 PLAYLIST 기본 rule 덮어쓰기
                 }
@@ -768,6 +857,7 @@ bool CL_CT10_ControlManager::resumeSession() {
     self.overrideState   = self._pausedExec.override;
     self.profileSegRt    = self._pausedExec.profileSegRt;
     self.triggerRt       = self._pausedExec.triggerRt;
+    self.triggerRt.rcLastEvalMs = millis(); // [0204_019 F-12] 재개 직후 즉시 규칙 개입 방지 (1주기 뒤 평가)
 
     // [PAUSE-STOP-9] ENV_PAUSED 수동 재개 1시간 유예 + 누적 정지 시간 보정
     self.triggerRt.pauseBypassUntilMs = millis() + 3600000UL;

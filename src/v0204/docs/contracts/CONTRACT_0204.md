@@ -342,7 +342,7 @@ startSession(type, trigger, payload) [T-async]
 - **[PAUSE-STOP-3] 다중 Pause 래치**: `pauseMask`에 여러 비트 활성 시, **모두 해소되어야 재개** (`pauseMask == 0`). 대표 `pauseReason`은 우선순위 (PIR > TEMP > DI).
 - **[PAUSE-STOP-4] 환경 센서 1초 게이트**: 온도/DI 판정은 `lastEnvCheckMs` 기준 1초 주기 (WCET 예산 25ms 준수). PIR은 게이트 없이 매 tick 판정.
 - **[PAUSE-STOP-5] 세션 스냅샷 우선**: `_session.rule`에 세션 시작 시 복사된 규칙만 사용. 세션 중 `profile.rule` 수정은 다음 세션부터 반영 (정책 A 확정).
-- **[PAUSE-STOP-6] AUTO 중 사용자 개입**: `AUTO_FULL`/`AUTO_SELECT` 세션 중 사용자 슬라이더/프리셋 조작 시 `_session.trigger` → `MANUAL`로 **즉시 전환**. `tickAutoComfort`의 AUTO 재평가 중단 (정책 A 확정).
+- **[PAUSE-STOP-6] AUTO 중 사용자 개입**: `AUTO_FULL`/`AUTO_SELECT` 세션 중 사용자가 **프리셋·스타일을 변경하거나 오버라이드**하면(오버라이드 API `isUserManual=true`, `POST /simulation`의 `presetCode`·`styleCode` 값 변경 — 세기·변동성 슬라이더는 제외) `_session.trigger` → `MANUAL`로 **즉시 전환**하고 `type`은 유지한다. `tickAutoComfort`는 `trigger == MANUAL`인 AUTO 세션의 재평가를 생략한다 (정책 A 확정). 구현: `CT10::markUserManualChange()` + `tickAutoComfort()` 앞 가드 (v3.18 · 0204_019에서 구현·문구 정정, 이전 버전은 계약만 존재)
 - **[PAUSE-STOP-7] `nextPauseReason` 전달**: `ST_CT10_Decision_t`에 `nextPauseReason` 필드 필수. `applyDecision()`에서 `onTriggerPause(p_d.nextPauseReason)` 호출. **`runCtx.pauseReason`을 Decision에서 명시 전달** (이전 값 유지 금지).
 - **[PAUSE-STOP-8] PIR 시작 유예**: `_session.startedAt > 0 && (now - _session.startedAt) < holdMs` 구간에서는 `pirPause` 부재(`absent`) 판정을 유예한다.
 - **[PAUSE-STOP-9] ENV_PAUSED 수동 재개 1시간 유예**: `POST /api/v001/session/resume` 시 `triggerRt.pauseBypassUntilMs = millis() + 3600000UL`, `pauseMask = 0` 설정. 유예 중 PAUSE 갱신은 스킵하되 STOP 조건(타이머/예약시각/STOP 임계)은 정상 감시한다.
@@ -356,6 +356,10 @@ startSession(type, trigger, payload) [T-async]
 - **[AUTO-4] AUTO 중 Pause/Stop 우선**: `checkTriggers()`가 AUTO 세션에도 동일 적용. ENV_PAUSED 진입 시 `tickAutoComfort` 재평가 스킵, STOP 진입 시 세션 종료.
 - **[AUTO-5] AUTO 세션의 스냅샷 rule**: `_session.rule`은 세션 시작 시 확정. AUTO_FULL 재평가 시에도 rule은 변경 안 함 (재평가는 프리셋/스타일만).
 - **[AUTO-6] rule 전역 기본값**: `payload.rule` 부재 시 `A20_resetTriggerRuleDefault()` 결과 사용 (모든 트리거 disabled). **사용자 명시 rule 없으면 자동 정지 미작동**.
+- **[RULE-COMFORT-1] 규칙 스마트 쾌적 평가 범위·주기 (0204_019)**: `tickRuleComfort()`는 T-loop `tickLoop()`에서 `tickAutoComfort()` 직후 호출되며 `s_stateMutex` 보유 구간에서만 실행한다. 대상은 PRESET 세션·PLAYLIST/프로필 실행·스케줄 실행이고 `FIXED`·`AUTO_*`는 제외. 실효 주기 `max(intervalMin, 5)`분, 첫 평가는 실행 단위 시작·재개 후 1주기 뒤.
+- **[RULE-COMFORT-2] 세그먼트 실행은 오버라이드 금지**: 프로필·스케줄 실행에서 `level 2` 개입은 `startOverridePreset()`을 호출하지 않고 `triggerRt.rcStyle` 치환 + `sim.applyResolvedWind()`로 반영한다. 오버라이드는 `decideRunSource()` 우선순위가 프로필·스케줄보다 높아 스텝 진행을 멈추기 때문이다. PRESET 세션만 `startOverridePreset(..., isUserManual=false)` 경로를 쓴다.
+- **[RULE-COMFORT-3] 사용자 수동 변경 감지 락 컨텍스트**: `markUserManualChange()`는 `startOverrideFixed()`·`applyManualResolved()`(T-async, `isUserManual=true`, 기존 `s_stateMutex` 보유 구간), `patchSimFromJson()`(T-async `POST /simulation`, 기존 `s_stateMutex` 보유 구간 — 요청 `presetCode`·`styleCode`를 현재 `sim` 값과 비교)와 `applyMotionSimConfigToSim()`(T-loop, `POST /motion` 설정 저장 지연 반영 — 직전에 반영한 설정값과 비교, 부팅·`reloadAll()` 시 비교 기준 초기화)에서 호출된다. 신규 락 없음.
+- **[RULE-COMFORT-4] NVS 기록 빈도**: PRESET 세션의 `level 2` 개입은 `applyManualResolved()` → `CL_N10_NvsManager::setOverridePreset()`으로 개입마다 NVS에 기록한다. 개입은 추천 스타일이 바뀔 때만 최대 5분에 1회이며 `AUTO_SELECT`와 같은 수준이다. 세그먼트 실행 개입은 NVS에 기록하지 않는다.
 
 ### 7.25 Stage 12~13 웹 API 보안·안정화 계약 (0204_014_19 신규)
 
@@ -371,6 +375,7 @@ startSession(type, trigger, payload) [T-async]
 
 | 날짜 | 버전 | 변경 내용 | 작성자 |
 |---|---|---|---|
+| **2026-12-22** | **v3.18** | **규칙 스마트 쾌적 · AUTO 수동 전환 계약 (0204_019_10)**: §7.23 `[PAUSE-STOP-6]` 문구 정정("슬라이더/프리셋 조작" → 프리셋·스타일 변경 또는 오버라이드, 세기 슬라이더 제외, `type` 유지)과 구현 위치 명시 — 이전에는 계약만 있고 펌웨어 미구현. §7.24에 `[RULE-COMFORT-1~4]` 신설(평가 범위·주기, 세그먼트 실행 오버라이드 금지, 수동 변경 감지 락 컨텍스트, NVS 기록 빈도) | Claude Code |
 | **2026-12-21** | **v3.17** | **정적 에셋 번들 구성 현행화 (0204_017 P4)**: §4.1 6항의 stale `P010_bundle_0204.js` 단일 파일 기술을 3 JS + 2 CSS 청크(esbuild Minify·결정적 gzip)와 내용 해시 캐시 버스팅(`?v=`)으로 정정. W10 서빙 계약·락·태스크 경계 변경 없음 | Claude Code |
 | **2026-11-22** | **v3.16** | **WS Dirty Lock-Free 전환 & UX-3 야간 감광 비활성화 계약 반영**: `_dirty*` 4플래그 `s_stateMutex` → `std::atomic<bool>` lock-free(§4.1/§6 `consumeAllDirty` mutex 0회, `tickLoop` 재귀 데드락 방지), §7.13 `[UX-3]` `body.snw-night-mode` `filter: brightness(0.75)` 비활성화, `#/monitor` 3탭(`물리 차트`)·`/monitor/chart` 메뉴 연계 반영 | Antigravity AI |
 | **2026-11-21** | **v3.15** | **FE 다국어 단일화·모달 타이머·온보딩 안전 계약 반영**: 프리셋/스타일/기본 프로필 7종 `SNW.I18n` 단일 헬퍼 경유 계약(하드코딩 금지), `999.app.js` `_modalCloseTimer` 취소 및 `998.overlay.onboarding.js` 중복/중간 취소 가드 계약 반영 | Antigravity AI |

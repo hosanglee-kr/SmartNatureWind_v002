@@ -254,6 +254,10 @@ void CL_W10_WebAPI::routeDiag() {
         v_doc["heap"]     = ESP.getFreeHeap();
         v_doc["fs_used"]  = LittleFS.usedBytes();
         v_doc["fs_total"] = LittleFS.totalBytes();
+        // [0204_019_23 DS-05] 요청 핸들러는 async_tcp 태스크에서 실행 → 자기 태스크 스택 최소 여유(B)
+        //  - 락 불필요(자기 태스크 조회), 요청 시점 1회 스캔. stack_task로 측정 태스크 검증
+        v_doc["stack_hwm"]  = (uint32_t)uxTaskGetStackHighWaterMark(nullptr);
+        v_doc["stack_task"] = pcTaskGetName(nullptr);
         sendJson(p_request, v_doc);
     });
 }

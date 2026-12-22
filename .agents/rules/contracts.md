@@ -37,7 +37,7 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 |---|---|---|
 | L1~L5 | `TEST_PLAN_L1_L5_0204.md` | T-1~T-45 (기본 회귀) |
 | L6~L8 | `TEST_PLAN_L6_L8_0204.md` | T-46~T-113 (Batch G~I, Phase 1~6) |
-| L9~L11 | `TEST_PLAN_L9_L11_0204.md` | T-114~T-152 (Stage 8/9) |
+| L9~L11 | `TEST_PLAN_L9_L11_0204.md` | T-114~T-178 (Stage 8/9, Phase 2, 규칙 스마트 쾌적, 진단·자원) |
 | 인덱스 | `TEST_PLAN_0204.md` | 개요/매트릭스/게이트/트러블슈팅 |
 
 - 회귀 실행 시 해당 L 파일만 Read

@@ -81,7 +81,7 @@ window.SNW = window.SNW || {};
 		{ re: /\/control\/timer$/i, method: 'GET', handle: () => { const t = _rt().timer; return t ? { ...t } : { active: false, remainSec: 0, durationMin: 0 }; } },
 		{ re: /\/control\/override$/i, method: 'POST', handle: (body) => { const r = _rt(); if (body && r.sim) { if (body.windIntensity != null) r.sim.intensity = body.windIntensity; if (body.windVariability != null) r.sim.variability = body.windVariability; if (body.gustFrequency != null) r.sim.gustFreq = body.gustFrequency; } return { result: 'ok', updated: true, offline: true }; } },
 		{ re: /\/logs$/i, method: 'GET', handle: () => ({ logs: [{ ts: 0, lv: 3, msg: '[Offline]' }] }) },
-		{ re: /\/diag$/i, method: 'GET', handle: () => ({ heap: 120000, fs_used: 160000, fs_total: 1000000 }) },
+		{ re: /\/diag$/i, method: 'GET', handle: () => ({ heap: 120000, fs_used: 160000, fs_total: 1000000, stack_hwm: 1800, stack_task: 'async_tcp' }) },
 		{ re: /\/version$/i, method: 'GET', handle: () => ({ fw: 'FW_Ver_2.0.4' }) },
 		{ re: /\/metrics$/i, method: 'GET', handle: () => ({ metrics: {} }) },
 		{ re: /\/config$/i, method: 'GET', handle: () => _cache() },

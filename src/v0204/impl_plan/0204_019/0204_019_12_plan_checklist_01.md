@@ -2,11 +2,11 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_plan_checklist` / `_01` / R01 |
+| 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_12_plan_checklist` / `_01` / R02 |
 | 최초 작성일 / 최종 수정일 | 2026-12-22 / 2026-12-22 |
-| 상태 | 📝 작성 중 (STOP-2 승인 대기) |
-| 근거 | [0204_019_prd_01.md](0204_019_prd_01.md) R02 · [0204_019_design_01.md](0204_019_design_01.md) R01 |
-| 방법론 | [Agent SOP 적용본 `0204-R007-r04`](../Impl_method/0204_Impl_method_R007.md) |
+| 상태 | 📌 확정 (C++·계약 착수 승인 대기) |
+| 근거 | [0204_019_10_prd_01.md](0204_019_10_prd_01.md) R02 · [0204_019_11_design_01.md](0204_019_11_design_01.md) R02 |
+| 방법론 | [Agent SOP 적용본 `0204-R007-r05`](../Impl_method/0204_Impl_method_R007.md) |
 
 범례: 📝 작성 중 · 📌 확정 · ⏳ 착수 대기 · 🔄 진행 · ✅ 구현 완료 · ⏸ 이연
 
@@ -14,7 +14,7 @@
 
 ## §0. 진행 현황
 
-> **재개 정보** — STOP-2 승인 대기(설계 결정 `DEC-019-07`~`09`, C++ 수정 승인(원칙 1), 계약 6문서 갱신 승인(원칙 4)). 승인 후 P0부터 착수.
+> **재개 정보** — 설계 결정 `DEC-019-07` ②·`08` ①·`09` ① 확정(2026-12-22). 남은 STOP-2 항목: C++ 수정 승인(원칙 1), 계약 6문서 갱신 승인(원칙 4). 승인 후 P0부터 착수.
 
 | 단계 | 내용 | 설계(DS) | 요구사항 | 상태 | 커밋 |
 |---|---|---|---|:-:|---|
@@ -25,8 +25,8 @@
 | P4 | 실기 검증(펌웨어·LittleFS 업로드, 신규·기존 회귀) — 기기 미확보 시 `⏸` | DS-09 | REQ-01~06·09, NFR-01 | ⏳ | |
 | P5 (Pn) | `BUILD_C3`, 최종 게이트, 진행 현황·백로그 마감, `feat/0203_014` 병합 | — | 전체 | ⏳ | |
 
-> 커밋 열: `plan_sync` 미구현(`BL-022`)으로 마감 시 조회 결과를 1회 수동 반영. 조회: `git log --reverse --format='%h %s' --grep='^Refs: 0204_019$'`
-> 커밋 trailer: `Refs: 0204_019`, `Phase: P0`~`P5`, 해당 시 `Design: DS-xx`, `Req: REQ-xx`. 커밋은 사용자 요청 시에만(`commit_policy: on-request`).
+> 커밋 열: `plan_sync` 미구현(`BL-022`)으로 마감 시 조회 결과를 1회 수동 반영. 조회: `git log --reverse --format='%h %s' --grep='^Refs: 0204_019_10$'` (작업 단위 2개 그룹 — 공통 원본 §7.1. 작업순번 도입 전 커밋 `4ac8fed`는 `Refs: 0204_019`)
+> 커밋 trailer: `Refs: 0204_019_10`, `Phase: P0`~`P5`, 해당 시 `Design: DS-xx`, `Req: REQ-xx`. 커밋은 사용자 요청 시에만(`commit_policy: on-request`).
 
 ---
 
@@ -68,7 +68,7 @@
 - [ ] DS-03 `applyRuleComfortStyle()` (PRESET: 오버라이드 재적용 / 세그먼트: `rcStyle` 치환 + 즉시 재해석), `applySegmentOn()` 2곳 치환
 - [ ] DS-04 감지 3곳(`applyManualResolved`, `startOverrideFixed`, `applyMotionSimConfigToSim` 값 비교)
 - [ ] DS-05 `/state` `session.ruleComfort` 노출
-- [ ] DS-06 FW: `startSession` PRESET `ruleComfortPaused` 처리 (`DEC-019-07` ② 채택 시)
+- [ ] DS-06 FW: `startSession` PRESET `ruleComfortPaused` 처리 (`DEC-019-07` ②)
 - [ ] 게이트: `BUILD_S3`(증가분 기록), `NOSCHEMA`, `NOAUTO` → §3 기록
 
 ### P2 — FE (DS-06·07 FE)
@@ -123,3 +123,4 @@
 | 리비전 | 날짜 | 변경 범위 | 내용 |
 |---|---|---|---|
 | R01 | 2026-12-22 | 최초 작성 | 설계 R01 기반 P0~P5, 게이트 16종(`NOSCHEMA`·`NOAUTO` 신설), 실기 T-169~T-175 |
+| R02 | 2026-12-22 | 결정 반영 | 설계 R02 기준으로 근거 갱신, `DEC-019-07` ② 확정에 따라 DS-06 조건 제거, 재개 정보 갱신 |

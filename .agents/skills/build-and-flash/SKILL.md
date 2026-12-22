@@ -18,7 +18,7 @@ pio run -e esp32-s3-zero -j 12 --target upload
 pio run -e esp32-c3-zero -j 12
 pio run -e esp32-c3-zero -j 12 --target upload
 ```
-> 활성 env는 `platformio.ini`의 `esp32-s3-zero`(기본)·`esp32-c3-zero` 2종입니다 (`esp32-s3-n16r8`은 폐지).
+> 활성 env는 `platformio.ini`의 `esp32-s3-zero`(기본)·`esp32-c3-zero`(서브) 2종입니다 (`esp32-s3-n16r8`은 향후 후보/주석·참조용).
 > CI 역할 분담: PR CI(`ci_1_build_009.yml`)는 `default_envs`(S3)만 빌드하고, C3를 포함한 전 env 빌드는 릴리스 워크플로(`release_v2.yml`)가 담당합니다.
 
 ## 파일시스템 (LittleFS)

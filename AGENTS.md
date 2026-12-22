@@ -10,11 +10,12 @@
 
 | 항목 | 내용 |
 |---|---|
-| MCU | ESP32-S3 Zero (기본, 4MB Flash / 2MB PSRAM), ESP32-C3 Zero (4MB, No PSRAM), ESP32-S3-N16R8 |
+| MCU | ESP32-S3 Zero (기본, 4MB Flash / 2MB PSRAM), ESP32-C3 Zero (서브, 4MB / No PSRAM), ESP32-S3-N16R8 (향후 후보/주석·참조용, 16MB/8MB) |
+| 파티션 | `boards/partitions_4mb_ota_0204.csv` (S3/C3 공통 — `app0`/`app1` 각 1,856 KB, `spiffs` 256 KB, `coredump` 64 KB) |
 | 빌드 | PlatformIO + Arduino-ESP32 (`-std=gnu++17`), default env: `esp32-s3-zero`, **`-j 12` 필수** |
 | 파일시스템 | LittleFS (`./src/v0204/fe/dist`) |
 | 에셋 파이프라인 | `pio_gzip_0204.py` (54 JS + 20 CSS → 5청크 + esbuild Minify + 결정적 Gzip L9 + 예산 `strict`) · 사전 `cd src/v0204/tools && npm ci` (Node ≥ 20) |
-| 활성 버전 | **v0204** (FW_Ver_2.0.3) / C++·에셋 모두 `_0204` 접미사 |
+| 활성 버전 | **v0204** (FW_Ver_2.0.4) / C++·에셋 모두 `_0204` 접미사 |
 
 ---
 
@@ -128,7 +129,7 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 
 ## 7. 구현 방법론 (Agent SOP) 바인딩
 
-신규 기능·개선·도구 작업은 [Agent SOP 적용본 `0204-R007-r05`](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md)(공통 원본 `R007-r09` 기준)을 따른다. 아래는 요약이며 전체 값은 적용본 §0, 게이트는 적용본 §5.2, 프로젝트 전용 규칙은 적용본 §P가 원천이다.
+신규 기능·개선·도구 작업은 [Agent SOP 적용본 `0204-R007-r06`](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md)(공통 원본 `R007-r09` 기준)을 따른다. 아래는 요약이며 전체 값은 적용본 §0, 게이트는 적용본 §5.2, 프로젝트 전용 규칙은 적용본 §P가 원천이다.
 
 | 문서 | 역할 | 수정 조건 |
 |---|---|---|

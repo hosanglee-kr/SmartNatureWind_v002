@@ -52,4 +52,5 @@ description: "v0204 빌드/검증 파이프라인 스크립트 규칙"
 - 원본 `SKILL.md` PowerShell은 `SKILL.original.md`로 백업 후 참조만
 - AGENTS.md 원칙 2 준수: `grep_search`/무차별 `view_file` 금지 → `query`/`path`/`explain` 우선
 - 코드/설계 변경 후 `build --update` 필수 (그래프 최신화)
+- **Git 훅 (BL-033)**: `post-checkout`·`post-commit`은 `tools/graphify_hook.py`로 위임 — 백그라운드에서 `graphify update . --force` → `graphify_sync_docs.py` 실행, `graph.json`이 커밋본과 같으면 부수 변경(보고서 수치·mtime) 복원. 새 클론·`graphify hook install` 재실행 후에는 `python tools/graphify_hook.py install`로 재설치, 끄기 `GRAPHIFY_SKIP_HOOK=1`, 수동 동기 실행 `python tools/graphify_hook.py run`
 

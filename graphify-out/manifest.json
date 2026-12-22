@@ -54,9 +54,9 @@
     "semantic_hash": "89e8685375090d18561f69916e50fe8f"
   },
   "AGENTS.md": {
-    "mtime": 1797852865.1072228,
-    "seen": 1797853001.540804,
-    "ast_hash": "672ca7d177a870980a054f16b9f8292e",
+    "mtime": 1797911945.909773,
+    "seen": 1797912173.4869375,
+    "ast_hash": "c710a6377e2d174788aaea4e8d3cdda4",
     "semantic_hash": ""
   },
   "tools/approve_backend.py": {
@@ -1517,16 +1517,28 @@
     "ast_hash": "fcef17e5a4518f94884e5eb4724511a7",
     "semantic_hash": ""
   },
-  "src/v0204/impl_plan/impl_plan_Progress_001.md": {
-    "mtime": 1797902766.9177794,
-    "seen": 1797903607.5150135,
-    "ast_hash": "03e60b7ebb6cb0bed6e2ae702b377d2d",
+  "src/v0204/impl_plan/0204_impl_backlog_01.md": {
+    "mtime": 1797912139.639615,
+    "seen": 1797912173.4869375,
+    "ast_hash": "0abf67ef2d51649af245b9292391f0b6",
     "semantic_hash": ""
   },
-  "src/v0204/impl_plan/template_001.md": {
-    "mtime": 1797903588.0101967,
-    "seen": 1797903607.5150135,
-    "ast_hash": "8861f5102821d36307e86fb4bb83b77a",
+  "src/v0204/impl_plan/0204_impl_progress_01.md": {
+    "mtime": 1797911945.9209127,
+    "seen": 1797912173.4869375,
+    "ast_hash": "b45d363f1fde134909a9fc9685328f07",
+    "semantic_hash": ""
+  },
+  "src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md": {
+    "mtime": 1797911945.9067793,
+    "seen": 1797912173.4869375,
+    "ast_hash": "76c5d244f3a3a6e2fc2ff3778406f56b",
+    "semantic_hash": ""
+  },
+  "src/v0204/impl_plan/Impl_method/Impl_method_R007.md": {
+    "mtime": 1797911892.3188052,
+    "seen": 1797912173.4869375,
+    "ast_hash": "7a54810b4aed7ad04462ee5a78490656",
     "semantic_hash": ""
   },
   "src/v0204/tools/package-lock.json": {

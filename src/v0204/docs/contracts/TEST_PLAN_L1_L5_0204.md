@@ -249,7 +249,7 @@ grep -rn "applyMotionSimConfigToSim" src/v0204/*.cpp | \
 # 기대: 0건
 
 # 3. 빌드 성공 확인
-pio run --environment esp32-s3-n16r8
+pio run --environment esp32-s3-zero
 ```
 
 **합격 판정**:
@@ -480,10 +480,10 @@ jq -s 'map(.heap) | {min:min, max:max, first:.[0], last:.[-1]}' heap_log.jsonl
 
 **검증 절차**:
 ```bash
-pio run --environment esp32-s3-n16r8 2>&1 | grep -iE "undefined|multiple"
+pio run --environment esp32-s3-zero 2>&1 | grep -iE "undefined|multiple"
 # 기대: 0건
 
-nm .pio/build/esp32-s3-n16r8/firmware.elf | grep -i "saveToFile"
+nm .pio/build/esp32-s3-zero/firmware.elf | grep -i "saveToFile"
 # 기대: 0건 (E-6 제거 확인)
 ```
 

@@ -94,7 +94,7 @@ L11 Stage 9~10 UI/UX 레이아웃 표준화 및 IA 회귀 (7건) ─── 릴�
 
 | 항목 | 값 |
 |---|---|
-| MCU | ESP32-S3-N16R8 (16MB Flash, 8MB PSRAM) |
+| MCU | ESP32-S3 Zero (기본, 4MB Flash / 2MB PSRAM) · ESP32-C3 Zero (서브, 4MB / No PSRAM) *(N16R8 향후 후보)* |
 | 펌웨어 | `FW_Ver_2.0.0` (v0204 코드 접미사) |
 | 프론트엔드 | SPA 3자산 (HTML+CSS+35종 JS 번들, gz 85.4KB) |
 | 계약 문서 | v2.6 (2026-10-28, Batch I 반영) |

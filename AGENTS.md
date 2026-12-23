@@ -26,14 +26,17 @@
 | 문서 | 언제 여는가 | **시작 섹션** | 링크 |
 |---|---|---|---|
 | SPEC_0204.md | 스키마/API/핀맵 변경 | §4, §5 | [SPEC §4](src/v0204/docs/specification/SPEC_0204.md#4-설정-파일-스키마) · [§5](src/v0204/docs/specification/SPEC_0204.md#5-통신-및-api-사양) |
+| API_0204.md | REST/WS 엔드포인트·응답 필드 | §1, 해당 자원 절 | [API](src/v0204/docs/specification/API_0204.md) |
+| ADR_0204.md | 아키텍처 결정 | — | [ADR](src/v0204/docs/specification/ADR_0204.md) |
+| CHANGELOG_0204.md | 계약 문서 변경 이력(세트 버전) | 이력 표 첫 행 | [CHANGELOG](src/v0204/docs/CHANGELOG_0204.md) |
 | CONTRACT_0204.md | 락/위임/태스크 경계 | §2, §5, §7.{해당 배치} | [§2](src/v0204/docs/contracts/CONTRACT_0204.md#2-뮤텍스스핀락세마포어-인벤토리) · [§5](src/v0204/docs/contracts/CONTRACT_0204.md#5-락-획득-순서-및-데드락-방지) · [§7](src/v0204/docs/contracts/CONTRACT_0204.md#7-감사-관측-및-이슈-추적표) |
 | STATE_0204.md | FSM/단일 Writer | §2, §6, §7 | [§2](src/v0204/docs/contracts/STATE_0204.md#2-ct10-메인-제어-상태머신-7-state-fsm) · [§6](src/v0204/docs/contracts/STATE_0204.md#6-위임-플래그-라이프사이클-f-05-f-06) · [§7](src/v0204/docs/contracts/STATE_0204.md#7-autooff-래치-및-이벤트-상태) |
 | FLOW_0204.md | 새 시퀀스/부팅 | §1, §2, §11~14 | [§1](src/v0204/docs/contracts/FLOW_0204.md#1-부팅-시퀀스-a00_init) · [§2](src/v0204/docs/contracts/FLOW_0204.md#2-메인-루프-파이프라인-a00_run) · [§13](src/v0204/docs/contracts/FLOW_0204.md#13-stage-8-ai-제어-및-gemini-live-실시간-음성-시퀀스) · [§14](src/v0204/docs/contracts/FLOW_0204.md#14-웹-uiux-동적-뷰포트-레이아웃-및-인터랙션-흐름-0204_012-신규) |
 | BUDGET_0204.md | WCET/RAM/Flash/번들 | §2, §3, §8.5, §10 | [§2](src/v0204/docs/contracts/BUDGET_0204.md#2-looptask-wcet-예산-a00_run) · [§8.5](src/v0204/docs/contracts/BUDGET_0204.md#85-예산-대비-실측-판정) · [§10](src/v0204/docs/contracts/BUDGET_0204.md#10-batch-af-예산-영향-요약) |
 | **TEST_PLAN_0204.md** | 레이어 개요/매트릭스/게이트 | §1, §4, §6 | [§1 링크](src/v0204/docs/verification/TEST_PLAN_0204.md#1-분할-파일-링크) · [§4 매트릭스](src/v0204/docs/verification/TEST_PLAN_0204.md#4-회귀-매트릭스-요약) |
-| **TEST_PLAN_L1_L5_0204.md** | T-1~T-45 실행 | §2~§6 | [L1_L5](src/v0204/docs/verification/TEST_MANUAL_L1_L5_0204.md) |
-| **TEST_PLAN_L6_L8_0204.md** | T-46~T-113 실행 | §3.1~§3.4 | [L6_L8](src/v0204/docs/verification/TEST_MANUAL_L6_L8_0204.md) |
-| **TEST_PLAN_L9_L11_0204.md** | T-114~T-178 실행 (Stage 8/9, Phase 2, 규칙 스마트 쾌적, 진단·자원) | §3.5~§3.10 | [L9_L11](src/v0204/docs/verification/TEST_MANUAL_L9_L11_0204.md) |
+| **TEST_MANUAL_L1_L5_0204.md** | T-1~T-45 실행 | §2~§6 | [L1_L5](src/v0204/docs/verification/TEST_MANUAL_L1_L5_0204.md) |
+| **TEST_MANUAL_L6_L8_0204.md** | T-46~T-113 실행 | §3.1~§3.4 | [L6_L8](src/v0204/docs/verification/TEST_MANUAL_L6_L8_0204.md) |
+| **TEST_MANUAL_L9_L11_0204.md** | T-114~T-178 실행 (Stage 8/9, Phase 2, 규칙 스마트 쾌적, 진단·자원) | §3.5~§3.10 | [L9_L11](src/v0204/docs/verification/TEST_MANUAL_L9_L11_0204.md) |
 | **AUDIT_LOG_0204.md** | **감사 이력** | §1~§11 | [AUDIT_LOG](src/v0204/docs/history/AUDIT_LOG_0204.md) |
 | **AGENT_OPERATIONS_0204.md** | **운영 표준** | §1~§5 | [OPS](src/v0204/docs/contracts/AGENT_OPERATIONS_0204.md) |
 | README_0204.md | CBD 워크플로/커밋 도구 | §4, §5 | [README §4](src/v0204/docs/README_0204.md) |

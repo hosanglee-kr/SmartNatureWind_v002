@@ -36,6 +36,14 @@ description: "v0204 C++ 백엔드 규칙"
 - AI 도구 선언은 `CT10_AI::appendAIFunctionDeclarations()` 단일 위임 (SSOT)
 - 6대 AI 라우트 `checkApiKey()` 인가 필수 + 요청 버퍼 단편화 검사 (`index + len != total`)
 
+## 안정성·자원 규칙 (SPEC 컨벤션 이관)
+- **NVS 쓰기 (B-1/B-7)**: `nvs_set_*` × N + `nvs_commit` × 1 (개별 `Preferences::put*` 금지). 반환값 `ESP_OK` 검사, 실패 시 dirty 유지 재시도 (float은 `nvs_set_blob` 4B 호환)
+- **부팅 복구 (B-11)**: config root null 시 in-memory defaults + 부팅 계속. 파일 쓰기 금지 (손상 파일 보존 → 사용자 복구)
+- **OTA 세션 (B-12)**: 시작 시 `Update.isRunning()` → `abort()`, 각 write 반환 검사
+- **HW 파라미터 검증 (B-13)**: LED pin `0~48`, numPixels `1~16` 범위 검증
+- **매크로·Include (E-2)**: 다중 .cpp 참조 매크로는 `*_Internal_0204.h`로 승격(예: `G_C10_SCH_ID_START` → `C10_Config_Sch_Internal_0204.h`). 각 분할 .cpp는 참조 심볼의 헤더를 직접 include(예: `C10_Config_Sch_JSON_0204.cpp` → `A22_Com_Lookup_0204.h`). 파일 분할 원칙은 SPEC §3.5
+- **A40 자립성**: `ST_A20_AutoOff_t`/`ST_A20_Motion_t` 참조 → `A20_Const_Sch_0204.h` 자체 include
+
 ## 참조
 - 락 인벤토리: CONTRACT §2, §5
 - WCET: BUDGET §2~3

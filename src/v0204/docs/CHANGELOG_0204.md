@@ -31,6 +31,7 @@
 
 | 날짜 | 세트 버전 | 대상 문서·절 | 요약 | 근거 |
 |---|---|---|---|---|
+| 2026-12-23 | CBD v5.0 | SPEC 전체, ADR 전체 | SPEC·ADR 형식 정리 — 표준 머리말·목차(SPEC 6절)·절 번호 재배열, 시점 태그·날짜 제거, 정의 절 대상 코드 줄, Reload 시퀀스·FE 예산·HTTP 요청 예산·시간 필드 중복은 FLOW §3·BUDGET §8·API §1 링크로, §6 코딩 컨벤션은 규칙 파일로(겹치는 항목 삭제), ADR 10건 표 템플릿 | 0204_019_30 P3 |
 | 2026-12-23 | CBD v5.0 | SPEC §1.1·§5·§6.1, API, ADR | SPEC을 SPEC·API·ADR로 분리 — §5(API 규격) → API_0204, §6.1 ADR → ADR_0204, §1.1 리팩토링 이력 → history/MILESTONES_0204. 절 원문 그대로 이동(형식 정리는 다음 행) | 0204_019_30 P3 |
 | 2026-12-23 | CBD v5.0 | TEST_MANUAL_L1_L5 T-36, TEST_PLAN §5 | 정적 감사 T-36 기대값을 통합 변경 이력·새 필수 문서 목록에 맞춤(7문서·UI_TERMINOLOGY → 필수 문서·CHANGELOG 동반), 문서 이동에 따른 링크·도구 경로 갱신 | 0204_019_30 P2 ③ |
 | 2026-12-23 | CBD v5.0 | 전체(폴더 배치) | 문서 계층별 폴더 배치 — specification/(SPEC)·verification/(TEST_PLAN, 분할 3종 → TEST_MANUAL_L*)·docs/README(색인)·history/(AUDIT_LOG), 타 프로젝트 용어집 백업. 파일 이동만(git mv), 위치 대응은 history/MOVE_MAP_0204.md | 0204_019_30 P2 ② |

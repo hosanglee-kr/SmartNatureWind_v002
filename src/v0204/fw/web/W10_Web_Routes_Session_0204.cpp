@@ -1,20 +1,19 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Routes_Session_0204.cpp
+ * 소스명   : W10_Web_Routes_Session_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API - Routes (Session)
+ * 모듈명   : Smart Nature Wind Web API - Routes (Session)
  * ------------------------------------------------------
  * 기능 요약:
- * - routeSession : /api/v001/session/{action}
- *   - POST /api/v001/session/start
- *   - POST /api/v001/session/pause
- *   - POST /api/v001/session/resume
- *   - POST /api/v001/session/stop
- *   - GET  /api/v001/session/current
- *
- * [v0204 Stage 3 신규 모듈]
- * - CL_CT10_ControlManager Session 생명주기 관리 인터페이스 연동
- * - ArduinoJson v7 단일 JsonDocument 규약 준수
+ *  - routeSession : POST  /api/v001/session/start
+ *  -                POST  /api/v001/session/pause · /resume · /stop
+ *  -                PATCH /api/v001/session/rule
+ *  -                GET   /api/v001/session/current
+ *  -                POST  /api/v001/session/schedule-override
+ *  - CL_CT10_ControlManager 세션 생명주기 인터페이스 연동(세션 유형·트리거 문자열 파싱)
+ * 관련 문서:
+ *  - API §4.2 · API §4.3 · API §4.9 · FLOW §4.1 · CONTRACT §5.1
+ * 동시성: async_tcp에서 실행, 세션 변경은 CL_CT10_ControlManager 위임(ADR-1 락 순서)
  * ------------------------------------------------------
  */
 

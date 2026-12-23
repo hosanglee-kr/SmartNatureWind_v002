@@ -1,21 +1,19 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Routes_AILive_0204.cpp
+ * 소스명   : W10_Web_Routes_AILive_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API – Gemini Live Voice & Cost Guardrails
+ * 모듈명   : Smart Nature Wind Web API - Gemini Live Voice & Cost Guardrails
  * ------------------------------------------------------
  * 기능 요약:
- *  - POST /api/v001/ai/live-token: Live 세션 토큰 발급 및 일일 30분 상한(1800초) 차단 게이트
- *  - POST /api/v001/ai/live-function: Live 클라이언트 toolCall 위임 브리지 (CT10_AI::executeAIAction)
- *  - GET  /api/v001/ai/live-config: Live WS 초기 설정 스키마 및 프롬프트 제공
- *  - GET  /api/v001/ai/cost-status: 현재 누적 오디오/턴/비용 및 경고/차단 레벨
- *  - POST /api/v001/ai/usage: 클라이언트 30초 주기 사용량 보고 수신 및 NVS 영속화
- *  - POST /api/v001/ai/cost-reset: 일일 사용량 수동 초기화
- * ------------------------------------------------------
- * [구현 규칙]
- *  - ArduinoJson v7.x.x 단일 JsonDocument
- *  - NVS 30분(1800초) 비용 가드레일 엄격 검증
- *  - async_tcp 안전 버퍼 관리
+ *  - routeAILive : POST /api/v001/ai/live-token    (Live 세션 토큰 발급, 일일 30분 상한 차단)
+ *  -               POST /api/v001/ai/live-function (Live toolCall 위임, CT10_AI::executeAIAction)
+ *  -               GET  /api/v001/ai/live-config   (Live WS 초기 설정·프롬프트)
+ *  -               GET  /api/v001/ai/cost-status   (누적 오디오·턴·비용, 경고·차단 레벨)
+ *  -               POST /api/v001/ai/usage         (클라이언트 사용량 보고 수신, NVS 영속화)
+ *  -               POST /api/v001/ai/cost-reset    (일일 사용량 수동 초기화)
+ * 관련 문서:
+ *  - API §7.1 · API §7.4 · FLOW §13.2 · CONTRACT §7.15
+ * 동시성: async_tcp에서 실행, 설정은 CL_C10_ConfigManager::getRootSnapshot() 경유
  * ------------------------------------------------------
  */
 

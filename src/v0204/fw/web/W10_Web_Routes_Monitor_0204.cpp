@@ -1,3 +1,21 @@
+/*
+ * ------------------------------------------------------
+ * 소스명   : W10_Web_Routes_Monitor_0204.cpp
+ * 모듈 약어 : W10
+ * 모듈명   : Smart Nature Wind Web API - Routes (Monitor)
+ * ------------------------------------------------------
+ * 기능 요약:
+ *  - routeMonitor : GET /api/v001/monitor          (type·range 실시간 조회, 정확 일치 필터)
+ *  -                GET /api/v001/monitor/events   (최근 days일 이벤트)
+ *  -                GET /api/v001/monitor/export   (CSV 내보내기)
+ *  -                GET /api/v001/monitor/timeline (since 이후 세션 타임라인)
+ *  -                GET /api/v001/monitor/session-summary (from~to 세션 요약)
+ * 관련 문서:
+ *  - API §6.1 · CONTRACT §7.11 · CONTRACT §7.12
+ * 동시성: async_tcp에서 실행, CL_MON_Monitor 조회(모니터 내부 뮤텍스) 경유
+ * ------------------------------------------------------
+ */
+
 #include "W10_Web_0204.h"
 #include "CT10_Monitor_0204.h"
 

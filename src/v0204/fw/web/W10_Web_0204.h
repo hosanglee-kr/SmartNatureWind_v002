@@ -1,38 +1,22 @@
-#pragma once
-
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_0204.h
- * 모듈약어 : W10
- * 모듈명 : Smart Nature Wind Web API Manager (v030)
+ * 소스명   : W10_Web_0204.h
+ * 모듈 약어 : W10
+ * 모듈명   : Smart Nature Wind Web API Manager (클래스 선언)
  * ------------------------------------------------------
  * 기능 요약:
- * - REST API 엔드포인트 선언 및 유틸리티 함수 포함.
- * - WebSocket 정적 멤버 포인터 포함.
- * - ArduinoJson v7.4.x 사용
- * ------------------------------------------------------
- * [구현 규칙]
- * - 항상 소스 시작 주석 체계 유지 및 내용 업데이트
- * - ArduinoJson v7.x.x 사용 (v6 이하 사용 금지)
- * - JsonDocument 단일 타입만 사용
- * - createNestedArray/Object/containsKey 사용 금지
- * - memset + strlcpy 기반 안전 초기화
- * - 주석/필드명은 JSON 구조와 동일하게 유지
- * ------------------------------------------------------
- * [코드 네이밍 규칙]
- * - 전역 상수,매크로      : G_모듈약어_ 접두사
- * - 전역 변수             : g_모듈약어_ 접두사
- * - 전역 함수             : 모듈약어_ 접두사
- * - type                  : T_모듈약어_ 접두사
- * - typedef               : _t  접미사
- * - enum 상수             : EN_모듈약어_ 접두사
- * - 구조체                : ST_모듈약어_ 접두사
- * - 클래스명              : CL_모듈약어_ 접두사
- * - 클래스 private 멤버   : _ 접두사
- * - 클래스 멤버(함수/변수) : 모듈약어 접두사 미사용
- * - 클래스 정적 멤버      : s_ 접두사
+ *  - CL_W10_WebAPI 선언: begin()·wsCleanupTick()·broadcastState/Metrics/Chart/Summary()·applySystemRuntimeFromConfig()
+ *  - route*() 라우트 등록 함수와 HTTP 응답·API 키·본문 누적 유틸리티(private) 선언
+ *  - W10_AI_Limits: AI 요청·응답·Job 버퍼·워커 스택·레이트 리밋·타임아웃 한도 상수
+ *  - W10_exactUri(): 하위 경로를 가진 상위 경로 라우트의 정확 일치 필터
+ *  - 정적 멤버(s_server·s_control·업로드 상태·WebSocket 5종·메뉴 상태) 선언
+ * 관련 문서:
+ *  - API §1 · SPEC §3.4 · CONTRACT §4 · CONTRACT §4.4
+ * 참고:
+ *  - ArduinoJson v7 단일 JsonDocument 사용(createNestedArray·createNestedObject·containsKey 금지)
  * ------------------------------------------------------
  */
+#pragma once
 
 #include <Arduino.h>
 #include <ArduinoJson.h>

@@ -1,19 +1,20 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Routes_CRUD_0204.cpp
+ * 소스명   : W10_Web_Routes_CRUD_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API - Routes (Resource CRUD)
+ * 모듈명   : Smart Nature Wind Web API - Routes (Resource CRUD)
  * ------------------------------------------------------
  * 기능 요약:
- * - routeWindProfile        : GET/POST   /api/v001/windProfile
- * - routeWindProfileID      : PUT/DELETE /api/v001/windProfile/{id}
- * - routeSchedules          : GET/POST   /api/v001/schedules
- * - routeSchedulesID        : PUT/DELETE /api/v001/schedules/{id}
- * - routeUserProfiles       : GET/POST   /api/v001/user_profiles
- * - routeUserProfilesID     : PUT/DELETE /api/v001/user_profiles/{id}
- * - routeUserProfilesPatch  : POST       /api/v001/user_profiles/patch
- *
- * [E-2.2.6] W10_Web_Routes_0204.cpp에서 이관
+ *  - routeWindProfile       : GET/POST   /api/v001/windProfile
+ *  - routeWindProfileID     : PUT/DELETE /api/v001/windProfile/{id}
+ *  - routeSchedules         : GET/POST   /api/v001/schedules
+ *  - routeSchedulesID       : PUT/DELETE /api/v001/schedules/{id}
+ *  - routeUserProfiles      : GET/POST   /api/v001/user_profiles
+ *  - routeUserProfilesID    : PUT/DELETE /api/v001/user_profiles/{id}
+ *  - routeUserProfilesPatch : POST       /api/v001/user_profiles/patch
+ * 관련 문서:
+ *  - API §5.4 · CONTRACT §3.1
+ * 동시성: async_tcp에서 실행, 조회는 CL_C10_ConfigManager::getRootSnapshot() 경유
  * ------------------------------------------------------
  */
 

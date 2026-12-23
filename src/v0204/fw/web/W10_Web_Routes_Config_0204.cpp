@@ -1,17 +1,18 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Routes_Config_0204.cpp
+ * 소스명   : W10_Web_Routes_Config_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API - Routes (Config Life Cycle)
+ * 모듈명   : Smart Nature Wind Web API - Routes (Config Life Cycle)
  * ------------------------------------------------------
  * 기능 요약:
- * - routeConfigDirtySave : GET  /api/v001/config
- *                          POST /api/v001/config/save
- *                          GET  /api/v001/config/dirty
- * - routeConfigInit      : POST /api/v001/config/init  (factoryReset + reboot)
- * - routeReload          : POST /api/v001/reload       (F-05 loopTask 위임)
- *
- * [E-2.2.4] W10_Web_Routes_0204.cpp에서 이관
+ *  - routeConfigDirtySave : GET  /api/v001/config
+ *  -                        POST /api/v001/config/save
+ *  -                        GET  /api/v001/config/dirty
+ *  - routeConfigInit      : POST /api/v001/config/init (factoryReset + 재부팅)
+ *  - routeReload          : POST /api/v001/reload      (requestReload()로 loopTask 위임, F-05)
+ * 관련 문서:
+ *  - API §5.1 · API §5.2 · API §5.3 · FLOW §3
+ * 동시성: async_tcp에서 실행, 조회는 getRootSnapshot(), 재로드는 loopTask 위임
  * ------------------------------------------------------
  */
 

@@ -1,18 +1,24 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Routes_Control_0204.cpp
+ * 소스명   : W10_Web_Routes_Control_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API - Routes (Control & Simulation)
+ * 모듈명   : Smart Nature Wind Web API - Routes (Control & Simulation)
  * ------------------------------------------------------
  * 기능 요약:
- * - routeControl        : /api/v001/control/ * (profile, override, reboot, factoryReset)
- * - routeControlSummary : GET  /api/v001/control/summary
- * - routeSimulation     : GET/POST /api/v001/simulation
- * - routeSimState       : GET  /api/v001/sim/state
- * - routeMotionFeed     : POST /api/v001/motion/pir/feed
- *
- * [E-2.2.3] W10_Web_Routes_0204.cpp에서 이관
- * [A-2]    feedPIR / patchSimFromJson / exportSimJson 위임 경유
+ *  - routeControl        : POST /api/v001/control/profile/select · /profile/stop
+ *  -                       POST /api/v001/control/override/fixed · /override/preset · /override/clear
+ *  -                       POST /api/v001/control/reboot · /factoryReset · /ack
+ *  -                       GET/POST /api/v001/control/mode
+ *  -                       GET/POST/DELETE /api/v001/control/timer
+ *  - routeControlSummary : GET  /api/v001/control/summary
+ *  - routeSimulation     : GET/POST /api/v001/simulation
+ *  - routeSimState       : GET  /api/v001/sim/state
+ *  - routeMotionFeed     : POST /api/v001/motion/pir/feed
+ *  - routeChartHistory   : GET  /api/v001/sim/chart
+ *  - feedPIR·patchSimFromJson·exportSimJson 등은 CL_CT10_ControlManager 위임 경유(A-2)
+ * 관련 문서:
+ *  - API §2.3 · API §4.8 · API §4.10 · API §4.11 · API §6.2 · FLOW §8 · CONTRACT §4.2
+ * 동시성: async_tcp에서 실행, 상태 변경은 CL_CT10_ControlManager 메서드 위임 경유
  * ------------------------------------------------------
  */
 

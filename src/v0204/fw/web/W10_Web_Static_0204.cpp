@@ -1,23 +1,17 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Static_0204.cpp
+ * 소스명   : W10_Web_Static_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API - Static Assets & Menu
+ * 모듈명   : Smart Nature Wind Web API - Static Assets & Menu
  * ------------------------------------------------------
  * 기능 요약:
- * - LittleFS JSON에서 웹 페이지/자산/리다이렉트 로드
- * - pages[].order 기준 정렬 메뉴
- * - 각 페이지의 pageAssets 배열로 HTML별 전용 CSS/JS 라우팅
- * - assets[]로 공통 정적 자산 라우팅
- * - /api/v1/menu API
- *
- * [Batch D-2] W10_registerStaticRoute: .gz 경로 등록 시 사전 계산
- *  - 이전: 매 요청마다 String(v_file) + ".gz" = 2회 할당
- *  - 이후: 등록 시 1회 계산 후 shared_ptr 캡처 → 요청 시 0회
- *
- * [Batch D-3] W10_registerGzipServe: String 할당 최소화
- *  - url() 참조 (copy 없음)
- *  - .gz 경로는 스택 버퍼(128B) 사용 → 힙 할당 0회
+ *  - routeStaticAssets(): LittleFS 페이지 JSON 기반 페이지·pageAssets·assets 정적 라우트, reDirect 리다이렉트, 루트(/) 폴백
+ *  - W10_registerStaticRoute(): .gz 사전 계산 등록, Accept-Encoding(q 값) 판정, 자산별 Cache-Control, 파일 없으면 404
+ *  - W10_registerGzipServe(): onNotFound 경유 /html_v0204/ 정적 서빙(.gz 직접 요청 포함)
+ *  - W10_getMenuJson(): GET /api/v001/menu (pages[].order 정렬 메뉴, 인증 없음)
+ * 관련 문서:
+ *  - API §2.7 · API §8.2 · FLOW §11.3 · CONTRACT §4.1
+ * 동시성: 라우트 등록은 부팅(begin) 1회, 요청 처리는 async_tcp
  * ------------------------------------------------------
  */
 

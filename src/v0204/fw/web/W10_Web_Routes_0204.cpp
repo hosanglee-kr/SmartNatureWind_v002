@@ -1,19 +1,16 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Routes_0204.cpp
+ * 소스명   : W10_Web_Routes_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API - Routes (Core)
+ * 모듈명   : Smart Nature Wind Web API - Routes (Core)
  * ------------------------------------------------------
  * 기능 요약:
- * - 정적 멤버 정의 (s_server, s_control, s_upFile, WebSocket 5종)
- * - 시스템 설정 런타임 반영 (applySystemRuntimeFromConfig)
- * - 라우트 초기화 (begin: 전체 도메인 순차 호출)
- *
- * [E-2.2.1] 파일 분리 (Routes 6분할)
- *  - 유지: 정적 멤버 정의, applySystemRuntimeFromConfig, begin()
- *  - 이관: 27개 route*() + _w10_compareSemVer → 5개 도메인 파일
- *  - 정적 멤버 정의는 이 파일에서만 (다중 정의 링커 오류 방지)
- *  - _w10_compareSemVer는 Network 파일로 이동 (routeFirmwareCheck와 함께 배치)
+ *  - CL_W10_WebAPI 정적 멤버 정의(s_server·s_control·s_upFile·WebSocket 5종) — 이 파일에서만 정의
+ *  - applySystemRuntimeFromConfig(): 로그 레벨·호스트명 런타임 반영
+ *  - begin(): 도메인별 route*() 등록 함수를 순서대로 호출(System·Network·Control·Session·Monitor·Config·CRUD·AI·Static·Upload·WS)
+ * 관련 문서:
+ *  - API §1.5 · CONTRACT §4.4 · FLOW §3
+ * 동시성: begin()은 부팅(A00_init) 1회, applySystemRuntimeFromConfig()는 async_tcp 라우트와 loopTask(reload 완료 후)에서 호출
  * ------------------------------------------------------
  */
 

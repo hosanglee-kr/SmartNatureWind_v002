@@ -1,16 +1,15 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Const_0204.h
+ * 소스명   : W10_Web_Const_0204.h
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API Manager (Constants)
+ * 모듈명   : Smart Nature Wind Web API Manager (경로 상수)
  * ------------------------------------------------------
  * 기능 요약:
- * - REST API(v001) 및 WebSocket 엔드포인트 경로 정의
- * - 파일 시스템 경로 및 UI 설정 파일 경로 정의
- * ------------------------------------------------------
- * [구현 규칙]
- * - constexpr const char* 를 통한 컴파일 타임 문자열 결합 (Flash 메모리 절약)
- * - HTTP_API_ / WS_API_ 접두사를 통한 통신 프로토콜 구분
+ *  - W10_Const: REST(/api/v001/…)·WebSocket(/ws/…) 엔드포인트 경로 constexpr 정의
+ *  - LittleFS 정적 경로(/html_v0204·/index.html·/json) 정의
+ *  - W10_USE_API_KEY: API 키 검사 컴파일 타임 스위치(0 = 개방 모드)
+ * 관련 문서:
+ *  - API §1.5 · API §9.1
  * ------------------------------------------------------
  */
 

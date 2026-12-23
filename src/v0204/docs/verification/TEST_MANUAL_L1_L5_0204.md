@@ -19,7 +19,7 @@
 
 ---
 
-## 2. 백엔드 기존 회귀
+## 1. 백엔드 기존 회귀
 
 ### T-1. F-03 (M10 tick) — PIR holdSec 정상 만료
 
@@ -357,7 +357,7 @@ curl -I http://$IP/
 
 ---
 
-## 3. 백엔드 Batch A~F 신규
+## 2. 백엔드 Batch A~F 신규
 
 ### T-14. A-1 — FIXED self-heal 폭주 방지
 
@@ -691,7 +691,7 @@ curl -s -X PATCH $BASE/wifi/config -d '{"wifi":{...}}'
 
 ---
 
-## 4. 프론트엔드 v0204 SPA
+## 3. 프론트엔드 v0204 SPA
 
 ### T-29. 초기 로드 — SPA Shell 3자산
 
@@ -858,7 +858,7 @@ document.querySelector('[data-i18n="dashboard.powerTitle"]').textContent
 
 ---
 
-## 5. 정적 감사
+## 4. 정적 감사
 
 ### T-36. 계약 문서 gate (CI)
 
@@ -959,7 +959,7 @@ grep -rnE "stateCode *=== *[0-9]" src/v0204/fe/src/html_v0204/*.js | \
 
 ---
 
-## 6. 부하/안정성
+## 5. 부하/안정성
 
 ### T-41. Heap 안정성 (5분)
 

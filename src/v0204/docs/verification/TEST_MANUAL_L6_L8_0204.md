@@ -18,7 +18,7 @@
 
 ---
 
-## 3.1 Batch G — P0 크리티컬 회귀 (T-46 ~ T-50)
+## 1. Batch G — P0 크리티컬 회귀 (T-46 ~ T-50)
 
 ### T-46. [C-1] USB 미연결 부팅 — 3초 타임아웃
 
@@ -206,7 +206,7 @@ console.log('after:', after);
 
 ---
 
-## 3.2 Batch G — P1 회귀 (T-51 ~ T-67)
+## 2. Batch G — P1 회귀 (T-51 ~ T-67)
 
 ### T-51. [NEW-C1] 0값 보존 — pin/brightness/holdSec
 
@@ -786,7 +786,7 @@ curl -s http://$IP/api/v001/system | jq '.system.hw.led.pin'
 
 ---
 
-## 3.3 Batch I — 바람 물리 Override 및 UI 고도화 회귀 (T-70 ~ T-72)
+## 3. Batch I — 바람 물리 Override 및 UI 고도화 회귀 (T-70 ~ T-72)
 
 ### T-70. [OVR-1] 세그먼트 물리 파라미터 절대값 직접 지정 (Override) 검증
 
@@ -933,7 +933,7 @@ console.log(dict.windDict.styles.length);  // 기대: 5 (SLEEP 포함)
 
 ---
 
-## 3.4 Phase 1~6 통합 회귀 (v0204_011, T-90 ~ T-112)
+## 4. Phase 1~6 통합 회귀 (v0204_011, T-90 ~ T-112)
 
 ### T-90. [Phase 1 N-5] Factory Reset 확인어
 **목적**: Factory Reset 확인어 원시 키 노출(N-5) 방지.

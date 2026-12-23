@@ -31,6 +31,7 @@
 
 | 날짜 | 세트 버전 | 대상 문서·절 | 요약 | 근거 |
 |---|---|---|---|---|
+| 2026-12-23 | CBD v5.6 | TEST_MANUAL_L1_L5·L6_L8·L9_L11 | TEST_MANUAL 3종 절 구조 정렬: 절 번호 ## N., T-항목 ### T-n, 표 행·목록 항목 44개를 제목 절로(내용 그대로) | 0204_019_30 P4 |
 | 2026-12-23 | CBD v5.6 | CONTRACT §1, BUDGET §1·§5 | 태스크 표 단일 정의: BUDGET §1·§5에 T-dht·T-ai 값 추가, BUDGET §1 async_tcp 스택을 §5 링크로(실측과 모순 해소), CONTRACT §1은 생성 주체·역할만 두고 값은 BUDGET 링크, AI 워커 함수명 정정 | BL-044 |
 | 2026-12-23 | CBD v5.6 | STATE·CONTRACT·FLOW·API·ADR·BUDGET 코드 표기 | 표기 정정 — 코드 참조 한정 표기(DS-04): 이름만 쓴 s_stateMutex → CT10::/M10::, CT10 세션·쾌적 함수 → CL_CT10_ControlManager::, M10·N10 멤버 → 모듈::, ackEvent·setMode → ackEventState()·setProfileMode()(실제 이름). STATE §6.4.1~6.4.3 제목 앵커 변경(MOVE_MAP 3행). 모호 참조 73 → 27 | 0204_019_30 P3 |
 | 2026-12-23 | CBD v5.6 | STATE §2.2 | 표기 정정 — STATE §2.2 대상 코드 줄, AGENTS.md §2 BUDGET 시작 절 §10(보관) → §9 | 0204_019_30 P3 |

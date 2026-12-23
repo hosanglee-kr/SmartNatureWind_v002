@@ -31,6 +31,7 @@
 
 | 날짜 | 세트 버전 | 대상 문서·절 | 요약 | 근거 |
 |---|---|---|---|---|
+| 2026-12-23 | CBD v5.5 | FLOW §1·§2·§2.1·§10 | FLOW 코드 기준 현행화·이전 스펙 흡수 — §1 부팅에 TM10::begin·MON::begin 추가, applySystemRuntimeFromConfig를 WDT 뒤로, §2 루프에 MON::tick 추가, §2.1 tickLoop 처리 순서 신설, §10 MOTION_BLOCKED 행 → ENV_PAUSED, F-1·F-4 행 현재형, 누락 장애 5행(NVS flush·DHT NaN·PSRAM·업로드 경합·STA 전용 폴백) (v002 FN-01·FN-02·APP-03) | 0204_019_30 P3 REQ-09 |
 | 2026-12-23 | CBD v5.4 | FLOW 전체 | FLOW 형식 정리 — 표준 머리말·AI 빠른 참조·목차, 제목 시점 태그 제거(§4.1~§4.4·§7.1·§7.2·§8·§9·§13·§14 앵커 변경, 번호 유지), §14 머리에 규격 원천(SPEC §5.5~§5.7) 안내 | 0204_019_30 P3 |
 | 2026-12-23 | CBD v5.4 | FLOW §4 | FLOW 제목 단계를 번호에 맞춤 — ## 4.1~4.4 → ###, 4.1.x → ####(번호·앵커 불변) | 0204_019_30 P3 |
 | 2026-12-23 | CBD v5.4 | CONTRACT §1·§2·§4·§5·§6·§7.15 | CONTRACT 코드 기준 현행화·이전 스펙 흡수 — §2 MON::s_monitorMutex 추가·s_aiUsage, §1 async_tcp 스택은 BUDGET §5, §4·§4.1 정적 서빙은 onNotFound 접두 검사(정규식 아님), §5 [2-C] reloadAll 로드는 CT10 뮤텍스 밖·[2-E] s_monitorMutex 순서, §5.1 initRuleFromProfile, §6 Wi-Fi 요청 합치기, §7.15 AI-1~AI-4(isForbiddenAIFunction·차단 15종 이름·도구 14종·일일 audioSec 1,800초 403·비용 기록만) | 0204_019_30 P3 REQ-09 |

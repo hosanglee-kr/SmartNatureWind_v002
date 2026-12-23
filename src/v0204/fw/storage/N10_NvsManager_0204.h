@@ -1,16 +1,20 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : N10_NvsManager_0204.h
- * 모듈약어 : N10
- * 모듈명 : Smart Nature Wind NVS Runtime Manager (v0204)
+ * 소스명   : N10_NvsManager_0204.h
+ * 모듈 약어 : N10
+ * 모듈명   : Smart Nature Wind NVS Runtime Manager (Interface)
  * ------------------------------------------------------
- * [Batch B-4] NVS 키 상수화 (P1-7 SSOT)
- *  - cfg_nvsSpec_0200.json 과 동기 유지
- *  - 리터럴 사용 금지 (오타·중복 방지)
- *  - NVS Key 길이 제약: ≤ 15 byte
+ * 기능 요약:
+ *  - ST_N10_RuntimeState_t (runMode·override·Manual Session·autoComfort), ST_N10_AIDailyUsage_t, ST_N10_DirtyFlags_t
+ *  - CL_N10_NvsManager : NVS 네임스페이스·키 상수(G_N10_KEY_*, 15 byte 이하, cfg_nvsSpec_0204.json과 동기)
+ *  - 공개 API: begin/end/clearAll · tick/flushIfNeeded · 런타임 setter/getter · Manual Session · autoComfort · AI 일일 사용량
+ * 관련 문서:
+ *  - SPEC §4.10 · FLOW §4.3 · CONTRACT §2
+ * 동시성: N10::s_mutex (재귀, Lazy-init)
  * ------------------------------------------------------
  */
+
+#pragma once
 
 #include <Arduino.h>
 #include <ArduinoJson.h>

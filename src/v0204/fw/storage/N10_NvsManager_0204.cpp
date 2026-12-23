@@ -1,10 +1,17 @@
 /*
  * ------------------------------------------------------
- * 소스명 : N10_NvsManager_0204.cpp
- * 모듈약어 : N10
- * 모듈명 : Smart Nature Wind NVS Runtime Manager (v0204)
+ * 소스명   : N10_NvsManager_0204.cpp
+ * 모듈 약어 : N10
+ * 모듈명   : Smart Nature Wind NVS Runtime Manager (Implementation)
  * ------------------------------------------------------
- * [Batch B-5] NVS 키 리터럴 22곳 → G_N10_KEY_* 상수 교체
+ * 기능 요약:
+ *  - begin/end/clearAll : Preferences 네임스페이스 SNW_RUN 열기·로드·삭제
+ *  - 런타임 상태 setter(runMode·마지막 스케줄/프로필·override·Manual Session·autoComfort) → dirty 표시
+ *  - tick/flushIfNeeded : 10초 주기 dirty flush (G_N10_KEY_* 상수 키)
+ *  - AI 일일 사용량 누적·날짜 리셋·저장, getState/toJson
+ * 관련 문서:
+ *  - SPEC §4.10 · FLOW §4.3 · CONTRACT §2
+ * 동시성: loopTask(tick)·async_tcp(setter) 호출, N10::s_mutex 경유
  * ------------------------------------------------------
  */
 

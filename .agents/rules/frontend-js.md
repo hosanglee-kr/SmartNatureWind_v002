@@ -55,7 +55,7 @@ description: "v0204 웹 프론트엔드 JS 규칙"
 
 ## 하단 레이아웃 스택 (ADR-9)
 - Now Playing 활성 시 `body.has-nowplaying` 토글
-- AI FAB/Toast 76px→124px, 메인 패딩 80px→128px
+- AI FAB/Toast·메인 하단 여백 값은 `_variables.css`의 `--snw-fab-bottom`·`--snw-content-pb`가 원천(표: `frontend-css.md`)
 
 ## 도메인 표시명 단일 SSOT (0204_015+)
 - 프리셋/스타일/프로필 명칭 출력 시 원시 `code`·로컬 한글 배열 하드코딩 금지 → 반드시 `SNW.I18n.presetName` / `styleName` / `presetStyleName` / `profileName` 경유
@@ -75,6 +75,24 @@ description: "v0204 웹 프론트엔드 JS 규칙"
 ## 활성 `PRESET` 세션 스타일 전환
 - `PRESET` 세션 가동 중 스타일 변경 시 `patchSim()`만 호출하지 말고 `startPreset(presetCode, styleCode)`로 활성 세션을 함께 전환
 
+## 머리 주석 (DS-13, `HDRCHK`)
+- 첫 줄부터 `//` 블록. 항목 순서: `소스명` · `레이어`(SPEC §5.3) · `모듈명` · `기능 요약` · `관련 문서`(`<문서> §<번호>`, 없으면 `(없음)`)
+- 이력 태그 금지. `/*!`·`//!`·`@license`·`@preserve` 금지(Minify가 남겨 배포본 바이트가 바뀜)
+- 본문 주석의 문서 절 참조가 옛 번호면 `H06` 경고 → `python tools/md_links.py where "<옛 절>"`로 고친다
+
+```js
+// =========================================================
+// 소스명   : 040.api.js
+// 레이어   : Layer 2 (서비스) — Layer 0~1 참조
+// 모듈명   : SNW.Api (REST 클라이언트)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 모든 REST 호출의 단일 경로(fetch 직접 호출 금지)
+// 관련 문서:
+//  - API §1 · BUDGET §8.4
+// =========================================================
+```
+
 ## 참조
-- SPEC §5.4 (프론트엔드 자산)
-- CONTRACT §7.17~7.18 (UI/AUDIT2)
+- SPEC §5 (FE 자산·화면 구성)
+- CONTRACT §7.17·§7.18 (UI/AUDIT2)

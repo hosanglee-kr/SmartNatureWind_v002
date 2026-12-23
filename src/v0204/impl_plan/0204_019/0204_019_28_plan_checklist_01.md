@@ -2,9 +2,9 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_28_plan_checklist` / `_01` / R03 |
+| 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_28_plan_checklist` / `_01` / R04 |
 | 최초 작성일 / 최종 수정일 | 2026-12-23 / 2026-12-23 |
-| 상태 | 🔄 진행 — STOP-2 승인(2026-12-23), P0 완료 · P1 대기 |
+| 상태 | 🔄 진행 — STOP-2 승인(2026-12-23), P0·P1 완료 · P2 대기 |
 | Refs 키 | `0204_019_26` (사용자 지정 파일명 — 커밋 trailer `Refs` 값) |
 | 근거 | [0204_019_26_prd_01.md](0204_019_26_prd_01.md) R08 · [0204_019_27_design_01.md](0204_019_27_design_01.md) R02 |
 | 브랜치 / 롤백 태그 | `chore/0204_019-graph-tooling`(제안, 분기점 `feat/0203_014` `24afd84`) / `rollback/0204_019_26_p0_baseline` (P0에서 생성) |
@@ -16,12 +16,12 @@
 
 ## §0. 진행 현황
 
-> **재개 정보** — 브랜치 `chore/0204_019-graph-tooling`, 롤백 태그 `rollback/0204_019_26_p0_baseline`(`24afd84`). P0 완료(기준선 `src/v0204/tools/.tmp/graph_check/*_p0.json`) → 다음은 P1.
+> **재개 정보** — 브랜치 `chore/0204_019-graph-tooling`, 롤백 태그 `rollback/0204_019_26_p0_baseline`(`24afd84`). P0 완료(기준선 `src/v0204/tools/.tmp/graph_check/*_p0.json`, 그래프 재생성 후 기준 `*_p0b.json`) · P1 완료 → 다음은 P2.
 
 | 단계 | 내용 | 설계(DS) | 요구사항 | 상태 | 커밋 |
 |---|---|---|---|:-:|---|
-| P0 | 브랜치·롤백 태그, 기준선 저장(지표·보고·기준 질의·브리지/ADR 링크 집합), `graph_check.py` 골격 | DS-11 | — | ✅ | 미커밋 |
-| P1 | 구조 정리·소규모 정정: 설정·ID·경고·CLI·인코딩, 단어 경계, 파일명 참조(ⓐ), 연결 대상 경고, **그래프 갱신 경로 통일** | DS-01·04·06·08(ⓐ)·13 | REQ-03·05·07(ⓐ)·13, NFR-01 | ⏳ | — |
+| P0 | 브랜치·롤백 태그, 기준선 저장(지표·보고·기준 질의·브리지/ADR 링크 집합), `graph_check.py` 골격 | DS-11 | — | ✅ | `98e0792` · `7e971e2` |
+| P1 | 구조 정리·소규모 정정: 설정·ID·경고·CLI·인코딩, 단어 경계, 파일명 참조(ⓐ), 연결 대상 경고, **그래프 갱신 경로 통일** | DS-01·04·06·08(ⓐ)·13 | REQ-03·05·07(ⓐ)·13, NFR-01 | ✅ | 미커밋 |
 | P2 | 문서 파일 노드·계층, 운영 문서 수록, 표기 해석 확장, 미해석 보고 | DS-02·05·08·09 | REQ-01·04·07·09 | ⏳ | — |
 | P3 | `.cpp` 정의 노드 | DS-03 | REQ-02 | ⏳ | — |
 | P4 | 시험 코드 연결·표기 정리, 규칙·스킬 안내 | DS-07·10 | REQ-06·10 | ⏳ | — |
@@ -37,7 +37,7 @@
 | `GRAPH_CHK` | `python tools/graph_check.py metrics [--simulate-missing 040.api.js]` | 아래 단계별 기준 | P1~P5 |
 | `GRAPH_DET` | `python tools/graph_check.py det` | 두 실행의 `_graph_key`·JSON 보고 동일 | P1~P5 |
 | `GRAPH_Q` | `python tools/graph_check.py queries --save p0` (P0) / `--compare p0` (P2·P3·P5) | 기준 3종 시작 노드 유지 또는 개선, 표시 비율 변화 기록 | P0, P2, P3, P5 |
-| `GRAPH_UPD` | 도구 파일(`tools/plan_sync.py`) 끝에 빈 줄 임시 추가 → `cmd /c update_graph.bat` → 종료 코드·해당 노드 갱신·문서 노드 확인 → 원복 → 다시 실행 → `git status --short -- graphify-out/ tools/` | 종료 코드 0, 문서 노드 > 0, 원복 후 0줄 | P1, P5 |
+| `GRAPH_UPD` | 도구 파일(`tools/plan_sync.py`) 끝에 임시 함수 추가 → `cmd /c <저장소 절대 경로>\update_graph.bat`(Git Bash의 `cmd`는 현재 폴더 배치 파일을 찾지 못함) → 종료 코드·해당 노드 갱신·문서 노드 확인 → 원복 → 다시 실행 → `git status --short -- graphify-out/ tools/` | 종료 코드 0, 임시 노드 반영·원복 후 제거, 문서 노드 > 0, (P5) 원복 후 0줄 | P1, P5 |
 | `GRAPH_RT` | `git switch feat/0203_014` → 훅 완료(`~/.cache/graphify-rebuild.log`) → `git switch chore/0204_019-graph-tooling` → 훅 완료 → `git status --short -- graphify-out/` | 0줄 | P5 |
 | `SYNC` | `python tools/sync-agent-configs.py --check` | exit 0 | P4, P5 |
 | `UNIT` | `python src/v0204/tools/test_unit/run_unit_0204.py` | 전 항목 통과(기존 수 유지) | P0, P5 |
@@ -73,14 +73,14 @@
 - [x] `UNIT`·`PYCOMPILE`
 
 ### P1 — 구조 정리·소규모 정정 (DS-01·04·06·08ⓐ)
-- [ ] 설정 상수(`DOC_GLOBS`·`DOC_EXCLUDES`·`OPS_DOCS`·`BRIDGE_TARGETS`·`TEST_GLOBS`), `_node_id`, 경고 수집기, CLI(`--report`·`--json`·`--graph`), 요약 출력
-- [ ] 단어 경계 매칭(`\bNAME\b`)
-- [ ] 파일명 참조 → 파일 노드(`_build_file_node_map`)
-- [ ] 연결 대상 누락 경고 5종, stdout UTF-8 재설정(cp949 대응)
-- [ ] 그래프 갱신 경로 통일(DS-13): `update_graph.bat` 위임, `AGENTS.md` §3 원칙 2-3·§4, `.agents/rules/graphify.md`·`tools-pipeline.md`, SOP 적용본 §P P-06(`r08`) + `AGENTS.md` §7·`impl_method.md` 인용 리비전 → `sync-agent-configs.py`
-- [ ] `graph_check.py metrics` 규모 점검 추가
-- [ ] 브리지·ADR 링크 집합이 P0와 같음(`/wifi` 오탐 제거분 제외)
-- [ ] `PYCOMPILE`·`GRAPH_CHK`(P1 기준)·`GRAPH_DET`·`GRAPH_UPD`·`SYNC`
+- [x] 설정 상수(`DOC_GLOBS`·`DOC_EXCLUDES`·`OPS_DOCS`·`BRIDGE_TARGETS`·`TEST_GLOBS`), `_node_id`, 경고 수집기, CLI(`--report`·`--json`·`--graph`), 요약 출력
+- [x] 단어 경계 매칭(`\bNAME\b`)
+- [x] 파일명 참조 → 파일 노드(`_build_file_node_map`) — 제목 줄 표기 포함
+- [x] 연결 대상 누락 경고 5종, stdout UTF-8 재설정(cp949 대응)
+- [x] 그래프 갱신 경로 통일(DS-13): `update_graph.bat` 위임, `AGENTS.md` §3 원칙 2-3·§4, `.agents/rules/graphify.md`·`tools-pipeline.md`, SOP 적용본 §P P-06(`r08`) + `AGENTS.md` §7·`impl_method.md` 인용 리비전 → `sync-agent-configs.py`
+- [x] `graph_check.py metrics` 규모 점검 추가(P0에서 선반영)
+- [x] 브리지·ADR 링크 집합이 P0와 같음(브리지 21·ADR 8, 차이 0)
+- [x] `PYCOMPILE`·`GRAPH_CHK`(P1 기준)·`GRAPH_DET`·`GRAPH_UPD`·`SYNC`
 
 ### P2 — 문서 계층·운영 문서·해석·보고 (DS-02·05·08·09)
 - [ ] 문서 파일 노드 + H1~H5 계층 `contains`(코드 블록 안 `#` 제외)
@@ -123,6 +123,14 @@
 | P0 | `GRAPH_Q --save p0` | ✅ | 시작 노드: `stack_hwm diag route` → `diag()`·`_routeSystemPatchBody()`·`test_stack_hwm()`(표시 51/170), `rate limit 429 gemini` → `gemini()`·`test_rate_limit()`·`_vibrate()`(61/70), `W10_exactUri route prefix` → `W10_exactUri()`·`W10_Web_Routes_System_0204.cpp`·`_routeSystemPatchBody()`(54/280), `routeDiag` → `.routeDiag()`(51/51), `BL-034` → `034.util.toast.js`(24/24, 운영 문서 미수록 ④의 실례) |
 | P0 | 브리지·ADR 링크 집합 | ✅ 저장 | 브리지 21 · ADR 8(`links_p0.json`) |
 | P0 | `UNIT` | ✅ 7/7 | `[WARN] dist가 원본보다 오래됨`은 기존 상태(본 작업 무관) |
+| P0 | 기준선 재저장(`p0b`) | ✅ | `graph_check.py` 커밋 후 훅 재생성으로 코드 노드 2,426→2,460(+34, 새 도구 자신). 지표 값은 `p0`와 같음 |
+| P1 | `PYCOMPILE` | ✅ | `graphify_sync_docs.py`·`graph_check.py`·`graphify_hook.py` |
+| P1 | `GRAPH_CHK --stage P1` | ✅ 8/8 | 단어 경계 불일치 1→0, 파일명 참조 14.9%→100%(248/248), 경고 0 / `--simulate-missing 040.api.js` 1, 실행 0.37초, 코드 노드 +2.0%·문서 노드 829, 옛 안내 명령 4→0. 부수 효과: 연결 0개 섹션 614→558, 섹션→코드 연결 439→690 |
+| P1 | `GRAPH_DET` | ✅ | 그래프·보고 동일 |
+| P1 | 브리지·ADR 링크 비교(`--compare p0b`) | ✅ | 21/21 · 8/8, 차이 0 |
+| P1 | `GRAPH_UPD` | ✅ | `plan_sync.py`에 임시 함수 → `update_graph.bat` 종료 0, `_gfy_probe_p1()` 노드 반영·문서 노드 829 → 원복·재실행 후 제거. 원복 후 0줄 확인은 도구 변경으로 그래프 내용이 달라져 P5에서 수행 |
+| P1 | `SYNC` | ✅ | 21개 파일 미러 갱신, `--check` 드리프트 0 |
+| P1 | 발견 | — | ① `docs/contracts/Ref/UI_TERMINOLOGY_0170.md`(타 프로젝트 문서) 혼입 → `DOC_EXCLUDES` 추가, `0204_019_30` 인계 ② 제목 줄 안 파일명 3건 → 제목 줄도 해석 ③ `graphify_init.py build --update` 안내도 문서 동기화 없는 경로 → DS-13 대상 확대 ④ Git Bash `cmd /c`는 현재 폴더 배치 파일을 못 찾음 → 게이트 명령에 절대 경로 |
 
 **대조·표본 기록**
 
@@ -141,3 +149,4 @@
 | R01 | 2026-12-23 | 최초 작성 | 단계 P0~P5, 게이트 9종(`GRAPH_CHK` 단계별 기준 10항목), 체크리스트, 기록표 |
 | R02 | 2026-12-23 | 영향도 반영 | 설계 R02 영향도 분석 반영: P1에 DS-13(그래프 갱신 경로 통일)·인코딩·규모 점검 추가, 게이트 `GRAPH_UPD` 신설, `GRAPH_CHK` 기준 3항목 추가(규모 점검, 안내 명령 잔존 0, `path --undirected` 단계 수) |
 | R03 | 2026-12-23 | P0 완료 | STOP-2 승인 기록, 브랜치·롤백 태그 생성, `tools/graph_check.py`(`metrics --stage`·`det`·`queries`) 작성, 기준선 실측값으로 §1 표 갱신(파일명 참조 14.9%, 코드 참조 연결 439 — 정의 명시, `cppdef` 131/322, 경로 5단계 등), §3 게이트 기록 |
+| R04 | 2026-12-23 | P1 완료 | P1 체크리스트·게이트 기록, `GRAPH_UPD` 명령(절대 경로·임시 함수)·판정 기준 보완, 발견 4건 기록 |

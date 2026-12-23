@@ -1,19 +1,22 @@
-/**
- * ============================================================================
- * 파일명   : e2e_ui_browser_check_0204.cjs
- * 위치     : src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs
- * 버전     : v0204 (Stage 10)
- * 목적     : PC(데스크톱 대화면) 및 안드로이드(모바일 반응형) 브라우저 환경에서
- *            Playwright 헤드리스 브라우저 엔진을 구동하여 렌더링, 레이아웃 규약,
- *            대시보드 3탭 전환 및 인터랙션, 터치 타깃, 콘솔 에러를 정밀 점검하는 도구.
- * 
- * 사용법   : node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--dist] [--port N] [--headless|--no-headless] [--report-dir DIR]
- *   (기본)   : 원본 모드 — fe/src 정적 서빙 + index.html?offline=1 (오프라인 어댑터), 24항목
- *   --dist   : 배포본 모드 — mock_api_0204.py --dist(fe/dist 전용, 원본 폴백 없음) + index.html?prod
- *              (실제 온라인 경로), 24항목 + 배포본 전용 4항목(gzip 번들·4xx 0건·미구현 API 0건·오프라인 비활성)
- *   산출물   : src/v0204/tools/.tmp/run_<ts>_e2e_{src|dist}/ → latest_e2e_{src|dist}/ (tool_common_0204.cjs)
- * ============================================================================
- */
+// =========================================================
+// 소스명   : e2e_ui_browser_check_0204.cjs
+// 분류     : 시험
+// 모듈명   : 웹 UI E2E 점검(Playwright, PC·안드로이드)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 데스크톱 대화면·안드로이드(모바일 반응형)에서 렌더링, 레이아웃 규약, 대시보드 3탭 전환·인터랙션, 터치 타깃, 콘솔 에러 점검
+//  - (기본) 원본 모드: fe/src 정적 서빙 + index.html?offline=1(오프라인 어댑터), 24항목
+//  - --dist: 배포본 모드 — mock_api_0204.py --dist(fe/dist 전용) + index.html?prod,
+//    24항목 + 배포본 전용 4항목(gzip 번들·4xx 0건·미구현 API 0건·오프라인 비활성)
+//  - --online: Mock API 세션 FSM·상태 경합 회귀·설정 저장 유지·fault 409/503·reset 시나리오
+//    (미구현 라우트 허용 목록 fixtures/online_unmocked_allow_0204.json, --dist 병용 가능)
+//  - 산출물: src/v0204/tools/.tmp/run_<ts>_e2e_{src|dist|online}/ → latest_e2e_*/ (tool_common_0204.cjs)
+// 관련 문서:
+//  - TEST_PLAN §1.3 · TEST_PLAN §3.1 · FLOW §14
+// 사용:
+//  node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--dist] [--online]
+//  node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--port N] [--headless|--no-headless] [--report-dir DIR]
+// =========================================================
 
 const http = require('http');
 const fs = require('fs');

@@ -1,12 +1,19 @@
 
-/* ---- 200.page.dashboard.js (79275 bytes) ---- */
+/* ---- 200.page.dashboard.js (79784 bytes) ---- */
 // =========================================================
-// 200.page.dashboard.js — 홈 (Stage 5 UX 완성형)
-// Layer 4 (페이지 로직)
-//  - 9종 원터치 시나리오 (3×3 그리드, is-running 토글)
-//  - Now Playing & 이퀄라이저 (AUTO 배지, ENV_PAUSED 연동)
-//  - AUTOOFF_STOPPED 야간 리포트 + 1클릭 복구
-//  - 일반 선풍기 Snap & 플레이리스트
+// 소스명   : 200.page.dashboard.js
+// 레이어   : Layer 4 (페이지 로직)
+// 모듈명   : SNW.Page.Dashboard (홈 대시보드)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 3탭(제어·환경·프리셋) 전환·URL 동기화
+//  - 원터치 시나리오 3×3 그리드(is-running 토글), AUTO_FULL·AUTO_SELECT 확인 대화상자
+//  - Now Playing 카드·이퀄라이저(AUTO 배지, ENV_PAUSED 연동), 일시정지·재개·정지, 퀵 타이머
+//  - AUTOOFF_STOPPED 야간 리포트 + 1클릭 복구(ackEvent)
+//  - 일반 선풍기 Snap(팬 %)·플레이리스트 시작, 프리셋·바람 스타일 선택, 쾌적 추천 재생
+//  - Comfort 자동 카드(On/Off, 평가 잔여 시간 카운트다운)
+// 관련 문서:
+//  - SPEC §5.6 · FLOW §14.3 · API §4.3 · API §4.7
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
@@ -1480,21 +1487,19 @@ SNW.Page = SNW.Page || {};
 })(window.SNW);
 
 
-/* ---- 210.page.chart.js (13678 bytes) ---- */
-/*
- * ------------------------------------------------------
- * 소스명   : 210.page.chart.js
- * 모듈     : SNW.Page.Chart
- * 레이어   : Layer 4 (페이지 로직)
- * 기능 요약:
- *  - 실시간 물리 차트 (120초 풀 뷰)
- *  - WS /ws/chart 구독 → SNW.UI.chart.push()
- *  - 시간축 범위 선택 (5/30/120초)
- *  - CSV 내보내기 (현재 버퍼)
- * 의존성   : SNW.C, SNW.CFG, SNW.I18n, SNW.DomUtil, SNW.Tpl,
- *            SNW.UI.chart, SNW.WsManager, SNW.Store, SNW.Api
- * ------------------------------------------------------
- */
+/* ---- 210.page.chart.js (13776 bytes) ---- */
+// =========================================================
+// 소스명   : 210.page.chart.js
+// 레이어   : Layer 4 (페이지 로직)
+// 모듈명   : SNW.Page.Chart (실시간 물리 차트)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - WS chart 채널 구독 → SNW.UI.chart 갱신, 초기값은 /chart 히스토리·시뮬 상태
+//  - 실시간·미리보기 탭, 시간축 범위 선택(5/30/120초), 미리보기(SNW.Preview) 겹쳐 그리기
+//  - CSV 내보내기(현재 버퍼)
+// 관련 문서:
+//  - API §6.2 · API §9.1 · FLOW §14.6
+// =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
 (function (SNW) {
@@ -1897,11 +1902,17 @@ SNW.Page = SNW.Page || {};
 
 })(window.SNW);
 
-/* ---- 225.page.sensors.js (4538 bytes) ---- */
+/* ---- 225.page.sensors.js (4828 bytes) ---- */
 // =========================================================
-// 225.page.sensors.js — SNW.Page.Sensors
-// Layer 4 (페이지 로직)
-// [O-13] PIR 테스트 피드백 (2초 내 실제 감지 확인 + flash)
+// 소스명   : 225.page.sensors.js
+// 레이어   : Layer 4 (페이지 로직)
+// 모듈명   : SNW.Page.Sensors (센서·PIR 테스트)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - PIR 테스트 피드(feedPir) — 2초 내 실제 감지 확인 + flash 피드백
+//  - PIR 유지시간·핀 설정 위치 안내(설정·규칙 화면으로 연결)
+// 관련 문서:
+//  - API §4.11 · FLOW §7
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
@@ -1997,14 +2008,18 @@ SNW.Page = SNW.Page || {};
 })(window.SNW);
 
 
-/* ---- 240.page.settings.js (46703 bytes) ---- */
+/* ---- 240.page.settings.js (46946 bytes) ---- */
 // =========================================================
-// 240.page.settings.js — SNW.Page.Settings
-// Layer 4 (페이지 로직)
-// [1순위 개선] 서브 탭 (일반/보안, 하드웨어, 통신/WS) 도입
-// [P0-2] 섹션 헤더 i18n, [P0-3] Sticky 저장 바
-// [O-4] 자동 재적용, [O-9] 공장 초기화 강화, [O-11] API Key 보안
-// [O-18] 범위 힌트 + 클라이언트 검증
+// 소스명   : 240.page.settings.js
+// 레이어   : Layer 4 (페이지 로직)
+// 모듈명   : SNW.Page.Settings (시스템 설정)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 서브 탭(일반/보안·하드웨어·통신/WS), 섹션 헤더 i18n, Sticky 저장 바
+//  - 시스템 설정 로드·PATCH 저장(범위 힌트 + 클라이언트 검증), 저장 후 자동 재적용(reload)
+//  - API Key 보안 입력·연결 시험, 공장 초기화(확인 강화)
+// 관련 문서:
+//  - API §2.2 · API §2.3 · API §5.2 · SPEC §4.5
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
@@ -2768,10 +2783,17 @@ SNW.Page = SNW.Page || {};
     }) (window.SNW);
 
 
-/* ---- 245.page.simulation.js (12320 bytes) ---- */
+/* ---- 245.page.simulation.js (12644 bytes) ---- */
 // =========================================================
-// 245.page.simulation.js — SNW.Page.Simulation (SIM-6 재설계)
-// 파라미터 덤프 → 바람 체험실
+// 소스명   : 245.page.simulation.js
+// 레이어   : Layer 4 (페이지 로직)
+// 모듈명   : SNW.Page.Simulation (바람 체험실)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 프리셋·스타일 선택 → 미리보기 갱신, 즉시 적용(overridePreset·patchSim)
+//  - 고급 파라미터(모션·시뮬) 편집·저장
+// 관련 문서:
+//  - API §4.11 · API §4.6 · FLOW §12
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
@@ -2985,21 +3007,19 @@ SNW.Page = SNW.Page || {};
         }) (window.SNW);
 
 
-/* ---- 250.page.diagnostics.js (6683 bytes) ---- */
-/*
- * ------------------------------------------------------
- * 소스명   : 250.page.diagnostics.js
- * 모듈     : SNW.Page.Diagnostics
- * 레이어   : Layer 4 (페이지 로직)
- * 기능 요약:
- *  - FSM 상세 상태 / Reason
- *  - Heap / FS / Dirty Flags
- *  - NVS 런타임 상태 (control.system, runtime)
- *  - API 버전 4종
- *  - 5초 자동 새로고침
- * ------------------------------------------------------
- */
-/* ---- 250.page.diagnostics.js ---- */
+/* ---- 250.page.diagnostics.js (6783 bytes) ---- */
+// =========================================================
+// 소스명   : 250.page.diagnostics.js
+// 레이어   : Layer 4 (페이지 로직)
+// 모듈명   : SNW.Page.Diagnostics (진단)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - FSM 상세 상태·Reason, Heap·FS·Dirty Flags, 메트릭
+//  - NVS 런타임 상태(control.system, runtime), 설정 전체 조회·저장
+//  - 5초 자동 새로고침
+// 관련 문서:
+//  - API §2.4 · API §2.5 · API §5.1
+// =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
 (function (SNW) {
@@ -3098,11 +3118,17 @@ SNW.Page = SNW.Page || {};
 })(window.SNW);
 
 
-/* ---- 260.page.firmware.js (5321 bytes) ---- */
+/* ---- 260.page.firmware.js (5597 bytes) ---- */
 // =========================================================
-// 260.page.firmware.js — SNW.Page.Firmware
-// Layer 4 (페이지 로직)
-// [O-10] UploadManager 위임 — 페이지 이탈에도 진행률 유지
+// 소스명   : 260.page.firmware.js
+// 레이어   : Layer 4 (페이지 로직)
+// 모듈명   : SNW.Page.Firmware (펌웨어·파일 업로드)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 버전·펌웨어 확인 표시(version, checkFw)
+//  - OTA·파일 업로드 — SNW.UploadManager 위임(페이지 이탈에도 진행률 유지)
+// 관련 문서:
+//  - API §2.1 · API §8.1
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
@@ -3243,9 +3269,17 @@ SNW.Page = SNW.Page || {};
 })(window.SNW);
 
 
-/* ---- 260.page.monitor.js (25530 bytes) ---- */
+/* ---- 260.page.monitor.js (25937 bytes) ---- */
 // =========================================================
-// 260.page.monitor.js — SNW.Page.Monitor (Stage 7 히스토리 + 실시간 EQ)
+// 소스명   : 260.page.monitor.js
+// 레이어   : Layer 4 (페이지 로직)
+// 모듈명   : SNW.Page.Monitor (모니터 3탭)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 실시간 탭(Store 구독 + 실시간 EQ), 물리 차트 탭(210.page.chart 위임)
+//  - 히스토리 탭 — 요약·상태 밴드·이벤트 타임라인(2단 레인)·이벤트 목록, 범위별 시간축
+// 관련 문서:
+//  - API §6 · FLOW §14.5 · FLOW §14.6
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
@@ -3794,11 +3828,18 @@ SNW.Page = SNW.Page || {};
 })(window.SNW);
 
 
-/* ---- 270.page.network.js (21514 bytes) ---- */
+/* ---- 270.page.network.js (21808 bytes) ---- */
 // =========================================================
-// 270.page.network.js — SNW.Page.Network
-// Layer 4 (페이지 로직)
-// [O-14] Wi-Fi 스캔 → 명시적 연결 모달 (즉시 추가 금지)
+// 소스명   : 270.page.network.js
+// 레이어   : Layer 4 (페이지 로직)
+// 모듈명   : SNW.Page.Network (Wi-Fi·시간)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - Wi-Fi 상태·설정 폼(STA 추가·삭제·저장)
+//  - Wi-Fi 스캔 → 명시적 연결 모달(즉시 추가 금지)
+//  - 시스템 시간 설정 조회·저장
+// 관련 문서:
+//  - API §3.1 · API §2.6 · FLOW §5
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
@@ -4180,11 +4221,17 @@ SNW.Page = SNW.Page || {};
 })(window.SNW);
 
 
-/* ---- 280.page.logs.js (3977 bytes) ---- */
+/* ---- 280.page.logs.js (4230 bytes) ---- */
 // =========================================================
-// 280.page.logs.js — SNW.Page.Logs
-// Layer 4 (페이지 로직)
-// [P1-12] 필터 UI를 Tpl로 통합 (mount마다 중복 생성 방지)
+// 소스명   : 280.page.logs.js
+// 레이어   : Layer 4 (페이지 로직)
+// 모듈명   : SNW.Page.Logs (로그)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 초기 로그 조회(getLogs) + WS log 채널 실시간 추가
+//  - 레벨 필터 UI(Tpl, mount마다 중복 생성 방지), JSON 내보내기
+// 관련 문서:
+//  - API §2.5 · API §9.1
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
@@ -4303,10 +4350,18 @@ SNW.Page = SNW.Page || {};
 	};
 })(window.SNW);
 
-/* ---- 290.page.ai.js (17016 bytes) ---- */
+/* ---- 290.page.ai.js (17451 bytes) ---- */
 // =========================================================
-// 290.page.ai.js — SNW.Page.AI
-// Layer 4 (페이지 로직: AI 스튜디오, 2-turn REST 제어 & Gemini Live Voice)
+// 소스명   : 290.page.ai.js
+// 레이어   : Layer 4 (페이지 로직: AI 스튜디오, 2-turn REST 제어 & Gemini Live Voice)
+// 모듈명   : SNW.Page.AI (AI 스튜디오)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - REST/Live 모드 전환, REST 자연어 제어(SNW.AIClient)·음성 입력(SNW.AIVoice)
+//  - Gemini Live 실시간 음성 토글(비용 상한 시 차단), 대화 기록 렌더·삭제
+//  - AI 비용 배지(getAiCostStatus)
+// 관련 문서:
+//  - API §7 · FLOW §13 · CONTRACT §7.15
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
@@ -4764,12 +4819,18 @@ SNW.Page = SNW.Page || {};
 })(window.SNW);
 
 
-/* ---- 290.page.automation.js (4285 bytes) ---- */
+/* ---- 290.page.automation.js (4533 bytes) ---- */
 // =========================================================
-// app/290.page.automation.js — 공용 탭 컨테이너
-// Layer 4 (Panel)
-//  - /wind/* : 4탭 (studio / simulation / playlist / presets)
-//  - /automation/* : 3탭 (schedule / timer / rules)
+// 소스명   : 290.page.automation.js
+// 레이어   : Layer 4 (Panel)
+// 모듈명   : SNW.Page.Automation (공용 탭 컨테이너)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - /wind/* : 4탭(studio·simulation·playlist·presets)
+//  - /automation/* : 3탭(schedule·timer·rules)
+//  - 탭별 패널 지연 마운트·URL 동기화(Router.navigate)
+// 관련 문서:
+//  - SPEC §5.3 · FLOW §14
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
@@ -4874,10 +4935,17 @@ SNW.Page = SNW.Page || {};
 })(window.SNW);
 
 
-/* ---- 291.studio.js (34771 bytes) ---- */
+/* ---- 291.studio.js (35262 bytes) ---- */
 // =========================================================
-// 291.studio.js — Wind Design Studio (작곡)
-// Layer 3 (Studio 패널 컴포넌트)
+// 소스명   : 291.studio.js
+// 레이어   : Layer 3 (Studio 패널 컴포넌트)
+// 모듈명   : SNW.Studio (바람 디자인 스튜디오)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 프로필 스텝 편집기(StepEditor) — 프리셋·스타일·물리 Override, [수동 튜닝됨] 배지·기본값 원복, 스파크라인 미리보기
+//  - 스텝 추가·삭제·이동, 프로필 신규·수정 저장(addProfile·updateProfile), 미리보기 재생
+// 관련 문서:
+//  - SPEC §5.7 · SPEC §4.3 · API §5.4 · FLOW §14.5
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -5568,10 +5636,16 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 292.playlist.js (11387 bytes) ---- */
+/* ---- 292.playlist.js (11674 bytes) ---- */
 // =========================================================
-// 292.playlist.js — Wind Playlist (재생 목록)
-// Layer 3 (Playlist 패널 컴포넌트)
+// 소스명   : 292.playlist.js
+// 레이어   : Layer 3 (Playlist 패널 컴포넌트)
+// 모듈명   : SNW.Playlist (재생 목록)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 프로필 카드 목록(총 길이·스케줄 참조 표시), 재생(startPlaylist)·편집(Studio 이동)·삭제
+// 관련 문서:
+//  - API §5.4 · API §4.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -5777,10 +5851,17 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 293.schedule_panel.js (26760 bytes) ---- */
+/* ---- 293.schedule_panel.js (27077 bytes) ---- */
 // =========================================================
-// 293.schedule_panel.js — Schedule 편집 (Profile 참조만)
-// Layer 3 (Schedule 패널 컴포넌트)
+// 소스명   : 293.schedule_panel.js
+// 레이어   : Layer 3 (Schedule 패널 컴포넌트)
+// 모듈명   : SNW.SchedulePanel (스케줄 편집)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 스케줄 카드 목록·활성 토글·삭제
+//  - 스케줄 편집기(Profile 참조만, 필요 시 프로필 신규 생성)
+// 관련 문서:
+//  - SPEC §4.8 · FLOW §4.2 · API §5.4
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -6264,10 +6345,17 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 294.timer_panel.js (23451 bytes) ---- */
+/* ---- 294.timer_panel.js (23888 bytes) ---- */
 // =========================================================
-// 294.timer_panel.js — 자동화 세션 자동 종료 타이머 (TimerPanel)
-// Layer 3 (페이지 컴포넌트) & 전역 TimerManager
+// 소스명   : 294.timer_panel.js
+// 레이어   : Layer 3 (페이지 컴포넌트) & 전역 TimerManager
+// 모듈명   : SNW.TimerPanel · SNW.TimerManager (세션 자동 종료 타이머)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - SNW.TimerManager — 하드웨어 타이머 시작·취소(setControlTimer·cancelControlTimer), 만료 처리, 구독
+//  - SNW.TimerPanel — 타이머 설정 화면, 현재 세션 카드·카운트다운·종료 시각 표시
+// 관련 문서:
+//  - API §4.8 · FLOW §14.4 · CONTRACT §7.21
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -6772,18 +6860,18 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 300.page.windprofile.js (11249 bytes) ---- */
-/*
- * ------------------------------------------------------
- * 소스명   : 300.page.windprofile.js
- * 모듈     : SNW.Page.Windprofile
- * 레이어   : Layer 4 (페이지 로직)
- * 기능 요약:
- *  - 바람 프리셋 관리 (WindProfile CRUD)
- *  - 프리셋 목록 표시 / 추가 / 수정 / 삭제
- * ------------------------------------------------------
- */
-/* ---- 300.page.windprofile.js ---- */
+/* ---- 300.page.windprofile.js (11398 bytes) ---- */
+// =========================================================
+// 소스명   : 300.page.windprofile.js
+// 레이어   : Layer 4 (페이지 로직)
+// 모듈명   : SNW.Page.Windprofile (바람 프리셋 관리)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 바람 프리셋(WindProfile) 목록 표시·추가·수정·삭제
+//  - preset.<CODE> i18n 동적 해석, snw:langchange 실시간 전환
+// 관련 문서:
+//  - SPEC §4.9 · SPEC §5.8 · API §5.4
+// =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
 (function(SNW) {
@@ -6918,10 +7006,17 @@ SNW.Page = SNW.Page || {};
     };
 })(window.SNW);
 
-/* ---- 310.page.rules.js (6719 bytes) ---- */
+/* ---- 310.page.rules.js (7020 bytes) ---- */
 // =========================================================
-// app/310.page.rules.js — 규칙 관리 페이지 (자동화 탭)
-// Layer 4 (Page) — 프로파일/스케줄 규칙 통합 관리
+// 소스명   : 310.page.rules.js
+// 레이어   : Layer 4 (Page) — 프로파일/스케줄 규칙 통합 관리
+// 모듈명   : SNW.Page.Rules (규칙 관리)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 프로필·스케줄 규칙 목록·요약 표시
+//  - 규칙 편집(rule_editor) 후 updateProfile·updateSchedule 저장
+// 관련 문서:
+//  - SPEC §4.2 · SPEC §4.11 · FLOW §7.2
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
@@ -7072,9 +7167,17 @@ SNW.Page = SNW.Page || {};
 
 
 
-/* ---- 998.overlay.onboarding.js (11925 bytes) ---- */
+/* ---- 998.overlay.onboarding.js (12294 bytes) ---- */
 // =========================================================
-// 998.overlay.onboarding.js — 첫 방문 온보딩 (4단계)
+// 소스명   : 998.overlay.onboarding.js
+// 레이어   : Layer 5 (부트 오버레이)
+// 모듈명   : SNW.Onboarding (첫 방문 온보딩)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 4단계 — 언어 선택 → Wi-Fi 연결 안내 → 첫 바람 선택 → 즉시 시작
+//  - 완료 시 localStorage snw.onboarded 기록, 중복 실행 방지
+// 관련 문서:
+//  - CONTRACT §7.13
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -7343,9 +7446,18 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 999.app.js (16380 bytes) ---- */
+/* ---- 999.app.js (16924 bytes) ---- */
 // =========================================================
-// 999.app.js — 부트스트랩 (최종 로드)
+// 소스명   : 999.app.js
+// 레이어   : Layer 5 (부트스트랩)
+// 모듈명   : SNW_BOOT (앱 부트스트랩)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - SNW.UI.modal(공통 모달), SNW.Banner, SNW.UploadManager(헤더 진행 표시)
+//  - window.SNW_BOOT — 오프라인 대기 가드(SNW.Offline.ready), i18n·레벨 적용, 연결 상태·마지막 갱신·언어·사이드바 바인딩
+//  - WsManager·StoreBridge·NowPlaying 시작, 헤더 시계, Router.init, 온보딩 지연 시작
+// 관련 문서:
+//  - SPEC §5.8 · FLOW §11.2
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -7738,16 +7850,20 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 999a.nowplaying.js (35983 bytes) ---- */
+/* ---- 999a.nowplaying.js (36177 bytes) ---- */
 // =========================================================
-// 999a.nowplaying.js — 전역 Now Playing Bar (Stage 5 UX 완성형)
-// Layer 3 (애플리케이션 전역 컴포넌트)
+// 소스명   : 999a.nowplaying.js
+// 레이어   : Layer 3 (애플리케이션 전역 컴포넌트)
+// 모듈명   : SNW.NowPlaying (전역 Now Playing Bar)
+// ---------------------------------------------------------
+// 기능 요약:
 //  - ENV_PAUSED 3초 호흡 애니메이션 + [▶ 지금 재개]
-//  - AUTO 배지 (✨ / 🎯) + 실시간 환경 센서(온도/DI) 배지
+//  - AUTO 배지(✨ / 🎯) + 실시간 환경 센서(온도/DI) 배지, autoSwitchReason 1줄 병기
 //  - 로컬 TimerManager + 서버 triggerRt 통합 최단 종료 시각 표기
-//  - autoSwitchReason 1줄 병기
-//  - btnStop 상시 노출 (ENV_PAUSED 중에도 완전 정지 허용)
-//  - 상세 확장 모달 양방향 자동/수동 토글 및 실시간 세션 감시
+//  - btnStop 상시 노출(ENV_PAUSED 중에도 완전 정지 허용)
+//  - 상세 확장 모달(자동/수동 양방향 전환·실시간 세션 감시), 스케줄 충돌 모달
+// 관련 문서:
+//  - SPEC §5.5 · SPEC §5.7 · FLOW §14.1
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -8525,20 +8641,19 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 999b.ai-sheet.js (12696 bytes) ---- */
-/*
- * ------------------------------------------------------
- * 소스명 : 999b.ai-sheet.js
- * 모듈약어 : SNW.AISheet
- * 모듈명 : Smart Nature Wind Global Floating AI Voice Sheet (FAB)
- * ------------------------------------------------------
- * 기능 요약:
- *  - 어느 화면에서나 AI 음성 제어를 호출할 수 있는 전역 플로팅 액션 버튼 (FAB)
- *  - 슬라이드업 바텀 시트 오버레이 (REST 자연어 제어 & Gemini Live 실시간 음성)
- *  - 빠른 실행 칩 (Quick chips), 실시간 발화 상태, 도구 실행 피드백
- * ------------------------------------------------------
- */
-
+/* ---- 999b.ai-sheet.js (12720 bytes) ---- */
+// =========================================================
+// 소스명   : 999b.ai-sheet.js
+// 레이어   : Layer 5 (전역 FAB)
+// 모듈명   : SNW.AISheet (전역 플로팅 AI 음성 시트)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 어느 화면에서나 AI 음성 제어를 호출하는 전역 플로팅 액션 버튼(FAB)
+//  - 슬라이드업 바텀 시트(REST 자연어 제어·음성 입력), 빠른 실행 칩, 비용 배지
+//  - 도구 실행 결과를 StoreBridge로 반영
+// 관련 문서:
+//  - API §7 · FLOW §13 · SPEC §5.5
+// =========================================================
 (function (window, SNW) {
 	'use strict';
 

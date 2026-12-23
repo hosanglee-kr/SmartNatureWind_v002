@@ -1,16 +1,16 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Routes_Network_0204.cpp
+ * 소스명   : W10_Web_Routes_Network_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API - Routes (Network & Time & Firmware)
+ * 모듈명   : Smart Nature Wind Web API - Routes (Network & Time & Firmware)
  * ------------------------------------------------------
  * 기능 요약:
- * - routeWifiConfig    : GET/POST/PATCH /api/v001/wifi/config
- * - routeTimeSet       : POST /api/v001/system/time/set
- * - routeFirmwareCheck : GET  /api/v001/system/firmware/check
- *
- * [Batch B] SemVer 비교 (FW_VERSION_SEMVER 분리)
- * [Batch F-3] routeWifiConfig POST/PATCH 공통 헬퍼 추출
+ *  - routeWifiConfig    : GET/POST/PATCH /api/v001/wifi/config (POST·PATCH 공통 헬퍼, 재연결 요청)
+ *  - routeTimeSet       : POST /api/v001/system/time/set
+ *  - routeFirmwareCheck : GET  /api/v001/system/firmware/check (SemVer 비교 _w10_compareSemVer)
+ * 관련 문서:
+ *  - API §2.1 · API §2.6 · API §3.1 · FLOW §9 · CONTRACT §4.3
+ * 동시성: async_tcp에서 실행, 설정은 getRootSnapshot(), Wi-Fi 재연결·시간 동기화는 요청 플래그 위임
  * ------------------------------------------------------
  */
 

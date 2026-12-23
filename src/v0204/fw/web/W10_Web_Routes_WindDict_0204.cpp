@@ -1,16 +1,16 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Routes_WindDict_0204.cpp
+ * 소스명   : W10_Web_Routes_WindDict_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API - Routes (WindDict)
+ * 모듈명   : Smart Nature Wind Web API - Routes (WindDict)
  * ------------------------------------------------------
  * 기능 요약:
- * - routeWindDict : GET /api/v001/windDict
- *   - Studio UI에서 10대 자연풍 프리셋 및 5대 스타일 factors 조회
- *   - ConfigManager 메모리 스냅샷 우선 직렬화, fallback으로 LittleFS 파일 서빙
- *
- * [v0204 Stage 4 신규 모듈]
- * - ArduinoJson v7 단일 JsonDocument 규약 준수
+ *  - routeWindDict : GET /api/v001/windDict
+ *  -   - 자연풍 프리셋·스타일 factors 조회(Studio UI)
+ *  -   - ConfigManager 메모리 스냅샷 우선 직렬화, 없으면 LittleFS 파일 폴백
+ * 관련 문서:
+ *  - API §5.4
+ * 동시성: async_tcp에서 실행, CL_C10_ConfigManager::getRootSnapshot() 경유
  * ------------------------------------------------------
  */
 

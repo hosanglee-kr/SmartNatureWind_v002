@@ -1,18 +1,17 @@
-/*
- * ------------------------------------------------------
- * 소스명 : 147.ai.live.js
- * 모듈약어 : SNW.AiLive
- * 모듈명 : Smart Nature Wind Gemini Live Voice Client (Bidi WS & Guardrails)
- * ------------------------------------------------------
- * 기능 요약:
- *  - Gemini Live Bi-directional WebSocket 연결 관리
- *  - 16kHz 마이크 스트리밍 / 24kHz 스피커 재생 큐 통합
- *  - Barge-in(인터럽션) 실시간 처리
- *  - 12개 ESP32 스마트 바람 제어 도구 브리지 실행
- *  - 30초 주기 사용량(오디오 초, 비용) 측정 및 NVS 동기화
- *  - 일일 30분 상한 도달 시 안전 종료 및 REST 폴백
- * ------------------------------------------------------
- */
+// =========================================================
+// 소스명   : 147.ai.live.js
+// 레이어   : Layer 3 (UI/시각/AI)
+// 모듈명   : SNW.AiLive (Gemini Live 음성 클라이언트, Bidi WS·가드레일)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - startSession() / stopSession(): Live 토큰 발급 → Bidi WebSocket 연결·setup
+//  - 16kHz 마이크 스트리밍(AudioCapture) / 24kHz 재생 큐(AudioPlayback), Barge-in 시 재생 flush
+//  - 도구 호출을 SNW.Api.callAiLiveFunction(ESP32 브리지)로 위임하고 toolResponse 회신
+//  - 30초 주기 사용량(오디오 초·추정 비용) 보고, 일일 상한(level=cap) 도달 시 종료
+//  - 세션 최대 시간(기본 14분) 1분 전 경고 후 안전 종료
+// 관련 문서:
+//  - API §7.1 · API §7.4 · FLOW §13.2 · CONTRACT §7.15
+// =========================================================
 
 (function (window, SNW) {
 	'use strict';

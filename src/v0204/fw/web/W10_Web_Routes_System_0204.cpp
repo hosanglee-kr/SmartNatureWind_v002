@@ -1,23 +1,23 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Routes_System_0204.cpp
+ * 소스명   : W10_Web_Routes_System_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API - Routes (System & Status)
+ * 모듈명   : Smart Nature Wind Web API - Routes (System & Status)
  * ------------------------------------------------------
  * 기능 요약:
- * - routeVersion    : GET  /api/v001/version
- * - routeState      : GET  /api/v001/state
- * - routeSystem     : GET/POST/PATCH /api/v001/system
- * - routeMotion     : GET/POST/PATCH /api/v001/motion
- * - routeDiag       : GET  /api/v001/diag
- * - routeMetrics    : GET  /api/v001/metrics
- * - routeLogs       : GET  /api/v001/logs
- * - routeAuthTest   : GET  /api/v001/auth/test
- * - routeScan       : GET  /api/v001/wifi/scan
- * - routeWifiState  : GET  /api/v001/wifi/state
- *
- * [Batch A-2] routeMotion: s_control->requestMotionSimApply() 위임
- * [Batch F-2] routeSystem POST/PATCH 공통 헬퍼 추출
+ *  - routeVersion   : GET  /api/v001/version
+ *  - routeState     : GET  /api/v001/state
+ *  - routeSystem    : GET/POST/PATCH /api/v001/system (POST·PATCH 공통 헬퍼)
+ *  - routeMotion    : GET/POST/PATCH /api/v001/motion (requestMotionSimApply() 위임)
+ *  - routeDiag      : GET  /api/v001/diag
+ *  - routeMetrics   : GET  /api/v001/metrics
+ *  - routeLogs      : GET  /api/v001/logs
+ *  - routeAuthTest  : GET  /api/v001/auth/test
+ *  - routeScan      : GET  /api/v001/wifi/scan
+ *  - routeWifiState : GET  /api/v001/wifi/state
+ * 관련 문서:
+ *  - API §2.1 · API §2.2 · API §2.4 · API §2.5 · API §3 · API §4.1 · API §4.11 · FLOW §9 · BUDGET §3
+ * 동시성: async_tcp에서 실행, 설정은 getRootSnapshot(), 모션 반영은 loopTask 위임(F-06)
  * ------------------------------------------------------
  */
 

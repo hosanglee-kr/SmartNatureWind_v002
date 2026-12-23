@@ -1,7 +1,16 @@
 // =========================================================
-// core/070.router.js — Fresh Start 라우터
-// Layer 2 (Service) — Alias/리다이렉트 완전 배제
-// 화이트리스트 외 → /home 렌더링 (URL 유지, location.hash 재대입 없음)
+// 소스명   : 070.router.js
+// 레이어   : Layer 2 (Service) — Alias/리다이렉트 완전 배제
+// 모듈명   : SNW.Router (해시 라우터)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - ROUTES 화이트리스트 외 해시 → /home 렌더링(URL 유지, location.hash 재대입 없음)
+//  - 레벨 미달 접근만 토스트 후 /home으로 이동
+//  - 페이지 unmount/mount 전환, 로딩·오류 표시, 모바일 사이드바 닫기
+//  - renderNavMenu(): 레벨별 내비 메뉴(언어·레벨 변경 시 재생성)
+//  - init() / navigate(path) / current()
+// 관련 문서:
+//  - FLOW §14 · SPEC §5.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {

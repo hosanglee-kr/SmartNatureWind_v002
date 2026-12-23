@@ -1,18 +1,20 @@
 #!/usr/bin/env node
-/**
- * fe_minify_0204.cjs — 0204_017 DS-07: FE 번들 청크 Minify (esbuild transform)
- *
- * 사용법:
- *   node src/v0204/tools/lib/fe_minify_0204.cjs --loader js|css --in <path> --out <path>
- *
- * 원칙 (설계 §2.7.1):
- *   - minifyWhitespace + minifySyntax 만 사용. minifyIdentifiers 금지
- *     (window.SNW.* 전역 네임스페이스·HTML 인라인 핸들러·청크 간 전역 참조 보호)
- *   - treeShaking:false 명시 (app_core 최상위 선언을 app_ui/app_pages가 사용)
- *   - format/target 미지정 (전역 스크립트 의미 유지, 구문 하향 변환 금지)
- *
- * 종료 코드: 0 성공 / 1 변환 오류(stderr에 esbuild 메시지) / 2 사용법 오류 / 3 esbuild 미설치
- */
+// =========================================================
+// 소스명   : fe_minify_0204.cjs
+// 분류     : 빌드
+// 모듈명   : FE 번들 청크 Minify (esbuild transform)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - JS/CSS 청크 1개를 esbuild transform으로 Minify해 --out에 기록(pio_gzip_0204.py가 dist .gz용으로 호출)
+//  - minifyWhitespace + minifySyntax만 사용, minifyIdentifiers 금지
+//    (window.SNW.* 전역 네임스페이스·HTML 인라인 핸들러·청크 간 전역 참조 보호)
+//  - treeShaking:false 명시(app_core 최상위 선언을 app_ui/app_pages가 사용), format/target 미지정(구문 하향 변환 금지)
+//  - 종료 코드: 0 성공 / 1 변환 오류(stderr에 esbuild 메시지) / 2 사용법 오류 / 3 esbuild 미설치
+// 관련 문서:
+//  - FLOW §11.1 · BUDGET §8.5.1
+// 사용:
+//  node src/v0204/tools/lib/fe_minify_0204.cjs --loader js|css --in <path> --out <path>
+// =========================================================
 'use strict';
 
 const fs = require('fs');

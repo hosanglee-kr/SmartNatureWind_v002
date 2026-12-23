@@ -35,14 +35,16 @@ src/v0204/tools/
 |---|---|:---:|---|
 | [`pio_gzip_0204.py`](pio_gzip_0204.py) | FE 번들링 + esbuild Minify(dist만) + 결정적 Gzip(L9, mtime=0) + `?v=` 내용 해시 + 예산 판정 + LittleFS 스테이징 + 오프라인 ZIP (`pre:` PlatformIO 훅 겸용). 옵션 `--strict-minify`·`--no-minify`·`--offline-only`·`--budget-mode` | ✅ | `fe/src/`, `fe/dist/`, `dist/`, `check_i18n.py`, `validate_contracts.py`, `lib/fe_minify_0204.cjs` |
 | [`check_i18n.py`](check_i18n.py) | JS/HTML `i18n` 키 누락 및 `ko`/`en` DICT 대칭성 검증 (CI Gate) | ✅ | `fe/src/html_v0204/js/core/020.i18n.js` |
-| [`validate_contracts.py`](validate_contracts.py) | 계약 문서(SPEC) ↔ C++ 헤더 ↔ JS/JSON 3자 SSOT 정합성 검증 | ✅ | `docs/contracts/SPEC_0204.md`, `fw/`, `fe/src/` |
-| [`commit_contracts_0204.py`](commit_contracts_0204.py) | 필수 계약 문서 검증 및 일괄 Git 커밋 (CI Gate 겸용) | ✅ | `docs/contracts/*.md` |
-| [`enhance_index_links_0204.py`](enhance_index_links_0204.py) | 계약 문서 목차(TOC) 앵커 링크 검증 및 인덱스 보강 | ✅ | `docs/contracts/*.md` |
+| [`validate_contracts.py`](validate_contracts.py) | 스펙 문서(SPEC) ↔ C++ 헤더 ↔ JS/JSON 3자 SSOT 정합성 검증 | ✅ | `docs/specification/SPEC_0204.md`, `fw/`, `fe/src/` |
+| [`commit_contracts_0204.py`](commit_contracts_0204.py) | 필수 문서 존재·계약 문서 변경 시 `CHANGELOG` 동반 검증(pre-commit·CI Gate), `CHANGELOG` 행 추가(`--add-revision`) | ✅ | `docs/**/*.md`, `docs/CHANGELOG_0204.md` |
+| [`enhance_index_links_0204.py`](enhance_index_links_0204.py) | 문서 목차(TOC) 앵커 링크 검증 및 인덱스 보강 | ✅ | `docs/**/*.md` |
 | [`tool_config_0204.jsonc`](tool_config_0204.jsonc) | 도구 공통 설정 SSOT — 우선순위 `CLI > ENV(V0204_*) > 본 파일 > 기본값` | — (설정) | `tool_common_0204.{py,cjs}` |
 | [`lib/tool_common_0204.py`](lib/tool_common_0204.py) / [`.cjs`](lib/tool_common_0204.cjs) | 설정 로더(JSONC), 빈 포트 할당, `.tmp/run_<ts>_<kind>/` 생성·`latest_<kind>/` 미러링 (Python/Node 동등) | — (import) | `run_unit`, `pio_gzip`, `mock_api`, E2E |
 | [`lib/fe_minify_0204.cjs`](lib/fe_minify_0204.cjs) | esbuild transform Minify (공백·구문만, 식별자 유지, treeShaking off). 종료코드 0 성공 / 1 변환 오류 / 2 사용법 / 3 esbuild 미설치 | — (`pio_gzip` 하위 호출) | `pio_gzip_0204.py` |
 | [`lib/fe_budget_0204.py`](lib/fe_budget_0204.py) | FE 번들 gz 바이트 예산 판정 (`warn`/`strict`, 현행 `strict`, 상한 SSOT `BUDGET_0204.md §8.5.1`) | — (import, `__main__` 자가 진단) | `pio_gzip_0204.py`, `run_unit_0204.py` |
-| [`test_unit/run_unit_0204.py`](test_unit/run_unit_0204.py) | **통합 정적 게이트 러너**: i18n · contracts · js-src · js-dist · secrets · budget · mock-reset | ✅ | 아래 `check_*`, `fe_budget_0204` |
+| [`test_unit/run_unit_0204.py`](test_unit/run_unit_0204.py) | **통합 정적 게이트 러너**: i18n · contracts · js-src · js-dist · secrets · budget · mock-reset · docfmt · catalog · hdrchk (10단계) | ✅ | 아래 `check_*`, `fe_budget_0204`, `tools/test_catalog.py` |
+| [`test_unit/check_doc_format_0204.py`](test_unit/check_doc_format_0204.py) | 문서 형식 검사(DOCFMT): 머리말·메타 표·제목 단계·시점 태그·`대상 코드` 줄·크기 상한·README ↔ AGENTS.md 목록 (`--paths`·`--all`·`--self-test`) | ✅ | `docs/**/*.md`(`DOCFMT_TARGETS`), `AGENTS.md` |
+| [`test_unit/check_src_header_0204.py`](test_unit/check_src_header_0204.py) | 소스 머리 주석 검사(HDRCHK, DS-13): 필드 순서·`관련 문서` 절 해석·이력 태그 금지, `--diff-base REF`로 주석 외 변경 0 확인 | ✅ | `fw/**`, `fe/src/**`, `tools/**` |
 | [`test_unit/check_mock_reset_0204.py`](test_unit/check_mock_reset_0204.py) | Mock API reset 무결성: 세션·설정·fault 변경 후 `POST /api/mock/reset` → 초기 스냅샷 Deep Equal (휘발 필드 제외). **127.0.0.1 loopback으로 Mock을 기동하는 유일한 `test_unit/` 예외** | ✅ | `test_e2e/mock_api_0204.py`, `fixtures/mock_volatile_fields_0204.json` |
 | [`test_unit/check_js_syntax_0204.py`](test_unit/check_js_syntax_0204.py) | 원본 `js/**/*.js` / 배포본 `*.js.gz` `node --check` (Node 필수) | ✅ | `fe/src/html_v0204/js`, `fe/dist/html_v0204` |
 | [`test_unit/check_offline_secrets_0204.py`](test_unit/check_offline_secrets_0204.py) | 배포·오프라인 자산 민감 키 실값·API Key 패턴 검사 (값 마스킹, `--staged` pre-commit 지원) | ✅ | `998.offline_data`, `fe/src/json`, `fe/dist/**` |
@@ -53,6 +55,18 @@ src/v0204/tools/
 | [`test_e2e/run_ui_check_0204.ps1`](test_e2e/run_ui_check_0204.ps1) / [`.bat`](test_e2e/run_ui_check_0204.bat) | UI E2E Windows 래퍼 | ✅ | `e2e_ui_browser_check_0204.cjs` |
 | [`test_device/e2e_stage8_4.py`](test_device/e2e_stage8_4.py) | 실기 Stage 8 AI REST/WS 회귀 (T-114~T-120), `--suite 015`(TC-05~07)·`stack`(T-178) | ✅ | 장치 IP |
 | [`test_device/e2e_phase2.py`](test_device/e2e_phase2.py) | 실기 Phase 2 L12 회귀 (T-158~T-168) · 규칙 스마트 쾌적·AUTO 수동 전환 (T-169~T-177, `--suite 019`) | ✅ | 장치 IP |
+
+**저장소 루트 `tools/`의 문서 도구** (모든 도구 출력 형식: `[도구] <등급> <코드> <파일>:<줄> — <문제> — <고치는 법>`, 오류가 있을 때만 exit 1)
+
+| 파일 | 역할 | 규칙 코드 |
+|---|---|---|
+| [`tools/test_catalog.py`](../../../tools/test_catalog.py) | T-항목 카탈로그(TEST_PLAN §5) 생성·검사 — 시험 docstring `T-n: 제목` + TEST_MANUAL `### T-n` 절 → 구분(자동·수동·미구현)·위치 (`--check`·`--write`) | `C01` 최신 아님 · `C02` 시험 T-ID 정의 없음 · `C03` 제목 정의 중복 |
+| [`tools/md_links.py`](../../../tools/md_links.py) | Markdown 링크 검사·재작성·옛 위치 조회 (`check [--baseline tools/md_links_baseline.json]`·`rewrite`·`where "<옛 위치>"`) | `L01` 파일 없음 · `L02` 앵커 없음 |
+| `test_unit/check_doc_format_0204.py` | (위 표) | `F01`~`F11` 형식 · `S01`·`S02` 크기 경고 · `D01` 문장 중복 · `D02` README ↔ AGENTS.md §2 |
+| `test_unit/check_src_header_0204.py` | (위 표) | `H01`~`H06`, `H09` |
+| `commit_contracts_0204.py` | (위 표) | exit `0` 정상 · `1` 문서 누락·표 해석 실패 · `2` Git 오류 · `3` 계약 문서 변경에 `CHANGELOG` 행 없음 |
+
+- `run_unit_0204.py`의 `docfmt`·`catalog`·`hdrchk` 단계가 위 검사를 묶어 실행하며, CI(`ci_4_ui_e2e_001.yml`)가 PR마다 `run_unit` 전체를 돌리므로 머리 주석이 없는 새 소스나 형식 위반 문서는 CI에서 실패합니다.
 
 **레거시 명칭 예외 (4종)**: `check_i18n.py`, `validate_contracts.py`, `e2e_stage8_4.py`, `e2e_phase2.py` — 외부 참조(TEST_PLAN·CI·스킬) 보호를 위해 `_0204` 접미사 규칙의 예외로 유지합니다. 신규 파일은 `<역할접두>_<대상>_0204.<ext>` 규칙을 따릅니다.
 
@@ -94,7 +108,8 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict   # 계약 �
 
 ### 2-1. 통합 정적 게이트 (`test_unit/`)
 ```bash
-python src/v0204/tools/test_unit/run_unit_0204.py                       # 전체 6단계
+python src/v0204/tools/test_unit/run_unit_0204.py                       # 전체 10단계
+python src/v0204/tools/test_unit/run_unit_0204.py --only docfmt,catalog,hdrchk,contracts   # 문서·머리 주석만
 python src/v0204/tools/test_unit/run_unit_0204.py --only i18n,js-src    # 일부만
 python src/v0204/tools/test_unit/run_unit_0204.py --skip js-dist --budget-mode strict
 python src/v0204/tools/test_unit/run_unit_0204.py --changed [origin/main]   # 변경 파일 기반 선택 실행 (로컬 전용)
@@ -106,14 +121,17 @@ python src/v0204/tools/lib/fe_budget_0204.py [--mode strict] [--json]    # 예�
 - 예산 모드 우선순위: `--budget-mode` > ENV `V0204_BUDGET_MODE` > `tool_config_0204.jsonc` `budget.mode` > `warn`
 - `--changed` 매핑: FE 원본 → i18n·js-src·secrets(+`000.const`/`010.config`/`fe/src/json` → contracts), `fe/dist` → js-dist·budget·secrets, 계약 문서·`fw/**/*.h` → contracts, `tools/` 또는 매핑 불명 → 전체 실행. CI에서는 사용하지 않습니다.
 
-### 3. 계약 문서 관리 (`docs/contracts/`)
+### 3. 스펙·계약·검증 문서 관리 (`docs/`)
 ```bash
-python src/v0204/tools/commit_contracts_0204.py -m "docs(contracts): 계약 문서 갱신"
-python src/v0204/tools/commit_contracts_0204.py --add-revision "**제목**: 요지" --dry-run   # 6문서 개정 이력 일괄 추가 미리보기
-python src/v0204/tools/enhance_index_links_0204.py --verify   # TEST_PLAN 등 앵커 검증
+python src/v0204/tools/commit_contracts_0204.py --add-revision "요약" --targets "API §4, STATE §2" --refs 0204_0xx --revision-only   # CHANGELOG 1행
+python src/v0204/tools/commit_contracts_0204.py --dry-run --strict   # 계약 문서 변경에 CHANGELOG 동반 여부 (pre-commit·CI)
+python tools/test_catalog.py --write                                 # T-항목 카탈로그 재생성
+python tools/md_links.py check --baseline tools/md_links_baseline.json   # 기준선 밖 끊긴 링크 0
+python tools/md_links.py where "SPEC §5.1.4"                        # 재편 전 위치 → 새 위치
+python src/v0204/tools/enhance_index_links_0204.py --verify          # 목차 앵커 검증
 ```
-- `--add-revision`: SPEC·FLOW·CONTRACT·STATE·BUDGET·TEST_PLAN 개정 이력 표 최신 행 위에 같은 내용을 추가합니다(문서별 버전 +1 또는 `--rev-ver`, `--author`, `--date`, `--revision-only`). 하나라도 해석에 실패하면 전 문서 무수정 + exit 1. 상세: [README_0204 §5.1](../docs/contracts/README_0204.md#51-계약-문서-커밋-commit_contracts_0204py)
-- TEST_PLAN 인덱스·분할 파일(`TEST_PLAN_L*_0204.md`)은 **직접 편집** 후 위 `--verify`로 검증합니다.
+- `--add-revision`: `CHANGELOG_0204.md` 이력 표 맨 위에 1행(날짜·세트 버전·대상 문서·절·요약·근거)을 추가합니다. 세트 버전 `CBD vX.Y`는 미지정 시 MINOR +1, `--rev-ver same`은 같은 버전(표기 정정), `--rev-ver "CBD v6.0"`은 직접 지정. 행 본문에 괄호 시점 태그(`(0204_0xx)`)를 쓰면 `DOCFMT F09`로 실패합니다.
+- 문서별 개정 이력 표는 없습니다(옛 이력은 `docs/history/`). 절차 전체는 스킬 `contract-update`, 표준 양식은 `.agents/rules/contracts.md`.
 
 ### 4. 브라우저 UI E2E (`test_e2e/`)
 ```bash
@@ -182,9 +200,9 @@ python tools/graph_check.py queries --save NAME | --compare NAME   # 기준 질�
 | 변경 유형 | 실행 순서 | 커밋 전 확인 |
 |---|---|---|
 | **FE 원본** (`fe/src/html_v0204/**`, `fe/src/json/**`) | ① `python src/v0204/tools/pio_gzip_0204.py --no-zip` ② `python src/v0204/tools/test_unit/run_unit_0204.py` ③ `node …/e2e_ui_browser_check_0204.cjs` · `--dist` · `--online` | `git diff -- src/v0204/fe`의 dist 변화분을 원본과 같은 커밋에 포함 (CI `DIST_FRESH`) |
-| **BE C++** (`fw/**`) | ① 목적·기능 변화 정리 후 **사용자 승인** (AGENTS 원칙 1) ② `pio run -e esp32-s3-zero -j 12` ③ Enum·상수 변경 시 `pio_gzip_0204.py --no-zip`(000.const 동기화) + `run_unit_0204.py` ④ 실기 회귀(`test_device/`) | 인터페이스·FSM·스키마 변경이면 계약 6문서 동시 개정 |
-| **계약 문서** (`docs/contracts/**`) | ① 본문 수정 ② `commit_contracts_0204.py --add-revision "..." --revision-only`(6문서) 또는 수동 행 추가 ③ `commit_contracts_0204.py --dry-run --strict` ④ `enhance_index_links_0204.py --verify` | 동일 날짜 개정 이력, 문서+코드 원자적 커밋 |
-| **도구** (`tools/**`) | ① 수정 도구 단독 실행 ② `run_unit_0204.py`(`--changed`는 `tools/` 변경 시 전체 실행) ③ E2E 3모드 ④ 빌드 훅 변경 시 `pio run -e esp32-s3-zero --target buildfs` + node 제외 폴백 확인 | `.agents/` 수정 시 `python tools/sync-agent-configs.py` |
+| **BE C++** (`fw/**`) | ① 목적·기능 변화 정리 후 **사용자 승인** (AGENTS 원칙 1) ② `pio run -e esp32-s3-zero -j 12` ③ Enum·상수 변경 시 `pio_gzip_0204.py --no-zip`(000.const 동기화) + `run_unit_0204.py` ④ 실기 회귀(`test_device/`) | 인터페이스·FSM·스키마 변경이면 README §3 변경 영향 매트릭스의 소유 문서 + `CHANGELOG` 1행 (AGENTS 원칙 4) · 새 파일은 머리 주석 |
+| **스펙·계약·검증 문서** (`docs/**`) | ① 소유 문서 절 수정 (+ 시험 변경 시 `tools/test_catalog.py --write`) ② `commit_contracts_0204.py --add-revision "..." --targets "..." --refs "..." --revision-only` ③ `run_unit_0204.py --only docfmt,catalog,hdrchk,contracts` ④ `tools/md_links.py check --baseline tools/md_links_baseline.json` | 문서 + 코드 + `CHANGELOG`를 같은 커밋 (없으면 pre-commit exit 3) |
+| **도구** (`tools/**`) | ⓪ 새 파일은 머리 주석(`분류`·`사용` 포함, `hdrchk`) ① 수정 도구 단독 실행 ② `run_unit_0204.py`(`--changed`는 `tools/` 변경 시 전체 실행) ③ E2E 3모드 ④ 빌드 훅 변경 시 `pio run -e esp32-s3-zero --target buildfs` + node 제외 폴백 확인 | `.agents/` 수정 시 `python tools/sync-agent-configs.py` |
 
 ### 실기 장치 배포 · 롤백 체크리스트
 
@@ -219,4 +237,4 @@ python tools/graph_check.py queries --save NAME | --compare NAME   # 기준 질�
 - 프로젝트 공통 가이드: [AGENTS.md](../../../AGENTS.md)
 - PlatformIO 빌드 설정: [platformio.ini](../../../platformio.ini)
 - CI 워크플로우: [agent-guards.yml](../../../.github/workflows/agent-guards.yml), [ci_1_build_009.yml](../../../.github/workflows/ci_1_build_009.yml), [ci_4_ui_e2e_001.yml](../../../.github/workflows/ci_4_ui_e2e_001.yml) (PR: 정적 게이트 + 원본/배포본/온라인 UI E2E)
-- 회귀 계획: [TEST_PLAN_0204.md](../docs/contracts/TEST_PLAN_0204.md)
+- 회귀 계획: [TEST_PLAN_0204.md](../docs/verification/TEST_PLAN_0204.md)

@@ -1,13 +1,18 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_WindDc_Internal_0204.h
+ * 소스명   : C10_Config_WindDc_Internal_0204.h
  * 모듈 약어 : C10
- * 모듈명 : Config Manager - WindDict (Internal)
+ * 모듈명   : Config Manager - WindDict (Internal)
  * ------------------------------------------------------
- * [E-2.7] C10_Config_WindDc_0204.cpp → 4파일 분할 internal helper
+ * 기능 요약:
+ *  - WindDict 분할 파일(Util·LoadSave·CRUD·JSON) 공유 helper 선언, 정의는 C10_Config_WindDc_Util_0204.cpp
+ *  - C10_hasDupCode : code 중복 검사 template(헤더 구현)
+ *  - 외부 모듈은 이 헤더를 include하지 않는다(C10_Config_0204.h만 사용)
+ * 관련 문서:
+ *  - SPEC §4.9 · CONTRACT §4.4
  * ------------------------------------------------------
  */
+#pragma once
 
 #include <Arduino.h>
 #include <ArduinoJson.h>

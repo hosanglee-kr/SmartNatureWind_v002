@@ -1,8 +1,14 @@
 // =========================================================
-// app/290.page.automation.js — 공용 탭 컨테이너
-// Layer 4 (Panel)
-//  - /wind/* : 4탭 (studio / simulation / playlist / presets)
-//  - /automation/* : 3탭 (schedule / timer / rules)
+// 소스명   : 290.page.automation.js
+// 레이어   : Layer 4 (Panel)
+// 모듈명   : SNW.Page.Automation (공용 탭 컨테이너)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - /wind/* : 4탭(studio·simulation·playlist·presets)
+//  - /automation/* : 3탭(schedule·timer·rules)
+//  - 탭별 패널 지연 마운트·URL 동기화(Router.navigate)
+// 관련 문서:
+//  - SPEC §5.3 · FLOW §14
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};

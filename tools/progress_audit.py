@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-tools/progress_audit.py — Agent SOP §8.5·§8.6 점검 도구 (0204_019_23 DS-07, BL-022)
-
-진행 현황·백로그 파일을 **수정하지 않고** 불일치 목록과 집계값만 출력한다(반영은 에이전트가 근거 확인 후).
-
-사용법:
-  python tools/progress_audit.py                # 전체 점검 출력
-  python tools/progress_audit.py --run-checks   # + 미해소 BL 검증 명령 실행(단일 grep/ls/wc 명령 + 기대값 형식만)
-  python tools/progress_audit.py --check        # CI: 그룹 누락·없는 ID 참조만 경고 (항상 종료 코드 0)
-
-점검 항목 (SOP §8.5 단계 1·2·4·8):
-  1. 그룹 누락      : impl_plan/<ver>_<그룹> 폴더 ↔ 진행 현황 레지스트리 행
-  2. 체크박스       : 그룹별 `- [ ]`/`- [x]` 집계 (코드 블록 내부 제외)
-  4. 백로그 재판정  : --run-checks
-  8. 집계           : 미해소 BL 우선순위별·DEC 건수 ↔ 대시보드 '백로그 미해소' 값
-  +  ID 참조        : 레지스트리 BL/DEC 열의 ID가 백로그 미해소 표에 있는지
-표준 라이브러리만 사용.
+소스명   : progress_audit.py
+분류     : 운영
+모듈명   : 진행 현황·백로그 점검 도구(Agent SOP §8.5·§8.6)
+기능 요약:
+  - 진행 현황·백로그 파일을 수정하지 않고 불일치 목록과 집계값만 출력(반영은 에이전트가 근거 확인 후)
+  - 그룹 누락: impl_plan/<ver>_<그룹> 폴더 ↔ 진행 현황 레지스트리 행
+  - 체크박스: 그룹별 `- [ ]`/`- [x]` 집계(코드 블록 내부 제외)
+  - 백로그 재판정(--run-checks): 미해소 BL 검증 명령 실행(단일 grep/ls/wc 명령 + 기대값 형식만)
+  - 집계: 미해소 BL 우선순위별·DEC 건수 ↔ 대시보드 '백로그 미해소' 값, 레지스트리 BL/DEC ID가 백로그 미해소 표에 있는지
+  - 표준 라이브러리만 사용
+관련 문서:
+  - (없음)
+사용:
+  python tools/progress_audit.py [--run-checks]
+  python tools/progress_audit.py --check        (CI: 그룹 누락·없는 ID 참조만 경고, 항상 exit 0)
 """
 
 import argparse

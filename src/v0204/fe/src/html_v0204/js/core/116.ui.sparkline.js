@@ -1,6 +1,12 @@
 // =========================================================
-// 116.ui.sparkline.js — 경량 SVG Sparkline
-// Layer 1 (UI 코어 컴포넌트)
+// 소스명   : 116.ui.sparkline.js
+// 레이어   : Layer 1 (UI 코어 컴포넌트)
+// 모듈명   : SNW.UI.sparkline (경량 SVG Sparkline)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - sparkline(container, opts) → { render(points), clear() }
+// 관련 문서:
+//  - SPEC §5.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {

@@ -1,8 +1,17 @@
 
-/* ---- 000.const.js (8689 bytes) ---- */
+/* ---- 000.const.js (9341 bytes) ---- */
 // =========================================================
-// 000.const.js — 프론트엔드 상수 (변경 불변)
-// Layer 0 (기반) — 어떤 모듈도 참조하지 않음
+// 소스명   : 000.const.js
+// 레이어   : Layer 0 (기반) — 어떤 모듈도 참조하지 않음
+// 모듈명   : SNW.C (프론트엔드 불변 상수)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - AUTO_CONST(FSM_STATE·FSM_REASON·WIND_PHASE): pio_gzip_0204.py가 C++ 헤더에서 자동 동기화
+//  - FSM 상태·사유 메타(아이콘·색·i18n 키), 바람 위상 메타
+//  - 사용자 레벨(L1~L4), 프리셋 10종·스타일 5종 코드, 세그먼트 모드, Wi-Fi 모드, 로그 레벨
+//  - WS 채널 목록, HTTP 상태, 재적용·디바운스 상수, 프리셋 표시 순서, AutoOff 사유 매핑
+// 관련 문서:
+//  - STATE §2.1 · STATE §2.2 · API §4.5 · FLOW §11.1
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -50,7 +59,7 @@ window.SNW = window.SNW || {};
         },
 
         // =====================================================
-        // CT10 7-State FSM (SPEC §2.2) - 자동 동기화 연동
+        // CT10 7-State FSM (STATE §2.1) - 자동 동기화 연동
         // =====================================================
         FSM_STATE: AUTO_CONST.FSM_STATE,
         FSM_STATE_META: {
@@ -65,7 +74,7 @@ window.SNW = window.SNW || {};
         },
 
         // =====================================================
-        // CT10 Reason Code (SPEC §2.2) - 자동 동기화 연동
+        // CT10 Reason Code (STATE §2.2 · STATE §7.4.2) - 자동 동기화 연동
         // =====================================================
         FSM_REASON: AUTO_CONST.FSM_REASON,
         // [수정 1] FSM_REASON_META 교체 (라인 67~80 부근)
@@ -97,7 +106,7 @@ window.SNW = window.SNW || {};
         },
 
         // =====================================================
-        // Preset 코드 (10종, SPEC §7 매뉴얼)
+        // Preset 코드 (10종, SPEC §4.9 windDict)
         // =====================================================
         PRESET_CODE: {
             OCEAN: 'OCEAN', COUNTRY_BREEZE: 'COUNTRY_BREEZE',
@@ -108,7 +117,7 @@ window.SNW = window.SNW || {};
         },
 
         // =====================================================
-        // Style 코드 (5종, SPEC §7)
+        // Style 코드 (5종, SPEC §4.9 windDict)
         // =====================================================
         STYLE_CODE: {
             BALANCE: 'BALANCE', ACTIVE: 'ACTIVE', FOCUS: 'FOCUS',
@@ -194,10 +203,19 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 010.config.js (9105 bytes) ---- */
+/* ---- 010.config.js (9671 bytes) ---- */
 // =========================================================
-// 010.config.js — 프론트엔드 런타임 설정
-// Layer 0 (기반) — SNW.C 참조만 허용
+// 소스명   : 010.config.js
+// 레이어   : Layer 0 (기반) — SNW.C 참조만 허용
+// 모듈명   : SNW.CFG (프론트엔드 런타임 설정)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - localStorage 키 중앙 관리(API 키·레벨·언어·디버그·테마·AI 모드/이력)
+//  - REST 경로(/api/v001/…)·WS 경로, 타임아웃, WS 재연결 백오프
+//  - 시뮬레이션 기본값, UI 상수(토스트 시간 등), AI Live 세션·비용 상수
+//  - get(path, fallback) / setOverride() / clearOverride(): 런타임 값 조회·덮어쓰기
+// 관련 문서:
+//  - API §1.5 · API §9.1 · BUDGET §8.4
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -412,9 +430,20 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 020.i18n.js (86342 bytes) ---- */
+/* ---- 020.i18n.js (86900 bytes) ---- */
 // =========================================================
-// 020.i18n.js — 다국어 완전판 (ko/en)
+// 소스명   : 020.i18n.js
+// 레이어   : Layer 0 (기반)
+// 모듈명   : SNW.I18n (다국어 ko/en)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - DICT ko/en 완전판(키 완전성은 check_i18n.py --strict 게이트가 검사)
+//  - getLang() / setLang(): 언어 전환 + snw:langchange 이벤트
+//  - t(key, params) / hasKey(): 번역 조회·치환
+//  - presetName() / styleName() / presetStyleName() / profileName(): 코드·객체의 현지화 이름
+//  - applyTo(root): data-i18n 속성 일괄 적용
+// 관련 문서:
+//  - SPEC §5.3 · SPEC §5.7
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -2098,19 +2127,19 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 030.util.level.js (1715 bytes) ---- */
-/*
- * ------------------------------------------------------
- * 소스명   : 030.util.level.js
- * 모듈     : SNW.LevelUtil
- * 레이어   : Layer 1 (유틸) — 030~034와 동일 계층
- * 기능 요약:
- *  - 사용자 레벨 (L1~L4) 조회/설정
- *  - data-min-level 속성 자동 필터
- *  - localStorage 기반 유지
- * 의존성   : SNW.C, SNW.CFG
- * ------------------------------------------------------
- */
+/* ---- 030.util.level.js (1965 bytes) ---- */
+// =========================================================
+// 소스명   : 030.util.level.js
+// 레이어   : Layer 1 (유틸) — 030~034와 동일 계층, SNW.C·SNW.CFG 참조
+// 모듈명   : SNW.LevelUtil (사용자 레벨)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - current() / set(level, opts): 사용자 레벨(L1~L4) 조회·설정(localStorage 유지, snw:levelchange 이벤트 또는 새로고침)
+//  - atLeast(minLevel): 레벨 비교
+//  - applyTo(root): data-min-level 요소 자동 표시/숨김(클래스 토글)
+// 관련 문서:
+//  - SPEC §5.3
+// =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
 	'use strict';
@@ -2157,10 +2186,18 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 030.util.time.js (2383 bytes) ---- */
+/* ---- 030.util.time.js (2814 bytes) ---- */
 // =========================================================
-// 030.util.time.js — SNW.TimeUtil (SPEC §5.3 준수)
-// Layer 1 (유틸) — SNW.C 참조
+// 소스명   : 030.util.time.js
+// 레이어   : Layer 1 (유틸) — SNW.C 참조
+// 모듈명   : SNW.TimeUtil (시간 변환·표시)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - uptimeToDate(): uptimeMs 필드 → 절대 시각(control.system 기준, epochNowMs=0이면 null)
+//  - secToMmss() / msToSecLabel() / epochToTimeStr() / clockStr(): 표시 형식 변환
+//  - startClock() / stopClock(): 요소별 1초 시계 갱신
+// 관련 문서:
+//  - API §1.4.2 · API §1.4.5
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -2239,14 +2276,19 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 031.util.dom.js (2553 bytes) ---- */
+/* ---- 031.util.dom.js (2821 bytes) ---- */
 // =========================================================
-// 031.util.dom.js — SNW.DomUtil (PATCHED)
-//  - 원본의 DomUtil 재할당 → 단일 리터럴로 통합
-//  - tooltip()을 리터럴 첫 메서드로 이동
-//  - 중복 'use strict'; 제거
-//  - tooltip 내부 참조를 this.escape()로 방어
-// Layer 1 (유틸) — SNW.C 참조
+// 소스명   : 031.util.dom.js
+// 레이어   : Layer 1 (유틸) — SNW.C 참조
+// 모듈명   : SNW.DomUtil (DOM 헬퍼)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - tooltip(): 용어 툴팁 마크업
+//  - text() / toggleClass() / delegate(): 안전 textContent·클래스 토글·data-* 이벤트 위임
+//  - escape() / html`…` / raw(): HTML 이스케이프 템플릿(raw()만 비이스케이프 opt-in)
+//  - applyResponsiveClass(): 화면 폭 기반 반응형 클래스
+// 관련 문서:
+//  - SPEC §5.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -2325,10 +2367,16 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 032.util.log.js (676 bytes) ---- */
+/* ---- 032.util.log.js (968 bytes) ---- */
 // =========================================================
-// 032.util.log.js — SNW.LogUtil
-// Layer 1 (유틸) — SNW.CFG 참조 (디버그 플래그)
+// 소스명   : 032.util.log.js
+// 레이어   : Layer 1 (유틸) — SNW.CFG 참조 (디버그 플래그)
+// 모듈명   : SNW.LogUtil (콘솔 로그)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - debug() / info() / warn() / error(): [SNW] 접두 콘솔 출력, debug는 localStorage 디버그 플래그일 때만
+// 관련 문서:
+//  - (없음)
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -2352,13 +2400,18 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 033.util.template.js (9484 bytes) ---- */
+/* ---- 033.util.template.js (9808 bytes) ---- */
 // =========================================================
-// 033.util.template.js — SNW.Tpl (페이지 HTML 템플릿)
-// Layer 1 (유틸) — SNW.C, SNW.DomUtil 참조
-// [P2-8] 분리된 페이지별 템플릿 구현 위치:
-//  - Dashboard: 200.page.dashboard.js
-//  - Settings / Monitor / AI: 240/260/290.page.*.js
+// 소스명   : 033.util.template.js
+// 레이어   : Layer 1 (유틸) — SNW.C, SNW.DomUtil 참조
+// 모듈명   : SNW.Tpl (페이지 HTML 템플릿)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - tpl`…`: DomUtil.html + I18n.applyTo 적용 템플릿 태그
+//  - 페이지 셸 템플릿: chart · settings · simulation · network · sensors · diagnostics · logs · firmware · ai · windprofile
+//  - Dashboard·Monitor 등 그 밖의 페이지 템플릿은 각 js/app/2xx·3xx 페이지 파일에 있다
+// 관련 문서:
+//  - SPEC §5.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -2542,10 +2595,18 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 034.util.toast.js (5129 bytes) ---- */
+/* ---- 034.util.toast.js (5548 bytes) ---- */
 // =========================================================
-// 034.util.toast.js — ToastUtil, ErrorHandler, DebounceUtil
-// Layer 1 (유틸) — SNW.C, SNW.CFG, SNW.LogUtil 참조
+// 소스명   : 034.util.toast.js
+// 레이어   : Layer 1 (유틸) — SNW.C, SNW.CFG, SNW.LogUtil 참조
+// 모듈명   : SNW.ToastUtil · SNW.DebounceUtil · SNW.ErrorHandler
+// ---------------------------------------------------------
+// 기능 요약:
+//  - ToastUtil.show() / success() / warn() / error() / info(): #toast-host 토스트
+//  - DebounceUtil.debounce() / throttle()
+//  - ErrorHandler.handle(err, context) / wrap(fn, context): ApiError 등 오류를 로그·토스트로 일원 처리
+// 관련 문서:
+//  - SPEC §5.5
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -2678,10 +2739,16 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 035.util.feedback.js (2993 bytes) ---- */
+/* ---- 035.util.feedback.js (3294 bytes) ---- */
 // =========================================================
-// 035.util.feedback.js — SNW.Feedback (정량적 물리 피드백 헬퍼)
-// Layer 1 (유틸) — 0204_007 설계 기반
+// 소스명   : 035.util.feedback.js
+// 레이어   : Layer 1 (유틸)
+// 모듈명   : SNW.Feedback (정량적 물리 피드백 헬퍼)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - getIntensityGuide() / getVariabilityGuide() / getGustGuide(): 강도·변동성·돌풍 값을 체감 풍속·선풍기 단수·주기·빈도 문구로 변환(ko/en)
+// 관련 문서:
+//  - SPEC §5.7
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -2752,13 +2819,20 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 040.api.js (20631 bytes) ---- */
+/* ---- 040.api.js (21165 bytes) ---- */
 // =========================================================
-// 040.api.js — SNW.Api (REST 클라이언트)
-// Layer 2 (서비스) — Layer 0~1 참조
-//  - 모든 REST 호출은 이 모듈 경유 (fetch 직접 호출 금지)
-//  - 타임아웃 / 401 처리 / 에러 파싱 / in-flight dedupe
-//  - 업로드 진행률 (XHR)
+// 소스명   : 040.api.js
+// 레이어   : Layer 2 (서비스) — Layer 0~1 참조
+// 모듈명   : SNW.Api (REST 클라이언트)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 모든 REST 호출의 단일 경로(fetch 직접 호출 금지), API 키 헤더 부착
+//  - _fetch: 타임아웃·401 처리·ApiError 파싱·GET in-flight 중복 요청 병합
+//  - 상태·제어·세션·스케줄·프로필·바람 사전·모션·시스템·설정·Wi-Fi·시간·로그·모니터·타이머·Comfort 래퍼
+//  - uploadFirmware() / uploadFile(): XHR 업로드 진행률
+//  - AI: gemini(jobId 2-turn 폴링)·executeAiAction·Live 토큰/설정/함수 브리지·비용 상태/보고/초기화
+// 관련 문서:
+//  - API §1 · BUDGET §8.4 · SPEC §5.8
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -3212,13 +3286,19 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 050.ws.js (5071 bytes) ---- */
+/* ---- 050.ws.js (5413 bytes) ---- */
 // =========================================================
-// 050.ws.js — SNW.WsManager (WebSocket 5채널)
-// Layer 2 (서비스) — Layer 0~1 참조
-//  - exponential backoff (1s → 30s)
-//  - state 채널: 3회 연속 실패 시 REST 폴링 자동 전환
-//  - 채널별 onMessage/onOpen/onClose 구독
+// 소스명   : 050.ws.js
+// 레이어   : Layer 2 (서비스) — Layer 0~1 참조
+// 모듈명   : SNW.WsManager (WebSocket 5채널)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - WsClient: 채널별 연결, exponential backoff(1s → 30s) 재연결
+//  - state 채널 3회 연속 실패 시 REST 폴링 자동 전환·복구 시 중지
+//  - onMessage / onOpen / onClose 구독(해제 함수 반환), close()
+//  - WsManager.get(channel) / initByLevel() / closeAll(): 채널 싱글톤, 레벨별 초기 채널 세트
+// 관련 문서:
+//  - API §9.1
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -3383,12 +3463,19 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 060.store.js (7951 bytes) ---- */
+/* ---- 060.store.js (8392 bytes) ---- */
 // =========================================================
-// 060.store.js — SNW.Store + SNW.StoreBridge
-// Layer 2 (서비스) — Layer 0~1 참조
-//  - 경량 Observable Store (watch/subscribe)
-//  - WS state 채널 → Store 자동 브리지
+// 소스명   : 060.store.js
+// 레이어   : Layer 2 (서비스) — Layer 0~1 참조
+// 모듈명   : SNW.Store · SNW.StoreBridge
+// ---------------------------------------------------------
+// 기능 요약:
+//  - Store: 경량 Observable(get·set·subscribe·watch)
+//  - StoreBridge: /ws/state → Store 자동 반영, normalizeSession()으로 세션 객체 정규화
+//  - refreshNow(): GET /state 반영, WS 수신이 더 새로우면 응답 폐기·진행 중 재요청은 끝난 뒤 1회 더 조회
+//  - start() / stop(): 브리지 구독 시작·해제
+// 관련 문서:
+//  - STATE §6.4.4 · API §4.1 · API §4.2
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -3658,11 +3745,20 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 070.router.js (10886 bytes) ---- */
+/* ---- 070.router.js (11353 bytes) ---- */
 // =========================================================
-// core/070.router.js — Fresh Start 라우터
-// Layer 2 (Service) — Alias/리다이렉트 완전 배제
-// 화이트리스트 외 → /home 렌더링 (URL 유지, location.hash 재대입 없음)
+// 소스명   : 070.router.js
+// 레이어   : Layer 2 (Service) — Alias/리다이렉트 완전 배제
+// 모듈명   : SNW.Router (해시 라우터)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - ROUTES 화이트리스트 외 해시 → /home 렌더링(URL 유지, location.hash 재대입 없음)
+//  - 레벨 미달 접근만 토스트 후 /home으로 이동
+//  - 페이지 unmount/mount 전환, 로딩·오류 표시, 모바일 사이드바 닫기
+//  - renderNavMenu(): 레벨별 내비 메뉴(언어·레벨 변경 시 재생성)
+//  - init() / navigate(path) / current()
+// 관련 문서:
+//  - FLOW §14 · SPEC §5.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {

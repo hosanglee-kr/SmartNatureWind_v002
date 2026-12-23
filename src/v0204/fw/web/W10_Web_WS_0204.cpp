@@ -1,36 +1,17 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_WS_0204.cpp
+ * 소스명   : W10_Web_WS_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API - Integrated WebSocket & Broadcast (v029)
+ * 모듈명   : Smart Nature Wind Web API - Integrated WebSocket & Broadcast
  * ------------------------------------------------------
  * 기능 요약:
- * - WebSocket 엔드포인트(/logs, /state, /chart, /metrics) 설정 및 이벤트 핸들링 구현.
- * - WebSocket 연결 시 초기 상태 및 메트릭스 데이터 전송 기능 구현.
- * - WebSocket을 통한 상태, 메트릭, 차트 데이터 브로드캐스팅 유틸리티(_broadcast) 구현.
- * - 로거 모듈(CL_D10_Logger)과 WebSocket 연결.
- * ------------------------------------------------------
- * [구현 규칙]
- * - 항상 소스 시작 주석 부분 체계 유지 및 내용 업데이트
- * - 소스 시작 주석 부분 구현규칙, 코드네이밍규칙 내용 그대로 유지, 수정금지
- * - ArduinoJson v7.x.x 사용 (v6 이하 사용 금지)
- * - JsonDocument 단일 타입만 사용
- * - createNestedArray/Object/containsKey 사용 금지
- * - memset + strlcpy 기반 안전 초기화
- * - 주석/필드명은 JSON 구조와 동일하게 유지
- * ------------------------------------------------------
- * [코드 네이밍 규칙]
- * - 전역 상수,매크로      : G_모듈약어_ 접두사
- * - 전역 변수             : g_모듈약어_ 접두사
- * - 전역 함수             : 모듈약어_ 접두사
- * - type                  : T_모듈약어_ 접두사
- * - typedef               : _t  접미사
- * - enum 상수             : EN_모듈약어_ 접두사
- * - 구조체                : ST_모듈약어_ 접두사
- * - 클래스명              : CL_모듈약어_ 클래스명
- * - 클래스 private 멤버   : _ 접두사
- * - 클래스 멤버(함수/변수) : 모듈약어 접두사 미사용
- * - 클래스 정적 멤버      : s_ 접두사
+ *  - routeWebSocket(): /ws/log·/ws/state·/ws/chart·/ws/summary·/ws/metrics 등록, 핸드셰이크 apiKey 검사
+ *  - 연결 시 초기 스냅샷 전송(state·summary·metrics), /ws/log는 CL_D10_Logger에 연결
+ *  - broadcastState/Metrics/Chart/Summary(): _broadcast() 경유 전체 전송(diffOnly)
+ *  - wsCleanupTick(): 끊긴 클라이언트 정리
+ * 관련 문서:
+ *  - API §9 · API §9.1
+ * 동시성: 이벤트는 async_tcp, 브로드캐스트는 CT10 브로커(CT10_WS_setBrokers) 경유 호출 태스크에서 실행
  * ------------------------------------------------------
  */
 

@@ -1,17 +1,16 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Routes_Comfort_0204.cpp
+ * 소스명   : W10_Web_Routes_Comfort_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API - Routes (Comfort & Recommendation)
+ * 모듈명   : Smart Nature Wind Web API - Routes (Comfort & Recommendation)
  * ------------------------------------------------------
  * 기능 요약:
- * - routeComfort : GET /api/v001/comfort
- *   - 일본 기상청 표준 DI(불쾌지수) 및 4단계 쾌적도 레벨 응답
- *   - 실시간 온·습도 센서 측정값 포함
- *   - 현재 기상 환경에 최적화된 추천 Preset/Style 및 매칭 Profile ID 반환
- *
- * [v0204 Stage 6 신규 모듈]
- * - ArduinoJson v7 단일 JsonDocument 규약 준수
+ *  - routeComfort : GET  /api/v001/comfort      (불쾌지수 DI·4단계 쾌적도·온습도·추천 Profile/Preset/Style)
+ *  -                GET  /api/v001/comfort/auto (Comfort 자동 모드 상태·다음 평가 잔여 초)
+ *  -                POST /api/v001/comfort/auto (Comfort 자동 모드 On/Off)
+ * 관련 문서:
+ *  - API §4.7 · FLOW §7.1 · CONTRACT §7.20
+ * 동시성: async_tcp에서 실행, CL_CT10_ControlManager 정적 접근자 경유
  * ------------------------------------------------------
  */
 

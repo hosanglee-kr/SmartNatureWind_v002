@@ -1,11 +1,16 @@
 /*
  * ------------------------------------------------------
- * 소스명 : CT10_Ctl_Ctl_Ovr_0204.cpp
- * 모듈약어 : CT10
- * 모듈명 : Smart Nature Wind 제어 Manager (Override)
+ * 소스명   : CT10_Ctl_Ctl_Ovr_0204.cpp
+ * 모듈 약어 : CT10
+ * 모듈명   : Smart Nature Wind 제어 Manager (Override)
  * ------------------------------------------------------
- * [E-2.4] 이관: startOverrideFixed / startOverridePreset /
- *               applyManualResolved / stopOverride
+ * 기능 요약:
+ *  - startOverrideFixed / startOverridePreset : 고정·프리셋 오버라이드 시작
+ *  - applyManualResolved : 해석된 바람 파라미터 수동 적용
+ *  - stopOverride : 오버라이드 해제
+ * 관련 문서:
+ *  - API §4.10 · STATE §2
+ * 동시성: CT10::s_stateMutex 경유
  * ------------------------------------------------------
  */
 

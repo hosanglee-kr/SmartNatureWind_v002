@@ -1,26 +1,22 @@
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_Core_0204.cpp
+ * 소스명   : C10_Config_Core_0204.cpp
  * 모듈 약어 : C10
- * 모듈명 : Smart Nature Wind Configuration Manager - Core
+ * 모듈명   : Smart Nature Wind Configuration Manager - Core
  * ------------------------------------------------------
  * 기능 요약:
- *  - 전체 Config Root 로드/해제/저장 관리
- *  - LittleFS 기반 JSON I/O (A40_IO::Load/Save) + .bak 자동 복구
- *  - Dirty Flag 기반 saveDirtyConfigs / saveAll
- *  - 전체 JSON Export(toJson_All)
- *  - 공장 초기화(factoryResetFromDefault)
- *  - cfg_jsonFile.json(=10_cfg_jsonFile.json) 기반 섹션 파일 경로 매핑 로드
- *
- * [Batch F-1] factoryResetFromDefault 시 N10::resetRuntime() 호출
- *  - E-NOTE-3 기능 버그 수정
- *  - factory reset 후 이전 override/lastProfile 등이 NVS에 잔존 방지
- * ------------------------------------------------------
- * [구현 규칙]
- *  - ArduinoJson v7.x.x 사용 (v6 이하 사용 금지)
- *  - JsonDocument 단일 타입만 사용
- *  - createNestedArray/Object/containsKey 사용 금지
- *  - memset + strlcpy 기반 안전 초기화
+ *  - begin : 재귀 뮤텍스 생성
+ *  - loadAll / freeAll / freeLazySection : 전체·섹션 루트 로드·해제
+ *  - getRootSnapshot / queuePendingFree / processPendingFree : 루트 원자 캡처·지연 해제
+ *  - saveDirtyConfigs / saveAll / getDirtyStatus : dirty 섹션 저장·상태 조회
+ *  - toJson_All : 전체 설정 JSON Export
+ *  - factoryResetFromDefault : 기본 파일 복원 + CL_N10_NvsManager::resetRuntime()로 NVS 런타임 초기화
+ *  - _loadCfgJsonFile : cfg_jsonFile 기반 섹션 파일 경로 매핑, LittleFS JSON I/O(A40_IO) + .bak 복구
+ * 관련 문서:
+ *  - SPEC §3.2 · SPEC §4.6 · CONTRACT §2 · CONTRACT §3.1 · API §5.3
+ * 동시성: s_recursiveMutex(재귀) 경유, 루트 캡처는 s_rootSwapMux, dirty는 s_dirtyflagSpinlock, 지연 해제 큐는 s_pendingFreeMux
+ * 참고:
+ *  - ArduinoJson v7 JsonDocument만 사용(createNestedArray/Object·containsKey 금지), memset+strlcpy 초기화
  * ------------------------------------------------------
  */
 

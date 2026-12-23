@@ -1,8 +1,13 @@
 // =========================================================
-// 100.ui.badge.js — SNW.UI.stateBadge (FSM 상태 배지)
-// Layer 3 (UI 컴포넌트) — Layer 0~2 참조
-//  - CT10 7-State FSM 매핑
-//  - set(code, reason) 인터페이스
+// 소스명   : 100.ui.badge.js
+// 레이어   : Layer 3 (UI 컴포넌트) — Layer 0~2 참조
+// 모듈명   : SNW.UI.stateBadge · SNW.FsmUtil (FSM 상태 배지)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - stateBadge(container).set(code, reason): CT10 7-State FSM 상태·사유 배지
+//  - FsmUtil.getState() / getReason(): 상태·사유 메타 조회
+// 관련 문서:
+//  - STATE §2.1 · STATE §2.2
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {

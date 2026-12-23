@@ -1,23 +1,19 @@
 /*
  * ------------------------------------------------------
- * 소스명 : S10_Simul_Physic_0204.cpp
- * 모듈약어 : S10
- * 모듈명 : Smart Nature Wind 풍속 시뮬레이션 Manager (Physic)
+ * 소스명   : S10_Simul_Physic_0204.cpp
+ * 모듈 약어 : S10
+ * 모듈명   : Smart Nature Wind 풍속 시뮬레이션 Manager (Physic)
  * ------------------------------------------------------
  * 기능 요약:
- * - Von Kármán 난류(12-band 근사), 관성/목표 풍속 생성
- * - Phase(CALM/NORMAL/STRONG) 확률 전환 + 지속시간 정책
- * - 돌풍(Gust) / 열기포(Thermal Bubble) 확률(초당 rate) 모델 + dt 자동 보정
- *
- * [Batch C] 물리 상수화 (P4-6~P4-9)
- *  - von Kármán: G_S10_VON_KARMAN_COEF / VK_NUMER_COEF / VK_EXPONENT /
- *                TURB_BAND_* / TURB_TS_MIN / SPECTRAL_PHASE_RATE / TWO_PI
- *  - WindChangeRate: G_S10_WCR_* / G_S10_RESOLVED_WCR_*
- *  - 풍속 최소: G_S10_WCR_TS_MIN_SPEED
- * ------------------------------------------------------
- * [잔여 유보 (C-NOTE-1~4)]
- *  - 열기포 envelope 계수 / 돌풍 강도 계수 / 열기포 발생 계수 / Phase 범위 계수
- *  - 프리셋 튜닝 대상값이므로 상수화 유보 (Batch F/G 재검토)
+ *  - calcTurb : Von Kármán 난류(12-band 근사), generateTarget : 관성/목표 풍속 생성
+ *  - initPhaseFromBase / updatePhase : Phase(CALM/NORMAL/STRONG) 확률 전환 + 지속시간 정책
+ *  - updateGust / updateThermal / calcThermalEnvelope : 돌풍·열기포 확률(초당 rate, S10_probFromRatePerSec) 모델 + dt 보정
+ *  - applyPresetCore : 프리셋 코드별 물리 파라미터 세팅
+ * 관련 문서:
+ *  - STATE §3
+ * 동시성: S10::_recursiveMutex 보유 경로(tick)에서 호출
+ * 참고:
+ *  - 열기포 envelope·돌풍 강도·열기포 발생·Phase 범위 계수는 프리셋 튜닝 대상이라 리터럴로 둔다
  * ------------------------------------------------------
  */
 

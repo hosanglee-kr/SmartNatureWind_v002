@@ -1,36 +1,21 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : TM10_TimeMg_0204.h
+ * 소스명   : TM10_TimeMg_0204.h
  * 모듈 약어 : TM10
- * 모듈명 : Smart Nature Wind Time Manager (v0204)
+ * 모듈명   : Smart Nature Wind Time Manager (Interface)
  * ------------------------------------------------------
  * 기능 요약:
- *  - system.time 설정(TZ/NTP/주기)을 런타임에 반영
- *  - SNTP "콜백 기반" 동기화(긴 블로킹 폴링 금지)
- *  - NTP 서버 실패 시 fallback 서버로 자동 전환
- *  - 시간 유효성 검증(localtime_r NULL 방어 + sanity check)
- *  - Wi-Fi 연결/끊김 이벤트 기반으로 동기화 재요청/상태 리셋
- *
- * [E-2.1] 헤더 분리 (선언 전용)
- *  - 이전: 헤더에 인라인 구현 전체 포함 (~700줄)
- *  - 이후: 선언만 헤더, 구현은 TM10_TimeMg_0204.cpp (~600줄)
- *  - 효과: 헤더 include TU 재컴파일 범위 축소 (5개 → 1개)
- *  - inline static 멤버는 C++17 규칙상 헤더 유지 (자동 정의)
- *
- * [Batch C] epoch sanity 상수화
- *  - _isTimeSane에서 A20_Const::G_TIME_EPOCH_SANE_MIN 사용
- * ------------------------------------------------------
- * [코드 네이밍 규칙]
- *   - 전역 상수,매크로      : G_모듈약어_ 접두사
- *   - 전역 변수             : g_모듈약어_ 접두사
- *   - 클래스명              : CL_모듈약어_ 접두사
- *   - 클래스 private 멤버   : _ 접두사
- *   - 클래스 정적 멤버      : s_ 접두사
- *   - 함수 로컬 변수        : v_ 접두사
- *   - 함수 인자             : p_ 접두사
+ *  - CL_TM10_TimeManager 선언 (구현은 TM10_TimeMg_0204.cpp, inline static 멤버만 헤더 정의)
+ *  - system.timeCfg(TZ/NTP/주기) 런타임 반영, SNTP 콜백 기반 동기화(긴 블로킹 폴링 없음)
+ *  - NTP 실패 시 fallback 서버 자동 전환, 시간 유효성 검증(localtime_r NULL 방어 + sanity)
+ *  - Wi-Fi 연결/끊김 이벤트 기반 동기화 재요청·상태 리셋
+ * 관련 문서:
+ *  - STATE §5 · FLOW §6 · API §2.6
+ * 동시성: TM10::s_mutex (재귀, Lazy-init)
  * ------------------------------------------------------
  */
+
+#pragma once
 
 #include <Arduino.h>
 #include <freertos/FreeRTOS.h>

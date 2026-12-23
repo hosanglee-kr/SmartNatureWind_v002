@@ -1,8 +1,16 @@
-/**
- * capture_manual_screenshots_0204.cjs
- * 안드로이드 크롬(Pixel 7, 412x915 터치) 환경에서 사용자 매뉴얼 삽입용
- * 전체 화면 및 개별 기능 영역 클로즈업 캡처 자동 생성 도구
- */
+// =========================================================
+// 소스명   : capture_manual_screenshots_0204.cjs
+// 분류     : 운영
+// 모듈명   : 사용자 매뉴얼 스크린샷 자동 캡처
+// ---------------------------------------------------------
+// 기능 요약:
+//  - fe/src 원본을 내장 정적 서버(기본 포트 8899부터)로 서빙하고 Playwright로 Pixel 7(412x915 터치) 에뮬레이션
+//  - 대시보드·Now Playing·주요 카드 등 전체 화면과 기능 영역 클로즈업을 src/v0204/docs/manual/images/에 PNG로 저장
+// 관련 문서:
+//  - (없음)
+// 사용:
+//  node src/v0204/tools/test_e2e/capture_manual_screenshots_0204.cjs
+// =========================================================
 const http = require('http');
 const fs = require('fs');
 const path = require('path');

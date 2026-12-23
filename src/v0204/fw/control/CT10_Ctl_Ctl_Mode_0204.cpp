@@ -1,10 +1,15 @@
 /*
  * ------------------------------------------------------
- * 소스명 : CT10_Ctl_Ctl_Mode_0204.cpp
- * 모듈약어 : CT10
- * 모듈명 : Smart Nature Wind 제어 Manager (Profile Mode)
+ * 소스명   : CT10_Ctl_Ctl_Mode_0204.cpp
+ * 모듈 약어 : CT10
+ * 모듈명   : Smart Nature Wind 제어 Manager (Profile Mode)
  * ------------------------------------------------------
- * [E-2.4] 이관: setProfileMode / startUserProfileByNo / stopUserProfile
+ * 기능 요약:
+ *  - setProfileMode : 프로필 모드 전환
+ *  - startUserProfileByNo / stopUserProfile : 사용자 프로필 실행·중지
+ * 관련 문서:
+ *  - STATE §2 · FLOW §4.2
+ * 동시성: CT10::s_stateMutex 경유
  * ------------------------------------------------------
  */
 

@@ -1,13 +1,18 @@
 /*
  * ------------------------------------------------------
- * 소스명 : CT10_Ctl_Comfort_0204.cpp
+ * 소스명   : CT10_Ctl_Comfort_0204.cpp
  * 모듈 약어 : CT10
- * 모듈명 : Smart Nature Wind Control Manager - Comfort & Recommendation
+ * 모듈명   : Smart Nature Wind Control Manager - Comfort & Recommendation
  * ------------------------------------------------------
  * 기능 요약:
- * - 일본 기상청 표준 DI(Discomfort Index, 불쾌지수) 실시간 산출
- * - 온·습도 센서 기반 4단계 쾌적도 판정 및 추천 바람 설정 매칭
- * - 추천 프리셋(Preset/Style) 및 매칭되는 사용자 프로필(ProfileId) 추천
+ *  - getDiscomfortIndex : 일본 기상청 표준 DI(불쾌지수) 실시간 산출, getComfortLevel 4단계 판정
+ *  - getRecommendedPresetCode / StyleCode / ProfileId : 쾌적도 기반 추천
+ *  - Comfort 자동 모드 : setAutoComfort / isAutoComfortEnabled / getAutoComfortRemainSec / tickAutoComfort(5분 주기)
+ *  - 규칙 스마트 쾌적 : tickRuleComfort / applyRuleComfortStyle / getRuleComfortUnit·PeriodMs·Segment
+ *  - markUserManualChange : 사용자 수동 변경 시 실행 단위 종료까지 일시 중지
+ * 관련 문서:
+ *  - API §4.7 · SPEC §4.11 · CONTRACT §7.20 · FLOW §7.1 · FLOW §7.2
+ * 동시성: tick* 는 loopTask(tickLoop, CT10::s_stateMutex 보유), setAutoComfort는 CT10::s_stateMutex → N10::s_mutex 순서
  * ------------------------------------------------------
  */
 

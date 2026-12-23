@@ -1,17 +1,23 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : CT10_Ctl_0204.h
- * 모듈약어 : CT10
- * 모듈명 : Smart Nature Wind 제어 통합 Manager
+ * 소스명   : CT10_Ctl_0204.h
+ * 모듈 약어 : CT10
+ * 모듈명   : Smart Nature Wind 제어 통합 Manager (선언)
  * ------------------------------------------------------
- * [Batch A-2] 캡슐화 위임 메서드
- *  - motion/sim → private (직접 접근 금지)
- *  - feedPIR / patchSimFromJson / exportSimJson 공개 위임
- * [Batch D-1] consumeAllDirty()
- *  - 4개 dirty 플래그를 mutex 1회로 배치 소비
+ * 기능 요약:
+ *  - CL_CT10_ControlManager : 제어 FSM·세션·트리거·쾌적·WS Export 싱글턴 선언
+ *  - 세션·실행 컨텍스트 타입 (ST_CT10_SessionContext_t, ST_CT10_RunContext_t, EN_CT10_state_t/reason_t/pause_t)
+ *  - WS 브로드캐스트 진입점 (CT10_WS_begin/tick/setBrokers, CT10_markDirtyFromSim)
+ *  - CT10_AI 네임스페이스 : 위험 명령 차단·도구 실행·프롬프트·음성 힌트 선언
+ *  - motion/sim은 private — feedPIR / patchSimFromJson / exportSimJson 위임 메서드로만 접근
+ *  - consumeAllDirty() : dirty 플래그 4종을 락 1회로 배치 소비
+ * 관련 문서:
+ *  - SPEC §3.3 · STATE §2 · CONTRACT §4.2 · CONTRACT §5
+ * 동시성: 상태 변경은 CT10::s_stateMutex(재귀, 100 ms) 보유 하에서만
  * ------------------------------------------------------
  */
+
+#pragma once
 
 #include <Arduino.h>
 #include <ArduinoJson.h>

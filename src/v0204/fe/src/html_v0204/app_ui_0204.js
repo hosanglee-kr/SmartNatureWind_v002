@@ -1,10 +1,15 @@
 
-/* ---- 100.ui.badge.js (2046 bytes) ---- */
+/* ---- 100.ui.badge.js (2317 bytes) ---- */
 // =========================================================
-// 100.ui.badge.js — SNW.UI.stateBadge (FSM 상태 배지)
-// Layer 3 (UI 컴포넌트) — Layer 0~2 참조
-//  - CT10 7-State FSM 매핑
-//  - set(code, reason) 인터페이스
+// 소스명   : 100.ui.badge.js
+// 레이어   : Layer 3 (UI 컴포넌트) — Layer 0~2 참조
+// 모듈명   : SNW.UI.stateBadge · SNW.FsmUtil (FSM 상태 배지)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - stateBadge(container).set(code, reason): CT10 7-State FSM 상태·사유 배지
+//  - FsmUtil.getState() / getReason(): 상태·사유 메타 조회
+// 관련 문서:
+//  - STATE §2.1 · STATE §2.2
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -77,11 +82,16 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 101.ui.toggle.js (1840 bytes) ---- */
+/* ---- 101.ui.toggle.js (2027 bytes) ---- */
 // =========================================================
-// 101.ui.toggle.js — SNW.UI.toggle (On/Off 대형 토글)
-// Layer 3 (UI 컴포넌트) — Layer 0~2 참조
-//  - 낙관적 UI 지원 (set()으로 외부 동기화)
+// 소스명   : 101.ui.toggle.js
+// 레이어   : Layer 3 (UI 컴포넌트) — Layer 0~2 참조
+// 모듈명   : SNW.UI.toggle (On/Off 대형 토글)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - toggle(opts) → { set }: 낙관적 UI 지원(set()으로 외부 상태 동기화)
+// 관련 문서:
+//  - SPEC §5.7
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -147,10 +157,16 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 102.ui.gauge.js (1255 bytes) ---- */
+/* ---- 102.ui.gauge.js (1467 bytes) ---- */
 // =========================================================
-// 102.ui.gauge.js — SNW.UI.gauge (PWM 0~100 게이지)
-// Layer 3 (UI 컴포넌트) — Layer 0~2 참조
+// 소스명   : 102.ui.gauge.js
+// 레이어   : Layer 3 (UI 컴포넌트) — Layer 0~2 참조
+// 모듈명   : SNW.UI.gauge (PWM 0~100 게이지)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - gauge(root) → { set, get }: PWM 듀티 게이지
+// 관련 문서:
+//  - SPEC §5.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -193,11 +209,17 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 110.ui.slider.js (9614 bytes) ---- */
+/* ---- 110.ui.slider.js (9941 bytes) ---- */
 // =========================================================
-// 110.ui.slider.js — SNW.UI.slider
-// Layer 3 (UI 컴포넌트)
-// [O-2] 낙관적 잠금 (dragging + pending 보호)
+// 소스명   : 110.ui.slider.js
+// 레이어   : Layer 3 (UI 컴포넌트)
+// 모듈명   : SNW.UI.slider · SNW.UI.snapSlider
+// ---------------------------------------------------------
+// 기능 요약:
+//  - slider(opts): 디바운스 onChange, 피드백 문구, 낙관적 잠금(dragging + pending 보호)
+//  - snapSlider(container, opts): 자석 스냅 지점 + Haptic 연동(일반 선풍기 단수용)
+// 관련 문서:
+//  - SPEC §5.7
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -457,10 +479,16 @@ window.SNW = window.SNW || {};
 
 })(window.SNW);
 
-/* ---- 115.ui.eq.js (6613 bytes) ---- */
+/* ---- 115.ui.eq.js (6897 bytes) ---- */
 // =========================================================
-// 115.ui.eq.js — 이퀄라이저 (실시간 파형 애니메이션)
-// Layer 1 (UI 컴포넌트)
+// 소스명   : 115.ui.eq.js
+// 레이어   : Layer 1 (UI 컴포넌트)
+// 모듈명   : SNW.UI.equalizer (실시간 파형 애니메이션)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - equalizer(container, opts) → { push, start, stop, clear, renderStatic }: Canvas 2D 막대 이퀄라이저(기본 20바)
+// 관련 문서:
+//  - SPEC §5.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -648,10 +676,16 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 116.ui.sparkline.js (3395 bytes) ---- */
+/* ---- 116.ui.sparkline.js (3634 bytes) ---- */
 // =========================================================
-// 116.ui.sparkline.js — 경량 SVG Sparkline
-// Layer 1 (UI 코어 컴포넌트)
+// 소스명   : 116.ui.sparkline.js
+// 레이어   : Layer 1 (UI 코어 컴포넌트)
+// 모듈명   : SNW.UI.sparkline (경량 SVG Sparkline)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - sparkline(container, opts) → { render(points), clear() }
+// 관련 문서:
+//  - SPEC §5.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -744,10 +778,17 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 117.ui.haptic.js (1786 bytes) ---- */
+/* ---- 117.ui.haptic.js (2118 bytes) ---- */
 // =========================================================
-// 117.ui.haptic.js — 햅틱 래퍼 (지원 감지 + 폴백)
-// Layer 1 (UI 유틸)
+// 소스명   : 117.ui.haptic.js
+// 레이어   : Layer 1 (UI 유틸)
+// 모듈명   : SNW.Haptic (햅틱 래퍼)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - isSupported(): navigator.vibrate 지원 감지(미지원 시 무동작 폴백)
+//  - snap() / toggle() / stepChange() / success() / error() / warn() / stop(): 용도별 진동 패턴
+// 관련 문서:
+//  - SPEC §5.7
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -812,14 +853,17 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 120.ui.chart.js (10590 bytes) ---- */
+/* ---- 120.ui.chart.js (10770 bytes) ---- */
 // =========================================================
-// 120.ui.chart.js — SNW.UI.chart (Canvas 2D)
-// Layer 3 (UI 컴포넌트) — Layer 0~2 참조
-//  - mini/full 통합 (maxPoints로 결정)
-//  - 시리즈: { key, color, labelKey, unitKey? }
-//  - push(point), clear(), setMaxPoints(), destroy()
-//  - devicePixelRatio 대응 (선명한 렌더)
+// 소스명   : 120.ui.chart.js
+// 레이어   : Layer 3 (UI 컴포넌트) — Layer 0~2 참조
+// 모듈명   : SNW.UI.chart (Canvas 2D 차트)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - chart(opts) → { push(point), clear(), setMaxPoints(), destroy() }: mini/full 통합(maxPoints로 결정)
+//  - 시리즈 { key, color, labelKey, unitKey? }, 호버 툴팁, devicePixelRatio 대응
+// 관련 문서:
+//  - API §6.2 · FLOW §14.6
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -1079,12 +1123,19 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 130.ui.form.js (17381 bytes) ---- */
+/* ---- 130.ui.form.js (17757 bytes) ---- */
 // =========================================================
-// 130.ui.form.js — SNW.UI.form + presetGrid + sensorCards + logViewer
-// Layer 3 (UI 컴포넌트)
-// [O-12] logViewer 스마트 스크롤 (사용자 스크롤 보호)
-// [B-8] 로그 필터 정확 매칭 (기존 유지)
+// 소스명   : 130.ui.form.js
+// 레이어   : Layer 3 (UI 컴포넌트)
+// 모듈명   : SNW.UI.form · presetGrid · sensorCards · logViewer
+// ---------------------------------------------------------
+// 기능 요약:
+//  - form(opts) → { getValue, setValue, setError }: 스키마 기반 폼
+//  - presetGrid(opts): 프리셋 카드 그리드(미니 스파크라인)
+//  - sensorCards(root): 센서 카드
+//  - logViewer(opts): 로그 뷰어(레벨 필터 정확 매칭, 사용자 스크롤 보호 스마트 스크롤, 최대 줄 수 유지)
+// 관련 문서:
+//  - API §2.5 · SPEC §5.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -1472,11 +1523,18 @@ window.SNW = window.SNW || {};
     
 })(window.SNW);
 
-/* ---- 135.util.preview.js (11356 bytes) ---- */
+/* ---- 135.util.preview.js (11767 bytes) ---- */
 // =========================================================
-// 135.util.preview.js — 물리 파형 미리보기 (S20 미러)
-// Layer 1 (유틸리티 엔진)
-// - 실제 팬 미가동, 클라이언트에서 물리 파형 시뮬레이션
+// 소스명   : 135.util.preview.js
+// 레이어   : Layer 1 (유틸리티 엔진)
+// 모듈명   : SNW.Preview (물리 파형 미리보기, S20 미러)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 실제 팬 미가동, 클라이언트에서 프리셋·스타일·오버라이드를 해석해 물리 파형 시뮬레이션
+//  - init() / generate() / generateStep() / generatePlaylistWaveform(): 파형·평균값 생성
+//  - toFeelings(): 5축 체감 지표 변환, showModal(): 미리보기 모달
+// 관련 문서:
+//  - FLOW §12 · SPEC §4.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -1782,10 +1840,16 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 140.ui.simulation.js (16197 bytes) ---- */
+/* ---- 140.ui.simulation.js (16487 bytes) ---- */
 // =========================================================
-// 140.ui.simulation.js — Simulation 모달 (5축 레이더 + A/B 비교)
-// Layer 3 (UI 시뮬레이션 컴포넌트)
+// 소스명   : 140.ui.simulation.js
+// 레이어   : Layer 3 (UI 시뮬레이션 컴포넌트)
+// 모듈명   : SNW.UI.simulationModal (5축 레이더 + A/B 비교)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - simulationModal(config): single / ab 모드, 파형 애니메이션·메타·5축 레이더, onApply로 선택 설정 반환
+// 관련 문서:
+//  - FLOW §12
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.UI = SNW.UI || {};
@@ -2141,10 +2205,17 @@ SNW.UI = SNW.UI || {};
 
 
 
-/* ---- 145.ai.client.js (1455 bytes) ---- */
+/* ---- 145.ai.client.js (1850 bytes) ---- */
 // =========================================================
-// 145.ai.client.js — SNW.AIClient
-// Layer 3 (코어 UI / AI 통신 클라이언트)
+// 소스명   : 145.ai.client.js
+// 레이어   : Layer 3 (코어 UI / AI 통신 클라이언트)
+// 모듈명   : SNW.AIClient (Gemini REST 클라이언트)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - send(message, history, opts): SNW.Api.gemini 호출(최근 이력 6개, 진행 중 요청 병합)
+//  - loadHistory() / saveHistory() / clearHistory(): localStorage 대화 이력(최대 20)
+// 관련 문서:
+//  - API §7.1 · FLOW §13.1
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
@@ -2211,10 +2282,19 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 146.ai.voice.js (4330 bytes) ---- */
+/* ---- 146.ai.voice.js (4792 bytes) ---- */
 // =========================================================
-// 146.ai.voice.js — SNW.AIVoice
-// Layer 3 (음성 입력 STT & 음성 합성 TTS)
+// 소스명   : 146.ai.voice.js
+// 레이어   : Layer 3 (음성 입력 STT & 음성 합성 TTS)
+// 모듈명   : SNW.AIVoice (브라우저 음성 입출력)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - isSTTSupported() / isTTSSupported() / detectLang()
+//  - startListening() / stopListening(): Web Speech API 음성 인식
+//  - speak() / stopSpeaking(): 음성 합성
+//  - startWakeDetection() / stopWakeDetection(): 웨이크워드("헤이 윈드", "hey wind") 감지
+// 관련 문서:
+//  - FLOW §13
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -2383,22 +2463,21 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 147.ai.live.js (10664 bytes) ---- */
-/*
- * ------------------------------------------------------
- * 소스명 : 147.ai.live.js
- * 모듈약어 : SNW.AiLive
- * 모듈명 : Smart Nature Wind Gemini Live Voice Client (Bidi WS & Guardrails)
- * ------------------------------------------------------
- * 기능 요약:
- *  - Gemini Live Bi-directional WebSocket 연결 관리
- *  - 16kHz 마이크 스트리밍 / 24kHz 스피커 재생 큐 통합
- *  - Barge-in(인터럽션) 실시간 처리
- *  - 12개 ESP32 스마트 바람 제어 도구 브리지 실행
- *  - 30초 주기 사용량(오디오 초, 비용) 측정 및 NVS 동기화
- *  - 일일 30분 상한 도달 시 안전 종료 및 REST 폴백
- * ------------------------------------------------------
- */
+/* ---- 147.ai.live.js (10871 bytes) ---- */
+// =========================================================
+// 소스명   : 147.ai.live.js
+// 레이어   : Layer 3 (UI/시각/AI)
+// 모듈명   : SNW.AiLive (Gemini Live 음성 클라이언트, Bidi WS·가드레일)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - startSession() / stopSession(): Live 토큰 발급 → Bidi WebSocket 연결·setup
+//  - 16kHz 마이크 스트리밍(AudioCapture) / 24kHz 재생 큐(AudioPlayback), Barge-in 시 재생 flush
+//  - 도구 호출을 SNW.Api.callAiLiveFunction(ESP32 브리지)로 위임하고 toolResponse 회신
+//  - 30초 주기 사용량(오디오 초·추정 비용) 보고, 일일 상한(level=cap) 도달 시 종료
+//  - 세션 최대 시간(기본 14분) 1분 전 경고 후 안전 종료
+// 관련 문서:
+//  - API §7.1 · API §7.4 · FLOW §13.2 · CONTRACT §7.15
+// =========================================================
 
 (function (window, SNW) {
 	'use strict';
@@ -2777,20 +2856,19 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 147a.audio.capture.js (5508 bytes) ---- */
-/*
- * ------------------------------------------------------
- * 소스명 : 147a.audio.capture.js
- * 모듈약어 : SNW.AudioCapture
- * 모듈명 : Smart Nature Wind Audio Input & PCM16 Streamer (Live AEC)
- * ------------------------------------------------------
- * 기능 요약:
- *  - 마이크 캡처 (AEC/노이즈 캔슬레이션/자동 게인)
- *  - 인라인 Blob URL 기반 AudioWorklet (단일 번들 404 방지)
- *  - 16kHz, 16-bit PCM 모노 인코딩 및 base64 스트리밍
- *  - 실시간 볼륨 메터링 (UI 애니메이션 연동)
- * ------------------------------------------------------
- */
+/* ---- 147a.audio.capture.js (5596 bytes) ---- */
+// =========================================================
+// 소스명   : 147a.audio.capture.js
+// 레이어   : Layer 3 (UI/시각/AI)
+// 모듈명   : SNW.AudioCapture (마이크 입력·PCM16 스트리머)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - start({ onChunk, onVolume, onError }) / stop() / isSupported() / isCapturing()
+//  - 마이크 캡처(AEC·노이즈 억제·자동 게인), 인라인 Blob URL AudioWorklet(별도 파일 404 방지)
+//  - 16kHz 16-bit PCM 모노 인코딩 → base64 청크, 실시간 볼륨 미터링
+// 관련 문서:
+//  - FLOW §13.2 · CONTRACT §7.15
+// =========================================================
 
 (function (window, SNW) {
 	'use strict';
@@ -2989,20 +3067,18 @@ registerProcessor('pcm-capture-processor', PcmCaptureProcessor);
 
 
 
-/* ---- 147b.audio.playback.js (3677 bytes) ---- */
-/*
- * ------------------------------------------------------
- * 소스명 : 147b.audio.playback.js
- * 모듈약어 : SNW.AudioPlayback
- * 모듈명 : Smart Nature Wind Audio Output & PCM24 Stream Player (Barge-in Support)
- * ------------------------------------------------------
- * 기능 요약:
- *  - Gemini Live 24kHz PCM16 모노 스트리밍 큐 재생
- *  - 실시간 스케줄링 (끊김 없는 Seamless 재생)
- *  - Barge-in(끼어들기) 발생 시 즉시 큐 비우기 및 중단 (flush)
- *  - 재생 상태 콜백
- * ------------------------------------------------------
- */
+/* ---- 147b.audio.playback.js (3700 bytes) ---- */
+// =========================================================
+// 소스명   : 147b.audio.playback.js
+// 레이어   : Layer 3 (UI/시각/AI)
+// 모듈명   : SNW.AudioPlayback (24kHz PCM 스트림 재생)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - init({ onStateChange }) / enqueueBase64Pcm() / enqueueArrayBuffer(): 24kHz PCM16 모노 큐 재생(끊김 없는 스케줄링)
+//  - flush(): Barge-in 시 큐 비우기·즉시 중단, close(), isPlaying()
+// 관련 문서:
+//  - FLOW §13.2 · CONTRACT §7.15
+// =========================================================
 
 (function (window, SNW) {
 	'use strict';
@@ -3135,11 +3211,18 @@ registerProcessor('pcm-capture-processor', PcmCaptureProcessor);
 
 
 
-/* ---- 147c.ai.chat.core.js (3797 bytes) ---- */
+/* ---- 147c.ai.chat.core.js (4157 bytes) ---- */
 // =========================================================
-// 147c.ai.chat.core.js — AI 대화 공용 코어 (REST/Live)
-// Layer 3 (AI 공용 로직)
-// - 290.page.ai.js (풀스크린 L2)와 999b.ai-sheet.js (FAB)가 공유
+// 소스명   : 147c.ai.chat.core.js
+// 레이어   : Layer 3 (AI 공용 로직)
+// 모듈명   : SNW.AIChatCore (AI 대화 공용 코어, REST/Live)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 290.page.ai.js(풀스크린)와 999b.ai-sheet.js(FAB)가 공유
+//  - send(text, opts): 길이 검사(최대 4000자) 후 REST 전송·이력 저장, getHistory() / clearHistory()
+//  - 상태·메시지·도구 호출·비용·오류 UI 콜백
+// 관련 문서:
+//  - FLOW §13 · API §7.1
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
@@ -3240,11 +3323,17 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 150.ui.rule_editor.js (21834 bytes) ---- */
+/* ---- 150.ui.rule_editor.js (22274 bytes) ---- */
 // =========================================================
-// core/150.ui.rule_editor.js — 규칙 편집기 (Pause/Stop 이원화)
-// Layer 3 (UI Component) — 전역 재사용
-// 의존: SNW.DomUtil, SNW.I18n, SNW.UI.modal, SNW.Api
+// 소스명   : 150.ui.rule_editor.js
+// 레이어   : Layer 3 (UI Component) — 전역 재사용, SNW.DomUtil·SNW.I18n·SNW.UI.modal·SNW.Api 참조
+// 모듈명   : SNW.UI.ruleEditor (규칙 편집기, Pause/Stop 이원화)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - showModal(initRule, opts) → Promise<rule|null>: 타이머·offTime·저온·저DI·PIR·스마트 쾌적 규칙 편집 모달
+//  - 원클릭 추천 템플릿 3종, PAUSE 모드 히스테리시스 검사, 동작 미리보기 문구
+// 관련 문서:
+//  - SPEC §4.2 · STATE §7.4 · CONTRACT §7.23
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.UI = SNW.UI || {};

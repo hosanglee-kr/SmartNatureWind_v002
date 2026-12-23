@@ -1,5 +1,16 @@
 // =========================================================
-// 020.i18n.js — 다국어 완전판 (ko/en)
+// 소스명   : 020.i18n.js
+// 레이어   : Layer 0 (기반)
+// 모듈명   : SNW.I18n (다국어 ko/en)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - DICT ko/en 완전판(키 완전성은 check_i18n.py --strict 게이트가 검사)
+//  - getLang() / setLang(): 언어 전환 + snw:langchange 이벤트
+//  - t(key, params) / hasKey(): 번역 조회·치환
+//  - presetName() / styleName() / presetStyleName() / profileName(): 코드·객체의 현지화 이름
+//  - applyTo(root): data-i18n 속성 일괄 적용
+// 관련 문서:
+//  - SPEC §5.3 · SPEC §5.7
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {

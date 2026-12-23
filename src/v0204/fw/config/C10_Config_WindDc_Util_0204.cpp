@@ -1,10 +1,15 @@
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_WindDc_Util_0204.cpp
+ * 소스명   : C10_Config_WindDc_Util_0204.cpp
  * 모듈 약어 : C10
- * 모듈명 : Config Manager - WindDict (Util)
+ * 모듈명   : Config Manager - WindDict (Util)
  * ------------------------------------------------------
- * [E-2.7] 원본의 helper 5종 이관
+ * 기능 요약:
+ *  - C10_sanitizeAndValidateText : 문자열 trim·검증
+ *  - C10_fromJson_WindPreset / C10_fromJson_WindStyle : Preset·Style decode
+ *  - C10_loadWindDictFromJsonChecked : WindDict JSON → struct + 운영 검증
+ * 관련 문서:
+ *  - SPEC §4.9
  * ------------------------------------------------------
  */
 

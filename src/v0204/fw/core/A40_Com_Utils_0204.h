@@ -1,28 +1,17 @@
 /*
  * ------------------------------------------------------
- * 소스명 : A40_Com_Utils_0204.h
+ * 소스명   : A40_Com_Utils_0204.h
  * 모듈 약어 : A40
- * 모듈명 : Smart Nature Wind - Common Utilities
+ * 모듈명   : Smart Nature Wind - Common Utilities
  * ------------------------------------------------------
  * 기능 요약:
- *  - 공통 수치/문자열 헬퍼: clampVal, 안전 복사(copyStr2Buffer_safe), 동적 복제(cloneStr2SharedStr_safe), 난수 생성
- *  - ArduinoJson v7 안전 직렬화/역직렬화 헬퍼 (Json_getStr, Json_getNum, Json_getBool, Json_copyStr 등)
- *  - FreeRTOS 동기화 헬퍼: CL_A40_MutexGuard_Semaphore (재귀 Mutex RAII 가드, Lazy Init)
- *  - Critical Section 스핀락 가드: CL_A40_MuxGuard_Critical (인터럽트/원자적 상태 조작)
- *  - Atomic Dirty Flag 제어 인라인 헬퍼 (Dirty_setAtomic, Dirty_clearAtomic, Dirty_readAtomic)
- *  - A40_IO 파일시스템 입출력 및 A40_parseHHMMtoMin_24h 시간 변환 함수 선언
- *
- * [Policy] 주요 운영 정책 요약
- *  - 문자열/메모리 안전성:
- *    * 모든 문자열 버퍼 복사는 strlcpy 기반 copyStr2Buffer_safe 사용 (버퍼 오버런 방지)
- *    * 동적 문자열 할당 시 std::nothrow 사용 및 std::shared_ptr<char[]> 기반 자동 수명 관리
- *  - ArduinoJson v7 파싱 정책:
- *    * containsKey 사용 금지, 타입 판별(is<T>()) 후 기본값(fallback) 반환 패턴 적용
- *    * 필수 키(Json_copyStrReq) 검증 실패 시 WARN/ERROR 로깅 및 기본값 복사
- *  - 동시성 및 스레드 세이프:
- *    * 재귀 Mutex(xSemaphoreTakeRecursive)를 통해 동일 태스크 다중 락 시 데드락 방지
- *    * 타임아웃 기본값 100ms(G_A40_MUTEX_TIMEOUT_100) 적용으로 무한 대기 차단
- *    * 포트 레벨 크리티컬 섹션(portENTER_CRITICAL)을 통한 원자적 Dirty Flag 상태 보장
+ *  - A40_ComFunc 수치/문자열 헬퍼: clampVal, copyStr2Buffer_safe(strlcpy 기반), cloneStr2SharedStr_safe(nothrow + shared_ptr), getRandom01/getRandomRange
+ *  - ArduinoJson v7 헬퍼: Json_getStr/Num/Bool/Arr, Json_pickRootObject, Json_ensureObject, Json_copyStr(_LogPolicy/Req), Json_removeKey, freeObject/freeArray
+ *  - CL_A40_MutexGuard_Semaphore : 재귀 Mutex RAII 가드 (Lazy Init, 기본 타임아웃 G_A40_MUTEX_TIMEOUT_100)
+ *  - CL_A40_MuxGuard_Critical : portMUX 크리티컬 섹션 가드, Dirty_setAtomic/clearAtomic/readAtomic
+ *  - A40_IO::Load_File2JsonDoc_V21 / Save_JsonDoc2File_V21, A40_parseHHMMtoMin_24h 선언
+ * 관련 문서:
+ *  - CONTRACT §2 · SPEC §4.6
  * ------------------------------------------------------
  */
 #pragma once

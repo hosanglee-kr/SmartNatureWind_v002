@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
-"""로컬 마크다운 문서(.md) 섹션, 빈 라벨 보정, FE↔BE 매핑 브리지 엣지를 graphify-out/graph.json에 증분 동기화.
-
-- `graphify update . --force`는 코드 AST만 만든다. 이 도구는 계약 문서·AGENTS.md·README.md·운영 문서(진행 현황·
-  백로그·SOP 적용본)의 파일·섹션 계층과 본문 표기(백틱·API 경로·코드 블록·링크) 연결, FE↔BE 상수/API/FSM
-  매핑 엣지를 API 비용 없이 로컬 파싱으로 보강한다.
-- 빈 라벨("") 노드(예: typedef enum : uint8_t 익명 별칭)는 파일명으로 보정한다.
-- 기존 `_origin == "local_md_sync"` 노드/링크를 지우고 다시 만들므로 멱등이다.
-- 그래프 갱신은 `python tools/graphify_hook.py run`(재생성 → 본 도구 → 부수 변경 복원)으로 한다.
-
-사용법:
+"""
+소스명   : graphify_sync_docs.py
+분류     : 그래프
+모듈명   : 마크다운 문서·FE↔BE 브리지 그래프 증분 동기화
+기능 요약:
+  - `graphify update . --force`(코드 AST만)에 더해 계약 문서·AGENTS.md·README.md·운영 문서의 파일·섹션 계층과
+    본문 표기(백틱·API 경로·코드 블록·링크) 연결을 로컬 파싱으로 graph.json에 보강
+  - FE↔BE 상수/API/FSM 매핑 엣지, C++ 정의 노드, 시험 T-ID 연결, 소스 머리 주석 관련 문서 연결, ADR 허브 동기화
+  - header_doc_refs(): 머리 주석의 `관련 문서` 절 참조 추출(check_src_header_0204.py도 사용)
+  - 빈 라벨 노드는 파일명으로 보정, `_origin == "local_md_sync"` 노드/링크를 지우고 다시 만들어 멱등
+  - 종료 코드는 항상 0(그래프 파일이 없으면 SKIP, 연결 대상이 없으면 WARN 후 계속)
+관련 문서:
+  - (없음)
+사용:
+  python tools/graphify_hook.py run          (권장: 재생성 → 본 도구 → 부수 변경 복원)
   python tools/graphify_sync_docs.py [--graph PATH] [--report] [--json PATH]
-  종료 코드는 항상 0이다(그래프 파일이 없으면 SKIP). 연결 대상이 없으면 WARN 줄을 남기고 계속한다.
 """
 from __future__ import annotations
 
 import argparse
 import ast
 import json
+import os
 import re
 import sys
 import time
@@ -48,6 +53,15 @@ BRIDGE_TARGETS = ["CT10_Ctl_0204.h", "000.const.js", "998.offline_0204.js", "010
                   "W10_Web_Const_0204.h"]
 TEST_GLOBS = ["src/v0204/tools/test_device/*.py", "src/v0204/tools/test_e2e/*.cjs"]
 MAX_HEADING = 5  # H1~H5 섹션(DS-02)
+# 소스 머리 주석 `관련 문서` → 문서 절 documented_in 대상(0204_019_30 DS-10·DS-13, HDRCHK와 같은 범위)
+SRC_HEADER_GLOBS = [
+    "src/v0204/fw/**/*.h", "src/v0204/fw/**/*.cpp",
+    "src/v0204/fe/src/html_v0204/js/**/*.js", "src/v0204/fe/src/html_v0204/css/*.css",
+    "src/v0204/fe/src/html_v0204/index.html",
+    "src/v0204/tools/**/*.py", "src/v0204/tools/**/*.cjs", "src/v0204/tools/**/*.bat", "src/v0204/tools/**/*.ps1",
+    "tools/*.py", "tools/*.sh", "update_graph.bat",
+]
+SRC_HEADER_EXCLUDES = ["**/node_modules/**", "src/v0204/tools/.tmp/**"]
 
 W10_DIR = ROOT / "src" / "v0204" / "fw" / "web"
 FE_JS_DIR = ROOT / "src" / "v0204" / "fe" / "src" / "html_v0204" / "js"
@@ -75,10 +89,17 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s.strip()).lower()
 
 
-def _node_id(kind: str, rel_path: str, line_no: int) -> str:
-    """새 노드 ID의 유일한 생성 지점. kind ∈ doc·docf·cppdef (0204_019_30 REQ-08은 여기만 바꾼다)."""
+def _node_id(kind: str, rel_path: str, key: int | str = 0) -> str:
+    """새 노드 ID의 유일한 생성 지점. kind ∈ doc·docf·item·cppdef.
+
+    key가 문자열이면 앵커·ID 기반(`doc_<경로>__<앵커>`, `item_<경로>__<ID>` — 0204_019_30 REQ-08·D-2:
+    위쪽 편집으로 바뀌지 않음), 정수면 줄 번호 기반(`cppdef_<경로>_l<줄>`), 0이면 파일 노드.
+    """
     slug = re.sub(r"[^a-z0-9]+", "_", rel_path.lower()).strip("_")
-    return f"{kind}_{slug}_l{line_no}" if line_no else f"{kind}_{slug}"
+    if isinstance(key, str):
+        k = re.sub(r"[^\w\-]+", "_", key.lower()).strip("_-") or "_"
+        return f"{kind}_{slug}__{k}"
+    return f"{kind}_{slug}_l{key}" if key else f"{kind}_{slug}"
 
 
 def _rel(p: Path) -> str:
@@ -310,6 +331,8 @@ CODEBLOCK_TOKEN_RES = [
 SKIP_TOKEN_RE = re.compile(r"^(?:[A-Z]{1,6}-\d+[\w.\-~]*|v?\d+(?:[.\-]\d+)*\w*|[0-9][\w.%]*|0x[0-9A-Fa-f]+|https?:.*)$")
 MOD_RE = re.compile(r"^[A-Z]+\d+$")
 ITEM_ROW_RE = re.compile(r"^\|\s*`?((?:BL|DEC|P)-\d+)`?\s*\|")  # 운영 문서 표의 ID 행(BL-034·DEC-01·P-06)
+TARGET_CODE_RE = re.compile(r"^\s*\*\*대상 코드\*\*\s*:")  # 정의 절의 대상 코드 줄 → defines(0204_019_30 DS-04)
+SEC_NUM_RE = re.compile(r"^(\d+(?:\.\d+)*)\.?\s")
 CPP_SUFFIX_RE = re.compile(r"\([^()]*\)$")
 
 
@@ -422,11 +445,19 @@ def _span_tokens(span: str) -> list[str]:
     return [t for t in SPAN_TOKEN_RE.findall(span) if t]
 
 
+def _doc_text(doc_path: Path) -> str:
+    text = _read(doc_path)
+    if os.environ.get("GSD_IDSTAB"):  # graph_check idstab 시험: 문서 맨 앞에 문단을 넣어도 섹션 ID가 같아야 함
+        text = "idstab 시험 문단\n\n" + text
+    return text
+
+
 def _parse_doc(doc_path: Path) -> list[dict]:
-    """제목(H1~H5, 코드 블록 제외)과 줄별 표기를 뽑는다."""
+    """제목(H1~H5, 코드 블록 제외)과 줄별 표기를 뽑는다. 제목 행에는 앵커(중복은 -1, -2 …)를 붙인다."""
     out: list[dict] = []
     in_fence = False
-    for idx, line in enumerate(_read(doc_path).splitlines(), start=1):
+    seen_anchor: dict[str, int] = {}
+    for idx, line in enumerate(_doc_text(doc_path).splitlines(), start=1):
         if FENCE_RE.match(line):
             in_fence = not in_fence
             continue
@@ -437,23 +468,30 @@ def _parse_doc(doc_path: Path) -> list[dict]:
             continue
         m = HEADER_RE.match(line)
         heading = None
+        anchor = None
         if m:
             title = m.group(2).strip()
             if title and not SEPARATOR_RE.match(title):
                 heading = (len(m.group(1)), title)
+                a = github_anchor(title)
+                n = seen_anchor.get(a, 0)
+                seen_anchor[a] = n + 1
+                anchor = a if n == 0 else f"{a}-{n}"
         toks: list[str] = []
         for span in SPAN_RE.findall(line):
             toks += _span_tokens(span)
         bare = SPAN_RE.sub(" ", line)
         toks += DOC_API_RE.findall(bare)
         item = ITEM_ROW_RE.match(line)
-        out.append({"line": idx, "heading": heading, "tokens": toks, "links": LINK_RE.findall(line),
-                    "item": item.group(1) if item else None})
+        out.append({"line": idx, "heading": heading, "anchor": anchor, "tokens": toks, "links": LINK_RE.findall(line),
+                    "item": item.group(1) if item else None, "raw": line, "defines": bool(TARGET_CODE_RE.match(line))})
     return out
 
 
 def sync_doc_sections(docs: list[Path], nodes: list[dict], links: list[dict], resolver: Resolver,
-                      stats: dict, report: dict, ops: set[str]) -> None:
+                      stats: dict, report: dict, ops: set[str]) -> dict[tuple[str, str], str]:
+    """문서 절 노드·연결을 만든다. 반환: (문서 약칭 대문자, 절 번호) → 절 노드 ID(머리 주석 `관련 문서` 해석용)."""
+    sec_num: dict[tuple[str, str], str] = {}
     parsed = {_rel(d): _parse_doc(d) for d in docs}
     doc_files = {Path(rel).name: _node_id("docf", rel, 0) for rel in parsed}
     doc_by_rel = {rel: _node_id("docf", rel, 0) for rel in parsed}
@@ -463,10 +501,7 @@ def sync_doc_sections(docs: list[Path], nodes: list[dict], links: list[dict], re
         amap: dict[str, str] = {}
         for r in rows:
             if r.get("heading"):
-                a = github_anchor(r["heading"][1])
-                n = seen.get(a, 0)
-                seen[a] = n + 1
-                amap[a if n == 0 else f"{a}-{n}"] = _node_id("doc", rel, r["line"])
+                amap[r["anchor"]] = _node_id("doc", rel, r["anchor"])
         anchors[rel] = amap
 
     for rel, rows in parsed.items():
@@ -482,6 +517,8 @@ def sync_doc_sections(docs: list[Path], nodes: list[dict], links: list[dict], re
         seen_tok: set[tuple[str, str]] = set()
         seen_items: set[str] = set()
         has_ref: dict[str, bool] = {}
+        sec_nodes: dict[str, dict] = {}
+        stem = Path(rel).stem.upper()
 
         def edge(dst: str, relation: str, ctx: str, line: int, src: str | None = None) -> None:
             src = src or cur
@@ -489,17 +526,23 @@ def sync_doc_sections(docs: list[Path], nodes: list[dict], links: list[dict], re
                 return
             seen_edges.add((src, dst, relation))
             links.append(_link(src, dst, relation, ctx, rel, loc=line))
-            stats[{"references": "ref", "cites": "cites"}[relation]] += 1
-            if relation == "references" and src in has_ref:
+            stats[{"references": "ref", "cites": "cites", "defines": "defines"}[relation]] += 1
+            if relation in ("references", "defines") and src in has_ref:
                 has_ref[src] = True
 
         for r in rows:
             if r.get("heading"):
                 level, title = r["heading"]
-                cur, cur_title = _node_id("doc", rel, r["line"]), title
-                nodes.append({"id": cur, "label": title, "_origin": SYNC_ORIGIN, "community_name": Path(rel).name,
-                              "file_type": "doc", "norm_label": _norm(title), "source_file": rel,
-                              "source_location": f"L{r['line']}"})
+                cur, cur_title = _node_id("doc", rel, r["anchor"]), title
+                node = {"id": cur, "label": title, "_origin": SYNC_ORIGIN, "community_name": Path(rel).name,
+                        "file_type": "doc", "norm_label": _norm(title), "source_file": rel,
+                        "source_location": f"L{r['line']}"}
+                nodes.append(node)
+                sec_nodes[cur] = node
+                mnum = SEC_NUM_RE.match(title)
+                if mnum:
+                    for key in (stem, stem.removesuffix("_0204")):
+                        sec_num.setdefault((key, mnum.group(1)), cur)
                 while stack and stack[-1][0] >= level:
                     stack.pop()
                 parent = stack[-1][1] if stack else fid
@@ -510,10 +553,13 @@ def sync_doc_sections(docs: list[Path], nodes: list[dict], links: list[dict], re
                 drep["sections"] += 1
                 has_ref.setdefault(cur, False)
             src = cur
+            if r.get("defines") and cur in sec_nodes:
+                sec_nodes[cur]["has_target_code"] = True
+                stats["target_code_sections"] = stats.get("target_code_sections", 0) + 1
             if r.get("item") and rel in ops and r["item"] not in seen_items:
                 # 운영 문서 ID 행 → 항목 노드(라벨 = ID, `graphify explain "BL-034"`로 조회). 문서당 첫 행만
                 seen_items.add(r["item"])
-                src = _node_id("item", rel, r["line"])
+                src = _node_id("item", rel, r["item"])
                 nodes.append({"id": src, "label": r["item"], "_origin": SYNC_ORIGIN, "community_name": Path(rel).name,
                               "file_type": "doc", "norm_label": r["item"].lower(), "source_file": rel,
                               "source_location": f"L{r['line']}"})
@@ -529,7 +575,7 @@ def sync_doc_sections(docs: list[Path], nodes: list[dict], links: list[dict], re
                 if kind == "linked":
                     drep["refs_linked"] += 1
                     for dst in val:  # type: ignore[union-attr]
-                        edge(dst, "references", tok, r["line"], src)
+                        edge(dst, "defines" if r.get("defines") else "references", tok, r["line"], src)
                 elif kind == "ambiguous":
                     drep["refs_ambiguous"] += 1
                     drep["ambiguous"].append({"line": r["line"], "section": cur_title, "token": tok, "candidates": val})
@@ -563,12 +609,13 @@ def sync_doc_sections(docs: list[Path], nodes: list[dict], links: list[dict], re
             drep[k].sort(key=lambda x: (x["line"], x["token"]))
         report[rel] = drep
         stats["docs"] += 1
+    return sec_num
 
 
 # ── 시험 코드 ↔ T-항목·대상 코드(DS-10) ───────────────────────────────────
 TID_RE = re.compile(r"\bT-(\d+)([a-z]|-[A-Z]+)?(?:\s*~\s*T-(\d+))?")
 TID_DEF_RE = re.compile(r"^(?:#{1,6}\s+|[-*]\s+|\|\s*)\**\[?T-(\d+)([a-z]|-[A-Z]+)?\b")
-TEST_PLAN_GLOB = "TEST_PLAN*_0204.md"
+TEST_DOC_GLOBS = ["TEST_PLAN*_0204.md", "TEST_MANUAL*_0204.md"]  # 0204_019_30 D-11: 카탈로그 행·수동 절차 제목
 
 
 def _tids(text: str) -> list[str]:
@@ -583,28 +630,26 @@ def _tids(text: str) -> list[str]:
 
 
 def build_tid_map(docs: list[Path]) -> dict[str, str]:
-    """T-ID → 정의 위치의 문서 섹션 노드(제목이면 그 섹션, 목록·표 행이면 그 줄이 속한 섹션). 제목 우선."""
+    """T-ID → 정의 위치의 문서 섹션 노드(제목이면 그 섹션, 목록·표 행이면 그 줄이 속한 섹션). 제목 우선.
+
+    0204_019_30 DS-10 §10.b: 수동·미구현은 TEST_MANUAL의 `### T-n` 제목, 자동은 TEST_PLAN 카탈로그 행이 정의.
+    """
     heads: dict[str, str] = {}
     rows: dict[str, str] = {}
     for d in docs:
-        if not fnmatch(d.name, TEST_PLAN_GLOB):
+        if not any(fnmatch(d.name, g) for g in TEST_DOC_GLOBS):
             continue
         rel = _rel(d)
-        in_fence = False
         cur = _node_id("docf", rel, 0)
-        for idx, line in enumerate(_read(d).splitlines(), start=1):
-            if FENCE_RE.match(line):
-                in_fence = not in_fence
+        for r in _parse_doc(d):
+            if "raw" not in r:  # 코드 블록 줄
                 continue
-            if in_fence:
-                continue
-            hm = HEADER_RE.match(line)
-            if hm and hm.group(2).strip() and not SEPARATOR_RE.match(hm.group(2).strip()):
-                cur = _node_id("doc", rel, idx)
-            m = TID_DEF_RE.match(line)
+            if r.get("heading"):
+                cur = _node_id("doc", rel, r["anchor"])
+            m = TID_DEF_RE.match(r["raw"])
             if m:
                 tid = f"T-{m.group(1)}{m.group(2) or ''}"
-                (heads if hm else rows).setdefault(tid, cur)
+                (heads if r.get("heading") else rows).setdefault(tid, cur)
     return {**rows, **heads}
 
 
@@ -700,6 +745,60 @@ def sync_tests(nodes: list[dict], links: list[dict], resolver: "Resolver", file_
     return rep
 
 
+# ── 소스 머리 주석 `관련 문서` → 문서 절(0204_019_30 DS-10·DS-13) ────────────────
+HDR_LABEL_RE = re.compile(r"^\W*(소스명|모듈 약어|모듈명|레이어|분류|기능 요약|관련 문서|동시성|사용)\s*:")
+HDR_END_RE = re.compile(r"^\s*(\*/|\"\"\"|\x27\x27\x27|#>|-->)")
+HDR_REF_RE = re.compile(r"\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*?)(?:_0204)?\s*§\s*(\d+(?:\.\d+)*)")
+
+
+def header_doc_refs(text: str, max_lines: int = 80) -> list[tuple[str, str]] | None:
+    """머리 주석의 `관련 문서:` 항목에서 (문서 약칭, 절 번호) 목록. 항목이 없으면 None, `(없음)`이면 []."""
+    lines = text.splitlines()[:max_lines]
+    start = next((i for i, ln in enumerate(lines) if re.match(r"^\W*관련 문서\s*:", ln)), None)
+    if start is None:
+        return None
+    refs: list[tuple[str, str]] = []
+    for i in range(start, len(lines)):
+        ln = lines[i]
+        if i > start and (HDR_LABEL_RE.match(ln) or HDR_END_RE.match(ln)):
+            break
+        body = ln.split(":", 1)[1] if i == start else ln
+        refs += [(m.group(1).upper(), m.group(2)) for m in HDR_REF_RE.finditer(body)]
+    return refs
+
+
+def _src_header_files() -> list[Path]:
+    found: set[Path] = set()
+    for pat in SRC_HEADER_GLOBS:
+        found.update(p for p in ROOT.glob(pat) if p.is_file())
+    return sorted((p for p in found if not any(fnmatch(_rel(p), ex) for ex in SRC_HEADER_EXCLUDES)), key=_rel)
+
+
+def sync_header_docs(links: list[dict], file_to_id: dict[str, str], sec_num: dict[tuple[str, str], str],
+                     warn: Warnings, stats: dict) -> dict:
+    rep = {"files_with_field": 0, "refs": 0, "resolved": 0, "unresolved": []}
+    seen: set[tuple[str, str]] = set()
+    for p in _src_header_files():
+        refs = header_doc_refs(_read(p))
+        if refs is None:
+            continue
+        rep["files_with_field"] += 1
+        fid = file_to_id.get(p.name)
+        for doc, num in refs:
+            rep["refs"] += 1
+            dst = sec_num.get((doc, num))
+            if not dst:
+                rep["unresolved"].append(f"{_rel(p)}: {doc} §{num}")
+                warn("HEADER_DOC_UNRESOLVED", f"{_rel(p)} 관련 문서 {doc} §{num} - 해당 절 없음")
+                continue
+            rep["resolved"] += 1
+            if fid and (fid, dst) not in seen:
+                seen.add((fid, dst))
+                links.append(_link(fid, dst, "documented_in", f"{doc} §{num}", _rel(p), loc=1, score=0.95, weight=1.0))
+                stats["documented_in"] = stats.get("documented_in", 0) + 1
+    return rep
+
+
 # ── ADR 허브 ────────────────────────────────────────────────────────────────
 def sync_adr_hubs(nodes: list[dict], links: list[dict], file_to_id: dict[str, str]) -> tuple[int, int]:
     adr_sources: dict[str, set[str]] = {}
@@ -765,14 +864,16 @@ def run(graph_path: Path) -> dict:
     uri_to_route_files = _build_uri_to_route_files(warn)
     uri_to_route_nodes = {uri: sorted({file_to_id[f] for f in files if f in file_to_id})
                           for uri, files in sorted(uri_to_route_files.items())}
-    stats = {"docs": 0, "sections": 0, "items": 0, "ref": 0, "cites": 0, "contains": 0, "cppdef": 0, "cppdef_skip": 0, "tests": 0}
+    stats = {"docs": 0, "sections": 0, "items": 0, "ref": 0, "cites": 0, "contains": 0, "defines": 0, "documented_in": 0,
+             "target_code_sections": 0, "cppdef": 0, "cppdef_skip": 0, "tests": 0}
     cpp_rep = sync_cpp_defs(nodes, links, file_to_id, stats)
     resolver = Resolver(nodes, links, file_to_id, uri_to_route_nodes, _api_base())
 
     doc_report: dict[str, dict] = {}
-    sync_doc_sections(docs, nodes, links, resolver, stats, doc_report, ops)
+    sec_num = sync_doc_sections(docs, nodes, links, resolver, stats, doc_report, ops)
     doc_files = {p.name: _node_id("docf", _rel(p), 0) for p in docs}
     test_rep = sync_tests(nodes, links, resolver, file_to_id, build_tid_map(docs), doc_files, stats)
+    hdr_rep = sync_header_docs(links, file_to_id, sec_num, warn, stats)
     stats["bridges"] = sync_fe_be_bridges(file_to_id, uri_to_route_files, links, warn)
     stats["adr_hubs"], stats["adr_links"] = sync_adr_hubs(nodes, links, file_to_id)
     stats["fixed_labels"] = fixed_labels
@@ -793,6 +894,8 @@ def run(graph_path: Path) -> dict:
             "docs": doc_report,
             "cppdef": cpp_rep,
             "tests": test_rep,
+            "headers": hdr_rep,
+            "target_code_sections": stats["target_code_sections"],
             "warnings": [{"code": c, "msg": m} for c, m in warn.items],
         },
     }
@@ -831,10 +934,11 @@ def main(argv: list[str] | None = None) -> int:
     s, rep = r["stats"], r["report"]
     for w in rep["warnings"]:
         print(f"[sync_docs] WARN: {w['code']} {w['msg']}")
-    links_total = s["ref"] + s["cites"] + s["contains"]
+    links_total = s["ref"] + s["cites"] + s["contains"] + s["defines"]
     print(
         f"[sync_docs] 완료: docs {s['docs']}(sections {s['sections']}, items {s['items']}) · links {links_total}"
-        f"(ref {s['ref']}/cites {s['cites']}/contains {s['contains']}) · cppdef {s['cppdef']}(skip {s['cppdef_skip']})"
+        f"(ref {s['ref']}/cites {s['cites']}/contains {s['contains']}/defines {s['defines']}) · documented_in {s['documented_in']}"
+        f" · cppdef {s['cppdef']}(skip {s['cppdef_skip']})"
         f" · tests {s['tests']} · bridges {s['bridges']} · ADR {s['adr_hubs']}({s['adr_links']})"
         f" · labels {s['fixed_labels']} · warn {len(rep['warnings'])} · t={r['seconds']:.2f}s"
     )

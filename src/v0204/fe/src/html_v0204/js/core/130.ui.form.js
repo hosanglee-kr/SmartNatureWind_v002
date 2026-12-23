@@ -1,8 +1,15 @@
 // =========================================================
-// 130.ui.form.js — SNW.UI.form + presetGrid + sensorCards + logViewer
-// Layer 3 (UI 컴포넌트)
-// [O-12] logViewer 스마트 스크롤 (사용자 스크롤 보호)
-// [B-8] 로그 필터 정확 매칭 (기존 유지)
+// 소스명   : 130.ui.form.js
+// 레이어   : Layer 3 (UI 컴포넌트)
+// 모듈명   : SNW.UI.form · presetGrid · sensorCards · logViewer
+// ---------------------------------------------------------
+// 기능 요약:
+//  - form(opts) → { getValue, setValue, setError }: 스키마 기반 폼
+//  - presetGrid(opts): 프리셋 카드 그리드(미니 스파크라인)
+//  - sensorCards(root): 센서 카드
+//  - logViewer(opts): 로그 뷰어(레벨 필터 정확 매칭, 사용자 스크롤 보호 스마트 스크롤, 최대 줄 수 유지)
+// 관련 문서:
+//  - API §2.5 · SPEC §5.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {

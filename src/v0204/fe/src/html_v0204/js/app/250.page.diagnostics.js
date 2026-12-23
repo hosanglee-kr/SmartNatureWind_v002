@@ -1,17 +1,15 @@
-/*
- * ------------------------------------------------------
- * 소스명   : 250.page.diagnostics.js
- * 모듈     : SNW.Page.Diagnostics
- * 레이어   : Layer 4 (페이지 로직)
- * 기능 요약:
- *  - FSM 상세 상태 / Reason
- *  - Heap / FS / Dirty Flags
- *  - NVS 런타임 상태 (control.system, runtime)
- *  - API 버전 4종
- *  - 5초 자동 새로고침
- * ------------------------------------------------------
- */
-/* ---- 250.page.diagnostics.js ---- */
+// =========================================================
+// 소스명   : 250.page.diagnostics.js
+// 레이어   : Layer 4 (페이지 로직)
+// 모듈명   : SNW.Page.Diagnostics (진단)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - FSM 상세 상태·Reason, Heap·FS·Dirty Flags, 메트릭
+//  - NVS 런타임 상태(control.system, runtime), 설정 전체 조회·저장
+//  - 5초 자동 새로고침
+// 관련 문서:
+//  - API §2.4 · API §2.5 · API §5.1
+// =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};
 (function (SNW) {

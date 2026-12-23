@@ -1,4 +1,19 @@
-// 소스명 : A20_Const_Sch_0204.h
+/*
+ * ------------------------------------------------------
+ * 소스명   : A20_Const_Sch_0204.h
+ * 모듈 약어 : A20
+ * 모듈명   : Smart Nature Wind 스케줄/프로필/바람 사전 타입
+ * ------------------------------------------------------
+ * 기능 요약:
+ *  - 제어 실행 모드·바람 위상·프리셋·스타일·Step 유형·세그먼트 모드 enum과 정적 매핑 배열(G_A20_*_Arr)
+ *  - WindDict 구조체 (프리셋·스타일 계수)
+ *  - TriggerRule (PIR·스마트 쾌적)·PIR·세그먼트 물리 오버라이드 구조체
+ *  - Step·SchedulePeriod·ScheduleSegment·ScheduleItem·SchedulesRoot, UserProfileItem·UserProfilesRoot
+ *  - ST_A20_ResolvedWind_t : 해석된 바람 파라미터
+ * 관련 문서:
+ *  - SPEC §4.2 · SPEC §4.3 · SPEC §4.8 · SPEC §4.11
+ * ------------------------------------------------------
+ */
 #pragma once
 #include <Arduino.h>
 

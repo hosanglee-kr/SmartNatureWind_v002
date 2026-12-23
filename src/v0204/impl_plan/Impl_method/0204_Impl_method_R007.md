@@ -17,7 +17,7 @@
 | 문서명 | 3단계 문서 기반 구현 및 게이트 검증 표준 절차 (Agent SOP) — SmartNatureWind v0204 적용본 |
 | 문서 ID | `0204_impl_method` |
 | 파일 버전 | **R007** (파일명 `0204_Impl_method_R007.md`) |
-| 문서 리비전 | **r08** (전체 표기: `0204-R007-r08`) |
+| 문서 리비전 | **r09** (전체 표기: `0204-R007-r09`) |
 | 적용 기준 원본 | [Impl_method_R007.md](Impl_method_R007.md) `R007-r09` |
 | 최초 작성일 / 최종 수정일 | 2026-12-22 / 2026-12-23 |
 | 상태 | 🔄 운영 중 |
@@ -114,9 +114,9 @@
 | `archive_path` | 대체된 이력 파일 보관 폴더 (§1.3, §8.1) | `src_backup/v0204_backup/impl_plan_backup/` |
 | `audit_tool` | 정합성 점검 도구 명령(선택, §8.6) | `python tools/progress_audit.py [--run-checks]` (CI: `--check`, 경고만) — 0204_019_23 |
 | `project_version` | 파일명 접두 버전 | `0204` → 작업 문서명 `0204_<그룹>_<작업순번>_<유형>_<파일리비전>.md` (예: `0204_019_10_prd_01.md`, 원본 §1.3) |
-| `ssot` | 마감 시 동반 갱신 대상 SSOT 목록 | `AGENTS.md`, 계약 6문서(SPEC·FLOW·CONTRACT·STATE·BUDGET·TEST_PLAN), `README_0204.md`, `.agents/rules`·`.agents/skills`, `.github/workflows/*` |
+| `ssot` | 마감 시 동반 갱신 대상 SSOT 목록 | `AGENTS.md`, `README_0204.md` §3 변경 영향 매트릭스가 지정한 소유 문서(L1 스펙·L2 계약·L3 검증) + `CHANGELOG_0204.md` 1행, `.agents/rules`·`.agents/skills`, `.github/workflows/*` |
 | `gates` | 게이트 ID별 명령·통과 기준·등급 | §5.2 |
-| `approval_required` | 착수 전 별도 승인이 필요한 변경 영역 | C++ 소스(`.h`/`.cpp`) 수정(`AGENTS.md` 원칙 1), 인터페이스·FSM·스키마·동시성 변경(원칙 4 — CBD 6문서 동시 갱신) |
+| `approval_required` | 착수 전 별도 승인이 필요한 변경 영역 | C++ 소스(`.h`/`.cpp`) 수정(`AGENTS.md` 원칙 1), 인터페이스·FSM·스키마·동시성 변경(원칙 4 — 소유 문서 + `CHANGELOG` 동시 갱신) |
 | `forbidden` | 열람·출력 금지 경로/패턴 | `.agents/rules/security.md` 대상(`src/v0204/.env/.gemini_key`, `.wifi_secrets.json`, `.pio/` 빌드 바이너리) |
 | `commit_policy` | 커밋 시점 정책 (§7) | `on-request` (사용자 요청 시에만 커밋, `.agents/rules/git-commit.md`) |
 | `branch_pattern` | 그룹 작업 브랜치 명명 규칙 (§7.3) | `<type>/0204_<그룹>-<slug>` (예: `feat/0204_018-smart-auto`) |
@@ -124,7 +124,7 @@
 | `merge_strategy` | PR 병합 방식 (§7.3) | `merge` |
 | `plan_sync` | §0 커밋 열 자동 생성 도구 명령 (§7.2) | `python tools/plan_sync.py <plan_checklist> [--write\|--check]` · trailer 검사 `--lint-range <A..B>` — 0204_019_23 |
 | `trailer_since` | trailer 검사 시작 커밋 (§7.5, 이전 이력 제외) | `1710cf3` (SOP 도입 커밋, 2026-12-22). 이후 예외는 `tools/trailer_lint_allow.txt` |
-| `track_override` | 트랙 판정 기준 프로젝트 보정 | C++ 수정 또는 계약 6문서 변경이 포함되면 최소 M 트랙 |
+| `track_override` | 트랙 판정 기준 프로젝트 보정 | C++ 수정 또는 계약 문서(L1 스펙·L2 계약)의 의미 변경이 포함되면 최소 M 트랙 |
 
 ---
 
@@ -402,7 +402,7 @@
 | `E2E_ONLINE` | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --online` | exit 0 | full |
 | `DIST_FRESH` | `pio_gzip_0204.py --no-zip` 후 `git diff --exit-code -- src/v0204/fe` | exit 0 | full |
 | `CONTRACTS` | `python src/v0204/tools/commit_contracts_0204.py --dry-run --strict` | exit 0 | quick (계약 변경 시) / full |
-| `LINKS` | `python src/v0204/tools/enhance_index_links_0204.py --verify` | exit 0 | full |
+| `LINKS` | `python src/v0204/tools/enhance_index_links_0204.py --verify` ; `python tools/md_links.py check --baseline tools/md_links_baseline.json` | 둘 다 exit 0 (기준선 밖 끊긴 링크 0) | full |
 | `SYNC` | `python tools/sync-agent-configs.py --check` | exit 0 | full |
 | `DEVICE` | `python src/v0204/tools/test_device/e2e_stage8_4.py <IP>` | 실기 PASS | full (실기 가능 시) |
 | `LINT` | `python tools/plan_sync.py --lint-range main..HEAD` | 오류 0 (`trailer_since` 이후, 예외 목록 제외) | full (`Pn`·병합 전 로컬 — CI는 `main` 대상 PR에서만 실행) |
@@ -612,7 +612,7 @@ git log --format='%h %s' --grep='^Req: .*REQ-02'
 | P-01 | §3 STOP-2, §0 `approval_required` | C++ 소스(`.h`/`.cpp`) 수정이 포함되면 목적·기능 변화를 정리해 STOP-2에서 함께 승인받는다(`AGENTS.md` 원칙 1) | 펌웨어 변경 위험 관리 |
 | P-02 | §3 Phase 1, §4.1 | 현황 조사는 Graph-First로 수행한다: `graphify query/path/explain`으로 `파일:라인`을 확정한 뒤 최소 범위만 읽는다(원칙 2) | 대형 코드베이스 컨텍스트 절약 |
 | P-03 | §5.2, §6.1 | FE 소스 변경 시 번들 산출물을 직접 편집하지 않고 `pio_gzip_0204.py`로 재생성하며, 결정적 gzip 결과(`src/v0204/fe` diff)를 원본 변경과 같은 커밋에 포함한다(원칙 3, `STAGING`·`DIST_FRESH`) | 배포본 정합성 |
-| P-04 | §0 `ssot`, §6.1 | 인터페이스·FSM·스키마·동시성 변경은 계약 6문서를 동시 갱신하고 `CONTRACTS` 게이트를 통과해야 마감한다(원칙 4) | CBD 계약 체계 |
+| P-04 | §0 `ssot`, §6.1 | 인터페이스·FSM·스키마·동시성 변경은 `README_0204.md` §3 변경 영향 매트릭스의 소유 문서를 갱신하고 `CHANGELOG_0204.md`에 1행을 같은 커밋으로 남기며 `CONTRACTS` 게이트를 통과해야 마감한다(원칙 4) | CBD 계약 체계 (0204_019_30 재편) |
 | P-05 | §5.1, §5.2 | `BUILD_C3`(소요 8~20분)는 단계 진행 중 실행하지 않고 `Pn`에서 1회만 실행한다 | 빌드 시간 비용 |
 | P-06 | §6.1, §8.4 | 문서·코드 변경 후 `python tools/graphify_hook.py run`(또는 `cmd /c update_graph.bat` — 재생성 `--force` + 문서 동기화)로 지식 그래프를 갱신하고, 산출물은 `chore(graphify)` + `Refs: none`으로 분리 커밋한다 | 그래프 기반 탐색 유지 |
 | P-07 | §4.5, §0 `forbidden` | `buildfs`/`uploadfs` 중단 시 `fe/dist/json/`에 비밀값이 남을 수 있으므로 커밋 전 `git checkout -- src/v0204/fe/dist/json/`으로 복원하고, 커밋 대상은 `check_offline_secrets_0204.py --staged`로 검사한다(`.agents/rules/security.md`) | 비밀키 노출 방지 |
@@ -950,3 +950,4 @@ Doc-Rev: <prd=Rxx design=Rxx plan=Rxx>   (문서 리비전 상승 시에만)
 | r06 | `R007-r09` | 2026-12-22 | §P P-11 신설 | 파일 리비전 상승 시 기존 문서를 삭제/백업 이동하지 않고 그룹 폴더 제자리에 보존(`🗄 대체됨` 표시)하며 새 파일 버전만 생성하는 원칙 추가 |
 | r07 | `R007-r09` | 2026-12-23 | SOP 지원 도구 바인딩 | §0 `plan_sync`·`audit_tool` 도구 명령, `trailer_since` 신설, §5.2 `LINT` 게이트, §P P-09 도구 사용으로 갱신·P-12 trailer 확장 표기 신설 (0204_019_23, `BL-022`) |
 | r08 | `R007-r09` | 2026-12-23 | 그래프 갱신 경로 통일 | §P P-06 갱신 명령을 `python tools/graphify_hook.py run`으로 교체 — 기존 `graphify update . ;` 경로는 덮어쓰기 거부로 코드 그래프가 갱신되지 않음 (0204_019_26 DS-13) |
+| r09 | `R007-r09` | 2026-12-23 | 문서 재편 반영 | 계약 6문서·문서별 개정 이력 체계 폐지(0204_019_30)에 따라 §0 `ssot`·`approval_required`·`track_override`, §P P-04를 소유 문서 + `CHANGELOG` 기준으로 갱신, §5.2 `LINKS`에 `md_links.py check --baseline` 추가 |

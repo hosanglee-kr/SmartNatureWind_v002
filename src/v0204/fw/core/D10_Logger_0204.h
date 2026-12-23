@@ -1,29 +1,21 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : D10_Logger_0204.h
- * 모듈약어 : D10
- * 모듈명 : Smart Nature Wind Logger (v0204, WebSocket + RingBuffer)
+ * 소스명   : D10_Logger_0204.h
+ * 모듈 약어 : D10
+ * 모듈명   : Smart Nature Wind Logger (Serial + WebSocket + RingBuffer)
  * ------------------------------------------------------
- * 기능 요약
- *  - 전역 통합 로깅 시스템 (Serial + WebSocket 실시간 브로드캐스트)
- *  - INFO / WARN / ERROR / DEBUG 레벨 지원
- *  - RingBuffer(256개) 순환 로그 저장 및 JSON 조회(getLogsAsJson)
- *  - ANSI 컬러 포맷 지원 (시리얼 콘솔용)
- *  - WebSocket 연결 시 실시간 JSON 로그 전송
- *
- * [E-6] saveToFile() 제거
- *  - W10 라우트 미호출 확인
- *  - 로그는 /api/v001/logs (getLogsAsJson) + WS /ws/log 실시간 스트림으로만 제공
- * ------------------------------------------------------
- * [구현 규칙]
- *  - 항상 소스 시작 주석 부분 체계 유지 및 내용 업데이트
- *  - ArduinoJson v7.x.x 사용 (v6 이하 사용 금지)
- *  - JsonDocument 단일 타입만 사용
- *  - createNestedArray/Object/containsKey 사용 금지
- *  - memset + strlcpy 기반 안전 초기화
+ * 기능 요약:
+ *  - CL_D10_Logger::log : 레벨(ERROR/WARN/INFO/DEBUG) 필터, 시리얼 ANSI 컬러·타임스탬프·힙 표시 출력
+ *  - 순환 버퍼 256건 저장, getLogsAsJson → GET /api/v001/logs
+ *  - attachWebSocket / broadcastLog : WS /ws/log 실시간 전송 (클라이언트 없으면 생략)
+ *  - begin · setLevel/getLevel · enableTimestamp · enableMemUsage · printBanner
+ * 관련 문서:
+ *  - API §2.5 · API §9.1
+ * 동시성: 호출 태스크에서 직접 실행, 순환 버퍼에 락 없음
  * ------------------------------------------------------
  */
+
+#pragma once
 
 #include <Arduino.h>
 #include <ArduinoJson.h>

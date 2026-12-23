@@ -1,32 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-src/v0204/tools/test_device/e2e_stage8_4.py — Smart Nature Wind v0204 Stage 8 AI E2E 자동화 검증 스크립트
-
-사용법:
-  python src/v0204/tools/test_device/e2e_stage8_4.py <IP>                 # 기존 7개 시험 (--suite base)
-  python src/v0204/tools/test_device/e2e_stage8_4.py <IP> --suite 015     # 0204_015 실기 측정 TC-05~07
-  python src/v0204/tools/test_device/e2e_stage8_4.py <IP> --suite all     # 전체 (base + 015)
-  python src/v0204/tools/test_device/e2e_stage8_4.py <IP> --suite stack   # async_tcp 스택 여유 측정 (T-178, 0204_019_23)
-  기기에 API 키가 설정된 경우 환경 변수 SNW_API_KEY 로 전달 (값은 출력하지 않음)
-  외부 패키지 불필요 (표준 라이브러리 urllib 사용, 0204_019_23 DS-04)
-
-검증 시나리오 (--suite base):
- 1. S1: add_profile (자연어 프로필 생성)
- 2. S2: _speechHint (TTS 로컬 폴백 문구)
- 3. S3: 위험 명령 차단 (reboot/factoryReset 등 15종 최우선 차단)
- 4. S5: Rate Limit (접수 202 직후 즉시 재요청 -> 429 "rate limited", ai_busy 와 구분)
- 5. S6: Language 분기 (ko / en)
- 6. S7: release_manual_to_schedule (스케줄 무중단 복귀)
- 7. 회귀 테스트: 기존 5대 액션 (set_timer, start_preset, pause_session, resume_session, stop_session)
-
-0204_015 실기 측정 (--suite 015, 0204_018 DS-04):
- - TC-05: AI 처리 중 GET /api/v001/state 최대 응답 시간 < --state-max-ms (async_tcp 무블로킹)
- - TC-06: 예외·TTL (job_not_found, job_expired, API 키 누락 401, 업스트림 오류 502)
- - TC-07: 연속 --soak 회 호출 전후 /api/v001/diag heap 편차 <= 1024 B (stackHwm 은 시리얼 [AI_PROF] 수동 확인)
-
-async_tcp 스택 측정 (--suite stack, 0204_019_23 DS-05 / T-178):
- - 부하 전후 /api/v001/diag stack_hwm(async_tcp 최소 여유, B)·stack_task 비교, 판정 stack_hwm >= --stack-min (기본 819)
+소스명   : e2e_stage8_4.py
+분류     : 시험
+모듈명   : 실기 AI 프록시 E2E 자동화
+기능 요약:
+  - --suite base  : S1 add_profile, S2 _speechHint(TTS 로컬 폴백), S3 위험 명령 차단, S5 Rate Limit(202 직후 429, ai_busy와 구분),
+    S6 언어 분기(ko/en), S7 release_manual_to_schedule, 기존 5대 액션 회귀
+  - --suite 015   : TC-05 AI 처리 중 GET /api/v001/state 응답 시간 < --state-max-ms, TC-06 예외·TTL(job_not_found·job_expired·401·502),
+    TC-07 연속 --soak 회 호출 전후 /api/v001/diag heap 편차 <= 1024 B
+  - --suite stack : T-178 부하 전후 /api/v001/diag stack_hwm(async_tcp 최소 여유)·stack_task 비교, stack_hwm >= --stack-min(기본 819)
+  - --suite all   : base + 015
+  - 표준 라이브러리(urllib)만 사용, 기기 API 키는 환경 변수 SNW_API_KEY로 전달(값은 출력하지 않음)
+관련 문서:
+  - TEST_PLAN §1.3 · API §7 · BUDGET §3
+사용:
+  python src/v0204/tools/test_device/e2e_stage8_4.py <IP> [--suite base|015|all|stack]
 """
 
 import argparse

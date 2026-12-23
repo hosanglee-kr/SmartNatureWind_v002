@@ -1,29 +1,24 @@
 #!/usr/bin/env python3
 """
-mock_api_0204.py — v0204 FE용 Mock REST/WS 서버 (0204_017 DS-08, P3 코어 + P5 확장)
-
-[목적]
-  장치 없이 `index.html?prod`(온라인 경로)로 FE를 구동한다. 표준 라이브러리만 사용.
-
-[서빙]
-  - 정적: 원본 모드 fe/src/html_v0204 + fe/src/json  /  --dist 모드 fe/dist/html_v0204 + fe/dist/json (원본 폴백 없음)
-      · <name>.gz 가 있으면 Content-Encoding: gzip 으로 응답 (`/` → index.html[.gz])
-      · 원본 모드에서 `.gz` 요청인데 압축본이 없으면 같은 이름의 비압축 concat 번들로 응답
-  - REST (GET): 설정류는 fe/src/json SSOT 파일을 그대로, 런타임류는 fixtures/mock_defaults_0204.json
-  - WebSocket: /ws/{state,metrics,chart,summary,log} 핸드셰이크 수락, state 는 연결 시 상태 1회 푸시
-  - 미구현 /api/* : 404 {"error":"unmocked"} + 경로·횟수 기록 (GET /api/mock/unmocked 로 조회)
-  - [P5] 세션 FSM (W10_Web_Routes_Session_0204.cpp 와 동일 응답·상태 코드)
-      POST /api/v001/session/{start,pause,resume,stop}, GET /api/v001/session/current
-      상태: ACTIVE / PAUSED / COMPLETED (비활성 typeName "NONE"). 비허용 전이는 펌웨어와 같이 400 + ok:false
-      전이 시 /ws/state 브로드캐스트, GET /api/v001/state 의 control.session 동기화
-  - [P5] 설정: POST|PATCH /api/v001/system(딥 머지, dirty 표시) → POST /api/v001/config/save(dirty 해제)
-      GET /api/v001/system·/config 에 메모리 상태 반영 (파일에는 절대 기록하지 않음), POST /api/v001/reload → queued
-  - [P5] 제어 훅: POST /api/mock/reset (초기 스냅샷 복원 + fault 해제 + WS 브로드캐스트)
-                POST /api/mock/fault {"path","status","count","delay_ms","method"?} / GET /api/mock/fault (잔여 조회)
-
-[사용]
+소스명   : mock_api_0204.py
+분류     : 시험
+모듈명   : FE용 Mock REST/WS 서버
+기능 요약:
+  - 장치 없이 index.html?prod(온라인 경로)로 FE를 구동, 표준 라이브러리만 사용
+  - 정적: 원본 모드 fe/src/html_v0204 + fe/src/json / --dist 모드 fe/dist/html_v0204 + fe/dist/json(원본 폴백 없음).
+    <name>.gz가 있으면 Content-Encoding: gzip, 원본 모드에서 압축본이 없으면 비압축 concat 번들로 응답
+  - REST GET: 설정류는 fe/src/json 파일 그대로, 런타임류는 fixtures/mock_defaults_0204.json
+  - WebSocket: /ws/{state,metrics,chart,summary,log} 핸드셰이크 수락, state는 연결 시 1회 푸시
+  - 미구현 /api/*: 404 {"error":"unmocked"} + 경로·횟수 기록(GET /api/mock/unmocked로 조회)
+  - 세션 FSM(W10_Web_Routes_Session_0204.cpp와 같은 응답·상태 코드): POST /api/v001/session/{start,pause,resume,stop},
+    GET /api/v001/session/current, ACTIVE/PAUSED/COMPLETED, 비허용 전이 400 + ok:false, 전이 시 /ws/state 브로드캐스트
+  - 설정: POST|PATCH /api/v001/system(딥 머지, dirty) → POST /api/v001/config/save(dirty 해제), 메모리에만 반영, POST /api/v001/reload → queued
+  - 제어 훅: POST /api/mock/reset(초기 스냅샷 복원·fault 해제·WS 브로드캐스트), POST|GET /api/mock/fault
+  - stdout 첫 줄: MOCK_READY http://127.0.0.1:<port>
+관련 문서:
+  - TEST_PLAN §3.1 · API §4.9
+사용:
   python src/v0204/tools/test_e2e/mock_api_0204.py [--port 0] [--dist] [--verbose] [--exit-on-stdin-eof]
-  → stdout 첫 줄: MOCK_READY http://127.0.0.1:<port>
 """
 from __future__ import annotations
 

@@ -1,6 +1,14 @@
 // =========================================================
-// 290.page.ai.js — SNW.Page.AI
-// Layer 4 (페이지 로직: AI 스튜디오, 2-turn REST 제어 & Gemini Live Voice)
+// 소스명   : 290.page.ai.js
+// 레이어   : Layer 4 (페이지 로직: AI 스튜디오, 2-turn REST 제어 & Gemini Live Voice)
+// 모듈명   : SNW.Page.AI (AI 스튜디오)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - REST/Live 모드 전환, REST 자연어 제어(SNW.AIClient)·음성 입력(SNW.AIVoice)
+//  - Gemini Live 실시간 음성 토글(비용 상한 시 차단), 대화 기록 렌더·삭제
+//  - AI 비용 배지(getAiCostStatus)
+// 관련 문서:
+//  - API §7 · FLOW §13 · CONTRACT §7.15
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};

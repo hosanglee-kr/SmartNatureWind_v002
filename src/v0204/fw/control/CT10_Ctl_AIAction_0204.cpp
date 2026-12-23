@@ -1,20 +1,19 @@
 /*
  * ------------------------------------------------------
- * 소스명 : CT10_Ctl_AIAction_0204.cpp
- * 모듈약어 : CT10
- * 모듈명 : Smart Nature Wind AI Action Dispatcher & Safety Guard
+ * 소스명   : CT10_Ctl_AIAction_0204.cpp
+ * 모듈 약어 : CT10
+ * 모듈명   : Smart Nature Wind AI Action Dispatcher & Safety Guard
  * ------------------------------------------------------
  * 기능 요약:
- *  - 15종 위험 명령(reboot, factoryReset 등) 최우선 차단
- *  - 12개 Gemini 도구(Function Calling) 실행 및 디스패치
- *  - 자연어 프로필 생성 (_executeAddProfile)
- *  - 스케줄 무중단 복귀 (release_manual_to_schedule)
- *  - Gemini Function Declarations 스키마 등록
- * ------------------------------------------------------
- * [구현 규칙]
- *  - ArduinoJson v7 규격 준수
- *  - g_A20_config_root 직접 역참조 금지 (스냅샷 API 사용)
- *  - CL_D10_Logger 표준 로깅
+ *  - CT10_AI::isForbiddenAIFunction : 위험 명령 15종(reboot·factoryReset·ota 등) 대소문자 무시 최우선 차단
+ *  - CT10_AI::executeAIAction : Gemini 도구 14종 실행 디스패치 (제어 11 + 조회 3)
+ *  - add_profile : 자연어 설명으로 플레이리스트 프로필 생성 (executeAddProfile)
+ *  - release_manual_to_schedule : 수동 오버라이드 해제 후 스케줄 복귀
+ *  - CT10_AI::appendAIFunctionDeclarations : Function Declarations 스키마 등록
+ *  - 설정은 스냅샷 API로만 읽는다 (g_A20_config_root 직접 역참조 금지)
+ * 관련 문서:
+ *  - API §7.2 · API §7.3 · CONTRACT §7.15 · FLOW §13
+ * 동시성: W10 AI 프록시·Live 라우트에서 호출, 제어 변경은 CL_CT10_ControlManager 공개 메서드(CT10::s_stateMutex) 경유
  * ------------------------------------------------------
  */
 

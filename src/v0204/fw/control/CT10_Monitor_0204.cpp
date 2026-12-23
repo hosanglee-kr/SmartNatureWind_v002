@@ -1,3 +1,21 @@
+/*
+ * ------------------------------------------------------
+ * 소스명   : CT10_Monitor_0204.cpp
+ * 모듈 약어 : MON (CT10 서브)
+ * 모듈명   : Smart Nature Wind 모니터링 이력 관리자 (Warm + Cold)
+ * ------------------------------------------------------
+ * 기능 요약:
+ *  - begin : PSRAM 버퍼 할당·Cold 파일 헤더 준비
+ *  - Warm : PSRAM 링버퍼 5종(풍속·상태·설정·센서·시스템) 1초 원본 수집 (tick)
+ *  - Cold : LittleFS 5파일 1시간 배치 flush(flushCold), 5분 평균 집계·파일 사전 할당
+ *  - query* : 범위별 Wind/State/Config/Sensor/System 조회, queryPastEvents(지난 이벤트 7일)
+ *  - exportCsv : CSV 다운로드, pushSessionEvent / queryTimeline / querySessionSummary : 세션 타임라인
+ * 관련 문서:
+ *  - API §6 · CONTRACT §7.11 · CONTRACT §7.12 · FLOW §14.6
+ * 동시성: tick·flushCold는 loopTask, query*·exportCsv는 async_tcp — MON::s_monitorMutex 경유
+ * ------------------------------------------------------
+ */
+
 #include "CT10_Monitor_0204.h"
 #include <esp_heap_caps.h>
 #include <time.h>

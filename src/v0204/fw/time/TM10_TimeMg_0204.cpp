@@ -1,13 +1,17 @@
 /*
  * ------------------------------------------------------
- * 소스명 : TM10_TimeMg_0204.cpp
+ * 소스명   : TM10_TimeMg_0204.cpp
  * 모듈 약어 : TM10
- * 모듈명 : Smart Nature Wind Time Manager (Implementation)
+ * 모듈명   : Smart Nature Wind Time Manager (Implementation)
  * ------------------------------------------------------
- * [E-2.1] 헤더에서 구현 분리 (인라인 → 외부 링크)
- *  - 원본 TM10_TimeMg_0204.h 인라인 함수 전부 이관
- *  - C++17 inline static 멤버는 헤더에 그대로 유지 (여기서 재정의 금지)
- * [Batch C] _isTimeSane: epoch sanity 상수화 (A20_Const::G_TIME_*)
+ * 기능 요약:
+ *  - begin(멱등)·applyTimeConfig : system.timeCfg(TZ/NTP/주기) 반영
+ *  - SNTP 콜백 기반 동기화(_onSntpTimeSync), 실패 시 fallback 서버 전환
+ *  - onWiFiConnected/onWiFiDisconnected : 동기화 재요청·상태 리셋
+ *  - tick · requestTimeSync · isTimeValid(epoch sanity) · isTimeSyncedRecently · getLocalTime · toJson
+ * 관련 문서:
+ *  - STATE §5 · FLOW §6 · FLOW §4.4 · API §2.6
+ * 동시성: loopTask(tick)·esp_event_loop(Wi-Fi 이벤트)·esp_timer(SNTP 콜백), TM10::s_mutex 경유
  * ------------------------------------------------------
  */
 

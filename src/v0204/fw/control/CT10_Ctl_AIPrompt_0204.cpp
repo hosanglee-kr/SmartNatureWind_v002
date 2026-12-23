@@ -1,18 +1,16 @@
 /*
  * ------------------------------------------------------
- * 소스명 : CT10_Ctl_AIPrompt_0204.cpp
- * 모듈약어 : CT10
- * 모듈명 : Smart Nature Wind AI System Prompt & Speech Hint Builder
+ * 소스명   : CT10_Ctl_AIPrompt_0204.cpp
+ * 모듈 약어 : CT10
+ * 모듈명   : Smart Nature Wind AI System Prompt & Speech Hint Builder
  * ------------------------------------------------------
  * 기능 요약:
- *  - 25단어 이내 TTS 친화형 시스템 지시 프롬프트 생성 (CT10_AI::buildAIPromptStrict)
- *  - 도구 실행 후 로컬 음성 폴백 문구 생성 (CT10_AI::buildSpeechHint)
- *  - 30초 프롬프트 캐시 및 세션 해시 검증
- * ------------------------------------------------------
- * [구현 규칙]
- *  - ArduinoJson v7 단일 JsonDocument 규격 준수
- *  - memset + strlcpy 기반 안전 버퍼 관리
- *  - CL_D10_Logger 표준 로깅
+ *  - CT10_AI::buildAIPromptStrict : 25단어 이내 TTS 친화형 시스템 지시 프롬프트 생성
+ *  - CT10_AI::buildSpeechHint : 도구 실행 후 로컬 음성 폴백 문구 생성
+ *  - 30초 프롬프트 캐시 + 세션 해시(유형·상태·프로필 번호) 검증, 프리셋 코드 한글명 변환
+ * 관련 문서:
+ *  - API §7 · FLOW §13.1 · CONTRACT §7.15
+ * 동시성: W10 AI 프록시·Live 라우트에서 호출, 세션 해시는 getSessionSnapshot()(CT10::s_stateMutex) 경유
  * ------------------------------------------------------
  */
 

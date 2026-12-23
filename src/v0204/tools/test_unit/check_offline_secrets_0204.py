@@ -1,27 +1,22 @@
 #!/usr/bin/env python3
 """
-check_offline_secrets_0204.py — v0204 배포·오프라인 자산 민감 키 실값 검사 (0204_017 DS-04, 읽기 전용)
-
-[검사 대상] (LittleFS 이미지 또는 오프라인 ZIP으로 배포되는 경로)
-  1. src/v0204/fe/src/html_v0204/js/998.offline_data_0204.js  (DEFAULT_CACHE)
-  2. src/v0204/fe/src/json/*.json                             (주입 원천 SSOT)
-  3. src/v0204/fe/dist/json/*.json                            (LittleFS 업로드 사본)
-  4. src/v0204/fe/dist/html_v0204/*.gz                         (해제 후 검사)
-  * src/v0204/.env/ 는 읽지 않는다 (보안 규칙).
-
-[판정]
-  - [데이터 파일: *.json, 998.offline_data_0204.js] 민감 키(apiKey, geminiApiKey, password, pass, wifiPass,
-    psk, secret, token — 완전/접미 일치, 대소문자 무관)의 **문자열 값**이 허용 값
-    ("" / 전부 '*' / CHANGE_ME / YOUR_*)이 아니면 FAIL
-  - [코드 번들: dist *.js.gz, index.html.gz] 키-값 검사는 코드 문자열(경로·i18n 키) 오탐이 많아 생략하고
-    아래 API Key 형식 검사만 적용
-  - 모든 대상: 키와 무관하게 Google API Key 형식(AIza + 35자)이 있으면 FAIL
-  - 위반 보고 시 값은 출력하지 않고 `파일:라인 키=<masked len=N>`만 출력
-
-[옵션]
-  --staged : Git 인덱스(staged)에 올라간 대상 파일만 staged 내용 기준으로 검사 (pre-commit 용)
-
-[종료 코드]  0 PASS / 1 위반 / 2 실행 오류
+소스명   : check_offline_secrets_0204.py
+분류     : 게이트
+모듈명   : 배포·오프라인 자산 민감 키 실값 검사(읽기 전용)
+기능 요약:
+  - 대상: js/998.offline_data_0204.js(DEFAULT_CACHE), fe/src/json/*.json, fe/dist/json/*.json, fe/dist/html_v0204/*.gz(해제 후).
+    src/v0204/.env/는 읽지 않는다
+  - 데이터 파일(*.json·998.offline_data_0204.js): 민감 키(apiKey·geminiApiKey·password·pass·wifiPass·psk·secret·token —
+    완전/접미 일치, 대소문자 무관)의 문자열 값이 허용 값("" / 전부 '*' / CHANGE_ME / YOUR_*)이 아니면 FAIL
+  - 코드 번들(dist *.js.gz·index.html.gz): 키-값 검사 생략, API Key 형식 검사만
+  - 모든 대상: Google API Key 형식(AIza + 35자)이 있으면 FAIL
+  - 위반 보고는 값 없이 `파일:라인 키=<masked len=N>`만
+  - --staged: Git 인덱스의 대상 파일만 staged 내용 기준 검사(pre-commit 훅)
+  - 종료 코드: 0 PASS / 1 위반 / 2 실행 오류
+관련 문서:
+  - TEST_PLAN §3.1
+사용:
+  python src/v0204/tools/test_unit/check_offline_secrets_0204.py [--staged]
 """
 from __future__ import annotations
 

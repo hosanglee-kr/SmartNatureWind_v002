@@ -1,10 +1,15 @@
 // =========================================================
-// 031.util.dom.js — SNW.DomUtil (PATCHED)
-//  - 원본의 DomUtil 재할당 → 단일 리터럴로 통합
-//  - tooltip()을 리터럴 첫 메서드로 이동
-//  - 중복 'use strict'; 제거
-//  - tooltip 내부 참조를 this.escape()로 방어
-// Layer 1 (유틸) — SNW.C 참조
+// 소스명   : 031.util.dom.js
+// 레이어   : Layer 1 (유틸) — SNW.C 참조
+// 모듈명   : SNW.DomUtil (DOM 헬퍼)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - tooltip(): 용어 툴팁 마크업
+//  - text() / toggleClass() / delegate(): 안전 textContent·클래스 토글·data-* 이벤트 위임
+//  - escape() / html`…` / raw(): HTML 이스케이프 템플릿(raw()만 비이스케이프 opt-in)
+//  - applyResponsiveClass(): 화면 폭 기반 반응형 클래스
+// 관련 문서:
+//  - SPEC §5.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {

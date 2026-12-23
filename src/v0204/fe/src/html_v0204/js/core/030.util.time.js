@@ -1,6 +1,14 @@
 // =========================================================
-// 030.util.time.js — SNW.TimeUtil (SPEC §5.3 준수)
-// Layer 1 (유틸) — SNW.C 참조
+// 소스명   : 030.util.time.js
+// 레이어   : Layer 1 (유틸) — SNW.C 참조
+// 모듈명   : SNW.TimeUtil (시간 변환·표시)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - uptimeToDate(): uptimeMs 필드 → 절대 시각(control.system 기준, epochNowMs=0이면 null)
+//  - secToMmss() / msToSecLabel() / epochToTimeStr() / clockStr(): 표시 형식 변환
+//  - startClock() / stopClock(): 요소별 1초 시계 갱신
+// 관련 문서:
+//  - API §1.4.2 · API §1.4.5
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {

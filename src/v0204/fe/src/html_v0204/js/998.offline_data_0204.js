@@ -1,4 +1,15 @@
-/* ---- 998.offline_data_0204.js ---- */
+// =========================================================
+// 소스명   : 998.offline_data_0204.js
+// 레이어   : 오프라인 전용 (번들·LittleFS 제외)
+// 모듈명   : SNW.OFFLINE_DEFAULT_CACHE (오프라인 기본 캐시 데이터)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - fe/src/json/*.json을 DEFAULT_CACHE로 담아 SNW.OFFLINE_DEFAULT_CACHE에 노출
+// 관련 문서:
+//  - SPEC §5.8 · FLOW §11.1
+// 참고:
+//  - __AUTO_INJECT_CACHE 마커 사이는 pio_gzip_0204.py가 자동 주입한다(직접 편집 금지)
+// =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {
 	'use strict';

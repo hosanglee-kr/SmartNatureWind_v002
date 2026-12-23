@@ -1,6 +1,13 @@
 // =========================================================
-// 294.timer_panel.js — 자동화 세션 자동 종료 타이머 (TimerPanel)
-// Layer 3 (페이지 컴포넌트) & 전역 TimerManager
+// 소스명   : 294.timer_panel.js
+// 레이어   : Layer 3 (페이지 컴포넌트) & 전역 TimerManager
+// 모듈명   : SNW.TimerPanel · SNW.TimerManager (세션 자동 종료 타이머)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - SNW.TimerManager — 하드웨어 타이머 시작·취소(setControlTimer·cancelControlTimer), 만료 처리, 구독
+//  - SNW.TimerPanel — 타이머 설정 화면, 현재 세션 카드·카운트다운·종료 시각 표시
+// 관련 문서:
+//  - API §4.8 · FLOW §14.4 · CONTRACT §7.21
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {

@@ -1,12 +1,16 @@
 // =========================================================
-// 999a.nowplaying.js — 전역 Now Playing Bar (Stage 5 UX 완성형)
-// Layer 3 (애플리케이션 전역 컴포넌트)
+// 소스명   : 999a.nowplaying.js
+// 레이어   : Layer 3 (애플리케이션 전역 컴포넌트)
+// 모듈명   : SNW.NowPlaying (전역 Now Playing Bar)
+// ---------------------------------------------------------
+// 기능 요약:
 //  - ENV_PAUSED 3초 호흡 애니메이션 + [▶ 지금 재개]
-//  - AUTO 배지 (✨ / 🎯) + 실시간 환경 센서(온도/DI) 배지
+//  - AUTO 배지(✨ / 🎯) + 실시간 환경 센서(온도/DI) 배지, autoSwitchReason 1줄 병기
 //  - 로컬 TimerManager + 서버 triggerRt 통합 최단 종료 시각 표기
-//  - autoSwitchReason 1줄 병기
-//  - btnStop 상시 노출 (ENV_PAUSED 중에도 완전 정지 허용)
-//  - 상세 확장 모달 양방향 자동/수동 토글 및 실시간 세션 감시
+//  - btnStop 상시 노출(ENV_PAUSED 중에도 완전 정지 허용)
+//  - 상세 확장 모달(자동/수동 양방향 전환·실시간 세션 감시), 스케줄 충돌 모달
+// 관련 문서:
+//  - SPEC §5.5 · SPEC §5.7 · FLOW §14.1
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {

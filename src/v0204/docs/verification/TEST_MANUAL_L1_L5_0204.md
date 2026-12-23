@@ -1,27 +1,40 @@
-# TEST_PLAN_L1_L5_0204.md — 기본 회귀 (L1~L5)
+# 수동·미구현 시험 절차 L1~L5 (TEST_MANUAL_L1_L5_0204)
 
-> **범위**: T-1 ~ T-45 (백엔드 기존 + Batch A~F, 프론트엔드, 정적 감사, 부하/안정성).
-> **원본 §번호 유지**: 이 파일의 §2~§6은 원본 `TEST_PLAN_0204.md` §2~§6과 동일합니다.
-> **참조**: 개요/계층/환경/사전 준비/매트릭스/릴리스 게이트는 [`TEST_PLAN_0204.md`](TEST_PLAN_0204.md) 참조.
-> 이 파일은 **직접 편집**하고 `python src/v0204/tools/enhance_index_links_0204.py --verify`로 앵커를 검증합니다. (최초 분할 도구 `split_test_plan_0204.py`는 0204_017에서 폐기)
+| 항목 | 값 |
+|---|---|
+| 계층 | L3 검증 |
+| 목적 | 시험 코드가 아직 없는(`미구현`) 또는 사람이 직접 해야 하는(`수동`) T-항목의 절차와 기대 결과. 자동 항목은 자동 판정 밖의 보충 판정만 |
+| 소유 대상 | T-1 ~ T-45 절차 — 백엔드 기본·확장 회귀, 프론트엔드 SPA, 정적 감사, 부하/안정성 ([README 정의 소유 표](../README_0204.md)) |
+| 세트 버전 | [CHANGELOG](../CHANGELOG_0204.md) 첫 행 |
 
-## 🔍 AI 빠른 참조 (이 파일)
+T-1 ~ T-45의 구분·실행 위치·대상 코드 목록은 [TEST_PLAN §5 카탈로그](TEST_PLAN_0204.md#5-t-항목-카탈로그), 표기 규칙은 [TEST_PLAN §1.2](TEST_PLAN_0204.md#12-절차-문서), 환경·사전 준비는 [TEST_PLAN §2](TEST_PLAN_0204.md#2-환경사전-준비)에 있다. 절차가 현재 코드와 어긋난 T-1 ~ T-45 항목은 `> **현행 차이**`로 표시했다(`BL-045`).
 
-| 범위 | 대응 섹션 | 릴리스 필수 |
+## AI 빠른 참조
+
+| 절 | 범위 | 릴리스 필수 |
 |---|---|---|
-| T-1 ~ T-13 (백엔드 기존) | §2 | T-1, T-3, T-5, T-10 |
-| T-14 ~ T-28 (Batch A~F) | §3 | T-14, T-16, T-27 |
-| T-29 ~ T-35 (FE SPA) | §4 | 7/7 |
-| T-36 ~ T-40 (정적 감사) | §5 | CI 자동 |
-| T-41 ~ T-45 (부하/안정성) | §6 | 병행 |
+| [§1](#1-백엔드-기존-회귀-t-1--t-13) 백엔드 기존 회귀 | T-1 ~ T-13 | T-1, T-3, T-5, T-10 |
+| [§2](#2-백엔드-확장-회귀-t-14--t-28) 백엔드 확장 회귀 | T-14 ~ T-28 | T-14, T-16, T-27 |
+| [§3](#3-프론트엔드-spa-t-29--t-35) 프론트엔드 SPA | T-29 ~ T-35 | 7/7 |
+| [§4](#4-정적-감사-t-36--t-40) 정적 감사 | T-36 ~ T-40 | CI 자동 |
+| [§5](#5-부하안정성-t-41--t-45) 부하/안정성 | T-41 ~ T-45 | 병행 |
 
-**사전 준비**: [`TEST_PLAN_0204.md §3`](TEST_PLAN_0204.md#3-검증-환경-및-공통-사전-준비) 참조 (환경/사전준비/도구).
+## 목차
+
+1. [백엔드 기존 회귀 (T-1 ~ T-13)](#1-백엔드-기존-회귀-t-1--t-13)
+2. [백엔드 확장 회귀 (T-14 ~ T-28)](#2-백엔드-확장-회귀-t-14--t-28)
+3. [프론트엔드 SPA (T-29 ~ T-35)](#3-프론트엔드-spa-t-29--t-35)
+4. [정적 감사 (T-36 ~ T-40)](#4-정적-감사-t-36--t-40)
+5. [부하/안정성 (T-41 ~ T-45)](#5-부하안정성-t-41--t-45)
 
 ---
 
-## 2. 백엔드 기존 회귀
+## 1. 백엔드 기존 회귀 (T-1 ~ T-13)
 
-### T-1. F-03 (M10 tick) — PIR holdSec 정상 만료
+### T-1 F-03 (M10 tick) — PIR holdSec 정상 만료
+
+**구분**: 미구현  
+**대상 코드**: `A00_run()` · `CL_M10_MotionLogic::tick()` · `/api/v001/motion/pir/feed`
 
 **목적**: `A00_run()`에 `g_M10_motionLogic->tick()`이 배치되어 PIR 감지 후 `holdSec` (기본 10초) 경과 시 `motionActive=false`로 전환되는지 검증.
 
@@ -59,7 +72,12 @@ curl -s http://$IP/api/v001/state | jq .control.sensor.motionActive
 
 ---
 
-### T-2. F-04 (N10 tick) — NVS 런타임 저장/복구
+### T-2 F-04 (N10 tick) — NVS 런타임 저장/복구
+
+**구분**: 미구현  
+**대상 코드**: `CL_N10_NvsManager::tick()` · `CL_N10_NvsManager::flushIfNeeded()` · `/api/v001/control/reboot`
+
+> **현행 차이**: 로그 문구 "[N10] Runtime flushed to NVS"는 코드에 없음(현재 "Runtime flushed (single commit)") — 절차 갱신 `BL-045`
 
 **목적**: `A00_run()`에 `CL_N10_NvsManager::tick()`이 배치되어 변경된 런타임 상태가 10초 이내에 NVS 플래시에 반영되는지 검증.
 
@@ -93,7 +111,12 @@ curl -s http://$IP/api/v001/metrics | jq .runtime.lastUserProfileNo
 
 ---
 
-### T-3. F-05 (Reload 위임) — 비동기 202 + pendingReload 폴링
+### T-3 F-05 (Reload 위임) — 비동기 202 + pendingReload 폴링
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeReload()` · `CL_CT10_ControlManager::requestReload()` · `A00_run()`
+
+> **현행 차이**: 로그 "[W10] routeReload -> 202 Accepted" 문구는 코드에 없음 — 절차 갱신 `BL-045`
 
 **목적**: `POST /api/v001/reload`가 `async_tcp` 블로킹 없이 즉시 202 반환, `loopTask`가 실제 재로드 완료까지 `control.pendingReload` 정상 동작 검증.
 
@@ -128,7 +151,10 @@ done
 
 ---
 
-### T-4. F-05 (중복 방지) — 409 Conflict
+### T-4 F-05 (중복 방지) — 409 Conflict
+
+**구분**: 미구현  
+**대상 코드**: `CL_CT10_ControlManager::requestReload()` · `CL_W10_WebAPI::routeReload()`
 
 **목적**: 이미 Reload 처리 중인 상태에서 추가 요청 시 409 반환 검증.
 
@@ -154,7 +180,12 @@ curl -s -w "\n%{http_code}\n" -X POST http://$IP/api/v001/reload
 
 ---
 
-### T-5. F-06 (Motion Sim 위임) — 비동기 패치 + S10 반영
+### T-5 F-06 (Motion Sim 위임) — 비동기 패치 + S10 반영
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeMotion()` · `CL_CT10_ControlManager::requestMotionSimApply()` · `CL_CT10_ControlManager::applyMotionSimConfigToSim()`
+
+> **현행 차이**: 로그 "MotionSim apply requested (deferred)" 문구는 코드에 없음 — 절차 갱신 `BL-045`
 
 **목적**: `POST /api/v001/motion`이 CT10 뮤텍스 대기 없이 즉시 200 반환, 다음 `tickLoop`에서 `applyMotionSimConfigToSim()` 지연 소비 검증.
 
@@ -183,7 +214,10 @@ curl -s http://$IP/api/v001/state | jq .sim.intensity
 
 ---
 
-### T-6. I-2 정책 — 메모리 패치 후 save 없는 reload 시 소실
+### T-6 I-2 정책 — 메모리 패치 후 save 없는 reload 시 소실
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeMotion()` · `CL_W10_WebAPI::routeConfigDirtySave()` · `CL_CT10_ControlManager::reloadAll()`
 
 **목적**: `SPEC_0204.md §5.2`에 명시된 대로 메모리 패치 후 `config/save` 없이 `reload` 호출 시 디스크 원본으로 복원됨을 검증.
 
@@ -216,7 +250,12 @@ curl -s http://$IP/api/v001/state | jq .sim.intensity
 
 ---
 
-### T-7. I-3 (`_pendingMotionSimApply` 리셋) — 초기화 시 잔재 소거
+### T-7 I-3 (`_pendingMotionSimApply` 리셋) — 초기화 시 잔재 소거
+
+**구분**: 미구현  
+**대상 코드**: `CL_CT10_ControlManager::begin()` · `CL_CT10_ControlManager::reloadAll()`
+
+> **현행 차이**: grep 경로 갱신 필요(src/v0204/fw/control/CT10_Ctl_Ctl_0204.cpp) — 절차 갱신 `BL-045`
 
 **목적**: `CT10::begin()` 및 `reloadAll()` 시점 `_pendingMotionSimApply` 방어적 `false` 리셋 검증.
 
@@ -234,7 +273,12 @@ grep -n "_pendingMotionSimApply.store(false" \
 
 ---
 
-### T-8. I-4 (Private 캡슐화) — 컴파일 검증
+### T-8 I-4 (Private 캡슐화) — 컴파일 검증
+
+**구분**: 미구현  
+**대상 코드**: `CL_CT10_ControlManager::applyMotionSimConfigToSim()` · `CT10_Ctl_0204.h`
+
+> **현행 차이**: grep 경로 갱신 필요(src/v0204/fw/control/) — 절차 갱신 `BL-045`
 
 **목적**: `applyMotionSimConfigToSim()`이 private으로 은닉되어 외부 모듈에서 직접 호출되지 않음 검증.
 
@@ -259,7 +303,10 @@ pio run --environment esp32-s3-zero
 
 ---
 
-### T-9. I-6 (번들/Gzip) — 웹 에셋 무결성
+### T-9 I-6 (번들/Gzip) — 웹 에셋 무결성
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::W10_registerStaticRoute()` · `CL_W10_WebAPI::W10_registerGzipServe()` · `pio_gzip_0204.py`
 
 **목적**: Gzip 사전 압축 + 번들이 정상 서빙 검증.
 
@@ -289,7 +336,10 @@ curl -s --compressed http://$IP/html_v0204/index.html \
 
 ---
 
-### T-10. N-1 (`lastReloadOk`) — 상태 노출
+### T-10 N-1 (`lastReloadOk`) — 상태 노출
+
+**구분**: 미구현  
+**대상 코드**: `CL_CT10_ControlManager::isLastReloadOk()` · `CL_CT10_ControlManager::reloadAll()`
 
 **검증 절차**:
 ```bash
@@ -307,7 +357,10 @@ curl -s http://$IP/api/v001/state | jq '{pending: .control.pendingReload, ok: .c
 
 ---
 
-### T-11. G-1 (Accept-Encoding) — gzip/raw 분기
+### T-11 G-1 (Accept-Encoding) — gzip/raw 분기
+
+**구분**: 미구현  
+**대상 코드**: `W10_acceptsGzip()` · `CL_W10_WebAPI::W10_registerStaticRoute()`
 
 **검증 절차**:
 ```bash
@@ -324,7 +377,10 @@ curl -I http://$IP/html_v0204/app_core_0204.js
 
 ---
 
-### T-12. G-2/G-4 (Long Path) — regex gzip
+### T-12 G-2/G-4 (Long Path) — regex gzip
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::W10_registerGzipServe()` · `W10_acceptsGzip()`
 
 **검증 절차**:
 ```bash
@@ -338,7 +394,10 @@ curl -I -H "Accept-Encoding: gzip" http://$IP/html_v0204/index.html
 
 ---
 
-### T-13. N-3 (Root Fallback) — 무한 루프 차단
+### T-13 N-3 (Root Fallback) — 무한 루프 차단
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeStaticAssets()`
 
 **검증 절차**:
 ```bash
@@ -355,11 +414,12 @@ curl -I http://$IP/
 
 ---
 
----
+## 2. 백엔드 확장 회귀 (T-14 ~ T-28)
 
-## 3. 백엔드 Batch A~F 신규
+### T-14 A-1 — FIXED self-heal 폭주 방지
 
-### T-14. A-1 — FIXED self-heal 폭주 방지
+**구분**: 미구현  
+**대상 코드**: `CL_CT10_ControlManager::tickSegmentSequence()` · `CL_CT10_ControlManager::applySegmentOn()`
 
 **목적**: `tickSegmentSequence` 내 `mode == PRESET` 조건으로 FIXED 모드 무한 재호출 차단 검증.
 
@@ -380,7 +440,12 @@ grep -c "SegmentOn(SCH) FIXED" serial.log
 
 ---
 
-### T-15. A-2 — 캡슐화 위임
+### T-15 A-2 — 캡슐화 위임
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeMotion()` · `CL_CT10_ControlManager::requestMotionSimApply()` · `CT10_Ctl_0204.h`
+
+> **현행 차이**: grep 경로 갱신 필요(src/v0204/fw/) — 절차 갱신 `BL-045`
 
 **목적**: W10에서 CT10 위임 메서드 경유 확인.
 
@@ -401,7 +466,12 @@ grep -A5 "private:" src/v0204/CT10_Ctl_0204.h | grep -E "motion|sim"
 
 ---
 
-### T-16. B-1 — 버전 SSOT
+### T-16 B-1 — 버전 SSOT
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeVersion()` · `A20_Const_Const_0204.h`
+
+> **현행 차이**: 기대값 FW_Ver_2.0.0은 낡음 — 현재 FW_VERSION "FW_Ver_2.0.4" — 절차 갱신 `BL-045`
 
 **검증 절차**:
 ```bash
@@ -417,7 +487,10 @@ curl -s http://$IP/api/v001/version | jq '{fw, control, config, api, simul}'
 
 ---
 
-### T-17. C — 매직넘버 상수화 물리 출력 무변동
+### T-17 C — 매직넘버 상수화 물리 출력 무변동
+
+**구분**: 미구현  
+**대상 코드**: `S10_Simul_Physic_0204.cpp` · `S10_Simul_Const_0204.h` · `CL_S10_Simulation::tick()`
 
 **검증 절차**:
 ```bash
@@ -439,7 +512,10 @@ done > chart_post_c.jsonl
 
 ---
 
-### T-18. D-1 — WS 배치 mutex
+### T-18 D-1 — WS 배치 mutex
+
+**구분**: 미구현  
+**대상 코드**: `CL_CT10_ControlManager::consumeAllDirty()` · `CT10_WS_collectPending()` · `CL_W10_WebAPI::_broadcast()`
 
 **검증 절차**:
 ```bash
@@ -457,7 +533,10 @@ done > chart_post_c.jsonl
 
 ---
 
-### T-19. D-2/3/5 — heap 안정성
+### T-19 D-2/3/5 — heap 안정성
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeDiag()` · `CL_W10_WebAPI::W10_registerStaticRoute()` · `CL_S10_Simulation::toChartJson()`
 
 **검증 절차**:
 ```bash
@@ -476,7 +555,10 @@ jq -s 'map(.heap) | {min:min, max:max, first:.[0], last:.[-1]}' heap_log.jsonl
 
 ---
 
-### T-20. E — 링크 무결성
+### T-20 E — 링크 무결성
+
+**구분**: 미구현  
+**대상 코드**: `D10_Logger_0204.h`
 
 **검증 절차**:
 ```bash
@@ -493,7 +575,12 @@ nm .pio/build/esp32-s3-zero/firmware.elf | grep -i "saveToFile"
 
 ---
 
-### T-21. E-2.1 — TM10 분리 SNTP 재동기화
+### T-21 E-2.1 — TM10 분리 SNTP 재동기화
+
+**구분**: 미구현  
+**대상 코드**: `CL_TM10_TimeManager::_onSntpTimeSync()` · `CL_TM10_TimeManager::_switchToNextServer()` · `CL_TM10_TimeManager::isTimeValid()`
+
+> **현행 차이**: /state의 키는 control.time.valid로 보임(timeValid는 metrics·TM10 toJson) — 확인 필요 — 절차 갱신 `BL-045`
 
 **검증 절차**:
 ```bash
@@ -510,7 +597,12 @@ curl -s http://$IP/api/v001/state | jq .control.time.timeValid
 
 ---
 
-### T-22. E-2.2 — W10 6분할 27 엔드포인트
+### T-22 E-2.2 — W10 6분할 27 엔드포인트
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::begin()` · `W10_Web_Const_0204.h`
+
+> **현행 차이**: W10 라우트 파일은 현재 6분할보다 많음(W10_Web_Routes*_0204.cpp 11종) — 절차 갱신 `BL-045`
 
 **검증 절차**:
 ```bash
@@ -560,7 +652,10 @@ curl -s -X POST $BASE/reload | jq .result
 
 ---
 
-### T-23. E-2.3 — C10_Sch 분할 + CRUD
+### T-23 E-2.3 — C10_Sch 분할 + CRUD
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeSchedules()` · `CL_C10_ConfigManager::addScheduleFromJson()` · `C10_validateNoOverlapByDay()`
 
 **검증 절차**:
 ```bash
@@ -589,7 +684,12 @@ curl -s -X POST $BASE/schedules -d '{...겹치는 시간...}' | jq
 
 ---
 
-### T-24. E-2.4 — CT10_Ctl 4분할
+### T-24 E-2.4 — CT10_Ctl 4분할
+
+**구분**: 미구현  
+**대상 코드**: `CL_CT10_ControlManager::tickSegmentSequence()` · `CL_CT10_ControlManager::startOverrideFixed()` · `CL_CT10_ControlManager::startUserProfileByNo()`
+
+> **현행 차이**: CT10 파일은 현재 4분할보다 많음 — 절차 갱신 `BL-045`
 
 **검증 절차**:
 ```bash
@@ -608,7 +708,10 @@ curl -s -X POST $BASE/schedules -d '{...겹치는 시간...}' | jq
 
 ---
 
-### T-25. E-2.6 — UzProf 5분할
+### T-25 E-2.6 — UzProf 5분할
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeUserProfiles()` · `CL_C10_ConfigManager::addUserProfilesFromJson()` · `CL_C10_ConfigManager::deleteUserProfiles()`
 
 **검증 절차**:
 ```bash
@@ -625,7 +728,10 @@ curl -X DELETE $BASE/user_profiles/{id}
 
 ---
 
-### T-26. E-2.7 — WindDc 5분할
+### T-26 E-2.7 — WindDc 5분할
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeWindProfile()` · `CL_C10_ConfigManager::addWindProfileFromJson()` · `CL_C10_ConfigManager::deleteWindProfile()`
 
 **검증 절차**:
 ```bash
@@ -645,7 +751,10 @@ curl -X POST $BASE/config/save
 
 ---
 
-### T-27. F-1 — Factory reset NVS 초기화
+### T-27 F-1 — Factory reset NVS 초기화
+
+**구분**: 미구현  
+**대상 코드**: `CL_C10_ConfigManager::factoryResetFromDefault()` · `CL_N10_NvsManager::resetRuntime()` · `/api/v001/control/factoryReset`
 
 **검증 절차**:
 ```bash
@@ -670,7 +779,10 @@ curl -s $BASE/metrics | jq '{overrideActive, profileIdx}'
 
 ---
 
-### T-28. F-2/F-3 — POST/PATCH 응답 동일성
+### T-28 F-2/F-3 — POST/PATCH 응답 동일성
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeSystem()` · `CL_W10_WebAPI::routeWifiConfig()`
 
 **검증 절차**:
 ```bash
@@ -689,11 +801,12 @@ curl -s -X PATCH $BASE/wifi/config -d '{"wifi":{...}}'
 
 ---
 
----
+## 3. 프론트엔드 SPA (T-29 ~ T-35)
 
-## 4. 프론트엔드 v0204 SPA
+### T-29 초기 로드 — SPA Shell 3자산
 
-### T-29. 초기 로드 — SPA Shell 3자산
+**구분**: 미구현  
+**대상 코드**: `index.html` · `CL_W10_WebAPI::W10_registerGzipServe()` · `pio_gzip_0204.py`
 
 **목적**: SPA Shell이 HTML 1 + CSS 2청크 + JS 3청크(총 6자산)만 로드 검증. (제목의 "3자산"은 HTML·CSS·JS 3종 자산을 뜻하며 앵커 호환을 위해 유지)
 
@@ -720,7 +833,12 @@ curl -s -X PATCH $BASE/wifi/config -d '{"wifi":{...}}'
 
 ---
 
-### T-30. 해시 라우팅 — 12페이지 마운트
+### T-30 해시 라우팅 — 12페이지 마운트
+
+**구분**: 미구현  
+**대상 코드**: `070.router.js`
+
+> **현행 차이**: 해시 목록 낡음 — 현재 ROUTES는 /home·/wind·/automation·/ai·/monitor·/settings 계층 — 절차 갱신 `BL-045`
 
 **목적**: 12개 해시 라우트 모두 정상 마운트.
 
@@ -750,7 +868,12 @@ curl -s -X PATCH $BASE/wifi/config -d '{"wifi":{...}}'
 
 ---
 
-### T-31. 레벨 접근 제어 — L1~L4
+### T-31 레벨 접근 제어 — L1~L4
+
+**구분**: 미구현  
+**대상 코드**: `030.util.level.js` · `070.router.js`
+
+> **현행 차이**: 페이지 수(2/6/9/12)는 라우트 재편으로 낡았을 수 있음 — 절차 갱신 `BL-045`
 
 **검증 절차**:
 ```javascript
@@ -786,7 +909,12 @@ location.reload();
 
 ---
 
-### T-32. 언어 토글 — ko/en
+### T-32 언어 토글 — ko/en
+
+**구분**: 미구현  
+**대상 코드**: `020.i18n.js`
+
+> **현행 차이**: 키 nav.dashboard·dashboard.powerTitle는 020.i18n.js에 없음 — 현재 키로 교체 필요 — 절차 갱신 `BL-045`
 
 **검증 절차**:
 ```javascript
@@ -808,7 +936,12 @@ document.querySelector('[data-i18n="dashboard.powerTitle"]').textContent
 
 ---
 
-### T-33. 대시보드 핵심 동작
+### T-33 대시보드 핵심 동작
+
+**구분**: 미구현  
+**대상 코드**: `200.page.dashboard.js` · `040.api.js`
+
+> **현행 차이**: 전원·프리셋 UI 재구성됨(_onPauseToggle·_renderPresetGrid·overrideFixed()) — 절차 갱신 `BL-045`
 
 **검증 절차**:
 1. 전원 토글 → `POST /control/override/fixed?forever=true`
@@ -824,7 +957,10 @@ document.querySelector('[data-i18n="dashboard.powerTitle"]').textContent
 
 ---
 
-### T-34. 설정 Save→Reload 순서
+### T-34 설정 Save→Reload 순서
+
+**구분**: 미구현  
+**대상 코드**: `240.page.settings.js` · `040.api.js`
 
 **검증 절차**:
 1. `#/settings` 페이지 → 로그 레벨 DEBUG로 변경
@@ -838,7 +974,10 @@ document.querySelector('[data-i18n="dashboard.powerTitle"]').textContent
 
 ---
 
-### T-35. WS 5채널 + 자동 재연결
+### T-35 WS 5채널 + 자동 재연결
+
+**구분**: 미구현  
+**대상 코드**: `050.ws.js` · `010.config.js`
 
 **검증 절차**:
 1. 브라우저 DevTools Network → WS 탭
@@ -856,11 +995,12 @@ document.querySelector('[data-i18n="dashboard.powerTitle"]').textContent
 
 ---
 
----
+## 4. 정적 감사 (T-36 ~ T-40)
 
-## 5. 정적 감사
+### T-36 계약 문서 gate (CI)
 
-### T-36. 계약 문서 gate (CI)
+**구분**: 미구현  
+**대상 코드**: `commit_contracts_0204.py`
 
 **검증 절차**:
 ```bash
@@ -869,11 +1009,17 @@ python3 src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 
 **합격 판정**:
 - [ ] exit 0
-- [ ] 7문서 존재
+- [ ] 필수 문서 존재 — README·CHANGELOG·SPEC·FLOW·STATE·CONTRACT·BUDGET·TEST_PLAN(`commit_contracts_0204.py` `REQUIRED_FILES_V4`)
+- [ ] 계약 문서 변경을 스테이징했을 때 `CHANGELOG_0204.md` 행이 함께 없으면 exit 3
 
 ---
 
-### T-37. 잔존 참조 grep
+### T-37 잔존 참조 grep
+
+**구분**: 미구현  
+**대상 코드**: `CL_C10_ConfigManager::getRootSnapshot()` · `CL_W10_WebAPI::routeMotion()`
+
+> **현행 차이**: grep 경로 낡음(src/v0204/*.cpp → fw/**). (1) "_0204\." 패턴은 현 버전 파일명에 모두 걸려 의미 없음 — 절차 갱신 `BL-045`
 
 **검증 절차**:
 ```bash
@@ -897,7 +1043,12 @@ grep -rn "g_A20_config_root\." src/v0204/W10_Web_Routes_*_0204.cpp | grep -v "ge
 
 ---
 
-### T-38. F-10 매크로 승격
+### T-38 F-10 매크로 승격
+
+**구분**: 미구현  
+**대상 코드**: `C10_Config_Sch_Internal_0204.h` · `C10_Config_UzProf_Internal_0204.h`
+
+> **현행 차이**: grep 경로 갱신 필요(src/v0204/fw/config/) — 절차 갱신 `BL-045`
 
 **검증 절차**:
 ```bash
@@ -915,7 +1066,12 @@ grep -c "G_C10_SCH_ID_START" src/v0204/C10_Config_Sch_Internal_0204.h
 
 ---
 
-### T-39. F-4 Logger 초기 INFO
+### T-39 F-4 Logger 초기 INFO
+
+**구분**: 미구현  
+**대상 코드**: `main.cpp` · `CL_D10_Logger::setLevel()`
+
+> **현행 차이**: main.cpp는 src/main.cpp(src/v0204 밖) — 문서 경로 src/v0204/main.cpp 낡음 — 절차 갱신 `BL-045`
 
 **검증 절차**:
 ```bash
@@ -932,7 +1088,12 @@ grep -n "setLevel(EN_L10_LOG_INFO)" src/v0204/main.cpp
 
 ---
 
-### T-40. 프론트엔드 하드코딩 감사
+### T-40 프론트엔드 하드코딩 감사
+
+**구분**: 미구현  
+**대상 코드**: `010.config.js` · `000.const.js` · `040.api.js`
+
+> **현행 차이**: grep 경로 낡음 — 원본은 html_v0204/js/core·js/app 하위 — 절차 갱신 `BL-045`
 
 **검증 절차**:
 ```bash
@@ -956,11 +1117,12 @@ grep -rnE "stateCode *=== *[0-9]" src/v0204/fe/src/html_v0204/*.js | \
 
 ---
 
----
+## 5. 부하/안정성 (T-41 ~ T-45)
 
-## 6. 부하/안정성
+### T-41 Heap 안정성 (5분)
 
-### T-41. Heap 안정성 (5분)
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeDiag()`
 
 **검증 절차**:
 ```bash
@@ -978,7 +1140,10 @@ jq -s 'map(.heap) | {min:min, max:max, first:.[0], last:.[-1]}' heap_5min.jsonl
 
 ---
 
-### T-42. 24시간 장기 안정성
+### T-42 24시간 장기 안정성
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeDiag()` · `CL_TM10_TimeManager::isTimeValid()`
 
 **검증 절차**:
 ```bash
@@ -997,7 +1162,10 @@ done
 
 ---
 
-### T-43. OTA 업데이트
+### T-43 OTA 업데이트
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeUpdate()` · `260.page.firmware.js`
 
 **검증 절차**:
 ```bash
@@ -1013,7 +1181,10 @@ curl -X POST http://$IP/api/v001/fwUpdate -F "firmware=@firmware.bin"
 
 ---
 
-### T-44. Factory reset 반복 3회
+### T-44 Factory reset 반복 3회
+
+**구분**: 미구현  
+**대상 코드**: `CL_C10_ConfigManager::factoryResetFromDefault()` · `/api/v001/control/factoryReset`
 
 **검증 절차**:
 ```bash
@@ -1033,7 +1204,10 @@ done
 
 ---
 
-### T-45. 브라우저 크로스 확인
+### T-45 브라우저 크로스 확인
+
+**구분**: 미구현  
+**대상 코드**: `070.router.js` · `200.page.dashboard.js`
 
 **검증 절차**:
 - Chrome (최신): ⬜
@@ -1045,15 +1219,3 @@ done
 
 **합격 판정**:
 - [ ] 4/4 브라우저 정상
-
----
-
----
-
-## 개정 이력
-
-| 날짜 | 버전 | 변경 내용 | 작성자 |
-|---|---|---|---|
-| 2026-12-21 | v1.2 | 번들 URL 현행화 (0204_017 P4): T-9·T-11·T-29의 stale `P010_bundle_0204.js`/`P000_common_0204.css`를 5청크(JS 3 + CSS 2)로 정정, T-9 판정을 "bundle 태그 1개" → "번들 참조 5개 + 내용 해시 `?v=`"로, T-29 초기 정적 요청 3건 → 6건으로 갱신 | Claude Code |
-| 2026-12-21 | v1.1 | 머리말 운영 문구 현행화 (0204_017 P1): 분할 도구 폐기에 따라 직접 편집 + `enhance_index_links_0204.py --verify` 운영으로 전환. 회귀 항목 변경 없음 | Claude Code |
-| 2026-11-09 | v1.0 | TEST_PLAN_0204.md에서 L1~L5 분할 (T-1~T-45). `src/v0204/tools/split_test_plan_0204.py` 자동 생성 | Antigravity AI |

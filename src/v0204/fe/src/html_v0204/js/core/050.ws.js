@@ -1,9 +1,15 @@
 // =========================================================
-// 050.ws.js — SNW.WsManager (WebSocket 5채널)
-// Layer 2 (서비스) — Layer 0~1 참조
-//  - exponential backoff (1s → 30s)
-//  - state 채널: 3회 연속 실패 시 REST 폴링 자동 전환
-//  - 채널별 onMessage/onOpen/onClose 구독
+// 소스명   : 050.ws.js
+// 레이어   : Layer 2 (서비스) — Layer 0~1 참조
+// 모듈명   : SNW.WsManager (WebSocket 5채널)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - WsClient: 채널별 연결, exponential backoff(1s → 30s) 재연결
+//  - state 채널 3회 연속 실패 시 REST 폴링 자동 전환·복구 시 중지
+//  - onMessage / onOpen / onClose 구독(해제 함수 반환), close()
+//  - WsManager.get(channel) / initByLevel() / closeAll(): 채널 싱글톤, 레벨별 초기 채널 세트
+// 관련 문서:
+//  - API §9.1
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {

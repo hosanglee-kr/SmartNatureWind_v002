@@ -1,7 +1,13 @@
 // =========================================================
-// core/150.ui.rule_editor.js — 규칙 편집기 (Pause/Stop 이원화)
-// Layer 3 (UI Component) — 전역 재사용
-// 의존: SNW.DomUtil, SNW.I18n, SNW.UI.modal, SNW.Api
+// 소스명   : 150.ui.rule_editor.js
+// 레이어   : Layer 3 (UI Component) — 전역 재사용, SNW.DomUtil·SNW.I18n·SNW.UI.modal·SNW.Api 참조
+// 모듈명   : SNW.UI.ruleEditor (규칙 편집기, Pause/Stop 이원화)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - showModal(initRule, opts) → Promise<rule|null>: 타이머·offTime·저온·저DI·PIR·스마트 쾌적 규칙 편집 모달
+//  - 원클릭 추천 템플릿 3종, PAUSE 모드 히스테리시스 검사, 동작 미리보기 문구
+// 관련 문서:
+//  - SPEC §4.2 · STATE §7.4 · CONTRACT §7.23
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.UI = SNW.UI || {};

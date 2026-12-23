@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: "src/v0204/tools/**/*.py, src/v0204/tools/**/*.cjs"
+globs: "src/v0204/tools/**/*.py, src/v0204/tools/**/*.cjs, tools/*.py"
 description: "v0204 빌드/검증 파이프라인 스크립트 규칙"
 ---
 
@@ -13,6 +13,26 @@ description: "v0204 빌드/검증 파이프라인 스크립트 규칙"
 - 레거시 명칭 예외 4종: `check_i18n.py`, `validate_contracts.py`, `e2e_stage8_4.py`, `e2e_phase2.py`
 - 시험 함수 docstring 표기 규약(첫 줄 `T-xxx: 제목`, 둘째 줄 `대상: …`): 스킬 `regression-run` §2. 판정 로직과 무관한 메타데이터로, 지식 그래프의 `verifies`·`tests`·`calls_api` 연결 근거다(0204_019_26 DS-10)
 - 실행 산출물(로그·스크린샷)은 `src/v0204/tools/.tmp/`에만 기록하고 API 키 값을 남기지 않는다
+
+## 머리 주석 (DS-13, `HDRCHK`)
+- `.py` 모듈 docstring(`#!`·인코딩 줄 다음, 첫 문장) · `.cjs` `#!` 다음 `//` 블록 · `.bat` `@echo off` 다음 `REM` 블록 · `.ps1` 첫 줄 `<# … #>` · `.sh` `#!` 다음 `#` 블록
+- 항목 순서: `소스명` · `분류`(`빌드`·`게이트`·`그래프`·`시험`·`운영`) · `모듈명` · `기능 요약` · `관련 문서`(없으면 `(없음)`) · `사용`(실행 예, 필수)
+- `argparse(description=__doc__)`처럼 docstring을 출력하는 도구는 `--help` 문구가 머리 주석을 따른다
+- 검사: `python src/v0204/tools/test_unit/check_src_header_0204.py --files <파일> [--diff-base HEAD]`(Python은 docstring을 뺀 AST 비교)
+
+```python
+"""
+소스명   : check_i18n.py
+분류     : 게이트
+모듈명   : i18n DICT 키 완전성 검증
+기능 요약:
+  - SNW.I18n.t('key') 참조 키가 020.i18n.js DICT에 있는지 검사, 없으면 --strict에서 exit 1
+관련 문서:
+  - (없음)
+사용:
+  python src/v0204/tools/check_i18n.py [--strict]
+"""
+```
 
 ## 정적 에셋 파이프라인 (AGENTS.md 원칙 3)
 - FE 소스 수정 시 `python src/v0204/tools/pio_gzip_0204.py` 필수
@@ -30,7 +50,8 @@ description: "v0204 빌드/검증 파이프라인 스크립트 규칙"
 
 ## 계약 검증 (AGENTS.md 원칙 4)
 - `commit_contracts_0204.py --dry-run --strict`
-- 종료 코드: 0 정상 / 1 문서 누락 / 2 Git 오류
+- 종료 코드: 0 정상 / 1 문서 누락 / 2 Git 오류 / 3 계약 문서 변경에 CHANGELOG 행 없음
+- 계약 문서 변경 이력 1행: `commit_contracts_0204.py --add-revision "요약" --targets "문서 §절" --refs "작업 ID" [--rev-ver same] --revision-only`(통합 이력 `CHANGELOG_0204.md`)
 
 ## 오프라인 2분할 (SYNC-2)
 - `998.offline_data_0204.js` (JSON Mock 캐시)

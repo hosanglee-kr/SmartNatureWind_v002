@@ -1,12 +1,17 @@
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_Sch_Util_0204.cpp
+ * 소스명   : C10_Config_Sch_Util_0204.cpp
  * 모듈 약어 : C10
- * 모듈명 : Smart Nature Wind Config Manager - Schedule (Util/Validators)
+ * 모듈명   : Smart Nature Wind Config Manager - Schedule (Util/Validators)
  * ------------------------------------------------------
- * [E-2.3] C10_Config_Sch_0204.cpp에서 helper 이관
- *  - 9개 helper 정의 (declarations: C10_Config_Sch_Internal_0204.h)
- *  - Dead code 정리: 4개 helper (segId/segNo auto-issuance) 제거
+ * 기능 요약:
+ *  - C10_nextScheduleId_u8 / C10_isSchIdDuplicated / C10_isSchNoDuplicated : ID·번호 발급·중복 검사
+ *  - C10_fromJson_ScheduleItem : JSON → 스케줄 항목 decode
+ *  - C10_validateSchedulesLoaded / C10_validateSchedulesBeforeSave : 로드·저장 전 검증
+ *  - C10_validateNoOverlapByDay : 자정 넘김 분해 후 요일별 구간 겹침 검사
+ *  - C10_sortSchedulesBySchNoDesc : schNo 내림차순 정렬
+ * 관련 문서:
+ *  - SPEC §4.7 · SPEC §4.8
  * ------------------------------------------------------
  */
 

@@ -1,4 +1,19 @@
-// 소스명 : A20_Const_Const_0204.h
+/*
+ * ------------------------------------------------------
+ * 소스명   : A20_Const_Const_0204.h
+ * 모듈 약어 : A20
+ * 모듈명   : Smart Nature Wind 공용 상수 (namespace A20_Const)
+ * ------------------------------------------------------
+ * 기능 요약:
+ *  - 펌웨어 버전 FW_VERSION / FW_VERSION_SEMVER, 모듈 버전 문자열 VER_*
+ *  - 기본 프리셋/스타일 코드·이름, JSON version 필드 G_JSON_VERSION
+ *  - A00 루프·WDT·부트 지연 상수, 시간 sanity·NTP 기본/백업 서버 상수
+ *  - Gemini API 상수, Wi-Fi SoftAP/Recovery AP 상수, LittleFS 경로 상수
+ *  - 문자열 길이·배열 개수 제한 (Step 모델·NvsSpec·WebPage 포함)
+ * 관련 문서:
+ *  - SPEC §3.1 · SPEC §4.7 · API §2.1
+ * ------------------------------------------------------
+ */
 
 #pragma once
 #include <Arduino.h>

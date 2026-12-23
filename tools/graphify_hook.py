@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-tools/graphify_hook.py — graphify Git 훅 위임 대상 (BL-033)
-
-문제: `graphify hook install`이 설치한 post-checkout/post-commit 훅은 "코드만" 재생성하고
-      graphify_sync_docs.py(문서 노드)를 실행하지 않아, 브랜치 전환 시 문서 노드가 빠진 그래프로
-      graphify-out/ 을 덮어쓴다(post-commit은 노드 감소 시 덮어쓰기 거부 + 캐시 파일만 변경).
-해결: 두 훅을 이 스크립트로 위임해, 백그라운드에서
-      `python -m graphify update . --force` → `python tools/graphify_sync_docs.py` 순으로 실행한다
-      (적용본 §P P-06 수동 절차와 동일 결과).
-
-사용법:
-  python tools/graphify_hook.py install        # .git/hooks/post-checkout·post-commit 을 위임 훅으로 교체(원본 백업)
-  python tools/graphify_hook.py run            # 동기 실행 (재생성 + 문서 동기화) — 수동 갱신의 단일 경로
-                                               # (update_graph.bat·AGENTS.md 원칙 2가 이 명령을 쓴다, 0204_019_26 DS-13)
-  (훅 내부) graphify_hook.py post-checkout <prev> <new> <flag> / post-commit
-
-건너뛰는 경우: GRAPHIFY_SKIP_HOOK=1, rebase/merge/cherry-pick 중, 보조 worktree, graphify-out 없음,
-              파일 체크아웃(브랜치 전환 아님), 커밋 변경이 graphify-out/ 뿐(재귀 방지), 실행 중 잠금.
-로그: ~/.cache/graphify-rebuild.log
+소스명   : graphify_hook.py
+분류     : 그래프
+모듈명   : graphify Git 훅 위임·그래프 수동 갱신 단일 경로
+기능 요약:
+  - post-checkout·post-commit 훅을 이 스크립트로 위임해 백그라운드에서
+    `python -m graphify update . --force` → `python tools/graphify_sync_docs.py` 순으로 실행(문서 노드 유지)
+  - graph.json이 커밋본과 같으면 graphify-out/의 부수 변경(보고서 수치·mtime) 복원
+  - install: .git/hooks/post-checkout·post-commit을 위임 훅으로 교체(원본 백업)
+  - run: 동기 실행(재생성 + 문서 동기화) — update_graph.bat·AGENTS.md 원칙 2의 수동 갱신 경로
+  - 건너뜀: GRAPHIFY_SKIP_HOOK=1, rebase/merge/cherry-pick 중, 보조 worktree, graphify-out 없음, 파일 체크아웃,
+    커밋 변경이 graphify-out/뿐(재귀 방지), 실행 중 잠금
+  - 로그: ~/.cache/graphify-rebuild.log
+관련 문서:
+  - (없음)
+사용:
+  python tools/graphify_hook.py run
+  python tools/graphify_hook.py install
+  (훅 내부) python tools/graphify_hook.py post-checkout <prev> <new> <flag> | post-commit
 """
 
 import json

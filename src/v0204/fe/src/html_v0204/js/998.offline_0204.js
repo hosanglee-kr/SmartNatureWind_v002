@@ -1,4 +1,15 @@
-/* ---- 998.offline_0204.js ---- */
+// =========================================================
+// 소스명   : 998.offline_0204.js
+// 레이어   : 오프라인 전용 (번들·LittleFS 제외)
+// 모듈명   : SNW.Offline (오프라인 어댑터·시뮬레이터)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - window.SNW_OFFLINE일 때만 동작 — SNW.OFFLINE_DEFAULT_CACHE + localStorage 캐시
+//  - ensureApi(REST Mock)·stubWs(WS 대체)·startSimulator(물리 시뮬), /control/override 인터셉트
+//  - SNW.Offline.ready·active·setActive, 캐시 백업 내보내기·가져오기, 시나리오 적용(applyScenario)
+// 관련 문서:
+//  - SPEC §5.8 · FLOW §11.2
+// =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {
     'use strict';

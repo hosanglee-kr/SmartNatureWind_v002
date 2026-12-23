@@ -1,30 +1,24 @@
 #!/usr/bin/env python3
 """
-run_unit_0204.py — v0204 통합 단위·정적 게이트 러너 (0204_017 DS-04)
-
-[단계] (표 순서대로 실행, 앞 단계가 실패해도 나머지는 계속 실행)
-  i18n      : check_i18n.py --strict
-  contracts : validate_contracts.py --strict
-  js-src    : test_unit/check_js_syntax_0204.py --src      (node 필수)
-  js-dist   : test_unit/check_js_syntax_0204.py --dist     (node 필수)
-  secrets   : test_unit/check_offline_secrets_0204.py
-  budget    : lib/fe_budget_0204.check_bundle_budget()
-  mock-reset: test_unit/check_mock_reset_0204.py (Mock API reset 무결성, 127.0.0.1 loopback 기동)
-
-[옵션]
-  --only <a,b>        지정 단계만 실행
-  --skip <a,b>        지정 단계 제외 (--only 적용 후)
-  --budget-mode M     warn|strict (우선순위: CLI > ENV V0204_BUDGET_MODE > tool_config budget.mode > warn)
-  --changed [REF]     변경 파일 기반 선택 실행 (로컬 개발용, CI 사용 금지)
-                        REF 없음: 작업 트리(git diff HEAD + untracked) / REF 지정: REF...HEAD + 작업 트리
-                        매핑 불명 파일·tools/ 변경·git 실패·변경 0건 → 전체 실행
-  --json              요약을 JSON으로 출력
-
-[산출물]  src/v0204/tools/.tmp/latest_unit/<step>.log, summary.json (gitignore)
-[종료 코드]  0 전체 PASS / 1 일부 FAIL / 2 사용법 오류
-
-[주의]  스테이징은 수행하지 않는다. js-dist·budget 은 현재 fe/dist 기준이며,
-        원본이 dist 보다 새로우면 경고한다 (pio_gzip_0204.py 선실행 권장).
+소스명   : run_unit_0204.py
+분류     : 게이트
+모듈명   : 통합 단위·정적 게이트 러너
+기능 요약:
+  - 단계(표 순서, 앞 단계가 실패해도 계속):
+    i18n(check_i18n.py --strict) · contracts(validate_contracts.py --strict) · js-src/js-dist(check_js_syntax_0204.py, node 필수) ·
+    secrets(check_offline_secrets_0204.py) · budget(lib/fe_budget_0204.check_bundle_budget()) · mock-reset(check_mock_reset_0204.py) ·
+    docfmt(check_doc_format_0204.py) · catalog(tools/test_catalog.py --check) · hdrchk(check_src_header_0204.py)
+  - --only/--skip 단계 선택, --budget-mode warn|strict(CLI > ENV V0204_BUDGET_MODE > tool_config budget.mode > warn)
+  - --changed [REF]: 변경 파일 기반 선택 실행(로컬 전용, 매핑 불명·tools/ 변경·git 실패·변경 0건이면 전체 실행)
+  - 산출물: src/v0204/tools/.tmp/latest_unit/<step>.log, summary.json
+  - 종료 코드: 0 전체 PASS / 1 일부 FAIL / 2 사용법 오류
+관련 문서:
+  - TEST_PLAN §3.1 · TEST_PLAN §2.3
+사용:
+  python src/v0204/tools/test_unit/run_unit_0204.py [--only a,b] [--skip a,b] [--budget-mode strict] [--json]
+  python src/v0204/tools/test_unit/run_unit_0204.py --changed [REF]
+참고:
+  - 스테이징은 하지 않는다. js-dist·budget은 현재 fe/dist 기준이며 원본이 dist보다 새로우면 경고한다(pio_gzip_0204.py 선실행 권장)
 """
 from __future__ import annotations
 
@@ -47,7 +41,7 @@ OUT_DIR = TOOLS_DIR / ".tmp" / "latest_unit"
 FE_SRC = V0204_DIR / "fe" / "src" / "html_v0204"
 FE_DIST = V0204_DIR / "fe" / "dist" / "html_v0204"
 
-STEPS: list[str] = ["i18n", "contracts", "js-src", "js-dist", "secrets", "budget", "mock-reset"]
+STEPS: list[str] = ["i18n", "contracts", "js-src", "js-dist", "secrets", "budget", "mock-reset", "docfmt", "catalog", "hdrchk"]
 
 
 def _py(script: Path, *args: str) -> list[str]:
@@ -62,6 +56,9 @@ COMMANDS: dict[str, list[str]] = {
                    "--work-dir", str(OUT_DIR / "js_dist")),
     "secrets": _py(UNIT_DIR / "check_offline_secrets_0204.py"),
     "mock-reset": _py(UNIT_DIR / "check_mock_reset_0204.py"),  # loopback Mock 기동 (네트워크 규칙 예외)
+    "docfmt": _py(UNIT_DIR / "check_doc_format_0204.py"),
+    "catalog": _py(REPO / "tools" / "test_catalog.py", "--check"),
+    "hdrchk": _py(UNIT_DIR / "check_src_header_0204.py"),
 }
 
 
@@ -105,9 +102,12 @@ CHANGED_RULES: list[tuple[str, set[str]]] = [
     ("src/v0204/fe/src/html_v0204/js/core/000.const.js", {"i18n", "js-src", "secrets", "contracts"}),
     ("src/v0204/fe/src/html_v0204/js/core/010.config.js", {"i18n", "js-src", "secrets", "contracts"}),
     ("src/v0204/fe/src/json/", {"secrets", "contracts", "mock-reset"}),
-    ("src/v0204/fe/src/html_v0204/", {"i18n", "js-src", "secrets"}),
+    ("src/v0204/fe/src/html_v0204/", {"i18n", "js-src", "secrets", "hdrchk"}),
     ("src/v0204/fe/dist/", {"js-dist", "budget", "secrets"}),
-    ("src/v0204/docs/contracts/", {"contracts"}),
+    ("src/v0204/docs/contracts/", {"contracts", "docfmt", "catalog"}),
+    ("src/v0204/docs/", {"contracts", "docfmt", "catalog"}),  # specification·verification·README·CHANGELOG
+    ("src/v0204/tools/test_device/", {"catalog"}),
+    ("src/v0204/tools/test_e2e/", {"catalog"}),
 ]
 FULL_RUN_PREFIXES = ("src/v0204/tools/",)
 
@@ -133,8 +133,8 @@ def map_changed(files: list[str]) -> tuple[set[str] | None, str]:
     for f in files:
         if f.startswith(FULL_RUN_PREFIXES):
             return None, f"도구 변경({f})"
-        if f.startswith("src/v0204/fw/") and f.endswith(".h"):
-            steps |= {"contracts"}
+        if f.startswith("src/v0204/fw/") and f.endswith((".h", ".cpp")):
+            steps |= {"hdrchk"} | ({"contracts"} if f.endswith(".h") else set())
             continue
         for prefix, mapped in CHANGED_RULES:
             if f == prefix or f.startswith(prefix):

@@ -1,16 +1,17 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Util_0204.cpp
+ * 소스명   : W10_Web_Util_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API - Utility Implementation
+ * 모듈명   : Smart Nature Wind Web API - Utility
  * ------------------------------------------------------
  * 기능 요약:
- * - HTTP 응답 공통 유틸리티 구현 (헤더 적용 / JSON / 텍스트)
- * - API Key 검사 (A-3 null 방어)
- * - JSON Body 파싱
- *
- * [Batch A-3] checkApiKey null 역참조 방어
- *  - Null Deref → Core Dump 방지
+ *  - _applyHeaders()·sendJson()·sendText(): HTTP 응답 공통 헤더·JSON·텍스트 전송
+ *  - checkApiKey()·requireApiKey(): API 키 검사(null 방어), 실패 시 401
+ *  - parseJsonBody(): JSON 본문 파싱
+ *  - beginBody()·appendBody()·takeBodyBuf()·freeBody(): 단편화 본문 누적 버퍼
+ * 관련 문서:
+ *  - API §1.1 · API §1.3 · API §1.6
+ * 동시성: async_tcp에서 실행, API 키는 getRootSnapshot() 경유
  * ------------------------------------------------------
  */
 

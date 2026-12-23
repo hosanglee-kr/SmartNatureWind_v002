@@ -1,56 +1,30 @@
 #!/usr/bin/env python3
 """
-Smart Nature Wind v0204 — SPA Web Staging + Offline Zip (54 JS + 20 CSS → 3 JS + 2 CSS 청크)
-
-[경로 정책]
-  - HTML/JS/CSS 원본 : src/v0204/fe/src/html_v0204/ (하위 폴더 구조 지원)
-      ├── index.html
-      ├── css/ (20개 개별 CSS)
-      └── js/
-          ├── core/ (기반/유틸/서비스, 145~147 AI/Live 및 AudioWorklet 포함)
-          ├── app/  (페이지/부트스트랩, 290.page.ai, 999b.ai-sheet 포함)
-          ├── 998.offline_data_0204.js (JSON Mock 캐시 - 배포 제외)
-          └── 998.offline_0204.js (오프라인 어댑터 - 로컬 검증용, 배포 제외)
-  - JSON 원본 : src/v0204/fe/src/json/ (9종)
-  - 배포 스테이징 : src/v0204/fe/dist/
-  - 오프라인 zip : <project>/dist/
-
-[파이프라인 (6단계)]
-  [0/6] 데이터 동기화 : i18n CI gate, C++ Enum ➔ 000.const.js, JSON ➔ 998.offline_data_0204.js
-  [1/6] JS 번들       : **/*.js (54개 파일 번호순 정렬, 오프라인 2종 제외) → app_core/app_ui/app_pages_0204.js (+ .gz)
-  [2/6] CSS 번들      : css/_*.css (20개 파일, CSS_CHUNKS 순서) → common_base/common_pages_0204.css (+ .gz)
-                        원본 트리 <chunk>.js/.css = concat 원문(디버깅용), dist .gz = esbuild Minify 결과
-                        (lib/fe_minify_0204.cjs, 식별자 유지·treeShaking off. node/esbuild 미가용·변환 오류 시
-                         청크 단위 concat 원문 폴백 + WARN, --strict-minify/V0204_STRICT_MINIFY=1 이면 exit 1)
-  [3/6] HTML Shell    : index.html → index.html (+ .gz), 번들 참조에 ?v=<번들 5종 SHA-256 10자리>
-  [gzip]              : 전 경로 결정적 gzip(mtime=0, 파일명 공백) → 동일 입력이면 dist 바이트 동일
-  [4/6] 기타 자산     : 이미지/폰트 등 복사 (오프라인 2종 배포 제외)
-  [5/6] JSON 복사     : fe/src/json/*.json (9종) → fe/dist/json/*.json
-  [5.5] 번들 예산     : lib/fe_budget_0204.py (warn|strict, BUDGET_0204.md §8.5)
-  [6/6] 오프라인 zip  : fe/dist/ 전체 압축 (dist/, 최신 ZIP_KEEP개 보존, geminiApiKey·Wi-Fi pass 마스킹)
-  [비밀값] buildfs/uploadfs(SCons) 에서만 .env/.gemini_key·.wifi_secrets.json 을 스테이징 사본에 주입, 빌드 후 복원
-
-[특이사항]
-  - 번들 결과물(JS, CSS raw)을 소스 폴더에도 동기화하여 Live Server 등으로 로컬 UI 즉시 검증 지원.
-  - .gz 압축 파일은 실제 ESP32 LittleFS 배포 대상인 배포 스테이징 폴더(fe/dist/)에만 생성.
-  - HTML 파일명은 index.html로 단일 통일.
-  - 오프라인 어댑터(998.offline_0204.js)는 로컬 검증용으로만 소스에 두고 배포 폴더에는 복사하지 않음.
-
-실행:
-  # PlatformIO 훅
-  pio run --target buildfs      # 스테이징 + zip 생성
-  pio run --target uploadfs     # 스테이징 + zip 생성 + 업로드
-
-  # CLI
-  python src/v0204/tools/pio_gzip_0204.py              # 스테이징 + zip
-  python src/v0204/tools/pio_gzip_0204.py --no-zip     # 스테이징만
-  python src/v0204/tools/pio_gzip_0204.py --no-gz      # zip에서 .gz 제외
-  python src/v0204/tools/pio_gzip_0204.py --zip-only   # 스테이징 스킵, zip만
-  python src/v0204/tools/pio_gzip_0204.py --budget-mode strict   # 예산 초과 시 exit 1
-                                       (우선순위: CLI > ENV V0204_BUDGET_MODE > tool_config > warn)
-  python src/v0204/tools/pio_gzip_0204.py --offline-only   # JSON → 오프라인 어댑터 주입만
-  python src/v0204/tools/pio_gzip_0204.py --strict-minify  # Minify 폴백 금지 (CI)
-  python src/v0204/tools/pio_gzip_0204.py --no-minify      # Minify 생략 (긴급 우회)
+소스명   : pio_gzip_0204.py
+분류     : 빌드
+모듈명   : SPA 웹 스테이징·번들·결정적 gzip·오프라인 ZIP(PlatformIO 훅 겸 CLI)
+기능 요약:
+  - 경로: 원본 fe/src/html_v0204/(index.html·css/·js/core·js/app) + fe/src/json/(9종) → 배포 스테이징 fe/dist/, 오프라인 zip <project>/dist/
+  - [0/6] 데이터 동기화: check_i18n.py·validate_contracts.py 게이트, C++ Enum → 000.const.js(AUTO-SYNC 마커),
+    JSON → 998.offline_data_0204.js
+  - [1/6] JS 번들: js/**/*.js 번호순(오프라인 2종 998.offline_data_0204.js·998.offline_0204.js 제외) → app_core/app_ui/app_pages_0204.js
+  - [2/6] CSS 번들: css/_*.css(CSS_CHUNKS 순서) → common_base_0204.css/common_pages_0204.css
+  - 원본 트리 청크는 concat 원문(Live Server 로컬 검증용), dist .gz만 esbuild Minify(lib/fe_minify_0204.cjs, 식별자 유지·treeShaking off).
+    node/esbuild 미가용·변환 오류 시 청크 단위 concat 원문 폴백 + WARN(--strict-minify/V0204_STRICT_MINIFY=1이면 exit 1)
+  - [3/6] HTML 셸: index.html, 번들 참조에 ?v=<번들 5종 SHA-256 10자리>
+  - gzip은 전 경로 _write_gz_deterministic()(mtime=0, 파일명 공백) — 같은 입력이면 dist 바이트 동일, .gz는 fe/dist/에만 생성
+  - [4/6] 기타 자산 복사(오프라인 2종 제외) / [5/6] JSON 복사 fe/src/json → fe/dist/json
+  - [5.5] 번들 예산: lib/fe_budget_0204.py(warn|strict, 우선순위 CLI > ENV V0204_BUDGET_MODE > tool_config > warn)
+  - [6/6] 오프라인 zip: fe/dist/ 전체 압축(최신 ZIP_KEEP개 보존, geminiApiKey·Wi-Fi pass 마스킹)
+  - 비밀값: buildfs/uploadfs(SCons)에서만 .env의 Gemini 키·Wi-Fi 비밀번호를 스테이징 사본에 주입, 빌드 후 복원
+관련 문서:
+  - FLOW §11.1 · SPEC §5.1 · BUDGET §8.5.1
+사용:
+  pio run -e esp32-s3-zero -j 12 --target buildfs        (PlatformIO 훅: 스테이징 + zip, uploadfs는 + 업로드)
+  python src/v0204/tools/pio_gzip_0204.py [--no-zip|--zip-only|--offline-only] [--no-gz] [--budget-mode strict]
+  python src/v0204/tools/pio_gzip_0204.py [--strict-minify|--no-minify]
+참고:
+  - SCons 훅 안에서는 __file__이 없으므로 경로는 project_root 기준. 로그 문자열은 cp949로 인코딩 가능한 문자만 쓴다
 """
 
 from __future__ import annotations

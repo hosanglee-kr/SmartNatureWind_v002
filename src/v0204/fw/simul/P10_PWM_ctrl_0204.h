@@ -1,17 +1,20 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : P10_PWM_ctrl_0204.h
- * 모듈약어 : P10
- * 모듈명 : Smart Nature Wind PWM 제어 Manager (v0204)
+ * 소스명   : P10_PWM_ctrl_0204.h
+ * 모듈 약어 : P10
+ * 모듈명   : Smart Nature Wind PWM 제어 Manager
  * ------------------------------------------------------
- * [Batch F-9] applyFanConfigCurve 3구간 분할 상수화
- *  - G_P10_CURVE_SPLIT1/SPLIT2, G_P10_CURVE_SPAN1/SPAN2
- * [Fix] begin() 초기화 순서 오류 수정 (_state.initialized 설정 후 _setRawDuty(0) 호출)
- *  - 부팅 시 플로팅 방지를 위한 pinMode OUTPUT / digitalWrite LOW 선행 처리
- *  - applyFanConfigCurve 0-threshold 조기 반환으로 v_min 클램핑 방지
+ * 기능 요약:
+ *  - begin : LEDC PWM 초기화 (부팅 시 pinMode OUTPUT / LOW 선행으로 플로팅 방지)
+ *  - setEnabled / setDutyPercent / getDutyPercent / getRawDuty
+ *  - applyFanConfigCurve : 팬 설정 3구간 곡선 매핑 (G_P10_CURVE_* 상수, 0 요청 조기 반환)
+ * 관련 문서:
+ *  - SPEC §3.4 · SPEC §2
+ * 동시성: 자체 락 없음 — CT10/S10 락 보유 하 loopTask에서 호출
  * ------------------------------------------------------
  */
+
+#pragma once
 
 #include <Arduino.h>
 #include <string.h>

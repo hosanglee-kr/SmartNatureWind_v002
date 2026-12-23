@@ -1,25 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-tools/plan_sync.py — Agent SOP §7.2 / §7.5 지원 도구 (0204_019_23 DS-07, BL-022)
-
-사용법:
-  python tools/plan_sync.py <plan_checklist.md>              # §0 커밋 열 생성 결과 출력 (파일 무변경)
-  python tools/plan_sync.py <plan_checklist.md> --write      # §0 커밋 열 갱신
-  python tools/plan_sync.py <plan_checklist.md> --check      # 불일치만 보고 (불일치 시 종료 코드 1)
-  python tools/plan_sync.py --lint-range <A..B>              # 커밋 trailer 검사 (오류 시 종료 코드 1)
-
-trailer 파싱:
-  - git 내장 %(trailers)는 trailer 블록과 Co-Authored-By 사이 빈 줄이 있으면 인식하지 못하므로
-    커밋 본문의 줄(`^Refs:` 등)을 직접 파싱한다 (SOP §7.2 조회 명령 `--grep='^Refs:'`와 동일 기준).
-  - Refs : 쉼표·공백 구분 목록 (예: `0204_019_10, 0204_019_20`) 또는 `none`
-  - Phase: `Pk` · `Pa-Pb`(범위) · `Pa, Pb` · `—`(없음) · 문서 단계 `prd`·`design`·`plan`(SOP §3 Phase 1·2, P0 이전 — §0 집계 제외)
-           — 적용본 §P P-12. `Refs: none` 커밋은 Phase 검사를 하지 않는다(SOP §7.1 Phase는 그룹 커밋 필수).
-
-검사 시작점·예외 (lint):
-  - 적용본 §0 `trailer_since` 값(커밋 해시) 이전 커밋은 검사하지 않는다 (SOP 도입 이전 이력).
-  - tools/trailer_lint_allow.txt 의 `<해시> <사유>` 줄에 있는 커밋은 제외한다.
-표준 라이브러리만 사용, git CLI 필요.
+소스명   : plan_sync.py
+분류     : 운영
+모듈명   : 계획 체크리스트 §0 커밋 열 동기화·커밋 trailer 검사(Agent SOP §7.2·§7.5)
+기능 요약:
+  - plan_checklist.md §0 커밋 열 생성(출력만) / --write 갱신 / --check 불일치 보고(불일치 시 exit 1)
+  - --lint-range A..B: 커밋 trailer 검사(오류 시 exit 1). 적용본 §0 trailer_since 이전 커밋과
+    tools/trailer_lint_allow.txt의 `<해시> <사유>` 커밋은 제외
+  - trailer는 커밋 본문 줄(`^Refs:` 등)을 직접 파싱(git %(trailers)는 Co-Authored-By 앞 빈 줄이 있으면 인식 못함)
+    · Refs: 쉼표·공백 구분 목록 또는 none
+    · Phase: Pk · Pa-Pb · Pa, Pb · — · 문서 단계 prd·design·plan(§0 집계 제외). Refs: none 커밋은 Phase 검사 안 함
+  - 표준 라이브러리만 사용, git CLI 필요
+관련 문서:
+  - (없음)
+사용:
+  python tools/plan_sync.py <plan_checklist.md> [--write|--check]
+  python tools/plan_sync.py --lint-range <A..B>
 """
 
 import argparse

@@ -1,20 +1,19 @@
 /*
  * ------------------------------------------------------
- * 소스명 : W10_Web_Gemini_0204.cpp
+ * 소스명   : W10_Web_Gemini_0204.cpp
  * 모듈 약어 : W10
- * 모듈명 : Smart Nature Wind Web API – Gemini AI Proxy & 2-turn Function Controller
+ * 모듈명   : Smart Nature Wind Web API - Gemini AI Proxy & Function Controller
  * ------------------------------------------------------
  * 기능 요약:
- *  - POST /api/v001/ai/gemini 엔드포인트
- *    * 자연어 제어 모드 (message 필드): 시스템 프롬프트 + 12개 도구 2-turn 실행 및 TTS 힌트 반환
- *    * 레거시 프록시 모드 (contents 필드): Gemini API 투명 중계
- *  - POST /api/v001/ai/execute-action 엔드포인트: 단일 도구 직접 실행 브리지
- *  - API 키 노출 방지, 레이트 리밋, 메모리 보호 상한 (W10_AI_Limits)
- * ------------------------------------------------------
- * [구현 규칙]
- *  - ArduinoJson v7.x.x 사용 (단일 JsonDocument, createNested 금지)
- *  - memset + strlcpy 기반 안전 초기화
- *  - async_tcp 스택 보호: 큰 버퍼 static화
+ *  - routeGeminiProxy     : POST /api/v001/ai/gemini (202 비동기 접수, jobId 반환)
+ *  -                        GET  /api/v001/ai/gemini?jobId= (Job 결과 폴링)
+ *  -   - 자연어 제어 모드(message): 시스템 프롬프트 + 도구 2-turn 실행, TTS 힌트 반환
+ *  -   - 레거시 프록시 모드(contents): Gemini API 투명 중계
+ *  - routeAIExecuteAction : POST /api/v001/ai/execute-action (CT10_AI::executeAIAction 단일 도구 실행)
+ *  - gemini_worker 태스크·단일 Job 슬롯(PSRAM 결과 버퍼, TTL), API 키 비노출, 레이트 리밋·크기 상한(W10_AI_Limits)
+ * 관련 문서:
+ *  - API §7.1 · API §7.2 · API §7.4 · FLOW §13.1 · CONTRACT §7.15
+ * 동시성: 라우트는 async_tcp에서 실행, Job 슬롯은 s_aiJobMutex 경유, Gemini 호출은 gemini_worker 태스크(코어 1)
  * ------------------------------------------------------
  */
 

@@ -1,13 +1,18 @@
 /*
  * ------------------------------------------------------
- * 소스명 : CT10_Ctl_Basic_0204.cpp
- * 모듈약어 : CT10
- * 모듈명 : Smart Nature Wind 제어 통합 Manager (Misc)
+ * 소스명   : CT10_Ctl_Basic_0204.cpp
+ * 모듈 약어 : CT10
+ * 모듈명   : Smart Nature Wind 제어 통합 Manager (Trigger·Sensor·Misc)
  * ------------------------------------------------------
- * [Phase 2] checkTriggers() 기반 Pause/Stop 이원화
- *  - initAutoOffFrom* → initRuleFrom* 대체
- *  - checkAutoOff → checkTriggers (pauseMask 기반)
- *  - onAutoOffTriggered/onMotionBlocked → onTriggerStop/onTriggerPause
+ * 기능 요약:
+ *  - DHT 온·습도 워커 태스크(dht_task, Core 1) 및 캐시 판독 (getCurrentTemperatureMock/HumidityMock)
+ *  - 규칙 초기화 : initRuleFromProfile / initRuleFromSchedule / initRuleFromPayload, applyRuleToTriggerRt
+ *  - checkTriggers : pauseMask 기반 Pause(모션·온도·DI)/Stop(타이머·offTime) 판정, evalLowPauseHysteresis
+ *  - onTriggerStop / onTriggerPause / isPauseResumed, 이벤트 상태 ackEventState / shouldHoldEventState
+ *  - findActiveScheduleIndex, findPresetNameByCode / findStyleNameByCode, calcOverrideRemainSec
+ * 관련 문서:
+ *  - SPEC §4.2 · STATE §7 · CONTRACT §7.23 · CONTRACT §2
+ * 동시성: loopTask(tickLoop, CT10::s_stateMutex 보유)에서 실행, DHT 캐시는 CT10::s_dhtMux
  * ------------------------------------------------------
  */
 

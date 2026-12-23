@@ -148,7 +148,7 @@ curl -X POST <URL>/api/mock/fault -H "Content-Type: application/json" \
 
 ### 5. 실기 장치 E2E (`test_device/`, 장치 연결 시)
 ```bash
-python src/v0204/tools/test_device/e2e_stage8_4.py <ESP32_IP>   # T-114~T-120 Stage 8 AI 회귀
+python src/v0204/tools/test_device/e2e_stage8_4.py <ESP32_IP>   # Stage 8 AI 회귀 S1~S7 (T-114·T-115·T-117 일부 판정 대응)
 python src/v0204/tools/test_device/e2e_stage8_4.py <ESP32_IP> --suite 015   # 0204_015 실기 측정 TC-05~07 (--suite all: 전체)
 python src/v0204/tools/test_device/e2e_stage8_4.py <ESP32_IP> --suite stack # T-178 async_tcp 스택 여유 (/diag stack_hwm, 0204_019_23)
 # e2e_stage8_4.py·e2e_phase2.py 는 표준 라이브러리만 사용 (외부 패키지 불필요). 기기 API 키: 환경 변수 SNW_API_KEY
@@ -156,6 +156,21 @@ python src/v0204/tools/test_device/e2e_stage8_4.py <ESP32_IP> --suite stack # T-
 python src/v0204/tools/test_device/e2e_phase2.py <ESP32_IP>     # T-158~T-168 Phase 2 L12 회귀 (--suite base, 기본)
 python src/v0204/tools/test_device/e2e_phase2.py <ESP32_IP> --suite 019   # 0204_019 T-169~T-177 (5분 주기 대기 4회, 약 30분 / --suite all: 전체)
 ```
+- 시험 함수 docstring 규약(첫 줄 `T-xxx: 제목`, 둘째 줄 `대상: …`)은 지식 그래프 연결 근거다 — 스킬 `regression-run` §2.
+
+### 6. 지식 그래프 (`graphify-out/`, 저장소 루트 `tools/`)
+```bash
+python tools/graphify_hook.py run                 # 그래프 갱신 단일 경로: 재생성(--force) → 문서 동기화 → 내용 불변 시 부수 변경 복원
+cmd /c update_graph.bat                           # 위와 같음 (Windows 래퍼; Git Bash에서는 절대 경로로 실행)
+python tools/graphify_sync_docs.py --report       # 문서 동기화만 + 문서별 지표 표 (섹션·코드 참조 없는 섹션·연결·모호·미해석)
+python tools/graphify_sync_docs.py --graph <사본.json> --json <보고.json>   # 사본 대상 실행 + 기계 판독 보고(schema 1)
+python tools/graph_check.py metrics --stage P5 --simulate-missing 040.api.js  # 지표·단계별 판정 (0204_019_26 GRAPH_CHK)
+python tools/graph_check.py det                    # 결정성: 원순서·역순 사본 결과 동일 여부
+python tools/graph_check.py queries --save NAME | --compare NAME   # 기준 질의 5종 시작 노드·표시/발견 수
+```
+- 동기화가 더하는 노드: 문서 파일·섹션(H1~H5, 코드 블록 제외)·운영 문서 ID 항목(`BL-`·`DEC-`·`P-`), `.cpp` 정의(`CL_X::m() [def]`), ADR 허브. 연결: `contains`(계층)·`references`(표기 해석)·`cites`(문서 링크)·`implemented_in`(선언→정의)·`verifies`/`tests`/`calls_api`(시험)·FE↔BE 브리지.
+- 연결 대상이 없으면 `[sync_docs] WARN: <코드>`를 남기고 계속한다(종료 코드 0). 산출물은 `src/v0204/tools/.tmp/graph_check/`.
+- 질의 요령은 `.agents/rules/graphify.md`(ID 조회 `explain`, 방향 혼합 `path --undirected`, 잘림 `--budget`).
 
 ---
 

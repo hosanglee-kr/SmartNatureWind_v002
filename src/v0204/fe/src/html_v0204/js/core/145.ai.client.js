@@ -1,6 +1,13 @@
 // =========================================================
-// 145.ai.client.js — SNW.AIClient
-// Layer 3 (코어 UI / AI 통신 클라이언트)
+// 소스명   : 145.ai.client.js
+// 레이어   : Layer 3 (코어 UI / AI 통신 클라이언트)
+// 모듈명   : SNW.AIClient (Gemini REST 클라이언트)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - send(message, history, opts): SNW.Api.gemini 호출(최근 이력 6개, 진행 중 요청 병합)
+//  - loadHistory() / saveHistory() / clearHistory(): localStorage 대화 이력(최대 20)
+// 관련 문서:
+//  - API §7.1 · FLOW §13.1
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {

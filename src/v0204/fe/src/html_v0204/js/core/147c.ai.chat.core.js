@@ -1,7 +1,14 @@
 // =========================================================
-// 147c.ai.chat.core.js — AI 대화 공용 코어 (REST/Live)
-// Layer 3 (AI 공용 로직)
-// - 290.page.ai.js (풀스크린 L2)와 999b.ai-sheet.js (FAB)가 공유
+// 소스명   : 147c.ai.chat.core.js
+// 레이어   : Layer 3 (AI 공용 로직)
+// 모듈명   : SNW.AIChatCore (AI 대화 공용 코어, REST/Live)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 290.page.ai.js(풀스크린)와 999b.ai-sheet.js(FAB)가 공유
+//  - send(text, opts): 길이 검사(최대 4000자) 후 REST 전송·이력 저장, getHistory() / clearHistory()
+//  - 상태·메시지·도구 호출·비용·오류 UI 콜백
+// 관련 문서:
+//  - FLOW §13 · API §7.1
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {

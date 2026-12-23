@@ -1,10 +1,13 @@
 // =========================================================
-// 120.ui.chart.js — SNW.UI.chart (Canvas 2D)
-// Layer 3 (UI 컴포넌트) — Layer 0~2 참조
-//  - mini/full 통합 (maxPoints로 결정)
-//  - 시리즈: { key, color, labelKey, unitKey? }
-//  - push(point), clear(), setMaxPoints(), destroy()
-//  - devicePixelRatio 대응 (선명한 렌더)
+// 소스명   : 120.ui.chart.js
+// 레이어   : Layer 3 (UI 컴포넌트) — Layer 0~2 참조
+// 모듈명   : SNW.UI.chart (Canvas 2D 차트)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - chart(opts) → { push(point), clear(), setMaxPoints(), destroy() }: mini/full 통합(maxPoints로 결정)
+//  - 시리즈 { key, color, labelKey, unitKey? }, 호버 툴팁, devicePixelRatio 대응
+// 관련 문서:
+//  - API §6.2 · FLOW §14.6
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {

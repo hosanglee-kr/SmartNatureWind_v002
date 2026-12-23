@@ -1,16 +1,14 @@
-/*
- * ------------------------------------------------------
- * 소스명 : 147b.audio.playback.js
- * 모듈약어 : SNW.AudioPlayback
- * 모듈명 : Smart Nature Wind Audio Output & PCM24 Stream Player (Barge-in Support)
- * ------------------------------------------------------
- * 기능 요약:
- *  - Gemini Live 24kHz PCM16 모노 스트리밍 큐 재생
- *  - 실시간 스케줄링 (끊김 없는 Seamless 재생)
- *  - Barge-in(끼어들기) 발생 시 즉시 큐 비우기 및 중단 (flush)
- *  - 재생 상태 콜백
- * ------------------------------------------------------
- */
+// =========================================================
+// 소스명   : 147b.audio.playback.js
+// 레이어   : Layer 3 (UI/시각/AI)
+// 모듈명   : SNW.AudioPlayback (24kHz PCM 스트림 재생)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - init({ onStateChange }) / enqueueBase64Pcm() / enqueueArrayBuffer(): 24kHz PCM16 모노 큐 재생(끊김 없는 스케줄링)
+//  - flush(): Barge-in 시 큐 비우기·즉시 중단, close(), isPlaying()
+// 관련 문서:
+//  - FLOW §13.2 · CONTRACT §7.15
+// =========================================================
 
 (function (window, SNW) {
 	'use strict';

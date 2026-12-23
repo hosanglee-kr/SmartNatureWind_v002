@@ -1,10 +1,17 @@
 // =========================================================
-// 200.page.dashboard.js — 홈 (Stage 5 UX 완성형)
-// Layer 4 (페이지 로직)
-//  - 9종 원터치 시나리오 (3×3 그리드, is-running 토글)
-//  - Now Playing & 이퀄라이저 (AUTO 배지, ENV_PAUSED 연동)
-//  - AUTOOFF_STOPPED 야간 리포트 + 1클릭 복구
-//  - 일반 선풍기 Snap & 플레이리스트
+// 소스명   : 200.page.dashboard.js
+// 레이어   : Layer 4 (페이지 로직)
+// 모듈명   : SNW.Page.Dashboard (홈 대시보드)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 3탭(제어·환경·프리셋) 전환·URL 동기화
+//  - 원터치 시나리오 3×3 그리드(is-running 토글), AUTO_FULL·AUTO_SELECT 확인 대화상자
+//  - Now Playing 카드·이퀄라이저(AUTO 배지, ENV_PAUSED 연동), 일시정지·재개·정지, 퀵 타이머
+//  - AUTOOFF_STOPPED 야간 리포트 + 1클릭 복구(ackEvent)
+//  - 일반 선풍기 Snap(팬 %)·플레이리스트 시작, 프리셋·바람 스타일 선택, 쾌적 추천 재생
+//  - Comfort 자동 카드(On/Off, 평가 잔여 시간 카운트다운)
+// 관련 문서:
+//  - SPEC §5.6 · FLOW §14.3 · API §4.3 · API §4.7
 // =========================================================
 window.SNW = window.SNW || {};
 SNW.Page = SNW.Page || {};

@@ -1,8 +1,15 @@
 // =========================================================
-// 060.store.js — SNW.Store + SNW.StoreBridge
-// Layer 2 (서비스) — Layer 0~1 참조
-//  - 경량 Observable Store (watch/subscribe)
-//  - WS state 채널 → Store 자동 브리지
+// 소스명   : 060.store.js
+// 레이어   : Layer 2 (서비스) — Layer 0~1 참조
+// 모듈명   : SNW.Store · SNW.StoreBridge
+// ---------------------------------------------------------
+// 기능 요약:
+//  - Store: 경량 Observable(get·set·subscribe·watch)
+//  - StoreBridge: /ws/state → Store 자동 반영, normalizeSession()으로 세션 객체 정규화
+//  - refreshNow(): GET /state 반영, WS 수신이 더 새로우면 응답 폐기·진행 중 재요청은 끝난 뒤 1회 더 조회
+//  - start() / stop(): 브리지 구독 시작·해제
+// 관련 문서:
+//  - STATE §6.4.4 · API §4.1 · API §4.2
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {

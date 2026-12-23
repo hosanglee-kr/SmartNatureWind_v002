@@ -1,7 +1,13 @@
 // =========================================================
-// 110.ui.slider.js — SNW.UI.slider
-// Layer 3 (UI 컴포넌트)
-// [O-2] 낙관적 잠금 (dragging + pending 보호)
+// 소스명   : 110.ui.slider.js
+// 레이어   : Layer 3 (UI 컴포넌트)
+// 모듈명   : SNW.UI.slider · SNW.UI.snapSlider
+// ---------------------------------------------------------
+// 기능 요약:
+//  - slider(opts): 디바운스 onChange, 피드백 문구, 낙관적 잠금(dragging + pending 보호)
+//  - snapSlider(container, opts): 자석 스냅 지점 + Haptic 연동(일반 선풍기 단수용)
+// 관련 문서:
+//  - SPEC §5.7
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {

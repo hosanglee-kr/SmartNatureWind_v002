@@ -1,9 +1,16 @@
 // =========================================================
-// 040.api.js — SNW.Api (REST 클라이언트)
-// Layer 2 (서비스) — Layer 0~1 참조
-//  - 모든 REST 호출은 이 모듈 경유 (fetch 직접 호출 금지)
-//  - 타임아웃 / 401 처리 / 에러 파싱 / in-flight dedupe
-//  - 업로드 진행률 (XHR)
+// 소스명   : 040.api.js
+// 레이어   : Layer 2 (서비스) — Layer 0~1 참조
+// 모듈명   : SNW.Api (REST 클라이언트)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 모든 REST 호출의 단일 경로(fetch 직접 호출 금지), API 키 헤더 부착
+//  - _fetch: 타임아웃·401 처리·ApiError 파싱·GET in-flight 중복 요청 병합
+//  - 상태·제어·세션·스케줄·프로필·바람 사전·모션·시스템·설정·Wi-Fi·시간·로그·모니터·타이머·Comfort 래퍼
+//  - uploadFirmware() / uploadFile(): XHR 업로드 진행률
+//  - AI: gemini(jobId 2-turn 폴링)·executeAiAction·Live 토큰/설정/함수 브리지·비용 상태/보고/초기화
+// 관련 문서:
+//  - API §1 · BUDGET §8.4 · SPEC §5.8
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {

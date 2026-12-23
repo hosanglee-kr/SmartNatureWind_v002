@@ -1,6 +1,14 @@
 // =========================================================
-// 034.util.toast.js — ToastUtil, ErrorHandler, DebounceUtil
-// Layer 1 (유틸) — SNW.C, SNW.CFG, SNW.LogUtil 참조
+// 소스명   : 034.util.toast.js
+// 레이어   : Layer 1 (유틸) — SNW.C, SNW.CFG, SNW.LogUtil 참조
+// 모듈명   : SNW.ToastUtil · SNW.DebounceUtil · SNW.ErrorHandler
+// ---------------------------------------------------------
+// 기능 요약:
+//  - ToastUtil.show() / success() / warn() / error() / info(): #toast-host 토스트
+//  - DebounceUtil.debounce() / throttle()
+//  - ErrorHandler.handle(err, context) / wrap(fn, context): ApiError 등 오류를 로그·토스트로 일원 처리
+// 관련 문서:
+//  - SPEC §5.5
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {

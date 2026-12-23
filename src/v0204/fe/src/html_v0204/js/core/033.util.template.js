@@ -1,9 +1,14 @@
 // =========================================================
-// 033.util.template.js — SNW.Tpl (페이지 HTML 템플릿)
-// Layer 1 (유틸) — SNW.C, SNW.DomUtil 참조
-// [P2-8] 분리된 페이지별 템플릿 구현 위치:
-//  - Dashboard: 200.page.dashboard.js
-//  - Settings / Monitor / AI: 240/260/290.page.*.js
+// 소스명   : 033.util.template.js
+// 레이어   : Layer 1 (유틸) — SNW.C, SNW.DomUtil 참조
+// 모듈명   : SNW.Tpl (페이지 HTML 템플릿)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - tpl`…`: DomUtil.html + I18n.applyTo 적용 템플릿 태그
+//  - 페이지 셸 템플릿: chart · settings · simulation · network · sensors · diagnostics · logs · firmware · ai · windprofile
+//  - Dashboard·Monitor 등 그 밖의 페이지 템플릿은 각 js/app/2xx·3xx 페이지 파일에 있다
+// 관련 문서:
+//  - SPEC §5.3
 // =========================================================
 window.SNW = window.SNW || {};
 (function(SNW) {

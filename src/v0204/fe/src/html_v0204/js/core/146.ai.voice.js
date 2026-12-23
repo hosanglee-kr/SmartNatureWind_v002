@@ -1,6 +1,15 @@
 // =========================================================
-// 146.ai.voice.js — SNW.AIVoice
-// Layer 3 (음성 입력 STT & 음성 합성 TTS)
+// 소스명   : 146.ai.voice.js
+// 레이어   : Layer 3 (음성 입력 STT & 음성 합성 TTS)
+// 모듈명   : SNW.AIVoice (브라우저 음성 입출력)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - isSTTSupported() / isTTSSupported() / detectLang()
+//  - startListening() / stopListening(): Web Speech API 음성 인식
+//  - speak() / stopSpeaking(): 음성 합성
+//  - startWakeDetection() / stopWakeDetection(): 웨이크워드("헤이 윈드", "hey wind") 감지
+// 관련 문서:
+//  - FLOW §13
 // =========================================================
 window.SNW = window.SNW || {};
 (function (SNW) {

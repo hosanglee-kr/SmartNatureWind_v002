@@ -106,7 +106,12 @@ def _loc(n: dict) -> int:
 
 
 def _is_doc_node(n: dict) -> bool:
+    """문서 섹션·문서 파일 노드(동기화 도구 출처)."""
     return n.get("_origin") == SYNC_ORIGIN and n.get("file_type") == "doc" and bool(n.get("source_file"))
+
+
+def _is_section(n: dict) -> bool:
+    return _is_doc_node(n) and not str(n.get("id", "")).startswith(("docf_", "item_"))
 
 
 def _sync_supports(opt: str) -> bool:
@@ -217,8 +222,10 @@ def m_boundary_mismatch(g: dict) -> int:
 def _section_index(g: dict) -> dict[str, list[tuple[int, str]]]:
     idx: dict[str, list[tuple[int, str]]] = defaultdict(list)
     for n in g["nodes"]:
-        if _is_doc_node(n) and _loc(n) > 0:
+        if _is_section(n) and _loc(n) > 0:
             idx[n["source_file"]].append((_loc(n), n["id"]))
+        elif _is_doc_node(n):  # 문서 파일 노드: 첫 제목 앞 줄의 소속
+            idx[n["source_file"]].append((0, n["id"]))
     for v in idx.values():
         v.sort()
     return idx
@@ -237,8 +244,8 @@ def m_filename_refs(g: dict) -> tuple[int, int]:
     """문서 백틱 안 파일명 표기(섹션·파일명 쌍) 중 해당 파일 노드로 연결된 수 / 전체."""
     code_files: dict[str, set[str]] = defaultdict(set)  # basename → 노드 id들
     for n in g["nodes"]:
-        if n.get("_origin") != SYNC_ORIGIN and n.get("source_file"):
-            code_files[Path(n["source_file"]).name].add(n["id"])
+        if n.get("source_file") and (n.get("_origin") != SYNC_ORIGIN or str(n["id"]).startswith("docf_")):
+            code_files[Path(n["source_file"]).name].add(n["id"])  # .md 표기는 문서 파일 노드도 인정
     out_edges: dict[str, set[str]] = defaultdict(set)
     for e in g["links"]:
         out_edges[e["source"]].add(e["target"])
@@ -288,7 +295,8 @@ def m_tid_verifies(g: dict) -> tuple[int, int]:
 
 def m_anchor_mismatch(g: dict) -> tuple[int, int]:
     """`cites` 연결(링크) 중 대상 제목의 앵커가 표기 앵커와 다른 수 / 검사 수."""
-    cites = [e for e in g["links"] if e.get("relation") == "cites" and "#" in str(e.get("context", ""))]
+    cites = [e for e in g["links"] if e.get("relation") == "cites" and e.get("_origin") == SYNC_ORIGIN
+             and "#" in str(e.get("context", ""))]
     if not cites:
         return 0, 0
     anchor = _import(ANCHOR_TOOL, "enh_links").github_anchor
@@ -297,7 +305,8 @@ def m_anchor_mismatch(g: dict) -> tuple[int, int]:
     for e in cites:
         want = str(e["context"]).split("#", 1)[1]
         title = str(ids.get(e["target"], {}).get("label", ""))
-        if want and anchor(title) != want:
+        got = anchor(title)
+        if want and got != want and re.sub(r"-\d+$", "", want) != got:  # 중복 제목 앵커(-1, -2)
             bad += 1
     return bad, len(cites)
 
@@ -318,7 +327,7 @@ def m_scale(g: dict) -> dict:
         code_head = sum(1 for n in head["nodes"] if n.get("_origin") != SYNC_ORIGIN and n.get("file_type") == "code")
     except (subprocess.CalledProcessError, ValueError, KeyError):
         code_head = None
-    docs = sum(1 for n in g["nodes"] if _is_doc_node(n))
+    docs = sum(1 for n in g["nodes"] if _is_section(n))
     ratio = None if not code_head else round(code_now / code_head - 1, 4)
     return {"code_nodes": code_now, "code_nodes_head": code_head, "code_delta_ratio": ratio, "doc_nodes": docs}
 
@@ -333,13 +342,22 @@ def m_path_probe(graph: Path = GRAPH_JSON) -> dict:
     return {"hops": int(m.group(1)) if m else None, "via_test": via in txt}
 
 
+def m_id_lookup(graph: Path = GRAPH_JSON) -> dict:
+    """REQ-04: `graphify explain "BL-034"`가 백로그의 그 행을 찾는지."""
+    cp = subprocess.run(["graphify", "explain", "BL-034", "--graph", str(graph)], cwd=ROOT, capture_output=True,
+                        text=True, encoding="utf-8", errors="replace",
+                        env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
+    m = re.search(r"Source:\s+(\S+) L(\d+)", cp.stdout or "")
+    return {"source": m.group(1) if m else None, "line": int(m.group(2)) if m else None}
+
+
 def compute_metrics(g: dict, graph_path: Path = GRAPH_JSON, sim_missing: str | None = None) -> dict:
     deg: Counter = Counter()
     out_ref: Counter = Counter()
     for e in g["links"]:
         deg[e["source"]] += 1
         deg[e["target"]] += 1
-    docs = [n for n in g["nodes"] if _is_doc_node(n)]
+    docs = [n for n in g["nodes"] if _is_section(n)]
     ids = {n["id"]: n for n in g["nodes"]}
     code_ref = sum(1 for e in g["links"]
                    if e.get("relation") == "references" and _is_doc_node(ids.get(e["source"], {}))
@@ -379,6 +397,7 @@ def compute_metrics(g: dict, graph_path: Path = GRAPH_JSON, sim_missing: str | N
         "scale": m_scale(g),
         "update_cmd_left": m_update_cmd_left(),
         "path_probe": m_path_probe(graph_path),
+        "id_lookup": m_id_lookup(graph_path),
     }
 
 
@@ -398,6 +417,7 @@ CRITERIA = [
     ("연결 0개 문서 섹션 0", "P2", lambda m: m["doc_sections_isolated"] == 0),
     ("백틱 코드 참조 연결 >= 900", "P2", lambda m: m["backtick_code_refs"] >= 900),
     ("앵커 규칙 불일치 0", "P2", lambda m: m["anchor_mismatch"]["bad"] == 0),
+    ("explain BL-034 -> 백로그 행", "P2", lambda m: str(m["id_lookup"]["source"]).endswith("0204_impl_backlog_01.md")),
     ("cppdef 대응률 >= 90%", "P3", lambda m: (m["cppdef"]["ratio"] or 0) >= 0.90),
     ("T-ID 시험 함수 verifies 100%", "P4",
      lambda m: m["tid_verifies"]["total"] > 0 and m["tid_verifies"]["covered"] == m["tid_verifies"]["total"]),

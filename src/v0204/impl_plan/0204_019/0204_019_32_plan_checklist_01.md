@@ -1,0 +1,191 @@
+# 계약·스펙·테스트 문서 재정비 — 진행 계획 및 체크리스트
+
+| 항목 | 값 |
+|---|---|
+| 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_32_plan_checklist` / `_01` / R06 |
+| 최초 작성일 / 최종 수정일 | 2026-12-23 / 2026-12-23 |
+| 상태 | 🔄 진행 — STOP-2 승인(2026-12-23), P0 |
+| Refs 키 | `0204_019_30` (커밋 trailer `Refs` 값) |
+| 근거 | [0204_019_30_prd_01.md](0204_019_30_prd_01.md) R10 · [0204_019_31_design_01.md](0204_019_31_design_01.md) R06 |
+| 브랜치 / 롤백 태그 | `docs/0204_019-docs-restructure`(분기점 `feat/0203_014` `4a4b766`) / `rollback/0204_019_30_p0_baseline` (`4a4b766`) |
+| 방법론 | [Agent SOP 적용본 `0204-R007-r08`](../Impl_method/0204_Impl_method_R007.md) |
+
+범례: 📝 작성 중 · 📌 확정 · ⏳ 착수 대기 · 🔄 진행 · ✅ 구현 완료 · ⏸ 이연
+
+---
+
+## §0. 진행 현황
+
+> **재개 정보** — STOP-2 승인(2026-12-23). P0 기준선 측정 완료(문서 커밋 전). 기준선 저장 위치 `src/v0204/tools/.tmp/docs_restructure/`(Git 제외). 재편 기간(P2~P3)에는 다른 작업의 계약 문서 수정을 동결한다(진행 현황에 표시).
+
+| 단계 | 내용 | 설계(DS) | 요구사항 | 상태 | 커밋 |
+|---|---|---|---|:-:|---|
+| P0 | 브랜치·롤백 태그, 기준선(그래프 보고·문서 인벤토리·대상별 서술 지도·T-ID 정의 수·머리 주석 실측·코드 주석 참조·L2 절 번호·BE 빌드 크기) | DS-03·10·13 | — | 🔄 | (커밋 전) |
+| P1 | **도구 일괄**: 규칙 초안 + 검사·변환 도구 전부를 현행 문서 대상으로 먼저 완성(`DOCFMT`·`md_links`·`commit_contracts` 이중 모드·`validate_contracts`·그래프 동기화·`graph_check` 기준·`test_catalog`·`HDRCHK`) | DS-02·04·05·06·07·08·09·10·11(도구)·13(도구)·15·17 | REQ-03·04·07·08·12 | ⏳ | |
+| P2 | **기계적 재배치**(스크립트): 이력 추출 → `CHANGELOG`·`history/`, 폴더 이동(`git mv`), 링크 재배선, 도구·훅·CI 경로 전환 | DS-01·05·14(경로)·15 | REQ-01·05, NFR-02·05 | ⏳ | |
+| P3 | **문서별 완성**(문서 하나씩 끝까지): 분리·통합 → 이전 스펙 흡수·현행화 → 단일 정의·항목 템플릿·표기·태그·`**대상 코드**:` | DS-01·02·03·04·07·12 | REQ-01·02·04·06·09, NFR-01 | ⏳ | |
+| P4 | TEST_PLAN 카탈로그화: 판정 대조, 자동 항목 본문 삭제, `TEST_MANUAL` 3종 정리 | DS-11 | REQ-10, NFR-03 | ⏳ | |
+| P5 | 소스 머리 주석: 초안 생성 스크립트 → 검토·현행화 → BE 8 · FE 2 · 도구 1 커밋 | DS-13 | REQ-14, NFR-06 | ⏳ | |
+| P6 | 운영 규칙·문서 맵(라우팅 표)·스킬·SOP 적용본 | DS-14·17 | REQ-11 | ⏳ | |
+| P7 (Pn) | 마감: 전체 게이트(`BUILD_C3` 1회), 그래프 재생성·보고 비교, 분량 비교, 백로그·진행 현황 | DS-16 | REQ-13, NFR-04 | ⏳ | |
+
+### §0.1 진행 방식 (R06 효율화)
+
+| 항목 | 이전 계획(R05) | 바꾼 방식 | 효과 |
+|---|---|---|---|
+| 문서 손질 횟수 | 같은 문서를 이동(P3)·정리(P4)·이전 스펙 흡수(P6)에서 세 번 열고 세 번 검증 | **문서별 완성**(P3): 문서 하나를 분리·흡수·정리까지 끝내고 다음 문서로. 이동 커밋과 내용 커밋은 문서마다 나눔(NFR-05 유지) | 문서 읽기·검증 3회 → 1회. 완성된 문서부터 바로 `DOCFMT` 오류 0 |
+| 도구 개발 | P1·P2·P5·P6·P7에 흩어짐 | **P1에 모음**. 모든 도구를 현행 문서·코드로 먼저 시험하고(`--self-test`·현행 기준선 재현), 이후 단계는 도구를 쓰기만 함 | 도구 맥락을 한 번만 올림. 문서 작업 중 도구 결함으로 멈추는 일 감소 |
+| 기계적 작업 | 수작업 위주 | **일회용 스크립트**(`.tmp/docs_restructure/scripts/`, Git 제외): 이력 절 추출·행 수 대조, 시점 태그 후보 목록, 머리 주석 초안(그래프의 공개 함수·라우트로) | 반복 편집 시간 감소, 대조는 자동 |
+| 검사 적용 | `DOCFMT`를 P4 이후 전체에 일괄 | **완성 문서 목록**(`docfmt` 대상)을 문서 완성 때마다 늘림 | 중간 단계에서도 게이트가 의미 있음 |
+| 그래프 갱신 | 커밋마다 훅 실행 가능 | 문서 커밋은 `GRAPHIFY_SKIP_HOOK=1`, 그래프 검사는 사본(`--graph`)으로 단계 끝에만. `graphify-out/`은 마감 1회 커밋 | 커밋 시간 단축, 산출물 잡음 없음 |
+| 빌드·번들 게이트 | BE 폴더 커밋마다 판단, FE 4커밋마다 `STAGING` | BE는 커밋마다 `HDRCHK --diff-base`(주석 외 변경 0)만, **`BUILD_S3`는 BE 8커밋 뒤 1회**. FE는 JS 1커밋·CSS+HTML 1커밋, 커밋마다 `STAGING`(원칙 3) | 빌드 8회 → 1회, FE 번들 재생성 4회 → 2회 |
+| 게이트 등급 | 단계마다 여러 게이트 | 단계 중간: `run_unit --only docfmt,catalog,contracts`(quick). 단계 끝: 해당 게이트 전체. 마감: full | 반복 실행 시간 감소 |
+| 단계 수 | P0~P9(10) | P0~P7(8) | 보고·기록 지점 감소 |
+
+- **바뀌지 않는 것**: 설계 결정(D-1~D-16), 승인 범위, 커밋 분리 원칙(이동 ↔ 내용), 수용 기준·목표 지표.
+- **선택(사용자 지시 시)**: P5 머리 주석은 문서와 파일이 겹치지 않고, L1 문서 목차가 설계(DS-02 §2.a)로 이미 정해져 있다. 그래서 P3와 **병렬**(별도 작업 트리의 하위 에이전트)로 돌릴 수 있다. 다만 토큰 사용이 늘고 `관련 문서` 해석 확인은 P3 뒤로 미뤄지므로, 기본은 순차다.
+
+---
+
+## §1. 게이트
+
+| 게이트 ID | 명령 | 통과 기준 | 적용 시점 |
+|---|---|---|---|
+| `PYCOMPILE` | `python -m py_compile <변경·신규 .py>` | exit 0 | P1 |
+| `DOCFMT` | `python src/v0204/tools/test_unit/check_doc_format_0204.py [--paths …]` (`--self-test` 포함) | P1: 자기 시험 통과. P3~: **완성 문서 목록** 오류 0(크기·`F07`·`F10` 경고는 기록) | P1, P3~P7 |
+| `HDRCHK` | `python src/v0204/tools/test_unit/check_src_header_0204.py [--files …]` + `--diff-base HEAD~1 --files …` | 템플릿 통과, 주석 외 변경 0 | P1(자기 시험), P5 커밋마다, P7 |
+| `CATALOG` | `python tools/test_catalog.py --check` | exit 0 | P1(현행 문서로 생성 시험), P4~P7 |
+| `CONTRACTS` | `python src/v0204/tools/commit_contracts_0204.py --dry-run --strict` | exit 0 | P1~P7 |
+| `LINKS` | `python src/v0204/tools/enhance_index_links_0204.py --verify` + `python tools/md_links.py check` | exit 0 / 깨진 링크가 P1 기준선 이하, 재편 문서 대상 0 | P1(기준선), P2~P7 |
+| `GRAPH_DET` | `python tools/graph_check.py det` + `idstab` | 동일 / 섹션 ID 불변 | P1, P7 |
+| `GRAPH_CHK` | `python tools/graph_check.py metrics --stage P1\|P3\|P7` | 설계 DS-10 §10.c 기준 | P1(현행 문서로 동작 확인), P3, P5(`documented_in`), P7 |
+| `GRAPH_Q` | `python tools/graph_check.py queries --compare p0` | 기준 질의 5종 시작 노드 같거나 개선 | P1, P2, P3, P7 |
+| `GRAPH_REPORT` | `python tools/graphify_sync_docs.py --graph <사본> --json …` → P0 보고와 비교 | 설계 DS-04 목표치 | P0(저장), P3, P7 |
+| `UNIT` | `python src/v0204/tools/test_unit/run_unit_0204.py` (중간: `--only docfmt,catalog,contracts`) | 전 항목 통과 | 단계 끝마다 |
+| `BUILD_S3` | `pio run -e esp32-s3-zero -j 12` | exit 0, RAM·Flash 바이트가 P0와 같음 | P0(기준), P5(BE 8커밋 뒤 1회) |
+| `BUILD_C3` | `pio run -e esp32-c3-zero -j 12` | exit 0 (주석만 바뀌었음은 `BUILD_S3` 크기 동일·`HDRCHK`로 확인) | P7 |
+| `STAGING` | `python src/v0204/tools/pio_gzip_0204.py --no-zip` | exit 0, 예산 `strict` 통과, `fe/dist` JS·CSS 바이트 동일 | P5(FE 커밋마다, 2회) |
+| `E2E_SRC`·`E2E_DIST` | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--dist]` | exit 0, 콘솔 에러 0 | P5(FE 뒤 1회), P7 |
+| `DIST_FRESH` | `pio_gzip_0204.py --no-zip` 후 `git diff --exit-code -- src/v0204/fe` | exit 0 | P7 |
+| `SYNC` | `python tools/sync-agent-configs.py --check` | exit 0 | P1(규칙 초안), P6, P7 |
+| `DEVICE` | `e2e_stage8_4.py`·`e2e_phase2.py <IP>` | 판정을 보탠 항목 PASS | P4(판정을 보탠 경우만) |
+| `AUDIT` | `python tools/progress_audit.py --check` | 경고 0 | P7 |
+| `LINT` | `python tools/plan_sync.py --lint-range feat/0203_014..HEAD` | 오류 0 | P7 |
+
+> PRD의 `E2E_UI`는 `E2E_SRC`·`E2E_DIST`를 뜻한다.
+
+**목표 지표**(설계 DS-04·DS-11·DS-13·DS-16)
+
+| 지표 | 기준선 | 목표 | 확인 |
+|---|---|---|---|
+| 모호 참조(L1~L3) | 91(P0, 계약 문서 12종) | ≤ 30 | P3, P7 |
+| 코드 참조 0개 섹션 비율(L1~L3) | 37%(P0, 158/427) | ≤ 25% | P3, P7 |
+| 정의 소유 절의 `**대상 코드**:` 보유율 | — | 100% | P3, P7 |
+| 계약 문서 본문 개정 이력 절 / 제목 시점 태그 | 12종 / 54 | 0 / 0 | P2 / P3 |
+| 카탈로그 행 수 | 143(P0: 정의 141 + 인덱스 전용 2) | 143 | P4 |
+| 자동 항목 본문 | 19 | 0(판정 대조 완료분) | P4 |
+| 머리 주석 템플릿 통과 | BE 40/79 · FE·도구 0 | 186/186 | P5 |
+| BE 빌드 크기 | RAM 104,380 B · Flash 1,544,464 B | 같음 | P5, P7 |
+| 이전 스펙 파일(`docs/spec/0204-v00*`) | 97 | 0 | P3 |
+| L1~L3 본문 총량(NFR-04) | 447.9KB(P0, 계약 문서 12종) | ≤ 336KB(75%) | P7 |
+| 문서 40KB 초과 / `##` 절 12KB 초과 | 5종 / 7개(P0) | 경고 목록으로 관리(`DEC-05` ②) — TEST_MANUAL 3종은 각 40KB 이하 목표 | P3, P4, P7 |
+
+---
+
+## §2. 단계별 체크리스트
+
+### P0 — 기준선
+- [x] STOP-2 승인 기록(설계서 📌, C++ 79개 머리 주석 승인 포함) — 사용자 "현 상태 유지"(2026-12-23)
+- [x] 브랜치 `docs/0204_019-docs-restructure` 생성, 태그 `rollback/0204_019_30_p0_baseline`(`4a4b766`)
+- [x] 그래프 보고 기준선 `report_p0.json`(현행 그래프 사본으로 `graphify_sync_docs.py --json`)
+- [x] 문서 인벤토리·대상별 서술 지도·T-ID 정의 수·코드 주석 문서 참조·L2 절 번호 목록 → `baseline_p0.json`, 머리 주석 실측 → §3
+- [x] `BUILD_S3` 크기 기준, `UNIT`·`CONTRACTS`·`LINKS`(현행)
+- [ ] 설계·계획 문서 커밋(사용자 요청 시)
+
+### P1 — 도구 일괄 (현행 문서로 먼저 검증)
+- [ ] 규칙 초안(`.agents/rules/contracts.md` 새 절): 문서별 표준 목차·항목 템플릿·표기 표준·코드 참조 표기·크기 상한·검사 규칙 코드표(DS-02 §2.a~c·DS-04·DS-08·DS-17) → `SYNC`
+- [ ] `check_doc_format_0204.py`(`F01`~`F11`·`S01`·`S02`·`D01`·`D02`, `--self-test`, 출력 형식 DS-17) + `run_unit` `docfmt`(완성 문서 목록 방식, 처음에는 빈 목록)
+- [ ] `tools/md_links.py` `check`·`rewrite`·`where` → 링크 기준선 저장
+- [ ] `commit_contracts_0204.py`: **`CHANGELOG_0204.md`가 있으면 통합 이력 모드, 없으면 현행 모드**(이중 모드 — P2 전환 전에도 CI 무중단), 문서 목록을 설정 한 곳으로, `--targets`·`--refs`·`CHANGELOG` 동반 검사·영향 안내
+- [ ] `validate_contracts.py`: 절 번호 대신 표기(경로·상수명)로 찾고, 읽을 문서를 후보 목록(`API_0204.md` → 없으면 `SPEC_0204.md`)에서 고름
+- [ ] `tools/graphify_sync_docs.py`: 앵커 기반 섹션 ID, `defines`, `documented_in` 해석기, T-ID 정의 위치(카탈로그 행·`TEST_*` 지도), 제외 경로 설정 / `graph_check.py`: `idstab`·§10.c 기준·`--stage P1|P3|P7`
+- [ ] `tools/test_catalog.py` `--write`·`--check`(대상 파일 패턴 설정 — 현행 분할 3종으로 생성 시험) + `run_unit` `catalog`(P4부터 활성)
+- [ ] `check_src_header_0204.py`(기본·`--diff-base`·`--files`·주석 속 문서 참조 경고, 자기 시험) + `run_unit` `hdrchk`(완성 파일 목록 방식)
+- [ ] 일회용 스크립트 준비(`.tmp/docs_restructure/scripts/`): 이력 절 추출·행 수 대조, 시점 태그 후보 목록, 머리 주석 초안 생성
+- [ ] `PYCOMPILE`·`UNIT`·`CONTRACTS`·`LINKS`(기준선)·`GRAPH_DET`·`GRAPH_CHK --stage P1`·`GRAPH_Q`
+
+### P2 — 기계적 재배치
+- [ ] 커밋 ①(이력): 문서별 개정 이력 절 → `docs/history/REVISIONS_<문서>_0204.md`(스크립트 추출, 행 수 자동 대조), `docs/CHANGELOG_0204.md`(세트 버전 규칙·버전 전환표·`CBD v4.0` 행), 6문서 "버전:" 안내 줄 삭제 → `commit_contracts`가 통합 이력 모드로 전환됨
+- [ ] 커밋 ②(이동만, `git mv`): `specification/`·`contracts/`·`verification/`·`history/`, `AUDIT_LOG`, TEST_PLAN 분할 3종 → `TEST_MANUAL_L*_0204.md`(D-11), `UI_TERMINOLOGY` 백업
+- [ ] 커밋 ③(경로): `md_links.py rewrite`(파일 단위 이동분 — impl_plan은 링크만, D-4), 도구 경로 설정·`.graphifyignore`·`tools/pre-commit.sh`·`ci_4_ui_e2e_001.yml`, TEST_PLAN T-36~T-40 기대값 + `CHANGELOG` 행(F-21)
+- [ ] `CONTRACTS`(정상 + `CHANGELOG` 누락 시 실패 확인)·`LINKS`·`UNIT`·`GRAPH_Q`
+
+### P3 — 문서별 완성 (문서마다: 커밋 ① 분리·이동(내용 그대로) → 커밋 ② 정리)
+- 문서마다 할 일: 표준 목차(DS-02 §2.a) → 이전 스펙 해당분 흡수·현행화(DS-12, `SPEC_MERGE_MAP` 행) → 단일 정의(요약 + 링크, 값 불일치는 `BL`) → 항목 템플릿·표기 표준 → 시점 태그·이력성 절(`MILESTONES`) → `**대상 코드**:` → `MOVE_MAP` 행 → `md_links.py rewrite`(절 단위 이동분) → `docfmt` 완성 목록에 추가 → `DOCFMT`·`LINKS`
+- [ ] ① `SPEC_0204` → `SPEC`·`API`·`ADR`(부록 A, UI 규격 SPEC — D-12, ADR 절 형식 — D-15) + v002 `APP-01`·`APP-02`·`FN-*` 흡수 + v001 파일 역할(SPEC 모듈 표 "역할" 열 초안)
+- [ ] ② `STATE`(+ v002 `APP-03` 상태 매트릭스) ③ `CONTRACT`(§7 해결 행 보관, + `APP-03` 뮤텍스) ④ `FLOW`(크기 경고 확인, 번호 유지 — D-7) ⑤ `BUDGET`(§10 보관)
+- [ ] ⑥ `README` 색인(문서 목록·정의 소유 표·영향 매트릭스·모듈↔파일 지도·기능 지도·용어집 — D-13·D-14, v002 마스터 인덱스 흡수), `AGENT_OPERATIONS` 흡수 대상 목록 작성(반영은 P6)
+- [ ] L2 절 번호가 P0 목록과 같음(재번호 0, 결번 허용 — D-7)
+- [ ] `docs/spec/0204-v001`·`0204-v002` → `src_backup/v0204_backup/docs_spec/`, 새 사양 내용은 별도 커밋(`Req: REQ-09`, `CHANGELOG` 행)
+- [ ] 표본 15개 리뷰·정의 절 `**대상 코드**:` 목록(100%) §3 기록
+- [ ] `DOCFMT`(L0~L2 완성 문서 오류 0)·`CONTRACTS`·`LINKS`·`UNIT`·`GRAPH_CHK --stage P3`·`GRAPH_Q`·`GRAPH_REPORT`(중간)
+
+### P4 — TEST_PLAN 카탈로그화
+- [ ] 수동 판정(물리 조작 후보 6개 → 본문 확인), `**구분**:` 표시, 표 행 항목 23개 → 제목 절, 인덱스 전용 T-68·T-69 출처 확인
+- [ ] 자동 항목 판정 대조 → `0204_019_33_crosscheck_01.md`(누락 0, 보탠 판정은 `DEVICE`)
+- [ ] 자동 항목 본문 삭제(대조 완료분), `TEST_PLAN` 표준 목차·카탈로그(`--write`, 143행), `TEST_MANUAL` 3종 템플릿·크기 기록 → `docfmt` 완성 목록에 L3 추가
+- [ ] `CATALOG`·`DOCFMT`·`CONTRACTS`·`LINKS`·`UNIT`
+
+### P5 — 소스 머리 주석
+- [ ] 초안 생성(스크립트: 그래프의 공개 함수·라우트·`[def]`, v001 역할 요약, 기존 머리 내용) → 파일별 검토·현행화·이력 줄 삭제·`관련 문서`
+- [ ] BE 8커밋(폴더별), 커밋마다 `HDRCHK --diff-base` → 8커밋 뒤 `BUILD_S3` 1회(크기 = P0)
+- [ ] FE 2커밋(JS 56 / CSS 20 + `index.html`), 커밋마다 `STAGING`(번들 포함, `fe/dist` JS·CSS 바이트 동일)·`HDRCHK --diff-base` → `E2E_SRC`·`E2E_DIST` 1회
+- [ ] 도구 1커밋(30), `UNIT`·`HDRCHK --diff-base`
+- [ ] FE·도구 본문 주석의 문서 절 참조 현행화(D-9, 해당 커밋에 포함). BE 본문 주석 변경 0 확인
+- [ ] SPEC 모듈 구성 표 "역할" 열 확정(머리 주석 `기능 요약` 기준)
+- [ ] `hdrchk` 완성 목록 = 186, `GRAPH_CHK`(`documented_in` 해석 100%)
+
+### P6 — 운영 규칙·문서 맵·스킬
+- [ ] `AGENTS.md` §2 라우팅 표(D-13·DS-17, MOVE_MAP 안내 한 줄)·§3 원칙 4·§4·§5(`AGENT_OPERATIONS` 흡수분)·§6, `DOCFMT` `D02` 통과 → `AGENT_OPERATIONS_0204.md` 삭제
+- [ ] `.agents/rules/contracts.md` 전면 개정, `backend-cpp.md`·`frontend-js.md`(SPEC §6 컨벤션 흡수)·`frontend-css.md`·`tools-pipeline.md`(머리 주석)
+- [ ] 스킬 `contract-update`(기여자 순서)·`regression-run`·`build-and-flash`·`bundle-frontend`(링크 경로), `src/v0204/tools/README.md`(새 도구·규칙 코드표), 새 검사의 CI 적용 안내(F-22)
+- [ ] SOP 적용본 `0204-R007-r09`(§0 `ssot`·`approval_required`·`track_override`, §5.2 `LINKS`, §P P-04 — F-17), `.agents/rules/impl_method.md`, `AGENTS.md` §7 인용 리비전
+- [ ] `sync-agent-configs.py` → `SYNC`, `LINKS`
+
+### P7 (Pn) — 마감
+- [ ] 전체 게이트: `DOCFMT`·`HDRCHK`·`CATALOG`·`CONTRACTS`·`LINKS`·`GRAPH_DET`·`GRAPH_CHK`·`GRAPH_Q`·`UNIT`·`DIST_FRESH`·`E2E_DIST`·`SYNC`·`BUILD_C3`
+- [ ] 그래프 재생성(`python tools/graphify_hook.py run`) → `GRAPH_REPORT` 최종 비교(목표 지표), 추적 질의 2종(파일 → 절·시험, 절 → 코드), `md_links.py where` 표본 10건
+- [ ] 분량 비교(NFR-04), 크기 경고 목록
+- [ ] 백로그 `BL-039` 해소 이력, `BL-038` 대상 수 갱신, 진행 현황 재집계·동결 해제 → `AUDIT`
+- [ ] `0204_019_40` 입력 메모(사용한 양식·도구·검사 규칙·효율화 방식)
+- [ ] 커밋(작업 커밋 → `graphify-out/` 별도 1회), `LINT`
+- [ ] 태그 `done/0204_019_30`, `feat/0203_014` 병합 — 사용자 요청 시
+
+---
+
+## §3. 게이트 기록표
+
+| 단계 | 게이트·항목 | 결과 | 비고 |
+|---|---|:-:|---|
+| P0 | 분기점·태그 | ✅ | `feat/0203_014` `4a4b766` → `docs/0204_019-docs-restructure`, `rollback/0204_019_30_p0_baseline` |
+| P0 | `GRAPH_REPORT` 기준선 | ✅ 저장 | `.tmp/docs_restructure/report_p0.json` — 전체 문서 17·섹션 542·코드 참조 0개 254·모호 94·연결 1,445·미해석 2,503. **계약 문서 12종**: 섹션 427·코드 참조 0개 158(37%)·모호 91·연결 1,318 |
+| P0 | 문서 인벤토리 | ✅ | 12종 447.9KB·7,525줄·H4 이상 60. 40KB 초과: SPEC 77.0·CONTRACT 46.4·FLOW 49.3·L6_L8 42.8(+`AUDIT_LOG` 절 기준). `##` 12KB 초과 7개(설계 F-24) |
+| P0 | 대상별 서술 지도 | ✅ | API 경로 60개 중 43개가 3개 이상 문서에, 뮤텍스 7개 중 2개, 태스크 4개 모두(`baseline_p0.json` `targets`) |
+| P0 | T-ID 정의 | ✅ | 분할 3종 제목 118 + 표 행 전용 23 = 141, 인덱스 전용 2(T-68·T-69) → 카탈로그 기준 143 |
+| P0 | 머리 주석 실측 | ✅ | BE 79(머리 있음 79·`기능 요약` 40·이력 줄 61/46파일 — 측정식 차이로 PRD 64와 다름), FE JS 54(`기능 요약` 8)·CSS 20(9)·오프라인 2·`index.html` 0, 도구 30(이력 줄 11/11파일) |
+| P0 | 코드 주석 문서 참조 / L2 절 번호 | ✅ 저장 | 37곳 / FLOW 36·STATE 36·CONTRACT 30·BUDGET 33개 번호 |
+| P0 | `BUILD_S3` | ✅ | RAM 104,380 B · Flash 1,544,464 B(`build_s3_p0.log`) |
+| P0 | `UNIT`·`CONTRACTS`·`LINKS` | ✅ | 7/7 PASS · exit 0 · exit 0 |
+
+---
+
+## 개정 이력
+
+| 리비전 | 날짜 | 구분 | 내용 |
+|---|---|---|---|
+| R01 | 2026-12-23 | 최초 작성 | P0~P9 단계·게이트(`DOCFMT`·`HDRCHK`·`CATALOG` 신설)·목표 지표·체크리스트 |
+| R02 | 2026-12-23 | 영향도 재검토 반영 | 설계 R02(F-16~F-23, D-7~D-9): P0 주석 참조·L2 절 번호 목록, P2 T-36~T-40·커밋 훅, P3 폴더 이름(`D-8`), P4 절 번호 대조, P7 본문 주석 현행화, P8 SOP 적용본 `r09`·스킬 |
+| R03 | 2026-12-23 | STOP-2 승인 | 설계 R03(`D-8` ②) 반영, 상태 🔄 P0 |
+| R04 | 2026-12-23 | 목적 정합 재검토 | 설계 R04 반영: 목표 지표를 P0 실측 기준으로(모호 91 → ≤30, 코드 참조 0개 37% → ≤25%, 카탈로그 143, 분량 ≤336KB, 크기 경고 관리), `DOCFMT` 판정 시점(P4부터 오류 0), P3 커밋 ①에 TEST_MANUAL 3종 이름 변경(D-11)·UI 규격 SPEC(D-12), P3 링크 재배선 범위, P5 수동 판정·143행, P6 흡수분 P4 규칙 적용. P0 실측 §3 기록 |
+| R05 | 2026-12-23 | 관점별 재점검 반영 | 설계 R05(D-13~D-16, DS-02 §2.a~c, DS-10 §10.a~c, DS-17): 게이트 `GRAPH_CHK`·`GRAPH_Q` 추가, P1 표준 목차·템플릿·표기 표준·`F10`·`F11`·`D02`·`where`, P3 표준 목차·ADR 형식·`GRAPH_Q`, P4 README 색인·항목 템플릿, P6 그래프 스키마 기준, P7 `documented_in`, P8 라우팅 표·기여자 순서, P9 추적 질의 확인 |
+| R06 | 2026-12-23 | 진행 방식 효율화 | 사용자 요청 "진행 계획 효율적인 방법 검토 및 보완": §0.1 신설. 단계 P0~P9(10) → P0~P7(8) — 도구 일괄 개발(P1, 현행 문서로 먼저 검증·`commit_contracts` 이중 모드), 기계적 재배치(P2, 일회용 스크립트), **문서별 완성**(P3 — 이동·정리·이전 스펙 흡수를 문서 하나씩 끝까지), 카탈로그(P4), 머리 주석(P5 — 초안 생성 스크립트, `BUILD_S3` 8회 → 1회, FE 커밋 4 → 2), 규칙(P6), 마감(P7). 완성 문서 목록 방식의 점진 게이트, 그래프 훅 생략·사본 검사, 머리 주석 병렬 선택지 |

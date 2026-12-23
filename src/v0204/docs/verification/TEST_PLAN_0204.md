@@ -393,7 +393,7 @@ git push origin v0204-release-<YYYY-MM-DD>
 | T-72 | [OVR-3 OVR-4] 세그먼트 순서 이동(▲/▼) 및 다국어 지원 검증 | 미구현 | — | `SNW.Studio._onMoveStep()` · `291.studio.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-72-ovr-3-ovr-4-세그먼트-순서-이동-및-다국어-지원-검증) |
 | T-73 | [OFFLINE-1~3] 웹 오프라인 어댑터 및 한/영 다국어 연동 검증 | 미구현 | — | `998.offline_0204.js` · `998.offline_data_0204.js` · `300.page.windprofile.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-73-offline-13-웹-오프라인-어댑터-및-한영-다국어-연동-검증) |
 | T-90 | [N-5] Factory Reset 확인어 | 미구현 | — | `_onFactoryReset()` · `240.page.settings.js` · `020.i18n.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-90-n-5-factory-reset-확인어) |
-| T-91 | [N-6] 모달 z-index 계층 | 미구현 | — | `_variables.css` | [절차](TEST_MANUAL_L6_L8_0204.md#t-91-n-6-모달-z-index-계층) |
+| T-91 | [N-6] 모달 z-index 계층 | 미구현 | — | `_variables.css` · `999.app.js`(모달 오버레이 `snw-modal-overlay`) | [절차](TEST_MANUAL_L6_L8_0204.md#t-91-n-6-모달-z-index-계층) |
 | T-92 | [N-16] Mutex Lazy-init 크래시 없음 | 수동 | — | `CL_A40_MutexGuard_Semaphore::_internalInitAndTake()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-92-n-16-mutex-lazy-init-크래시-없음) |
 | T-93 | [N-18] Modal 리스너 누수 | 미구현 | — | `_onOverlayClick()` · `999.app.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-93-n-18-modal-리스너-누수) |
 | T-94 | [N-2] Settings timeCfg → TM10 즉시 반영 | 미구현 | — | `_routeSystemPatchBody()` · `CL_TM10_TimeManager::applyTimeConfig()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-94-n-2-settings-timecfg--tm10-즉시-반영) |
@@ -446,13 +446,13 @@ git push origin v0204-release-<YYYY-MM-DD>
 | T-141 | check_i18n.py dead code | 미구현 | — | `check_i18n.py` | [절차](TEST_MANUAL_L9_L11_0204.md#t-141-check_i18npy-dead-code) |
 | T-142 | G_MAX_REQUEST_BODY 3자 표류 | 미구현 | — | `W10_AI_Limits::G_MAX_REQUEST_BODY` · `W10_Web_0204.h` | [절차](TEST_MANUAL_L9_L11_0204.md#t-142-g_max_request_body-3자-표류) |
 | T-143 | AI Rate Limit 정의 표류 | 미구현 | — | `W10_AI_Limits::G_RATE_LIMIT_MS` · `W10_Web_Gemini_0204.cpp` | [절차](TEST_MANUAL_L9_L11_0204.md#t-143-ai-rate-limit-정의-표류) |
-| T-144 | NowPlaying 4px 겹침 | 미구현 | — | `_variables.css` · `_nowplaying.css` | [절차](TEST_MANUAL_L9_L11_0204.md#t-144-nowplaying-4px-겹침) |
-| T-145 | _components.css 모듈 가이드 | 미구현 | — | `_comp_ui.css` | [절차](TEST_MANUAL_L9_L11_0204.md#t-145-_componentscss-모듈-가이드) |
+| T-144 | NowPlaying 4px 겹침 | 미구현 | — | `_variables.css` · `_nowplaying.css` · `999a.nowplaying.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-144-nowplaying-4px-겹침) |
+| T-145 | _components.css 모듈 가이드 | 미구현 | — | `_comp_ui.css` · `_comp_form.css` · `pio_gzip_0204.py`(CSS 청크 묶음) | [절차](TEST_MANUAL_L9_L11_0204.md#t-145-_componentscss-모듈-가이드) |
 | T-146 | i18n gate 정책 확인 | 미구현 | — | `check_i18n.py` · `pio_gzip_0204.py` | [절차](TEST_MANUAL_L9_L11_0204.md#t-146-i18n-gate-정책-확인) |
 | T-147 | AISheet 웨이크워드 프라이버시 | 미구현 | — | `999b.ai-sheet.js` · `146.ai.voice.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-147-aisheet-웨이크워드-프라이버시) |
 | T-148 | addWindProfile unwrap 누락 | 미구현 | — | `998.offline_0204.js` · `040.api.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-148-addwindprofile-unwrap-누락) |
 | T-149 | [UI-5 ADR-9] 모바일 하단 뷰포트 레이아웃 스택 및 FAB/Toast 동적 부상 검증 | 미구현 | — | `999a.nowplaying.js` · `_variables.css` · `999b.ai-sheet.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-149-ui-5-adr-9-모바일-하단-뷰포트-레이아웃-스택-및-fabtoast-동적-부상-검증) |
-| T-150 | [UI-6] 메인 콘텐츠 스크롤 하단 여백 연동 및 UI 가림 해소 검증 | 미구현 | — | `_layout.css` · `_variables.css` | [절차](TEST_MANUAL_L9_L11_0204.md#t-150-ui-6-메인-콘텐츠-스크롤-하단-여백-연동-및-ui-가림-해소-검증) |
+| T-150 | [UI-6] 메인 콘텐츠 스크롤 하단 여백 연동 및 UI 가림 해소 검증 | 미구현 | — | `_layout.css` · `_variables.css` · `999a.nowplaying.js`(`has-nowplaying` 클래스) | [절차](TEST_MANUAL_L9_L11_0204.md#t-150-ui-6-메인-콘텐츠-스크롤-하단-여백-연동-및-ui-가림-해소-검증) |
 | T-151 | [UI-7] 바람 스타일 5종 탭 44px 모바일 터치 접근성 및 래핑 검증 | 미구현 | — | `_renderStyleSelector()` · `200.page.dashboard.js` · `_comp_form.css` | [절차](TEST_MANUAL_L9_L11_0204.md#t-151-ui-7-바람-스타일-5종-탭-44px-모바일-터치-접근성-및-래핑-검증) |
 | T-152 | [UI-8] Now Playing Bar 상세 확장 모달 및 Studio Override 원복 액션 검증 | 미구현 | — | `showNowPlayingDetailsModal()` · `999a.nowplaying.js` · `291.studio.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-152-ui-8-now-playing-bar-상세-확장-모달-및-studio-override-원복-액션-검증) |
 | T-153 | Dashboard 3탭 전환 및 퀵 타이머 검증 | 미구현 | — | `_switchDashTab()` · `_onQuickTimer()` · `200.page.dashboard.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-153-dashboard-3탭-전환-및-퀵-타이머-검증) |

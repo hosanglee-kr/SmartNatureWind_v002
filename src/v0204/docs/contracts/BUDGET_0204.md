@@ -1,62 +1,47 @@
-# BUDGET_0204.md — 시간 및 시스템 자원 예산
+# 시간·시스템 자원 예산 (BUDGET_0204)
 
-
-> **기준**: v0204 정적 감사 + 런타임 실측 반영 (Batch A~G 완료).  
-> **핵심 성과**: F-05(reload 위임)/F-06(motion sim 위임)으로 `async_tcp` 블로킹 제거, D-1(WS mutex 배치)/D-4(atomic)/D-5(고정 배열)로 loopTask 지터 감소, B-1(NVS 단일 commit 10ms)/B-9(스냅샷 캐시 2ms) 성능 최적화.  
-> **파일명 정책**: 계약 문서 `_0204.md` 유지, 코드 참조 `_0204` 접미사.
-
----
-
-## 🔍 AI 빠른 참조 (섹션 트리거)
-
-| 변경 대상 | §섹션 |
+| 항목 | 값 |
 |---|---|
-| 태스크 자원 매트릭스 | [§1](#1-태스크별-자원-할당-매트릭스) |
-| loopTask WCET | [§2](#2-looptask-wcet-예산-a00_run) |
-| async_tcp WCET (AI 라우트 포함) | [§3](#3-async_tcp-wcet-f-05f-06d-1-반영-후) |
-| 잠재 블로킹 | [§4](#4-잠재-블로킹-지점-및-완화) |
-| FreeRTOS 스택 | [§5](#5-freertos-스택-예산) |
-| 관측성 메트릭 | [§6](#6-관측성-메트릭) |
-| LittleFS·소켓 | [§7](#7-플래시-및-네트워크-소켓-예산) |
-| **FE 자산 예산·판정** | **[§8.5](#85-예산-대비-실측-판정)** |
-| 확장 여유 분석 | [§8.6](#86-확장-여유-분석) |
-| RAM/Flash 실측 | [§9](#9-메모리-사용-실측-buildfs링크-결과) |
-| Batch/Phase/Stage 예산 영향 | [§10](#10-batch-af-예산-영향-요약) |
+| 계층 | L2 계약 |
+| 목적 | 태스크별 WCET·스택·블로킹, 플래시·RAM·LittleFS, FE 번들·HTTP 요청 예산과 판정 기준의 정의 원천 |
+| 소유 대상 | 태스크 자원 할당·WCET·스택 예산·관측 지표·메모리 실측·FE 번들 상한 ([README 정의 소유 표](../README_0204.md)) |
+| 세트 버전 | [CHANGELOG](../CHANGELOG_0204.md) 첫 행 |
 
+## AI 빠른 참조
 
----
+| 이럴 때 | 볼 절 | 함께 볼 곳 |
+|---|---|---|
+| 태스크 코어·우선순위·주기 확인 | [§1](#1-태스크별-자원-할당-매트릭스) | [CONTRACT §1](CONTRACT_0204.md) |
+| loopTask에 처리를 추가할 때 | [§2](#2-looptask-wcet-예산-a00_run) | [FLOW §2](FLOW_0204.md#2-메인-루프-파이프라인-a00_run) |
+| 라우트 처리 시간(async_tcp) | [§3](#3-async_tcp-wcet) | [API_0204](../specification/API_0204.md) |
+| 블로킹 호출을 넣을 때 | [§4](#4-잠재-블로킹-지점-및-완화) | — |
+| 스택 여유·`/diag` `stack_hwm` 판정 | [§5](#5-freertos-스택-예산) | [API §2](../specification/API_0204.md#2-system) |
+| 관측 지표 | [§6](#6-관측성-메트릭) | — |
+| FE 번들 상한·판정 | [§8.5.1](#851-fe-번들-자동-판정-상한) | `lib/fe_budget_0204.py` |
+| HTTP 요청 수 | [§8.4](#84-http-요청-예산-spa) | [SPEC §5](../specification/SPEC_0204.md#5-fe-자산화면-구성) |
+| RAM·Flash·파티션 | [§9](#9-메모리-사용-실측-buildfs링크-결과) | — |
+| 옛 Batch·Phase·Stage별 예산 영향 | `history/MILESTONES_0204.md` | — |
 
-## 📋 목차 (Table of Contents)
+## 목차
 
 1. [태스크별 자원 할당 매트릭스](#1-태스크별-자원-할당-매트릭스)
 2. [loopTask WCET 예산 (`A00_run()`)](#2-looptask-wcet-예산-a00_run)
-3. [async_tcp WCET (F-05/F-06/D-1 반영 후)](#3-async_tcp-wcet-f-05f-06d-1-반영-후)
+3. [async_tcp WCET](#3-async_tcp-wcet)
 4. [잠재 블로킹 지점 및 완화](#4-잠재-블로킹-지점-및-완화)
 5. [FreeRTOS 스택 예산](#5-freertos-스택-예산)
 6. [관측성 메트릭](#6-관측성-메트릭)
 7. [플래시 및 네트워크 소켓 예산](#7-플래시-및-네트워크-소켓-예산)
-   - [7.1 LittleFS 에셋 절감](#71-littlefs-에셋-절감)
-   - [7.2 동시 HTTP 소켓](#72-동시-http-소켓)
-8. [프론트엔드 자산 예산 (v0204 SPA)](#8-프론트엔드-자산-예산-v0204-spa)
-   - [8.1 배포 자산 실측 (2026-10-21 CI)](#81-배포-자산-실측-2026-10-21-ci)
-   - [8.2 JS 번들 상세 (Layer별 gzip 기여도)](#82-js-번들-상세-layer별-gzip-기여도)
-   - [8.3 CSS 번들 상세](#83-css-번들-상세)
+8. [프론트엔드 자산 예산](#8-프론트엔드-자산-예산)
    - [8.4 HTTP 요청 예산 (SPA)](#84-http-요청-예산-spa)
    - [8.5 예산 대비 실측 판정](#85-예산-대비-실측-판정)
-   - [8.6 확장 여유 분석](#86-확장-여유-분석)
    - [8.7 갱신 주기](#87-갱신-주기)
 9. [메모리 사용 실측 (buildfs/링크 결과)](#9-메모리-사용-실측-buildfs링크-결과)
-10. [Batch A~G 예산 영향 요약](#10-batch-af-예산-영향-요약)
-    - [10.1 Batch G 영향 (코드 재검토)](#101-batch-g-영향-코드-재검토)
-    - [10.2 B-1 상세 — loopTask flush 세부](#102-b-1-상세--looptask-flush-세부)
-    - [10.3 Phase 1~6 (v0204_011) 예산 영향](#103-phase-16-v0204_011-예산-영향)
-    - [10.4 Stage 8 (AI 제어 및 Live 음성, v0204_011) 예산 영향](#104-stage-8-ai-제어-및-live-음성-v0204_011-예산-영향)
-    - [10.5 Stage 9 (웹 UI/UX 표준화 및 인터랙션 고도화, 0204_012) 예산 영향](#105-stage-9-웹-uiux-표준화-및-인터랙션-고도화-0204_012-예산-영향)
-    - [10.6 Stage 10 IA 재설계 및 Comfort 자동 모드 누적 영향 (0204_013)](#106-stage-10-ia-재설계-및-comfort-자동-모드-누적-영향-0204_013)
 
----
+> 절 번호는 재편 전과 같다(결번 §8.1~§8.3·§8.6·§10은 `history/MILESTONES_0204.md`로 보관).
 
 ## 1. 태스크별 자원 할당 매트릭스
+
+**대상 코드**: `A00_Main_0204.cpp` · `WF10_WiFiMgr_0204.cpp`
 
 | 태스크 ID | 명칭 | 코어 | 우선순위 | 주기 | 스택 | WCET | 안전 마진 |
 |---|---|---|---|---|---|---|---|
@@ -70,14 +55,16 @@
 
 ## 2. loopTask WCET 예산 (`A00_run()`)
 
+**대상 코드**: `A00_run()` · `CL_CT10_ControlManager::tick()`
+
 | 실행 블록 | WCET (정적 추정) | 비고 |
 |---|---|---|
 | `esp_task_wdt_reset()` | < 10 μs | 레지스터 갱신 |
 | **[F-05] `consumePendingReload()`** | **< 1 μs** | atomic exchange |
 | **[F-05] `reloadAll()`** | **100 ~ 500 ms** | Reload 발생 주기에만 1회 스파이크 (WDT 안전) |
 | `CT10::tick()` | 1 ~ 5 ms | 40ms 스로틀, FSM + 물리 |
-| **[Stage 10] `tickAutoComfort()`** | **< 0.1 μs** (게이트 미도달) / **< 150 μs** (기동 시) | 5분 게이트, 평상 조기 반환, 만료 시 추천 산출 및 프리셋 세션 시작 |
-| **[0204_019] `tickRuleComfort()`** | **< 1 μs** (규칙 비활성·주기 미도달 조기 반환) / **< 300 μs** (평가 시, 추정) | 실효 주기 `max(intervalMin,5)`분. 평가 시 추천 산출 + `level 2`에서 `S20_resolveWindParams` 1회(세그먼트) 또는 `startOverridePreset`(PRESET). 세그먼트 OFF 구간에서는 매 tick 스냅샷 포인터 캡처(portMUX)만 수행 |
+| **`tickAutoComfort()`** | **< 0.1 μs** (게이트 미도달) / **< 150 μs** (기동 시) | 5분 게이트, 평상 조기 반환, 만료 시 추천 산출 및 프리셋 세션 시작 |
+| **`tickRuleComfort()`** | **< 1 μs** (규칙 비활성·주기 미도달 조기 반환) / **< 300 μs** (평가 시, 추정) | 실효 주기 `max(intervalMin,5)`분. 평가 시 추천 산출 + `level 2`에서 `S20_resolveWindParams` 1회(세그먼트) 또는 `startOverridePreset`(PRESET). 세그먼트 OFF 구간에서는 매 tick 스냅샷 포인터 캡처(portMUX)만 수행 |
 | **[F-06] `_pendingMotionSimApply` 소비** | **< 100 μs** | atomic exchange + 파라미터 복사 |
 | `CT10_WS_tick()` | 1 ~ 10 ms | **[D-1]** `consumeAllDirty` `std::atomic<bool>` lock-free (mutex 0회) |
 | **[F-03] `g_M10_motionLogic->tick()`** | **< 100 μs** | PIR holdSec 감쇠 |
@@ -87,12 +74,12 @@
 | **`N10::tick()` flush** | **~10 ms** (**[B-1] 단일 commit 전환 후 실측**) | 이전 11회 commit(~100 ms) 대비 **10배 개선** |
 | `g_A00_ledController->run()` | < 100 μs | NeoPixel 1-pixel |
 | `delay(G_A00_LOOP_DELAY_MS=10)` | 10 ms | **[C-5]** 상수 참조 |
-| **`CT10::startSession/pause/resume/stop`** | **< 10 ms** | T-async, s_stateMutex 재귀 (Phase 3) |
+| **`CT10::startSession/pause/resume/stop`** | **< 10 ms** | T-async, s_stateMutex 재귀 |
 | **`CT10::tickSchedule` (profileId 탐색)** | **< 1 ms** | 프로필 탐색 O(6), ADR-3 단일 규격 |
-| **`checkTriggers()` (Stage 6)** | **< 100 μs** (게이트 내) / **< 5 μs** (게이트 밖) | **PIR 매 tick / 온도·DI 1초 게이트** |
+| **`checkTriggers()`** | **< 100 μs** (게이트 내) / **< 5 μs** (게이트 밖) | **PIR 매 tick / 온도·DI 1초 게이트** |
 | **`initRuleFromPayload()` (세션 시작)** | **< 50 μs** | 세션 시작 1회 (AUTO 계열) |
 | **`tickAutoComfort()` AUTO 재평가** | **< 200 μs** | 5분 주기, `AUTO_FULL`/`AUTO_SELECT` 세션 한정 |
-| **`tickRuleComfort()` 규칙 개입** | **< 300 μs** (추정, 실측 대상) | 최대 5분 1회, PRESET·프로필·스케줄 실행 한정 (0204_019) |
+| **`tickRuleComfort()` 규칙 개입** | **< 300 μs** (추정, 실측 대상) | 최대 5분 1회, PRESET·프로필·스케줄 실행 한정 |
 
 - **평상시 총**: 15~25 ms / 10ms 주기 → 오버런 평균화
 - **차트 브로드캐스트**: +10ms
@@ -101,7 +88,11 @@
 
 ---
 
-## 3. async_tcp WCET (F-05/F-06/D-1 반영 후)
+## 3. async_tcp WCET
+
+F-05(reload 위임)·F-06(motion sim 위임)·D-1(WS mutex 배치) 적용 상태의 라우트별 처리 시간이다.
+
+**대상 코드**: `CL_W10_WebAPI` · `W10_Web_Routes_*_0204.cpp`
 
 | 라우트 | 주요 실행 | WCET | 개선 전후 |
 |---|---|---|---|
@@ -111,7 +102,7 @@
 | **`POST /api/v001/simulation`** | `CT10::patchSimFromJson()` (**A-2**) | **< 10 ms** | 위임 경유 |
 | **`GET /api/v001/simulation`** | `CT10::exportSimJson()` (**A-2**) | **< 5 ms** | 위임 경유 |
 | **`GET /api/v001/state`** | `exportStateJson_v02` (`lastReloadOk` 포함) | **< 2 ms** | N-1 atomic load 지연 0 |
-| **`GET /api/v001/diag`** | heap·LittleFS 조회 + `uxTaskGetStackHighWaterMark` 스택 스캔 1회 (0204_019_23) | **< 2 ms** | 스캔은 미사용 스택 크기 비례(µs 수준), 락 없음 |
+| **`GET /api/v001/diag`** | heap·LittleFS 조회 + `uxTaskGetStackHighWaterMark` 스택 스캔 1회 | **< 2 ms** | 스캔은 미사용 스택 크기 비례(µs 수준), 락 없음 |
 | **`POST /api/v001/system`** (POST/PATCH) | **F-2 `_routeSystemPatchBody`** | **< 5 ms** | 헬퍼로 응답 동일 |
 | **`POST /api/v001/wifi/config`** (POST/PATCH) | **F-3 `_routeWifiConfigPatchBody`** | **< 10 ms** | 헬퍼, `requestReconnect` 즉시 |
 | `POST /api/v001/config/save` | `saveDirtyConfigs()` | 50 ~ 200 ms | 명시적 저장 요청 (동기 I/O 허용) |
@@ -153,10 +144,12 @@
 
 ## 5. FreeRTOS 스택 예산
 
+**대상 코드**: `CL_W10_WebAPI::routeDiag()` · `A00_Main_0204.cpp`
+
 | 태스크 | 할당 | 최대 사용 추정 | 안전 마진 | 관리 |
 |---|---|---|---|---|
 | `loopTask` | 8,192 B | 3,500~4,500 B | ~3.5 KB | 재귀 깊이 최소화 |
-| `async_tcp` | 라이브러리 설정값(`ESP32Async/AsyncTCP`, 미확인) — 기존 기재 4,096 B는 **실측과 모순**(여유만 13.7 KB) | 부팅 후 여유 13,748 B → 부하 후 **13,396 B** (2026-12-23 실측) | **13,396 B** (≫ 판정 819 B) | **[F-10 해소]** `GET /diag` `stack_hwm` 실측(T-178): 병렬 부하 20초(`/config` 158·`/user_profiles` 204·`/state` 227회 + AI 1건) — 상향 불필요. 업로드·OTA 경로는 미포함 |
+| `async_tcp` | 라이브러리 설정값(`ESP32Async/AsyncTCP`, 미확인) — 기존 기재 4,096 B는 **실측과 모순**(여유만 13.7 KB) | 부팅 후 여유 13,748 B → 부하 후 **13,396 B** | **13,396 B** (≫ 판정 819 B) | `GET /diag` `stack_hwm` 실측(T-178): 병렬 부하 20초(`/config` 158·`/user_profiles` 204·`/state` 227회 + AI 1건) — 상향 불필요. 업로드·OTA 경로는 미포함 |
 | `WF10_Reconnect` | 8,192 B | 3,000~4,000 B | ~4.0 KB | HighWaterMark 로깅 |
 | `esp_event_loop` | 3,584 B | 2,000~2,500 B | ~1.0 KB | 프레임워크 기본 |
 
@@ -181,11 +174,15 @@
 현행 LittleFS·Flash 용량은 [§9](#9-메모리-사용-실측-buildfs링크-결과), 동시 정적 요청 수는 [§8.4](#84-http-요청-예산-spa)가 원천이다. 옛 절감·소켓 수치는 `history/MILESTONES_0204.md`에 보관한다.
 ---
 
-## 8. 프론트엔드 자산 예산 (v0204 SPA)
+## 8. 프론트엔드 자산 예산
+
+자산 구성은 [SPEC §5](../specification/SPEC_0204.md#5-fe-자산화면-구성)가 원천이고, 이 절은 바이트·요청 수 예산과 판정만 둔다.
 
 ### 8.4 HTTP 요청 예산 (SPA)
 
-> 실측 2026-12-21 (0204_017 후속): 배포본 `?prod` + Mock API(`test_e2e/mock_api_0204.py --dist`), 레벨 L2. 캐시 동작은 펌웨어 `W10_Web_Static_0204.cpp`의 `Cache-Control` 정책 기준 — HTML `no-cache, must-revalidate`(ETag·Last-Modified 없음 → 304 없이 200 재전송), 번들 **`public, max-age=86400`** (`0204_019_20` DS-03으로 등록 경로·`onNotFound` 24시간 통일).
+**대상 코드**: `W10_Web_Static_0204.cpp` · `040.api.js`
+
+> 측정 조건: 배포본 `?prod` + Mock API(`test_e2e/mock_api_0204.py --dist`), 레벨 L2. 캐시 동작은 펌웨어 `W10_Web_Static_0204.cpp`의 `Cache-Control` 정책 기준 — HTML `no-cache, must-revalidate`(ETag·Last-Modified 없음 → 304 없이 200 재전송), 번들 **`public, max-age=86400`** (등록 경로·`onNotFound` 동일).
 
 | 시나리오 | 정적 HTTP | REST (`/api/v001/*`) | WS | 비고 |
 |---|---:|---:|---:|---|
@@ -194,47 +191,50 @@
 | 새로고침 | **1** (HTML, 200) | 현재 화면 기준 | 4 (재연결) | 번들 5종은 `max-age=86400` 동안 브라우저 캐시 사용 (`?v=` 내용 해시가 같으면 재다운로드 없음) |
 | 하드 리로드 / 캐시 만료 | **6** | 현재 화면 기준 | 4 | 번들 변경 시 `?v=` 해시가 바뀌어 즉시 재다운로드 |
 
-**판정**: 정적 자산 요청은 첫 방문 6건, 이후 화면 전환 0건으로 SPA 목표(페이지 이동 시 정적 재요청 없음)를 충족한다. 이전 판정(초기 3건·새로고침 0건(304)·WS 5)은 5청크 분할 이전 기준이며 304 응답은 발생하지 않으므로 폐기한다.
+**판정**: 정적 자산 요청은 첫 방문 6건, 이후 화면 전환 0건으로 SPA 목표(페이지 이동 시 정적 재요청 없음)를 충족한다. 304 응답은 발생하지 않는다.
 - 참고: 번들 URL에 내용 해시가 붙으므로 `immutable`·장기 `max-age`로 새로고침·재방문 비용을 더 줄일 수 있다(펌웨어 `W10_Web_Static_0204.cpp` 변경 — 별도 승인 과제).
 
 ### 8.5 예산 대비 실측 판정
 
-#### 8.5.1 FE 번들 자동 판정 상한 (SSOT — `lib/fe_budget_0204.py`)
+**대상 코드**: `lib/fe_budget_0204.py` · `pio_gzip_0204.py`
 
-> **0204_017 DS-03 / DS-07**: 아래 바이트 상한은 `src/v0204/tools/lib/fe_budget_0204.py`의 `DEFAULT_LIMITS_BYTES`가 사본으로 보유하며, `pio_gzip_0204.py` 스테이징 말미와 `test_unit/run_unit_0204.py` `budget` 단계에서 자동 판정한다. **상한 변경 시 본 표와 사본을 같은 커밋으로 갱신**한다.
-> - **현행 단계 (P4, `strict`)**: esbuild Minify(`lib/fe_minify_0204.cjs`, 식별자 유지) 적용 후 실측(2026-12-21) × 1.10 올림 — 초과 시 빌드 실패(`tool_config_0204.jsonc` `budget.mode`, ENV `V0204_BUDGET_MODE`)
+#### 8.5.1 FE 번들 자동 판정 상한
+
+> 아래 바이트 상한은 `src/v0204/tools/lib/fe_budget_0204.py`의 `DEFAULT_LIMITS_BYTES`가 사본으로 보유하며, `pio_gzip_0204.py` 스테이징 말미와 `test_unit/run_unit_0204.py` `budget` 단계에서 자동 판정한다. **상한 변경 시 본 표와 사본을 같은 커밋으로 갱신**한다.
+> - **판정 모드 `strict`**: esbuild Minify(`lib/fe_minify_0204.cjs`, 식별자 유지) 적용 후 실측 × 1.10 올림 — 초과 시 빌드 실패(`tool_config_0204.jsonc` `budget.mode`, ENV `V0204_BUDGET_MODE`)
 > - **폴백 예외 (NFR-02)**: `node`/`esbuild` 미가용·변환 오류·`V0204_NO_MINIFY`로 원문 gzip 청크가 생긴 실행은 해당 실행에 한해 `warn`으로 강등하고 경고를 출력한다. CI(`ci_1`·`ci_4`)는 `V0204_STRICT_MINIFY=1`로 폴백 자체를 실패 처리한다.
-> - 이력: P2(`warn`)는 P0 실측 182,379 B × 1.10 = 200,617 B 상한을 사용했다.
 > - 단위: 바이트(B), 표기 KB = 1,024 B
 
-| 에셋 (`fe/dist/html_v0204/`) | P0 gz (Minify 전) | P4 gz (Minify 후, 2026-12-21) | 상한 (P4 × 1.10) | 사용률 | 판정 |
+| 에셋 (`fe/dist/html_v0204/`) | Minify 전 gz | Minify 후 gz | 상한 (산정 기준 × 1.10) | 사용률 | 판정 |
 |---|---:|---:|---:|---:|:---:|
-| `app_core_0204.js.gz` | 42,838 B | 31,973 B *(P4 기준 31,746 B)* | 34,921 B | 91.6% | ✅ |
+| `app_core_0204.js.gz` | 42,838 B | 31,973 B *(산정 기준 31,746 B)* | 34,921 B | 91.6% | ✅ |
 | `app_ui_0204.js.gz` | 31,227 B | 21,148 B | 23,263 B | 90.9% | ✅ |
 | `app_pages_0204.js.gz` | 86,395 B | 66,726 B | 73,399 B | 90.9% | ✅ |
 | `common_base_0204.css.gz` | 11,126 B | 6,930 B | 7,624 B | 90.9% | ✅ |
 | `common_pages_0204.css.gz` | 8,297 B | 5,308 B | 5,839 B | 90.9% | ✅ |
 | `index.html.gz` | 2,496 B | 2,482 B | 2,731 B | 90.9% | ✅ |
-| **FE 합계 gzip** | **182,379 B (178.1 KB)** | **134,567 B (131.4 KB)** *(P4 기준 134,340 B)* | **147,774 B (144.3 KB)** | 91.1% | ✅ (strict) |
+| **FE 합계 gzip** | **182,379 B (178.1 KB)** | **134,567 B (131.4 KB)** *(산정 기준 134,340 B)* | **147,774 B (144.3 KB)** | 91.1% | ✅ (strict) |
 
-> **장기 목표 대비 (P4 Minify 후 전 항목 충족)**: JS gz 119,847 B(117.0 KB) < 125 KB ✅ · CSS gz 12,238 B(12.0 KB) < 20 KB ✅ · HTML gz 2,482 B(2.4 KB) < 3 KB ✅ · 합계 131.4 KB < 150 KB ✅. 결정적 gzip(mtime=0)과 내용 해시 캐시 버스팅(`?v=<SHA-256 10자리>`)으로 동일 입력 재스테이징 시 dist 바이트가 동일하다. `fe/dist/json/*.json` 9종(비압축, **25,386 B**)은 판정 대상 외(정보 표기).
+> **장기 목표 대비 (Minify 후 전 항목 충족)**: JS gz 119,847 B(117.0 KB) < 125 KB ✅ · CSS gz 12,238 B(12.0 KB) < 20 KB ✅ · HTML gz 2,482 B(2.4 KB) < 3 KB ✅ · 합계 131.4 KB < 150 KB ✅. 결정적 gzip(mtime=0)과 내용 해시 캐시 버스팅(`?v=<SHA-256 10자리>`)으로 동일 입력 재스테이징 시 dist 바이트가 동일하다. `fe/dist/json/*.json` 9종(비압축, **25,386 B**)은 판정 대상 외(정보 표기).
 
 ### 8.7 갱신 주기
 
+**대상 코드**: `lib/fe_budget_0204.py`
+
 | 트리거 | 갱신 항목 |
 |---|---|
-| 신규 페이지 추가 | §8.1 (합계), §8.2 (Layer별) |
-| 신규 UI 컴포넌트 | §8.3 (CSS), §8.2 (L3) |
-| i18n 언어 추가 | §8.2 (L0), §8.6 (잔여) |
-| 예산 초과 | §8.6 (대응 우선순위 재정렬) |
-
+| 번들 내용 변경(페이지·컴포넌트·i18n) | §8.5.1 실측 열 (`pio_gzip_0204.py` 출력) |
+| 상한 변경 | §8.5.1 상한 열 + `lib/fe_budget_0204.py` `DEFAULT_LIMITS_BYTES` (같은 커밋) |
+| 화면 REST·WS 호출 수 변경 | §8.4 |
+| 예산 초과 | §8.5.1 판정 + 분할·축소 검토 |
 
 ---
 
-
 ## 9. 메모리 사용 실측 (buildfs/링크 결과)
 
-> **현행 파티션 SSOT (`0204_019_20`, 2026-12-22)**: `boards/partitions_4mb_ota_0204.csv` (S3/C3 공통 — `app0`/`app1` 각 **`1,900,544 B` / 1,856 KB**, `spiffs`/LittleFS **`262,144 B` / 256 KB**, `coredump` **`65,536 B` / 64 KB**).
+**대상 코드**: `boards/partitions_4mb_ota_0204.csv` · `platformio.ini`
+
+> **현행 파티션 SSOT**: `boards/partitions_4mb_ota_0204.csv` (S3/C3 공통 — `app0`/`app1` 각 **`1,900,544 B` / 1,856 KB**, `spiffs`/LittleFS **`262,144 B` / 256 KB**, `coredump` **`65,536 B` / 64 KB**).
 
 | 자원 | 사용 | 총량 | 여유 | 판정 |
 |---|---|---|---|---|
@@ -244,9 +244,9 @@
 | **C3 Flash (`firmware.bin`)** | 1,742,432 B (91.7%) *(ELF 1,643,219 B / 86.5%)* | 1,900,544 B (`app0`) | 158,112 B (8.3%) | ✅ OTA 2슬롯 확보 |
 | **LittleFS payload (`fe/dist`)** | 159,953 B (61.0%, `gz` 134,567 + `json` 25,386) | 262,144 B (`spiffs`) | 102,191 B (39.0%, 메타데이터 제외) | ✅ `littlefs.bin` 256 KB 수납 |
 | **.bss 증가 (D-5)** | +4.8 KB (`s_snapshot`) | - | - | heap 회피, RAM 여유 흡수 |
-| **0204_019_10 증가분 (P1 실측)** | S3 RAM **+160 B** (104,380 B / 31.9%), S3 Flash ELF **+3,348 B** (1,542,620 B / 81.2%) — `triggerRt.rc*`(2×`MAX_CODE_LEN`+6 B), 비교 기준 버퍼 2×`MAX_CODE_LEN`, 신규 함수 7개. FE 번들 `_total_fe_gz` 135,611 / 147,774 B (91.8%, strict PASS). `/state` `control.session.ruleComfort` 약 150 B 증가(P4 실측). C3는 P5 `BUILD_C3`로 확인 | - | - | ✅ 여유 내 |
+| **규칙 스마트 쾌적 증가분** | S3 RAM **+160 B** (104,380 B / 31.9%), S3 Flash ELF **+3,348 B** (1,542,620 B / 81.2%) — `triggerRt.rc*`(2×`MAX_CODE_LEN`+6 B), 비교 기준 버퍼 2×`MAX_CODE_LEN`, 신규 함수 7개. FE 번들 `_total_fe_gz` 135,611 / 147,774 B (91.8%, strict PASS). `/state` `control.session.ruleComfort` 약 150 B 증가 | - | - | ✅ 여유 내 |
 
-> **4MB Flash 및 향후 후보 보드 정합 (`2026-12-22`)**:
+> **4MB Flash 및 향후 후보 보드 정합**:
 > - **ESP32-S3 Zero (기본)**: 4MB Flash / 2MB PSRAM. `app0`/`app1` 각 1,856 KB(OTA 2슬롯) + LittleFS 256 KB + coredump 64 KB.
 > - **ESP32-C3 Zero (서브)**: 4MB Flash / No-PSRAM. 동일 파티션 테이블 적용 (RAM 95,236 B / 29.1%, Flash 1,742,432 B / 91.7%, `app0` 잔여 158,112 B).
 > - **ESP32-S3-N16R8 (향후 후보/주석·참조용)**: 16MB Flash / 8MB OPI PSRAM (`platformio.ini` 주석 보존, `board_build.partitions = default_16MB.csv`).

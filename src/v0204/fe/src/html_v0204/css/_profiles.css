@@ -31,3 +31,12 @@
 .snw-profile-item.is-active .snw-profile-no {
     color: var(--snw-primary);
 }
+
+/* =====================================================
+ * [0204_019 BL-047] _comp_form.css에서 이관 — 프로필 선택기
+ * ===================================================== */
+.snw-profile-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}

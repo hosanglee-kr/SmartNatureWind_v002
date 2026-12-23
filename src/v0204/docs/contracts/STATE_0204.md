@@ -80,8 +80,8 @@
 | `runCtx.state` | T-loop (`applyDecision`) | T-async (`exportStateJson_v02`), T-loop | `CT10::s_stateMutex` | FSM 실제 상태 (session과 별개) |
 | `s_aiUsage` (N10, `ST_N10_AIDailyUsage_t`) | T-async (`reportAIUsage`, `resetAICost`) | T-async (`getAIDailyUsage`) | `N10::s_mutex` | 당일 비용 누적 및 자정 자동 리셋 (NVS 4키 영구화) |
 | `s_dhtCache` (`CT10_Ctl_Basic_0204.cpp` 파일 범위: `temp`·`hum`·`lastReadMs`) | T-dht (`_ct10_readDhtOnce`) | T-loop·T-async (`getCurrentTemperatureMock`·`getCurrentHumidityMock`) | `s_dhtMux` (portMUX) | 초기값 24.0 °C / 55 % |
-| `s_promptCache` (CT10_AI) | T-async (`buildAIPromptStrict`) | T-async | 30초 유효 타임스탬프 | I2C 센서 블로킹 및 힙 파편화 방지 |
-| `runtimeAutoOff` (CT10 `_session.runtimeAutoOffMin`, `runtimeAutoOffStartMs`) | T-async (`setSessionAutoOff`, `POST /control/timer`, `AI set_timer`), T-loop (`tickLoop` 만료) | T-async (`getTimerDurationMin`, `getSessionAutoOffRemainSec`), T-loop | `CT10::s_stateMutex` | 하드웨어 백엔드 타이머 런타임 상태 (만료 시 stopSession + setAutoComfort(false)) |
+| `s_cachedPrompt` (CT10_AI) | T-async·T-ai (`buildAIPromptStrict`) | T-async·T-ai | `CT10_AI::s_promptCacheMutex` (리프 락) | 30초 캐시 (I2C 블로킹·힙 파편화 방지, `computeSessionHash`는 락 밖 호출) |
+| `runtimeAutoOff` (CT10 `_session.runtimeAutoOffMin`, `runtimeAutoOffStartMs`) | T-async (`setSessionAutoOff`, `POST /control/timer`, `AI set_timer`, `resumeSession` 일시정지 경과 보정), T-loop (`tickLoop` 만료) | T-async (`getTimerDurationMin`, `getSessionAutoOffRemainSec`), T-loop | `CT10::s_stateMutex` | 하드웨어 백엔드 타이머 런타임 상태 (일시정지 시간 차감, 만료 시 stopSession + setAutoComfort(false)) |
 | `s_autoComfortEnabled` (CT10) | T-async (`POST /comfort/auto`), T-loop (`begin()`) | T-loop (`tickAutoComfort`), T-async (`GET /comfort/auto`) | `CT10::s_stateMutex` + NVS | Comfort 자동 모드 활성 플래그 |
 | `runCtx.pauseReason` | T-loop (`applyDecision`) | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | **ENV_PAUSED 상태에서만 유효** |
 | `triggerRt.pauseMask` | T-loop (`checkTriggers`) | T-loop | `CT10::s_stateMutex` | **다중 Pause 비트마스크 (MOTION=1, TEMP=2, DI=4)** |
@@ -518,7 +518,7 @@ pauseMask == 0 일 때만 ENV_PAUSED 해소 (완전 재개)
 | `C10_Config_UzProf_*` | 프로파일 CRUD | `G_C10_PROFILE_*` (Internal 헤더, **F-10**) |
 | `C10_Config_WindDc_*` | 프리셋 CRUD | - |
 | `TM10_TimeMg_0204.cpp` | SNTP 상태 | (모두 헤더 inline static) |
-| `CT10_Ctl_AIPrompt_0204.cpp` | `s_promptCache`, `s_promptCacheValidUntil` (30초 캐시) | - |
+| `CT10_AI` (`CT10_Ctl_AIPrompt_0204.cpp`) | `s_cachedPrompt`, `s_cachedPromptMs`, `s_cachedSessionHash` (30초 캐시, `gemini_worker`·`async_tcp` 공유) | `s_promptCacheMutex` |
 | `CT10_Ctl_AIAction_0204.cpp` | 14개 안전 도구 디스패처 (set_timer 포함, CT10 공개 함수 위임) | - |
 | `W10_Web_Routes_AILive_0204.cpp` | Live 토큰 발급(일일 누적 오디오 1,800초 한도 판정)·사용량 기록 라우팅 핸들러 | - |
 | `W10_Web_Gemini_0204.cpp` | AI 프록시 비동기 Job 슬롯 (`IDLE/RUNNING/DONE/ERROR`, 30s TTL, 전이 규칙 [§5.1](#51-w10-ai-프록시-job-슬롯-상태머신)) | `s_aiJobMutex` |

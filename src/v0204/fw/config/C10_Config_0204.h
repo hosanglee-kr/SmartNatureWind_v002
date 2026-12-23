@@ -10,7 +10,6 @@
  *  - getRootSnapshot() : g_A20_config_root 8포인터를 s_rootSwapMux 임계 구역에서 원자 캡처
  *  - queuePendingFree()/processPendingFree() : CT10::reloadAll 교체 후 옛 루트를 3초 유예 뒤 해제(슬롯 2개, 넘치면 가장 오래된 것 즉시 해제)
  *  - Dirty 플래그(s_dirtyflagSpinlock) 원자 읽기·해제, saveDirtyConfigs()는 dirty 섹션만 저장
- *  - freeLazySection() : 필요 섹션만 로드·해제하는 지연 로드
  * 관련 문서:
  *  - SPEC §3.2 · SPEC §4.6 · CONTRACT §2 · CONTRACT §3.1
  * 동시성: load/save/free/patch는 s_recursiveMutex(재귀), 루트 교체는 s_rootSwapMux, dirty는 s_dirtyflagSpinlock, 지연 해제 큐는 s_pendingFreeMux
@@ -67,7 +66,6 @@ class CL_C10_ConfigManager {
     static const ST_A20_cfg_jsonFile_t& getCfgJsonFileMap() { return s_cfgJsonFileMap; }
 
     static bool loadAll(ST_A20_ConfigRoot_t& p_root);
-    static bool freeLazySection(const char* p_section, ST_A20_ConfigRoot_t& p_root);
     static void freeAll(ST_A20_ConfigRoot_t& p_root);
     
     // [E-1] 지연 free (W10 reader UAF 방지)
@@ -100,7 +98,7 @@ class CL_C10_ConfigManager {
     static bool saveWifiConfig(const ST_A20_WifiConfig_t& p_cfg);
     static bool saveMotionConfig(const ST_A20_MotionConfig_t& p_cfg);
 
-    static bool saveSchedules(const ST_A20_SchedulesRoot_t& p_cfg, bool p_failOnOverlap = false);
+    static bool saveSchedules(const ST_A20_SchedulesRoot_t& p_cfg, bool p_failOnOverlap = true);
     static bool saveUserProfiles(const ST_A20_UserProfilesRoot_t& p_cfg);
     static bool saveWindDict(const ST_A20_WindDict_t& p_cfg);
 
@@ -208,3 +206,8 @@ class CL_C10_ConfigManager {
     // cfg_jsonFile.json 로더
     static bool _loadCfgJsonFile();
 };
+
+// [0204_019 BL-046 ②] TriggerRule JSON 파서 공개 선언 (CT10 외부 extern 제거)
+void C10_fromJson_TriggerRule(const JsonObjectConst& p_js,
+                              ST_A20_TriggerRule_t& p_out,
+                              const char* p_caller);

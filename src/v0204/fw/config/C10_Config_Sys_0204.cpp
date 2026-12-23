@@ -282,8 +282,15 @@ bool CL_C10_ConfigManager::loadWifiConfig(ST_A20_WifiConfig_t& p_cfg) {
         return false;
     }
 
-    // 있는 키만 덮어쓰기
-    if (!j["wifiMode"].isNull()) p_cfg.wifiMode = (EN_A20_WIFI_MODE_t)j["wifiMode"].as<uint8_t>();
+    // 있는 키만 덮어쓰기 (패치와 동일 범위 검사)
+    if (!j["wifiMode"].isNull()) {
+        uint8_t v_mode = j["wifiMode"].as<uint8_t>();
+        if (v_mode >= (uint8_t)EN_A20_WIFI_MODE_AP && v_mode <= (uint8_t)EN_A20_WIFI_MODE_AP_STA) {
+            p_cfg.wifiMode = (EN_A20_WIFI_MODE_t)v_mode;
+        } else {
+            CL_D10_Logger::log(EN_L10_LOG_WARN, "[C10] Invalid wifiMode in load: %u", (unsigned)v_mode);
+        }
+    }
 
     const char* v_desc = j["wifiModeDesc"] | nullptr;
     if (v_desc && v_desc[0]) strlcpy(p_cfg.wifiModeDesc, v_desc, sizeof(p_cfg.wifiModeDesc));
@@ -570,7 +577,7 @@ bool CL_C10_ConfigManager::patchSystemFromJson(ST_A20_SystemConfig_t& p_config, 
             }
 
             uint16_t v_max = A40_ComFunc::Json_getNum<uint16_t>(j_log, "maxEntries", p_config.system.logging.maxEntries);
-            if (v_max != p_config.system.logging.maxEntries) {
+            if (v_max > 0 && v_max != p_config.system.logging.maxEntries) {
                 p_config.system.logging.maxEntries = v_max;
                 v_changed                          = true;
             }

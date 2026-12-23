@@ -337,6 +337,7 @@ class CL_CT10_ControlManager {
     static uint8_t     getRecommendedProfileId();  // 0이면 없음
     static const char* getRecommendedPresetCode(); // "OCEAN" 등
     static const char* getRecommendedStyleCode();  // "ACTIVE" 등
+    // [0204_019 BL-046 ④] 함수명은 Mock이나 실제로는 DHT 워커 캐시 값을 반환 (호출처 호환 유지)
     static float       getCurrentTemperatureMock();
     static float       getCurrentHumidityMock();
 
@@ -377,7 +378,7 @@ class CL_CT10_ControlManager {
     // ======================================================
     // [A-2] 캡슐화 위임 메서드 (W10 async_tcp 전용)
     //  - s_stateMutex 경유 → 내부 M10/S10 mutex 순차 획득
-    //  - CONTRACT_0200.md §5 락 순서 준수 (CT10 → M10/S10)
+    //  - CONTRACT_0204.md §5 락 순서 준수 (CT10 → M10/S10)
     // ======================================================
     bool feedPIR(bool p_detected);
     bool patchSimFromJson(const JsonDocument& p_doc);

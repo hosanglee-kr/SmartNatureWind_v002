@@ -480,6 +480,8 @@ window.SNW = window.SNW || {};
             'ai.liveStart': '🎙️ Live 대화 시작',
             'ai.liveStop': '⏹️ 통화 종료',
             'ai.liveCapWarning': '⚠️ 일일 한도 접근 중 ({min}분 사용)',
+            'ai.liveSessionWarn': '1분 후 음성 세션이 자동 종료됩니다.',
+            'ai.liveSessionLimit': '최대 음성 세션 시간(14분) 도달로 안전 종료합니다.',
 
             'firmware.otaUpdate': '펌웨어 업데이트 (OTA)',
             'firmware.uploadBtn': '업로드',
@@ -1261,6 +1263,8 @@ window.SNW = window.SNW || {};
             'ai.liveStart': '🎙️ Start Live Voice',
             'ai.liveStop': '⏹️ Stop Live',
             'ai.liveCapWarning': '⚠️ Approaching daily limit ({min}m used)',
+            'ai.liveSessionWarn': 'Voice session will end automatically in 1 minute.',
+            'ai.liveSessionLimit': 'Reached max voice session duration (14 min). Ending safely.',
 
             'firmware.otaUpdate': 'Firmware Update (OTA)',
             'firmware.uploadBtn': 'Upload',

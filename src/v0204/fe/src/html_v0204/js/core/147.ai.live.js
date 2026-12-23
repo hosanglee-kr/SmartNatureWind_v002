@@ -119,11 +119,11 @@
 					if (_sessionLimitId) clearTimeout(_sessionLimitId);
 					if (maxMs > warnBeforeMs) {
 						_sessionWarnId = setTimeout(() => {
-							if (SNW.ToastUtil) SNW.ToastUtil.warn('1분 후 음성 세션이 자동 종료됩니다.');
+							if (SNW.ToastUtil) SNW.ToastUtil.warn(SNW.I18n ? SNW.I18n.t('ai.liveSessionWarn') : 'Voice session will end automatically in 1 minute.');
 						}, maxMs - warnBeforeMs);
 					}
 					_sessionLimitId = setTimeout(() => {
-						if (SNW.ToastUtil) SNW.ToastUtil.info('최대 음성 세션 시간(14분) 도달로 안전 종료합니다.');
+						if (SNW.ToastUtil) SNW.ToastUtil.info(SNW.I18n ? SNW.I18n.t('ai.liveSessionLimit') : 'Reached max voice session duration (14 min). Ending safely.');
 						this.stopSession();
 					}, maxMs);
 

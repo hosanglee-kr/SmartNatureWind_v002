@@ -7,7 +7,6 @@
  * 기능 요약:
  *  - Schedule 분할 파일(Util·LoadSave·CRUD·JSON) 공유 helper 선언, 정의는 C10_Config_Sch_Util_0204.cpp
  *  - ID/NO 정책 매크로(G_C10_SCH_ID_*·G_C10_SEG_ID_*) 공유
- *  - C10_reissueSegIdsAndValidateSegNos : no-op inline 브릿지
  *  - 외부 모듈은 이 헤더를 include하지 않는다(C10_Config_0204.h만 사용)
  * 관련 문서:
  *  - SPEC §4.8 · CONTRACT §4.4
@@ -56,13 +55,6 @@ bool C10_fromJson_ScheduleItem(const JsonObjectConst& p_js,
                                bool                   p_forceSchIdKeep,
                                bool                   p_forceReissueSegId,
                                const char*            p_callerForLog);
-
-// segId 재발급 + segNo 필수/중복 검증 (ADR-3 단일 규격 No-op 안전 브릿지)
-inline bool C10_reissueSegIdsAndValidateSegNos(ST_A20_ScheduleItem_t& p_s, const char* p_callerForLog = nullptr) {
-    (void)p_s;
-    (void)p_callerForLog;
-    return true;
-}
 
 // File Load 검증 (schId/schNo/segId/segNo 필수/0금지/중복/범위)
 bool C10_validateSchedulesLoaded(const ST_A20_SchedulesRoot_t& p_root, const char* p_callerForLog);

@@ -11,7 +11,7 @@
  *  - begin · setLevel/getLevel · enableTimestamp · enableMemUsage · printBanner
  * 관련 문서:
  *  - API §2.5 · API §9.1
- * 동시성: 호출 태스크에서 직접 실행, 순환 버퍼에 락 없음
+ * 동시성: 호출 태스크에서 직접 실행, 순환 버퍼(s_buffer·s_head·s_count)는 s_bufMux 스핀락으로 보호
  * ------------------------------------------------------
  */
 
@@ -96,9 +96,11 @@ class CL_D10_Logger {
 		vsnprintf(v_buf, sizeof(v_buf), p_fmt, v_args);
 		va_end(v_args);
 
-		// 순환 버퍼 저장
+		// 순환 버퍼 저장 (s_bufMux 리프 스핀락으로 짧게 보호)
+		uint32_t v_ts = millis();
+		portENTER_CRITICAL(&s_bufMux);
 		uint16_t v_idx			  = (s_head + s_count) % BUFFER_SIZE;
-		s_buffer[v_idx].timestamp = millis();
+		s_buffer[v_idx].timestamp = v_ts;
 		s_buffer[v_idx].level	  = p_level;
 		strlcpy(s_buffer[v_idx].message, v_buf, sizeof(s_buffer[v_idx].message));
 
@@ -106,6 +108,7 @@ class CL_D10_Logger {
 			s_count++;
 		else
 			s_head = (s_head + 1) % BUFFER_SIZE;
+		portEXIT_CRITICAL(&s_bufMux);
 
 		// 시리얼 출력
 		const char* v_color = _getColor(p_level);
@@ -142,12 +145,24 @@ class CL_D10_Logger {
 
 	static void getLogsAsJson(JsonDocument& p_doc) {
 		JsonArray v_arr = p_doc["logs"].to<JsonArray>();
-		for (uint16_t v_i = 0; v_i < s_count; v_i++) {
-			uint16_t   v_idx = (s_head + v_i) % BUFFER_SIZE;
-			JsonObject v_j	 = v_arr.add<JsonObject>();
-			v_j["ts"]		 = s_buffer[v_idx].timestamp;
-			v_j["lv"]		 = (int)s_buffer[v_idx].level;
-			v_j["msg"]		 = s_buffer[v_idx].message;
+		uint16_t  v_head = 0;
+		uint16_t  v_count = 0;
+		portENTER_CRITICAL(&s_bufMux);
+		v_head  = s_head;
+		v_count = s_count;
+		portEXIT_CRITICAL(&s_bufMux);
+
+		for (uint16_t v_i = 0; v_i < v_count; v_i++) {
+			ST_D10_LogEntry v_entry;
+			portENTER_CRITICAL(&s_bufMux);
+			uint16_t v_idx = (v_head + v_i) % BUFFER_SIZE;
+			v_entry		   = s_buffer[v_idx];
+			portEXIT_CRITICAL(&s_bufMux);
+
+			JsonObject v_j = v_arr.add<JsonObject>();
+			v_j["ts"]	   = v_entry.timestamp;
+			v_j["lv"]	   = (int)v_entry.level;
+			v_j["msg"]	   = v_entry.message;
 		}
 	}
 
@@ -202,6 +217,7 @@ class CL_D10_Logger {
 	static bool				 _showMemUsage;
 
 	static AsyncWebSocket*	 s_wsLogs;
+	static portMUX_TYPE		 s_bufMux;
 	static ST_D10_LogEntry	 s_buffer[BUFFER_SIZE];
 	static uint16_t			 s_head;
 	static uint16_t			 s_count;
@@ -216,6 +232,7 @@ inline bool				 CL_D10_Logger::_showTimestamp = true;
 inline bool				 CL_D10_Logger::_showMemUsage  = false;
 
 inline AsyncWebSocket*	 CL_D10_Logger::s_wsLogs	   = nullptr;
+inline portMUX_TYPE		 CL_D10_Logger::s_bufMux	   = portMUX_INITIALIZER_UNLOCKED;
 inline ST_D10_LogEntry	 CL_D10_Logger::s_buffer[BUFFER_SIZE];
 inline uint16_t			 CL_D10_Logger::s_head	= 0;
 inline uint16_t			 CL_D10_Logger::s_count = 0;

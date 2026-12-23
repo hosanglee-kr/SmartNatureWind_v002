@@ -82,10 +82,6 @@ class CL_WF10_WiFiManager {
     static bool startAP(const ST_A20_WifiConfig_t& p_cfg_wifi, uint8_t p_channel, bool p_enableDhcp);
     static bool startSTA(const ST_A20_WifiConfig_t& p_cfg_wifi, uint8_t p_maxTries);
 
-    static void syncTimeIfNeeded(const ST_A20_WifiConfig_t&   p_cfg_wifi,
-                                 const ST_A20_SystemConfig_t& p_cfg_system,
-                                 uint32_t                     p_interval_ms = 21600000);
-
     static void getWifiStateJson(JsonDocument& p_doc);
     static void scanNetworksToJson(JsonDocument& p_doc);
 

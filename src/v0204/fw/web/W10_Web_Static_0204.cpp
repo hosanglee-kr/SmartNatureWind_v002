@@ -216,6 +216,13 @@ void CL_W10_WebAPI::W10_registerStaticRoute(const char* p_uri, const char* p_fil
 // ======================================================
 void CL_W10_WebAPI::W10_registerGzipServe() {
     s_server->onNotFound([](AsyncWebServerRequest* r) {
+        // [0204_019 BL-042 ①] CORS 프리플라이트(OPTIONS) 공통 204 응답
+        if (r->method() == HTTP_OPTIONS) {
+            auto* v_resp = r->beginResponse(204);
+            _applyHeaders(v_resp, true);
+            r->send(v_resp);
+            return;
+        }
         String v_url = r->url();
         if (r->method() != HTTP_GET || !v_url.startsWith(W10_Const::PATH_STATIC_HTML)) {
             r->send(404, "text/plain; charset=utf-8", "not found: " + v_url);

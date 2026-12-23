@@ -44,7 +44,7 @@ typedef struct {
 // ======================================================
 // [B-2] g_A20_config_root 접근 규약 (화이트리스트)
 //
-// ※ 원칙 (CONTRACT_0200.md §3.1):
+// ※ 원칙 (CONTRACT_0204.md §3.1):
 //    - async_tcp(T-async) → 반드시 CL_C10_ConfigManager::getRootSnapshot()
 //    - loopTask(T-loop)   → 직접 접근 허용 (F-08 저위험 수용)
 //    - WF10_Reconnect     → 부팅 경로만 직접 접근 허용 (init/applyConfig)
@@ -56,7 +56,7 @@ typedef struct {
 //        CT10_Ctl_IOWS_0204.cpp / CT10_Ctl_Ctl_Seg_0204.cpp
 //        · schedule/userProfiles/windDict/motion 접근 (s_stateMutex 보유)
 //      - M10_MotionLogic_0204.h (tick/notifyPIRDetected)
-//      - W10_Web_Routes_*_0201.cpp (getRootSnapshot 사용 → 위반 시 리뷰 반려)
+//      - W10_Web_Routes_*_0204.cpp (getRootSnapshot 사용 → 위반 시 리뷰 반려)
 //
 //    [T-sys_evt] WF10_WiFiMgr_0204.cpp (이벤트 콜백 → 스냅샷 사용)
 //    [T-wf]      WF10_WiFiMgr_0204.cpp (applyConfig → 스냅샷 사용)

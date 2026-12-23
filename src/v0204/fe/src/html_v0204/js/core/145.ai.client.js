@@ -13,9 +13,8 @@ window.SNW = window.SNW || {};
 (function(SNW) {
 	'use strict';
 
-	const CACHE_MAX = 20;
 	const HISTORY_MAX = 20;
-	const STORAGE_KEY = 'snw.ai.history';
+	const STORAGE_KEY = (SNW.CFG && SNW.CFG.LS_KEY && SNW.CFG.LS_KEY.AI_HISTORY) || 'snw.ai.history';
 
 	const _cache = new Map();
 	let _pendingPromise = null;

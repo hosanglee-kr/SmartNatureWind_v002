@@ -440,7 +440,7 @@ git push origin v0204-release-<YYYY-MM-DD>
 | T-135 | [FE-P1-4] 오프라인 브로드캐스트 중지 | 미구현 | — | `startSimulator()`(세션 비활성 시 tick 조기 반환) · `998.offline_0204.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-135-fe-p1-4-오프라인-브로드캐스트-중지) |
 | T-136 | main.cpp 매직넘버 | 미구현 | — | `A00_Main_0204.cpp` · `A20_Const::G_A00_WDT_TIMEOUT_SEC` · `A20_Const::G_A00_LOOP_DELAY_MS` | [절차](TEST_MANUAL_L9_L11_0204.md#t-136-maincpp-매직넘버) |
 | T-137 | ADR-2 레거시 필드 격리 | 미구현 | — | `ST_A20_Step_t` · `A20_Const_Sch_0204.h` | [절차](TEST_MANUAL_L9_L11_0204.md#t-137-adr-2-레거시-필드-격리) |
-| T-138 | dead code no-op 정리 | 미구현 | — | `C10_reissueSegIdsAndValidateSegNos()` · `C10_Config_Sch_Internal_0204.h` | [절차](TEST_MANUAL_L9_L11_0204.md#t-138-dead-code-no-op-정리) |
+| T-138 | dead code no-op 정리 | 미구현 | — | `C10_Config_Sch_Internal_0204.h` · `C10_Config_Sch_CRUD_0204.cpp` · `C10_Config_Sch_JSON_0204.cpp` | [절차](TEST_MANUAL_L9_L11_0204.md#t-138-dead-code-no-op-정리) |
 | T-139 | ST_A20_ScheduleSegment_t 오버로드 | 미구현 | — | `ST_A20_ScheduleSegment_t` · `A20_Const_Sch_0204.h` | [절차](TEST_MANUAL_L9_L11_0204.md#t-139-st_a20_schedulesegment_t-오버로드) |
 | T-140 | initAutoOffFromSchedule 서식 | 미구현 | — | `CL_CT10_ControlManager::applyRuleToTriggerRt()` · `CL_CT10_ControlManager::initRuleFromSchedule()` | [절차](TEST_MANUAL_L9_L11_0204.md#t-140-initautoofffromschedule-서식) |
 | T-141 | check_i18n.py dead code | 미구현 | — | `check_i18n.py` | [절차](TEST_MANUAL_L9_L11_0204.md#t-141-check_i18npy-dead-code) |

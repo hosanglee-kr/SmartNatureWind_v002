@@ -421,8 +421,8 @@ def main() -> int:
         help="선택 문서(OPTIONAL_FILES 등록 시)도 필수로 검증 (CI gate)",
     )
     parser.add_argument("--add-revision", metavar="TEXT",
-                        help="CBD 6문서 개정 이력 표 최신 행 위에 같은 내용의 행 추가 (0204_017 DS-09)")
-    parser.add_argument("--rev-ver", metavar="VER", help="--add-revision 버전 (미지정 시 문서별 최신 버전 +1)")
+                        help="개정 이력 추가 (CHANGELOG 모드: 이력 표 최상단 1행 / 레거시 모드: CBD 6문서)")
+    parser.add_argument("--rev-ver", metavar="VER", help="--add-revision 버전 (미지정 시 최신 버전 +1, same은 유지)")
     parser.add_argument("--author", help="--add-revision 작성자 (기본: git config user.name)")
     parser.add_argument("--date", help="--add-revision 날짜 YYYY-MM-DD (기본: 오늘)")
     parser.add_argument("--revision-only", action="store_true",

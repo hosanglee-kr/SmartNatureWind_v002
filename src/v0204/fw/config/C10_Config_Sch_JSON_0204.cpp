@@ -99,12 +99,6 @@ bool CL_C10_ConfigManager::patchSchedulesFromJson(ST_A20_SchedulesRoot_t& p_cfg,
             return false;
         }
 
-        if (!C10_reissueSegIdsAndValidateSegNos(s, __func__)) {
-            CL_D10_Logger::log(EN_L10_LOG_ERROR, "[C10] %s: segment validation failed. Patch rejected.", __func__);
-            A20_resetSchedulesDefault(p_cfg);
-            return false;
-        }
-
         p_cfg.count++;
 
         {

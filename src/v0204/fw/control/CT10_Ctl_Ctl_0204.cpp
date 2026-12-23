@@ -412,10 +412,7 @@ void CL_CT10_ControlManager::exportSimJson(JsonDocument& p_doc) {
 // ======================================================
 // [Phase3 N-1] Session 엔진 (ADR-1 위임 모델)
 // ======================================================
-// [Phase 2] C10 로더 extern 승격 (C10_Config_UzProf_Internal_0204.h 참조)
-extern void C10_fromJson_TriggerRule(const JsonObjectConst& p_js,
-                                      ST_A20_TriggerRule_t& p_out,
-                                      const char* p_caller);
+// [0204_019 BL-046 ②] C10_fromJson_TriggerRule() 공개 선언은 C10_Config_0204.h 경유
 
 bool CL_CT10_ControlManager::applyPresetToSession(const char* p_preset, const char* p_style) {
     startOverridePreset(p_preset, p_style, nullptr, 0, true, false);
@@ -861,6 +858,10 @@ bool CL_CT10_ControlManager::resumeSession() {
     if (self.triggerRt.pauseStartedMs) {
         self.triggerRt.pausedAccumMs += (uint32_t)millis() - self.triggerRt.pauseStartedMs;
         self.triggerRt.pauseStartedMs = 0;
+    }
+    // [0204_019 BL-041] 런타임 AutoOff 타이머도 일시정지 경과 시간만큼 만료 시각 연장
+    if (self._session.runtimeAutoOffMin > 0 && self._session.pausedAtMs > 0) {
+        self._session.runtimeAutoOffStartMs += v_pauseDuration;
     }
     self.runCtx.pauseReason  = EN_CT10_PAUSE_NONE;
     self.runCtx.pauseSinceMs = 0;

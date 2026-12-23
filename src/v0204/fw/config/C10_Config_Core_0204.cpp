@@ -6,7 +6,7 @@
  * ------------------------------------------------------
  * 기능 요약:
  *  - begin : 재귀 뮤텍스 생성
- *  - loadAll / freeAll / freeLazySection : 전체·섹션 루트 로드·해제
+ *  - loadAll / freeAll : 전체 루트 로드·해제
  *  - getRootSnapshot / queuePendingFree / processPendingFree : 루트 원자 캡처·지연 해제
  *  - saveDirtyConfigs / saveAll / getDirtyStatus : dirty 섹션 저장·상태 조회
  *  - toJson_All : 전체 설정 JSON Export
@@ -203,46 +203,6 @@ bool CL_C10_ConfigManager::loadAll(ST_A20_ConfigRoot_t& p_root) {
 
     CL_D10_Logger::log(EN_L10_LOG_INFO, "[C10] Config loaded (all sections, result=%d)", v_ok ? 1 : 0);
     return v_ok;
-}
-
-bool CL_C10_ConfigManager::freeLazySection(const char* p_section, ST_A20_ConfigRoot_t& p_root) {
-    CL_A40_MutexGuard_Semaphore v_MutxGuard(s_recursiveMutex, G_A40_MUTEX_TIMEOUT_100, __func__);
-    if (!v_MutxGuard.isAcquired()) {
-        CL_D10_Logger::log(EN_L10_LOG_ERROR, "[C10] %s: Mutex timeout", __func__);
-        return false;
-    }
-
-    if (!p_section) return false;
-
-    if (strcmp(p_section, "wifi") == 0) {
-        if (p_root.wifi) { delete p_root.wifi; p_root.wifi = nullptr; }
-        return true;
-    }
-    if (strcmp(p_section, "motion") == 0) {
-        if (p_root.motion) { delete p_root.motion; p_root.motion = nullptr; }
-        return true;
-    }
-    if (strcmp(p_section, "nvsSpec") == 0) {
-        if (p_root.nvsSpec) { delete p_root.nvsSpec; p_root.nvsSpec = nullptr; }
-        return true;
-    }
-    if (strcmp(p_section, "schedules") == 0) {
-        if (p_root.schedules) { delete p_root.schedules; p_root.schedules = nullptr; }
-        return true;
-    }
-    if (strcmp(p_section, "userProfiles") == 0) {
-        if (p_root.userProfiles) { delete p_root.userProfiles; p_root.userProfiles = nullptr; }
-        return true;
-    }
-    if (strcmp(p_section, "windDict") == 0) {
-        if (p_root.windDict) { delete p_root.windDict; p_root.windDict = nullptr; }
-        return true;
-    }
-    if (strcmp(p_section, "webPage") == 0) {
-        if (p_root.webPage) { delete p_root.webPage; p_root.webPage = nullptr; }
-        return true;
-    }
-    return false;
 }
 
 void CL_C10_ConfigManager::freeAll(ST_A20_ConfigRoot_t& p_root) {

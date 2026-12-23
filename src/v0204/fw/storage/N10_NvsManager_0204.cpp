@@ -413,13 +413,35 @@ void CL_N10_NvsManager::flush(bool p_force) {
 // ==================================================
 void CL_N10_NvsManager::saveAIDailyUsageInternal() {
 	nvs_handle_t v_handle;
-	if (nvs_open(G_N10_NS_RUNTIME, NVS_READWRITE, &v_handle) == ESP_OK) {
-		nvs_set_str(v_handle, G_N10_KEY_AI_RESET_DATE, s_aiUsage.resetDate);
-		nvs_set_u32(v_handle, G_N10_KEY_AI_AUDIO_SEC, s_aiUsage.audioSec);
-		nvs_set_u16(v_handle, G_N10_KEY_AI_TURN_COUNT, s_aiUsage.turnCount);
-		nvs_set_u32(v_handle, G_N10_KEY_AI_COST, s_aiUsage.estCostUsdX1000);
-		nvs_commit(v_handle);
-		nvs_close(v_handle);
+	esp_err_t    v_err = nvs_open(G_N10_NS_RUNTIME, NVS_READWRITE, &v_handle);
+	if (v_err != ESP_OK) {
+		CL_D10_Logger::log(EN_L10_LOG_WARN, "[N10] saveAIDailyUsageInternal: nvs_open failed (%d)", (int)v_err);
+		return;
+	}
+	bool v_ok = true;
+	if ((v_err = nvs_set_str(v_handle, G_N10_KEY_AI_RESET_DATE, s_aiUsage.resetDate)) != ESP_OK) {
+		CL_D10_Logger::log(EN_L10_LOG_WARN, "[N10] nvs_set_str(ai_rst_dt) failed (%d)", (int)v_err);
+		v_ok = false;
+	}
+	if ((v_err = nvs_set_u32(v_handle, G_N10_KEY_AI_AUDIO_SEC, s_aiUsage.audioSec)) != ESP_OK) {
+		CL_D10_Logger::log(EN_L10_LOG_WARN, "[N10] nvs_set_u32(ai_a_s) failed (%d)", (int)v_err);
+		v_ok = false;
+	}
+	if ((v_err = nvs_set_u16(v_handle, G_N10_KEY_AI_TURN_COUNT, s_aiUsage.turnCount)) != ESP_OK) {
+		CL_D10_Logger::log(EN_L10_LOG_WARN, "[N10] nvs_set_u16(ai_t_c) failed (%d)", (int)v_err);
+		v_ok = false;
+	}
+	if ((v_err = nvs_set_u32(v_handle, G_N10_KEY_AI_COST, s_aiUsage.estCostUsdX1000)) != ESP_OK) {
+		CL_D10_Logger::log(EN_L10_LOG_WARN, "[N10] nvs_set_u32(ai_cos) failed (%d)", (int)v_err);
+		v_ok = false;
+	}
+	if ((v_err = nvs_commit(v_handle)) != ESP_OK) {
+		CL_D10_Logger::log(EN_L10_LOG_ERROR, "[N10] saveAIDailyUsageInternal: nvs_commit failed (%d)", (int)v_err);
+		v_ok = false;
+	}
+	nvs_close(v_handle);
+	if (!v_ok) {
+		CL_D10_Logger::log(EN_L10_LOG_WARN, "[N10] saveAIDailyUsageInternal completed with errors");
 	}
 }
 

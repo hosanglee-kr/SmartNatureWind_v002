@@ -1,5 +1,5 @@
 
-/* ---- _dashboard.css (6346 bytes) ---- */
+/* ---- _dashboard.css (8068 bytes) ---- */
 /*
  * ------------------------------------------------------
  * 소스명   : _dashboard.css
@@ -275,8 +275,69 @@
     transform: scale(0.94);
 }
 
+/* =====================================================
+ * [0204_019 BL-047] _comp_form.css에서 이관 — 대시보드 바람 스타일 선택 세그먼트 버튼
+ * ===================================================== */
+.snw-style-selector {
+    display: flex;
+    gap: 6px;
+    background: var(--snw-surface-2);
+    padding: 4px;
+    border-radius: var(--snw-radius);
+    border: 1px solid var(--snw-border);
+}
 
-/* ---- _comfort.css (5681 bytes) ---- */
+.snw-style-btn {
+    flex: 1;
+    min-height: 44px;
+    padding: 10px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    background: transparent;
+    border: none;
+    border-radius: var(--snw-radius-sm);
+    color: var(--snw-text-dim);
+    cursor: pointer;
+    transition: all var(--snw-transition);
+}
+
+.snw-style-btn:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--snw-text);
+}
+
+.snw-style-btn.is-active {
+    background: var(--snw-primary);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(74, 158, 255, 0.4);
+}
+
+.snw-style-btn:active {
+    transform: scale(0.96);
+}
+
+/* =========================================================
+   [Stage 7] TimerPanel 전용 컴포넌트 스타일 (_comp_form.css 이관)
+   ========================================================= */
+.snw-timer-preset-btn.is-active {
+    background: var(--snw-primary, #4ea8de) !important;
+    color: #ffffff !important;
+    border-color: var(--snw-primary, #4ea8de) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 0 10px rgba(78, 168, 222, 0.45) !important;
+}
+
+.snw-timer-card {
+    background: var(--snw-surface, #1b2028);
+    border: 1px solid var(--snw-border, #2f3844);
+    border-radius: var(--snw-radius-lg, 12px);
+    padding: 18px;
+}
+
+
+/* ---- _comfort.css (6773 bytes) ---- */
 /*
  * ------------------------------------------------------
  * 소스명   : _comfort.css
@@ -342,20 +403,6 @@
     padding: 12px;
     background: var(--snw-surface-2, #12161c);
     border-radius: var(--snw-radius, 8px);
-}
-
-.snw-btn--full {
-    width: 100%;
-    min-height: 44px;
-    font-size: 14px;
-    border-radius: var(--snw-radius-sm, 4px);
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.snw-btn--full:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
 }
 
 /* ============================================================
@@ -521,6 +568,36 @@
     color: var(--snw-text-dim);
 }
 
+/* ============================================================
+ * [Stage 10.1] Comfort 자동 모드 5상태 매트릭스 (_comp_form.css 이관, CONTRACT §7.20 UI-10)
+ * ============================================================ */
+.snw-auto-comfort__status {
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 8px 10px;
+    border-radius: var(--snw-radius-sm, 4px);
+    margin-top: 8px;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+.snw-auto-comfort__status.is-waiting       { background: rgba(63,185,80,0.1);  color: var(--snw-success, #3fb950); }
+.snw-auto-comfort__status.is-running       { background: rgba(74,158,255,0.1); color: var(--snw-primary, #4a9eff); }
+.snw-auto-comfort__status.is-user-priority { background: rgba(210,153,34,0.1); color: var(--snw-warn, #d29922); }
+.snw-auto-comfort__status.is-suspended     { background: rgba(248,81,73,0.1);  color: var(--snw-error, #f85149); }
+.snw-auto-comfort__status b { font-weight: 700; }
+.snw-auto-comfort__status-action {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    font-size: 11px;
+    border-radius: 4px;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    text-decoration: none;
+}
+.snw-auto-comfort__status-action:hover { background: rgba(255,255,255,0.1); }
+
 
 /* ---- _eq.css (1493 bytes) ---- */
 /*
@@ -596,7 +673,7 @@
 }
 
 
-/* ---- _player.css (2477 bytes) ---- */
+/* ---- _player.css (2393 bytes) ---- */
 /*
  * ------------------------------------------------------
  * 소스명   : _player.css
@@ -695,12 +772,6 @@
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
-}
-
-.snw-btn--sm {
-    min-height: 32px;
-    padding: 4px 10px;
-    font-size: 12px;
 }
 
 
@@ -1178,7 +1249,7 @@ input[type="checkbox"] {
 /* (_comp_ui.css 정본 사용으로 중복 .snw-form-section 제거) */
 
 
-/* ---- _profiles.css (862 bytes) ---- */
+/* ---- _profiles.css (1138 bytes) ---- */
 /*
  * ------------------------------------------------------
  * 소스명   : _profiles.css
@@ -1211,6 +1282,15 @@ input[type="checkbox"] {
 
 .snw-profile-item.is-active .snw-profile-no {
     color: var(--snw-primary);
+}
+
+/* =====================================================
+ * [0204_019 BL-047] _comp_form.css에서 이관 — 프로필 선택기
+ * ===================================================== */
+.snw-profile-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 
@@ -1906,7 +1986,7 @@ input[type="checkbox"] {
 }
 
 
-/* ---- _settings.css (839 bytes) ---- */
+/* ---- _settings.css (5857 bytes) ---- */
 /*
  * ------------------------------------------------------
  * 소스명   : _settings.css
@@ -1934,6 +2014,248 @@ input[type="checkbox"] {
     text-transform: uppercase;
     letter-spacing: 0.5px;
     margin-bottom: var(--snw-spacing-sm);
+}
+
+/* =====================================================
+ * [0204_019 BL-047] _comp_form.css에서 이관 — 설정 페이지 서브 탭·Wi-Fi·펌웨어·AI
+ * ===================================================== */
+.snw-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--snw-border);
+    margin-bottom: var(--snw-spacing-lg);
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.snw-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.snw-tab-btn {
+    padding: 10px 16px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--snw-text-dim);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.snw-tab-btn.is-active {
+    color: var(--snw-primary);
+    border-bottom-color: var(--snw-primary);
+}
+
+.snw-tab-content {
+    display: none;
+}
+
+.snw-tab-content.is-active {
+    display: block;
+}
+
+.snw-wifi-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: var(--snw-spacing-sm);
+    padding: 6px 10px;
+    background: var(--snw-surface-2);
+    border-radius: var(--snw-radius);
+    font-size: 12px;
+    align-items: center;
+}
+
+.snw-firmware-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.snw-firmware-panel input[type="file"] {
+    padding: var(--snw-spacing-sm);
+    background: var(--snw-surface-2);
+    border: 1px solid var(--snw-border);
+    border-radius: var(--snw-radius);
+    color: var(--snw-text);
+    font-size: 12px;
+}
+
+.snw-ai-chat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--snw-spacing-sm);
+    height: 540px;
+}
+
+.snw-ai-rest-view {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: var(--snw-spacing-sm);
+}
+
+.snw-ai-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--snw-spacing-sm);
+    padding: var(--snw-spacing-sm);
+    background: var(--snw-bg-2);
+    border-radius: var(--snw-radius);
+}
+
+.snw-ai-msg {
+    display: flex;
+}
+
+.snw-ai-msg.is-user {
+    justify-content: flex-end;
+}
+
+.snw-ai-msg.is-assistant {
+    justify-content: flex-start;
+}
+
+.snw-ai-bubble {
+    max-width: 80%;
+    padding: 8px 12px;
+    border-radius: var(--snw-radius);
+    font-size: 13px;
+    line-height: 1.5;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+
+.snw-ai-msg.is-user .snw-ai-bubble {
+    background: var(--snw-primary);
+    color: #fff;
+}
+
+.snw-ai-msg.is-assistant .snw-ai-bubble {
+    background: var(--snw-surface-2);
+    color: var(--snw-text);
+}
+
+.snw-ai-input {
+    display: flex;
+    gap: var(--snw-spacing-sm);
+    align-items: flex-end;
+    flex-shrink: 0;
+}
+
+.snw-ai-input textarea {
+    flex: 1;
+    padding: 8px 12px;
+    background: var(--snw-surface-2);
+    border: 1px solid var(--snw-border);
+    border-radius: var(--snw-radius);
+    color: var(--snw-text);
+    font-size: 13px;
+    resize: none;
+    min-height: 40px;
+    line-height: 1.4;
+    font-family: inherit;
+}
+
+.snw-ai-input textarea:focus {
+    border-color: var(--snw-primary);
+    outline: none;
+}
+
+.snw-ai-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--snw-spacing-sm);
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.snw-ai-examples {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: var(--snw-spacing-sm);
+}
+
+.snw-ai-live-view {
+    display: none;
+    text-align: center;
+    padding: 24px 12px;
+}
+
+.snw-live-orb-container {
+    margin: 20px auto;
+    width: 120px;
+    height: 120px;
+    position: relative;
+}
+
+.snw-live-orb {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--snw-primary, #4a9eff), #8b5cf6);
+    opacity: 0.85;
+    box-shadow: 0 0 20px rgba(74, 158, 255, 0.5);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.snw-live-status-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--snw-text, #f8fafc);
+}
+
+.snw-live-transcript {
+    min-height: 48px;
+    max-height: 120px;
+    overflow-y: auto;
+    font-size: 0.95rem;
+    color: var(--snw-text-dim, #94a3b8);
+    margin-bottom: 20px;
+    padding: 8px 12px;
+    background: var(--snw-surface-2, rgba(0,0,0,0.15));
+    border-radius: var(--snw-radius, 8px);
+}
+
+.snw-live-actions-log {
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+    color: var(--snw-success, #4ade80);
+}
+
+/* 2. 비용 배지 2줄 개행 방지 */
+[data-slot="cost-badge"] {
+    white-space: nowrap;
+    max-width: 45vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 3. 예시 칩 2x2 그리드 정렬 */
+.snw-ai-examples {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-bottom: 0;
+}
+.snw-ai-examples .snw-btn {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 8px 12px;
+}
+
+/* AI 전용 페이지(#/ai)에서는 전역 플로팅 AI FAB 숨김 (버튼 겹침 방지) */
+body.is-ai-page .snw-ai-fab {
+    display: none !important;
 }
 
 

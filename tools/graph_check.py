@@ -554,7 +554,20 @@ def m_extra37(g: dict) -> dict:
         sf = str(n.get("source_file", "") or "")
         if sf.startswith("src/v0204/fw/") and str(n.get("label", "")) == Path(sf).name and n.get("source_location") != "L1":
             file_nodes_not_l1 += 1
+    # 메서드 선언 고아 중 .cpp 정의가 정확히 하나인 것(연결됐어야 함). 인라인·생성자(정의 0)·오버로드(정의 2+)는 제외
+    adj = _adjacency(g)
+    ids = {n["id"]: n for n in g["nodes"]}
+    cpp_text = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in sorted(FW_DIR.rglob("*.cpp")))
+    decl_single = 0
+    for n in g["nodes"]:
+        edges = adj.get(n["id"], [])
+        owner = [ids.get(o, {}) for r, o, d in edges if r == "method" and d == "in"]
+        if len(edges) <= 1 and owner and str(n.get("source_file", "")).endswith(".h"):
+            q = f"{owner[0].get('label', '')}::{str(n.get('label', '')).lstrip('.').removesuffix('()')}"
+            if len(re.findall(r"\b" + re.escape(q) + r"\s*\(", cpp_text)) == 1:
+                decl_single += 1
     return {
+        "decl_single_def_unlinked": decl_single,
         "empty_label": sum(1 for n in g["nodes"] if not str(n.get("label", "")).strip()),
         "file_nodes_not_l1": file_nodes_not_l1,
         "external_dup_labels": sum(1 for _k, v in ext.items() if v > 1),
@@ -700,7 +713,8 @@ CRITERIA_37 = [
     ("[37] 빈 라벨 노드 0", "P0", lambda m: m["extra37"]["empty_label"] == 0),
     ("[37] ADR docref 고아 0 · 허브 3 · 허브 전부 ADR 절과 연결", "P1",
      lambda m: _oc(m, "docref") == 0 and m["adr"]["hubs"] == 3 and m["adr"]["hubs_linked_from_adr_doc"] == 3),
-    ("[37] static 메서드 선언 고아 <= 오버로드 건너뜀 수", "P1", lambda m: _oc(m, "method_decl") <= m["cppdef_overload_skipped"]),
+    ("[37] .cpp 정의가 하나뿐인 메서드 선언의 미연결 0(인라인·생성자·오버로드 제외)", "P1",
+     lambda m: m["extra37"]["decl_single_def_unlinked"] == 0),
     ("[37] 군집 이름 ID형 0 · 중복 0 · 범용 허브 0", "P2",
      lambda m: m["community_names"]["id_like"] == 0 and m["community_names"]["duplicated"] == 0
      and m["community_names"]["generic"] == 0),

@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import sys
@@ -564,6 +565,141 @@ def sync_doc_sections(docs: list[Path], nodes: list[dict], links: list[dict], re
         stats["docs"] += 1
 
 
+# ── 시험 코드 ↔ T-항목·대상 코드(DS-10) ───────────────────────────────────
+TID_RE = re.compile(r"\bT-(\d+)([a-z]|-[A-Z]+)?(?:\s*~\s*T-(\d+))?")
+TID_DEF_RE = re.compile(r"^(?:#{1,6}\s+|[-*]\s+|\|\s*)\**\[?T-(\d+)([a-z]|-[A-Z]+)?\b")
+TEST_PLAN_GLOB = "TEST_PLAN*_0204.md"
+
+
+def _tids(text: str) -> list[str]:
+    """`T-158`·`T-159~T-162`(범위 펼침)·`T-158a`·`T-154-FE` → ID 목록."""
+    out: list[str] = []
+    for a, suf, b in TID_RE.findall(text):
+        if b:
+            out += [f"T-{i}" for i in range(int(a), int(b) + 1)]
+        else:
+            out.append(f"T-{a}{suf or ''}")
+    return out
+
+
+def build_tid_map(docs: list[Path]) -> dict[str, str]:
+    """T-ID → 정의 위치의 문서 섹션 노드(제목이면 그 섹션, 목록·표 행이면 그 줄이 속한 섹션). 제목 우선."""
+    heads: dict[str, str] = {}
+    rows: dict[str, str] = {}
+    for d in docs:
+        if not fnmatch(d.name, TEST_PLAN_GLOB):
+            continue
+        rel = _rel(d)
+        in_fence = False
+        cur = _node_id("docf", rel, 0)
+        for idx, line in enumerate(_read(d).splitlines(), start=1):
+            if FENCE_RE.match(line):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
+            hm = HEADER_RE.match(line)
+            if hm and hm.group(2).strip() and not SEPARATOR_RE.match(hm.group(2).strip()):
+                cur = _node_id("doc", rel, idx)
+            m = TID_DEF_RE.match(line)
+            if m:
+                tid = f"T-{m.group(1)}{m.group(2) or ''}"
+                (heads if hm else rows).setdefault(tid, cur)
+    return {**rows, **heads}
+
+
+def _func_paths(fn: ast.AST) -> set[str]:
+    return {n.value.split("?", 1)[0] for n in ast.walk(fn)
+            if isinstance(n, ast.Constant) and isinstance(n.value, str) and re.match(r"^/[a-z][\w/\-]*$", n.value)}
+
+
+def _called(fn: ast.AST) -> set[str]:
+    return {n.func.id for n in ast.walk(fn) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+
+
+def sync_tests(nodes: list[dict], links: list[dict], resolver: "Resolver", file_to_id: dict[str, str],
+               tid_map: dict[str, str], doc_files: dict[str, str], stats: dict) -> dict:
+    """시험 함수 → T-항목 섹션 `verifies`, → `대상:` `tests`, → 라우트 파일 `calls_api`. 모두 시험 쪽에서 나가는 방향."""
+    by_key = {(n.get("source_file", ""), n.get("label", "")): n["id"] for n in nodes if n.get("_origin") != SYNC_ORIGIN}
+    rep = {"functions": 0, "verifies": 0, "tests": 0, "calls_api": 0, "unknown_tid": [], "unresolved_target": []}
+    seen: set[tuple[str, str, str]] = set()
+
+    def add(src: str, dst: str, rel_: str, ctx: str, sf: str, line: int) -> None:
+        if (src, dst, rel_) in seen or src == dst:
+            return
+        seen.add((src, dst, rel_))
+        links.append(_link(src, dst, rel_, ctx, sf, loc=line, score=0.95, weight=1.0))
+        rep[rel_] += 1
+
+    for pat in TEST_GLOBS:
+        for p in sorted(ROOT.glob(pat), key=_rel):
+            rel = _rel(p)
+            if p.suffix == ".py":
+                tree = ast.parse(_read(p))
+                funcs = {f.name: f for f in tree.body if isinstance(f, ast.FunctionDef)}
+
+                def paths_of(name: str, seen_fn: set[str]) -> set[str]:
+                    if name in seen_fn or name not in funcs:
+                        return set()
+                    seen_fn.add(name)
+                    out = _func_paths(funcs[name])
+                    for c in sorted(_called(funcs[name])):
+                        if not c.startswith("test_"):
+                            out |= paths_of(c, seen_fn)  # 보조 함수(`_diag` 등)의 경로 포함
+                    return out
+
+                for name, f in sorted(funcs.items()):
+                    if not name.startswith("test_"):
+                        continue
+                    nid = by_key.get((rel, f"{name}()"))
+                    if not nid:
+                        continue
+                    doc = ast.get_docstring(f) or ""
+                    first = doc.splitlines()[0] if doc else ""
+                    tids = _tids(first.split(":", 1)[0]) if re.match(r"^T-\d", first) else []
+                    for c in ast.walk(f):  # check('T-158a …') 첫 인자
+                        if (isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id == "check" and c.args
+                                and isinstance(c.args[0], ast.Constant) and isinstance(c.args[0].value, str)):
+                            tids += _tids(c.args[0].value.split(" ", 1)[0])
+                    rep["functions"] += 1
+                    for tid in sorted(set(tids)):
+                        base = re.sub(r"[a-z]$", "", tid)
+                        sec = tid_map.get(tid) or tid_map.get(base)
+                        if sec:
+                            add(nid, sec, "verifies", tid, rel, f.lineno)
+                        else:
+                            rep["unknown_tid"].append(f"{rel}:{name} {tid}")
+                    for ln in doc.splitlines()[1:]:
+                        m = re.match(r"^\s*대상:\s*(.+)$", ln)
+                        if not m:
+                            continue
+                        for tok in [t.strip() for t in m.group(1).split(",") if t.strip()]:
+                            res = resolver.resolve(tok, doc_files)
+                            if res and res[0] == "linked":
+                                for dst in res[1]:  # type: ignore[union-attr]
+                                    add(nid, dst, "tests", tok, rel, f.lineno)
+                            else:
+                                rep["unresolved_target"].append(f"{rel}:{name} {tok}")
+                    for path in sorted(paths_of(name, set())):
+                        for dst in resolver.api(path.rstrip("/")) or ():
+                            add(nid, dst, "calls_api", path, rel, f.lineno)
+            else:  # .cjs: 파일 노드 기준 정규식
+                fid = file_to_id.get(p.name)
+                if not fid:
+                    continue
+                txt = _read(p)
+                for tid in sorted(set(_tids(" ".join(re.findall(r"\bT-\d+[^\s,)]*", txt))))):
+                    if tid in tid_map:
+                        add(fid, tid_map[tid], "verifies", tid, rel, 0)
+                for path in sorted(set(DOC_API_RE.findall(txt))):
+                    for dst in resolver.api(path) or ():
+                        add(fid, dst, "calls_api", path, rel, 0)
+    stats["tests"] = rep["functions"]
+    for k in ("unknown_tid", "unresolved_target"):
+        rep[k] = sorted(set(rep[k]))
+    return rep
+
+
 # ── ADR 허브 ────────────────────────────────────────────────────────────────
 def sync_adr_hubs(nodes: list[dict], links: list[dict], file_to_id: dict[str, str]) -> tuple[int, int]:
     adr_sources: dict[str, set[str]] = {}
@@ -635,6 +771,8 @@ def run(graph_path: Path) -> dict:
 
     doc_report: dict[str, dict] = {}
     sync_doc_sections(docs, nodes, links, resolver, stats, doc_report, ops)
+    doc_files = {p.name: _node_id("docf", _rel(p), 0) for p in docs}
+    test_rep = sync_tests(nodes, links, resolver, file_to_id, build_tid_map(docs), doc_files, stats)
     stats["bridges"] = sync_fe_be_bridges(file_to_id, uri_to_route_files, links, warn)
     stats["adr_hubs"], stats["adr_links"] = sync_adr_hubs(nodes, links, file_to_id)
     stats["fixed_labels"] = fixed_labels
@@ -654,6 +792,7 @@ def run(graph_path: Path) -> dict:
             "totals": totals,
             "docs": doc_report,
             "cppdef": cpp_rep,
+            "tests": test_rep,
             "warnings": [{"code": c, "msg": m} for c, m in warn.items],
         },
     }

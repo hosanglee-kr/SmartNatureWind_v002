@@ -58,7 +58,9 @@ def get_state():
 
 
 def test_t158_pir_pause_resume():
-    """T-158: ENV_PAUSED 진입/해제 (PIR)"""
+    """T-158: ENV_PAUSED 진입/해제 (PIR)
+    대상: CL_CT10_ControlManager::checkTriggers, CL_CT10_ControlManager::feedPIR
+    """
     req('POST', '/session/start', {
         'type': 'PRESET',
         'payload': {
@@ -82,7 +84,9 @@ def test_t158_pir_pause_resume():
 
 
 def test_t159_t162_env_placeholders():
-    """T-159~T-162: TempLow/DiLow PAUSE/STOP (센서/모의 환경 확인)"""
+    """T-159~T-162: TempLow/DiLow PAUSE/STOP (센서/모의 환경 확인)
+    대상: CL_CT10_ControlManager::checkTriggers, CL_CT10_ControlManager::evalLowPauseHysteresis
+    """
     st = get_state()
     ctrl = st.get('control', {})
     has_trigger_rt = 'triggerRt' in ctrl
@@ -90,7 +94,9 @@ def test_t159_t162_env_placeholders():
 
 
 def test_t163_auto_full():
-    """T-163: AUTO_FULL 세션 시작 및 trigger 강제 매핑"""
+    """T-163: AUTO_FULL 세션 시작 및 trigger 강제 매핑
+    대상: CL_CT10_ControlManager::startAutoFullManual, CL_CT10_ControlManager::tickAutoComfort
+    """
     req('POST', '/session/start', {'type': 'AUTO_FULL', 'payload': {}})
     time.sleep(1)
     sess = get_state().get('control', {}).get('session', {})
@@ -99,7 +105,9 @@ def test_t163_auto_full():
 
 
 def test_t164_auto_select_preset():
-    """T-164: AUTO_SELECT (PRESET base)"""
+    """T-164: AUTO_SELECT (PRESET base)
+    대상: CL_CT10_ControlManager::startAutoSelectManual, CL_CT10_ControlManager::tickAutoComfort
+    """
     req('POST', '/session/start', {
         'type': 'AUTO_SELECT',
         'payload': {'baseType': 'PRESET', 'presetCode': 'OCEAN'}
@@ -113,7 +121,9 @@ def test_t164_auto_select_preset():
 
 
 def test_t165_auto_select_playlist():
-    """T-165: AUTO_SELECT (PLAYLIST base)"""
+    """T-165: AUTO_SELECT (PLAYLIST base)
+    대상: CL_CT10_ControlManager::startAutoSelectManual, CL_CT10_ControlManager::tickAutoComfort
+    """
     req('POST', '/session/start', {
         'type': 'AUTO_SELECT',
         'payload': {'baseType': 'PLAYLIST', 'profileId': 1}
@@ -125,7 +135,9 @@ def test_t165_auto_select_playlist():
 
 
 def test_t166_auto_manual_override():
-    """T-166: AUTO 중 사용자 수동 개입 -> trigger=MANUAL(1)"""
+    """T-166: AUTO 중 사용자 수동 개입 -> trigger=MANUAL(1)
+    대상: CL_CT10_ControlManager::markUserManualChange
+    """
     req('POST', '/session/start', {'type': 'AUTO_FULL', 'payload': {}})
     time.sleep(1)
     req('POST', '/control/override/fixed', form={'percent': 60})  # 본문 파라미터 — 기존 쿼리 문자열 전송은 400
@@ -137,7 +149,9 @@ def test_t166_auto_manual_override():
 
 
 def test_t167_pir_grace_and_resume_bypass():
-    """T-167: PIR 시작 직후 유예 & 수동 재개 1시간 유예"""
+    """T-167: PIR 시작 직후 유예 & 수동 재개 1시간 유예
+    대상: CL_CT10_ControlManager::checkTriggers, CL_CT10_ControlManager::resumeSession
+    """
     req('POST', '/session/start', {
         'type': 'PRESET',
         'payload': {
@@ -157,7 +171,9 @@ def test_t167_pir_grace_and_resume_bypass():
 
 
 def test_t168_patch_session_rule():
-    """T-168: PATCH /api/v001/session/rule 실시간 규칙 갱신"""
+    """T-168: PATCH /api/v001/session/rule 실시간 규칙 갱신
+    대상: CL_CT10_ControlManager::updateActiveSessionRule
+    """
     req('POST', '/session/start', {
         'type': 'PRESET',
         'payload': {
@@ -234,7 +250,9 @@ def _wait_period(label):
 
 
 def test_t169_preset_level2():
-    """T-169: PRESET + level 2 → 1주기 후 스타일 = 추천, 프리셋 유지"""
+    """T-169: PRESET + level 2 → 1주기 후 스타일 = 추천, 프리셋 유지
+    대상: CL_CT10_ControlManager::tickRuleComfort, CL_CT10_ControlManager::applyRuleComfortStyle
+    """
     start = _other_style(_rec_style())
     req('POST', '/session/start', {'type': 'PRESET', 'payload': {'presetCode': 'OCEAN', 'styleCode': start, 'rule': _rule(2)}})
     time.sleep(1)
@@ -249,7 +267,9 @@ def test_t169_preset_level2():
 
 
 def test_t170_preset_level1():
-    """T-170: PRESET + level 1 → 스타일 불변, HINT"""
+    """T-170: PRESET + level 1 → 스타일 불변, HINT
+    대상: CL_CT10_ControlManager::tickRuleComfort
+    """
     start = _other_style(_rec_style())
     req('POST', '/session/start', {'type': 'PRESET', 'payload': {'presetCode': 'OCEAN', 'styleCode': start, 'rule': _rule(1)}})
     time.sleep(1)
@@ -264,7 +284,9 @@ def test_t170_preset_level1():
 
 
 def test_t171_manual_pause():
-    """T-171: level 2 중 /simulation 스타일 변경 → paused, 1주기 후 개입 없음"""
+    """T-171: level 2 중 /simulation 스타일 변경 → paused, 1주기 후 개입 없음
+    대상: CL_CT10_ControlManager::markUserManualChange, CL_CT10_ControlManager::tickRuleComfort
+    """
     rec = _rec_style()
     start = _other_style(rec)
     req('POST', '/session/start', {'type': 'PRESET', 'payload': {'presetCode': 'OCEAN', 'styleCode': start, 'rule': _rule(2)}})
@@ -283,7 +305,9 @@ def test_t171_manual_pause():
 
 
 def test_t172_period_floor():
-    """T-172: intervalMin=1 → periodMin 5, nextEvalSec 240~300"""
+    """T-172: intervalMin=1 → periodMin 5, nextEvalSec 240~300
+    대상: CL_CT10_ControlManager::getRuleComfortPeriodMs
+    """
     req('POST', '/session/start', {'type': 'PRESET', 'payload': {'presetCode': 'OCEAN', 'styleCode': 'BALANCE', 'rule': _rule(2, interval=1)}})
     time.sleep(2)
     rc = _sess().get('ruleComfort') or {}
@@ -293,7 +317,9 @@ def test_t172_period_floor():
 
 
 def test_t173_inactive_targets():
-    """T-173: level 0 / enabled false / FIXED → active false"""
+    """T-173: level 0 / enabled false / FIXED → active false
+    대상: CL_CT10_ControlManager::isRuleComfortActive
+    """
     results = []
     for label, body in [
         ('level0', {'type': 'PRESET', 'payload': {'presetCode': 'OCEAN', 'styleCode': 'BALANCE', 'rule': _rule(0)}}),
@@ -310,7 +336,9 @@ def test_t173_inactive_targets():
 
 
 def test_t174_playlist_level2():
-    """T-174: PLAYLIST(프로필 1: OCEAN/SLEEP) + level 2 → 오버라이드 없이 스타일 조정, 스텝 유지"""
+    """T-174: PLAYLIST(프로필 1: OCEAN/SLEEP) + level 2 → 오버라이드 없이 스타일 조정, 스텝 유지
+    대상: CL_CT10_ControlManager::tickRuleComfort, CL_CT10_ControlManager::applyRuleComfortStyle
+    """
     req('POST', '/session/start', {'type': 'PLAYLIST', 'payload': {'profileId': 1, 'rule': _rule(2)}})
     time.sleep(2)
     _wait_period('T-174')
@@ -327,7 +355,9 @@ def test_t174_playlist_level2():
 
 
 def test_t175_restart_keep_rule():
-    """T-175: ruleComfortPaused 재시작 → 규칙 승계 + paused"""
+    """T-175: ruleComfortPaused 재시작 → 규칙 승계 + paused
+    대상: CL_CT10_ControlManager::startSession
+    """
     rule = _rule(2, extra={'timer': {'enabled': True, 'minutes': 90}})
     req('POST', '/session/start', {'type': 'PRESET', 'payload': {'presetCode': 'OCEAN', 'styleCode': 'BALANCE', 'rule': rule}})
     time.sleep(1)
@@ -342,7 +372,9 @@ def test_t175_restart_keep_rule():
 
 
 def test_t176_auto_select_manual():
-    """T-176: AUTO_SELECT 중 /simulation 스타일 변경 → trigger 1, type 5 유지, 스타일 유지"""
+    """T-176: AUTO_SELECT 중 /simulation 스타일 변경 → trigger 1, type 5 유지, 스타일 유지
+    대상: CL_CT10_ControlManager::markUserManualChange, CL_CT10_ControlManager::tickAutoComfort
+    """
     req('POST', '/session/start', {'type': 'AUTO_SELECT', 'payload': {'baseType': 'PRESET', 'presetCode': 'OCEAN'}})
     time.sleep(2)
     user_style = _user_style(_rec_style())
@@ -357,7 +389,9 @@ def test_t176_auto_select_manual():
 
 
 def test_t177_intensity_not_manual():
-    """T-177: AUTO_FULL 중 세기만 변경 → trigger 4 유지"""
+    """T-177: AUTO_FULL 중 세기만 변경 → trigger 4 유지
+    대상: CL_CT10_ControlManager::patchSimFromJson, CL_CT10_ControlManager::markUserManualChange
+    """
     req('POST', '/session/start', {'type': 'AUTO_FULL', 'payload': {}})
     time.sleep(2)
     req('POST', '/simulation', {'sim': {'intensity': 55}})

@@ -2,11 +2,11 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_32_plan_checklist` / `_01` / R06 |
+| 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_32_plan_checklist` / `_01` / R07 |
 | 최초 작성일 / 최종 수정일 | 2026-12-23 / 2026-12-23 |
-| 상태 | 🔄 진행 — STOP-2 승인(2026-12-23), P0 |
+| 상태 | 🔄 진행 — STOP-2 승인(2026-12-23), P1 구현 완료(커밋 전) |
 | Refs 키 | `0204_019_30` (커밋 trailer `Refs` 값) |
-| 근거 | [0204_019_30_prd_01.md](0204_019_30_prd_01.md) R10 · [0204_019_31_design_01.md](0204_019_31_design_01.md) R06 |
+| 근거 | [0204_019_30_prd_01.md](0204_019_30_prd_01.md) R10 · [0204_019_31_design_01.md](0204_019_31_design_01.md) R07 |
 | 브랜치 / 롤백 태그 | `docs/0204_019-docs-restructure`(분기점 `feat/0203_014` `4a4b766`) / `rollback/0204_019_30_p0_baseline` (`4a4b766`) |
 | 방법론 | [Agent SOP 적용본 `0204-R007-r08`](../Impl_method/0204_Impl_method_R007.md) |
 
@@ -16,12 +16,12 @@
 
 ## §0. 진행 현황
 
-> **재개 정보** — STOP-2 승인(2026-12-23). P0 기준선 측정 완료(문서 커밋 전). 기준선 저장 위치 `src/v0204/tools/.tmp/docs_restructure/`(Git 제외). 재편 기간(P2~P3)에는 다른 작업의 계약 문서 수정을 동결한다(진행 현황에 표시).
+> **재개 정보** — STOP-2 승인(2026-12-23). P0 완료(`56ad352`), P1 도구 구현·게이트 통과(커밋 전). 다음: P2 기계적 재배치. 기준선 저장 위치 `src/v0204/tools/.tmp/docs_restructure/`(Git 제외). 재편 기간(P2~P3)에는 다른 작업의 계약 문서 수정을 동결한다(진행 현황에 표시).
 
 | 단계 | 내용 | 설계(DS) | 요구사항 | 상태 | 커밋 |
 |---|---|---|---|:-:|---|
-| P0 | 브랜치·롤백 태그, 기준선(그래프 보고·문서 인벤토리·대상별 서술 지도·T-ID 정의 수·머리 주석 실측·코드 주석 참조·L2 절 번호·BE 빌드 크기) | DS-03·10·13 | — | 🔄 | (커밋 전) |
-| P1 | **도구 일괄**: 규칙 초안 + 검사·변환 도구 전부를 현행 문서 대상으로 먼저 완성(`DOCFMT`·`md_links`·`commit_contracts` 이중 모드·`validate_contracts`·그래프 동기화·`graph_check` 기준·`test_catalog`·`HDRCHK`) | DS-02·04·05·06·07·08·09·10·11(도구)·13(도구)·15·17 | REQ-03·04·07·08·12 | ⏳ | |
+| P0 | 브랜치·롤백 태그, 기준선(그래프 보고·문서 인벤토리·대상별 서술 지도·T-ID 정의 수·머리 주석 실측·코드 주석 참조·L2 절 번호·BE 빌드 크기) | DS-03·10·13 | — | ✅ | `56ad352` |
+| P1 | **도구 일괄**: 규칙 초안 + 검사·변환 도구 전부를 현행 문서 대상으로 먼저 완성(`DOCFMT`·`md_links`·`commit_contracts` 이중 모드·`validate_contracts`·그래프 동기화·`graph_check` 기준·`test_catalog`·`HDRCHK`) | DS-02·04·05·06·07·08·09·10·11(도구)·13(도구)·15·17 | REQ-03·04·07·08·12 | 🔄 | (커밋 전) |
 | P2 | **기계적 재배치**(스크립트): 이력 추출 → `CHANGELOG`·`history/`, 폴더 이동(`git mv`), 링크 재배선, 도구·훅·CI 경로 전환 | DS-01·05·14(경로)·15 | REQ-01·05, NFR-02·05 | ⏳ | |
 | P3 | **문서별 완성**(문서 하나씩 끝까지): 분리·통합 → 이전 스펙 흡수·현행화 → 단일 정의·항목 템플릿·표기·태그·`**대상 코드**:` | DS-01·02·03·04·07·12 | REQ-01·02·04·06·09, NFR-01 | ⏳ | |
 | P4 | TEST_PLAN 카탈로그화: 판정 대조, 자동 항목 본문 삭제, `TEST_MANUAL` 3종 정리 | DS-11 | REQ-10, NFR-03 | ⏳ | |
@@ -82,7 +82,7 @@
 | 코드 참조 0개 섹션 비율(L1~L3) | 37%(P0, 158/427) | ≤ 25% | P3, P7 |
 | 정의 소유 절의 `**대상 코드**:` 보유율 | — | 100% | P3, P7 |
 | 계약 문서 본문 개정 이력 절 / 제목 시점 태그 | 12종 / 54 | 0 / 0 | P2 / P3 |
-| 카탈로그 행 수 | 143(P0: 정의 141 + 인덱스 전용 2) | 143 | P4 |
+| 카탈로그 행 수 | **162**(P1 `test_catalog.py` 실측: 제목·표 행·목록 항목 정의 + 인덱스 전용 2. P0의 143은 목록형 정의 T-158~T-177을 빠뜨린 값) | 162 | P4 |
 | 자동 항목 본문 | 19 | 0(판정 대조 완료분) | P4 |
 | 머리 주석 템플릿 통과 | BE 40/79 · FE·도구 0 | 186/186 | P5 |
 | BE 빌드 크기 | RAM 104,380 B · Flash 1,544,464 B | 같음 | P5, P7 |
@@ -100,19 +100,19 @@
 - [x] 그래프 보고 기준선 `report_p0.json`(현행 그래프 사본으로 `graphify_sync_docs.py --json`)
 - [x] 문서 인벤토리·대상별 서술 지도·T-ID 정의 수·코드 주석 문서 참조·L2 절 번호 목록 → `baseline_p0.json`, 머리 주석 실측 → §3
 - [x] `BUILD_S3` 크기 기준, `UNIT`·`CONTRACTS`·`LINKS`(현행)
-- [ ] 설계·계획 문서 커밋(사용자 요청 시)
+- [x] 설계·계획 문서 커밋 `56ad352`
 
 ### P1 — 도구 일괄 (현행 문서로 먼저 검증)
-- [ ] 규칙 초안(`.agents/rules/contracts.md` 새 절): 문서별 표준 목차·항목 템플릿·표기 표준·코드 참조 표기·크기 상한·검사 규칙 코드표(DS-02 §2.a~c·DS-04·DS-08·DS-17) → `SYNC`
-- [ ] `check_doc_format_0204.py`(`F01`~`F11`·`S01`·`S02`·`D01`·`D02`, `--self-test`, 출력 형식 DS-17) + `run_unit` `docfmt`(완성 문서 목록 방식, 처음에는 빈 목록)
-- [ ] `tools/md_links.py` `check`·`rewrite`·`where` → 링크 기준선 저장
-- [ ] `commit_contracts_0204.py`: **`CHANGELOG_0204.md`가 있으면 통합 이력 모드, 없으면 현행 모드**(이중 모드 — P2 전환 전에도 CI 무중단), 문서 목록을 설정 한 곳으로, `--targets`·`--refs`·`CHANGELOG` 동반 검사·영향 안내
-- [ ] `validate_contracts.py`: 절 번호 대신 표기(경로·상수명)로 찾고, 읽을 문서를 후보 목록(`API_0204.md` → 없으면 `SPEC_0204.md`)에서 고름
-- [ ] `tools/graphify_sync_docs.py`: 앵커 기반 섹션 ID, `defines`, `documented_in` 해석기, T-ID 정의 위치(카탈로그 행·`TEST_*` 지도), 제외 경로 설정 / `graph_check.py`: `idstab`·§10.c 기준·`--stage P1|P3|P7`
-- [ ] `tools/test_catalog.py` `--write`·`--check`(대상 파일 패턴 설정 — 현행 분할 3종으로 생성 시험) + `run_unit` `catalog`(P4부터 활성)
-- [ ] `check_src_header_0204.py`(기본·`--diff-base`·`--files`·주석 속 문서 참조 경고, 자기 시험) + `run_unit` `hdrchk`(완성 파일 목록 방식)
-- [ ] 일회용 스크립트 준비(`.tmp/docs_restructure/scripts/`): 이력 절 추출·행 수 대조, 시점 태그 후보 목록, 머리 주석 초안 생성
-- [ ] `PYCOMPILE`·`UNIT`·`CONTRACTS`·`LINKS`(기준선)·`GRAPH_DET`·`GRAPH_CHK --stage P1`·`GRAPH_Q`
+- [x] 규칙 초안(`.agents/rules/contracts.md` 새 절): 문서별 표준 목차·항목 템플릿·표기 표준·코드 참조 표기·크기 상한·검사 규칙 코드표(DS-02 §2.a~c·DS-04·DS-08·DS-17) → `SYNC`
+- [x] `check_doc_format_0204.py`(`F01`~`F11`·`S01`·`S02`·`D01`·`D02`, `--self-test`, 출력 형식 DS-17) + `run_unit` `docfmt`(완성 문서 목록 방식, 처음에는 빈 목록)
+- [x] `tools/md_links.py` `check`·`rewrite`·`where` → 링크 기준선 저장
+- [x] `commit_contracts_0204.py`: **`CHANGELOG_0204.md`가 있으면 통합 이력 모드, 없으면 현행 모드**(이중 모드 — P2 전환 전에도 CI 무중단), 문서 목록을 설정 한 곳으로, `--targets`·`--refs`·`CHANGELOG` 동반 검사·영향 안내
+- [x] `validate_contracts.py`: 절 번호 대신 표기(경로·상수명)로 찾고, 읽을 문서를 후보 목록(`API_0204.md` → 없으면 `SPEC_0204.md`)에서 고름
+- [x] `tools/graphify_sync_docs.py`: 앵커 기반 섹션 ID, `defines`, `documented_in` 해석기, T-ID 정의 위치(카탈로그 행·`TEST_*` 지도), 제외 경로 설정 / `graph_check.py`: `idstab`·§10.c 기준·`--stage P1|P3|P7`
+- [x] `tools/test_catalog.py` `--write`·`--check`(대상 파일 패턴 설정 — 현행 분할 3종으로 생성 시험) + `run_unit` `catalog`(P4부터 활성)
+- [x] `check_src_header_0204.py`(기본·`--diff-base`·`--files`·주석 속 문서 참조 경고, 자기 시험) + `run_unit` `hdrchk`(완성 파일 목록 방식)
+- [ ] 일회용 스크립트(`.tmp/docs_restructure/scripts/`, Git 제외): 이력 절 추출·행 수 대조(P2 착수 시), 시점 태그 후보 목록(P3), 머리 주석 초안 생성(P5) — **사용 단계 착수 시 작성으로 변경**(대상 문서 구조가 바뀐 뒤 만들어야 한 번에 맞음)
+- [x] `PYCOMPILE`·`UNIT`·`CONTRACTS`·`LINKS`(기준선)·`GRAPH_DET`·`GRAPH_CHK --stage P1`·`GRAPH_Q`
 
 ### P2 — 기계적 재배치
 - [ ] 커밋 ①(이력): 문서별 개정 이력 절 → `docs/history/REVISIONS_<문서>_0204.md`(스크립트 추출, 행 수 자동 대조), `docs/CHANGELOG_0204.md`(세트 버전 규칙·버전 전환표·`CBD v4.0` 행), 6문서 "버전:" 안내 줄 삭제 → `commit_contracts`가 통합 이력 모드로 전환됨
@@ -176,6 +176,18 @@
 | P0 | 코드 주석 문서 참조 / L2 절 번호 | ✅ 저장 | 37곳 / FLOW 36·STATE 36·CONTRACT 30·BUDGET 33개 번호 |
 | P0 | `BUILD_S3` | ✅ | RAM 104,380 B · Flash 1,544,464 B(`build_s3_p0.log`) |
 | P0 | `UNIT`·`CONTRACTS`·`LINKS` | ✅ | 7/7 PASS · exit 0 · exit 0 |
+| P1 | `PYCOMPILE` | ✅ | 신규 4종(`tools/md_links.py`·`tools/test_catalog.py`·`check_doc_format_0204.py`·`check_src_header_0204.py`) + 수정 5종(`commit_contracts`·`validate_contracts`·`run_unit`·`graphify_sync_docs`·`graph_check`) |
+| P1 | `DOCFMT --self-test` / 현행 문서 `--all` | ✅ 15/15 / 기준 기록 | 현행 13종: 오류 345(F09 171·F04 65·F08 50·F02 13·F03 13·D01 13·F05 11·F06 6·F01 3)·경고 52(F07 36·S02 7·S01 6·F10 3) — `docfmt_p1_all.json`. 완성 문서 목록은 비어 있음(P3부터) |
+| P1 | `HDRCHK --self-test` / `--all` | ✅ 18/18 / 기준 기록 | 언어 8종 표준 통과·H01~H05·H09(4언어) 검출. 대상 190(PRD 약 186 + 신규 도구 4): 오류 234(H02 164·H04 47·H01 22·H03 1)·경고 H06 3 — `hdrchk_p1_all.txt`. 실제 190개 파일에 주석만 추가 시 주석 외 변경 오판 0. 완성 목록 = 신규 도구 4종(오류 0) |
+| P1 | `md_links.py` | ✅ | 임시 트리 시험: 파일·절 단위 재배선, 이동한 파일 안 상대 링크, 2회 실행 변경 0(멱등), 재배선 후 깨진 링크 0, `where "SPEC §5.1.4"`·상위 절 조회. **링크 기준선**: 문서 230·깨진 링크 3,373(고유 181) — v002 내보내기 잔재 3,194(`start_span`/`end_span`, 백업 예정)·계약 문서 26·impl_plan 131·`README_v0.0.6.kr.md` 21·매뉴얼 1 → `links_p1.json` |
+| P1 | `commit_contracts` 이중 모드 | ✅ | 현행 `--dry-run --strict` exit 0. 임시 저장소: CHANGELOG 1행(`CBD v4.0`→`v4.1`, `same`, `\|` 이스케이프), 표 없음 오류, 계약 문서만 스테이징 → exit 3, CHANGELOG 함께 → 0, 영향 안내 출력, 재편 배치 판별 |
+| P1 | `validate_contracts --strict` | ✅ | 후보 문서 목록(`API_DOC_CANDIDATES`)·절 번호 문구 제거, exit 0 |
+| P1 | 그래프 동기화(사본) | ✅ | 앵커 기반 ID(`doc_<경로>__<앵커>`·`item_<경로>__<ID>`), `defines`·`documented_in`·T-ID(TEST_PLAN·TEST_MANUAL) — 보고 합계 P0와 동일(섹션 542·모호 94·연결 1,445), `verifies` 18 유지, 머리 주석 관련 문서 필드 2(신규 도구, 절 참조 0) |
+| P1 | `GRAPH_CHK --stage P1` | ✅ 16/16 | 0204_019_26 기준 15 + `idstab`(섹션·항목 ID 585 변경 0). 참고: `defines` 0, ADR 절 0·허브 3, T-ID 제목 중복 0(`T-154`·`T-154-FE`는 다른 ID — 검사식 정정) |
+| P1 | `GRAPH_DET` / `GRAPH_Q --compare p0` | ✅ / ✅ | 그래프·보고 동일 / 시작 노드 5종 유지 |
+| P1 | `test_catalog.py` | ✅ | 현행 분할 3종으로 생성 시험: 행 162 · 자동 21 · 수동 0 · 미구현 141, 코드 T-ID 누락 0. 목록형 정의(`- **T-158. …**`, 범위 `T-159~T-162`) 지원 추가 |
+| P1 | `UNIT` | ✅ 10/10 | 신규 `docfmt`·`catalog`(구간 없음 → 생략)·`hdrchk`(완성 4종) 포함. `--changed` 매핑: `docs/contracts/`·`docs/` → `docfmt`·`catalog`, `fw/*.h·.cpp` → `hdrchk` |
+| P1 | `CONTRACTS`·`LINKS`·`SYNC` | ✅ | exit 0 · `enhance --verify` 0 + `md_links check --baseline` 기준선 밖 0 · 드리프트 0 |
 
 ---
 
@@ -189,3 +201,4 @@
 | R04 | 2026-12-23 | 목적 정합 재검토 | 설계 R04 반영: 목표 지표를 P0 실측 기준으로(모호 91 → ≤30, 코드 참조 0개 37% → ≤25%, 카탈로그 143, 분량 ≤336KB, 크기 경고 관리), `DOCFMT` 판정 시점(P4부터 오류 0), P3 커밋 ①에 TEST_MANUAL 3종 이름 변경(D-11)·UI 규격 SPEC(D-12), P3 링크 재배선 범위, P5 수동 판정·143행, P6 흡수분 P4 규칙 적용. P0 실측 §3 기록 |
 | R05 | 2026-12-23 | 관점별 재점검 반영 | 설계 R05(D-13~D-16, DS-02 §2.a~c, DS-10 §10.a~c, DS-17): 게이트 `GRAPH_CHK`·`GRAPH_Q` 추가, P1 표준 목차·템플릿·표기 표준·`F10`·`F11`·`D02`·`where`, P3 표준 목차·ADR 형식·`GRAPH_Q`, P4 README 색인·항목 템플릿, P6 그래프 스키마 기준, P7 `documented_in`, P8 라우팅 표·기여자 순서, P9 추적 질의 확인 |
 | R06 | 2026-12-23 | 진행 방식 효율화 | 사용자 요청 "진행 계획 효율적인 방법 검토 및 보완": §0.1 신설. 단계 P0~P9(10) → P0~P7(8) — 도구 일괄 개발(P1, 현행 문서로 먼저 검증·`commit_contracts` 이중 모드), 기계적 재배치(P2, 일회용 스크립트), **문서별 완성**(P3 — 이동·정리·이전 스펙 흡수를 문서 하나씩 끝까지), 카탈로그(P4), 머리 주석(P5 — 초안 생성 스크립트, `BUILD_S3` 8회 → 1회, FE 커밋 4 → 2), 규칙(P6), 마감(P7). 완성 문서 목록 방식의 점진 게이트, 그래프 훅 생략·사본 검사, 머리 주석 병렬 선택지 |
+| R07 | 2026-12-23 | P1 기록 | P1 도구 구현·게이트 결과 §3 기록, 카탈로그 목표 143 → 162(실측 보정), 일회용 스크립트는 사용 단계 착수 시 작성으로 변경 |

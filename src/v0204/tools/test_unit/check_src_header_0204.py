@@ -38,11 +38,8 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "tools"))
 import graphify_sync_docs as gsd  # noqa: E402  (대상 범위·관련 문서 해석기 공유 — DS-10)
 
-# 완성 파일 목록(glob, 저장소 기준) — 0204_019_30 P5에서 모듈 커밋마다 추가
-HDRCHK_DONE: list[str] = [
-    "tools/md_links.py", "tools/test_catalog.py",  # 0204_019_30 P1 신규 도구
-    "src/v0204/tools/test_unit/check_doc_format_0204.py", "src/v0204/tools/test_unit/check_src_header_0204.py",
-]
+# 완성 파일 목록(glob, 저장소 기준) — 0204_019_30 P5에서 대상 전체(BE 79·FE 77·도구 34)가 표준을 갖춤
+HDRCHK_DONE: list[str] = ["*"]
 
 ROLE_KEYS = ("모듈 약어", "레이어", "분류")
 TOOL_EXTS = (".py", ".bat", ".ps1", ".sh", ".cjs")

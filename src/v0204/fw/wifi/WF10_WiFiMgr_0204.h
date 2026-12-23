@@ -64,11 +64,11 @@ class CL_WF10_WiFiManager {
     // --------------------------------------------------
     // [WF10-task] 재연결 요청 상태
     // --------------------------------------------------
-    typedef enum : uint8_t {
+    enum EN_WF10_req_result_t : uint8_t {
         EN_WF10_REQ_OK        = 0,
         EN_WF10_REQ_COALESCED = 1,
         EN_WF10_REQ_FAILED    = 2
-    } EN_WF10_req_result_t;
+    };
 
     static bool applyConfig(const ST_A20_WifiConfig_t& p_cfg);
     static void attachWiFiEvents();

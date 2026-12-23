@@ -105,7 +105,7 @@ typedef struct {
 // ======================================================
 // [Stage 7 신규] 세션 타임라인 이벤트
 // ======================================================
-typedef enum : uint8_t {
+enum EN_MON_EventType_t : uint8_t {
     EN_MON_EVENT_STATE_CHANGE    = 0,   // FSM 변경
     EN_MON_EVENT_STEP_CHANGE     = 1,   // Step 전환
     EN_MON_EVENT_SESSION_START   = 2,   // 세션 시작
@@ -114,7 +114,7 @@ typedef enum : uint8_t {
     EN_MON_EVENT_AUTOOFF         = 5,   // AutoOff 발동
     EN_MON_EVENT_PAUSE           = 6,   // 일시정지
     EN_MON_EVENT_RESUME          = 7,   // 재개
-} EN_MON_EventType_t;
+};
 
 typedef struct {
     uint32_t t;             // epoch sec

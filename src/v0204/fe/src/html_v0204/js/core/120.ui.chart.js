@@ -78,22 +78,6 @@ window.SNW = window.SNW || {};
             draw();
         }
 
-        function _drawSeries(arr, color) {
-            if (arr.length < 2) return;
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 2;
-            ctx.lineJoin = 'round';
-            ctx.beginPath();
-            for (let i = 0; i < arr.length; i++) {
-                const p = arr[i];
-                const x = (i / (curMaxPoints - 1)) * cw;
-                const y = ch - p.py;
-                if (i === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-        }
-
         let hoverIdx = -1;
         let gustExpanded = false;
 

@@ -21,13 +21,13 @@
 // 1. Enum 및 타입 정의
 // ------------------------------------------------------
 
-typedef enum : uint8_t {
+enum EN_A20_WS_CH_INDEX_t : uint8_t {
     EN_A20_WS_CH_STATE = 0,
     EN_A20_WS_CH_METRICS,
     EN_A20_WS_CH_CHART,
     EN_A20_WS_CH_SUMMARY,
     EN_A20_WS_CH_COUNT
-} EN_A20_WS_CH_INDEX_t;
+};
 
 typedef struct {
     const EN_A20_WS_CH_INDEX_t chIdx;

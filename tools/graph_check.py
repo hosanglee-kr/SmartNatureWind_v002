@@ -6,16 +6,20 @@
 기능 요약:
   - metrics : graph.json 지표 계산, --stage P1..P7 단계 기준 판정(idstab·defines·ADR·documented_in·T-ID 정의 중복 등),
     --save/--compare로 FE<->BE 브리지·ADR 허브 링크 집합 저장·비교
-  - det     : graph.json 사본 2개(원순서·역순)에 graphify_sync_docs.py를 실행해 결정성 확인
+  - metrics : 고아 지표(orphans — 전체·코드·심볼, 원인 분류 12종, 의도된 잎·검토 대상)·군집 이름 지표(community_names)·
+    보고서 정합(report), --stage37 P0..P6 단계 판정(0204_019_37 CRITERIA_37 — --stage와 한 번에 판정 가능),
+    --compare 시 저장된 고아 분류 대비 증감표
+  - det     : graph.json 사본 2개(원순서·역순)에 graphify_sync_docs.py를 실행해 결정성 확인(내용 키 + 군집 이름 표)
   - queries : 기준 질의 5종의 시작 노드·발견/표시 노드 수 저장·비교
   - graph.json은 읽기만, 산출물은 src/v0204/tools/.tmp/graph_check/
   - 종료 코드: 0 통과 / 1 판정 실패 / 2 실행 오류
 관련 문서:
   - (없음)
 사용:
-  python tools/graph_check.py metrics [--stage P1..P7] [--save NAME] [--compare NAME] [--simulate-missing FILE] [--json PATH]
-  python tools/graph_check.py det [--simulate-missing FILE]
-  python tools/graph_check.py queries [--save NAME | --compare NAME]
+  python tools/graph_check.py [--graph PATH] metrics [--stage P1..P7] [--stage37 P0..P6] [--save NAME] [--compare NAME]
+                                                     [--simulate-missing FILE] [--json PATH]
+  python tools/graph_check.py [--graph PATH] det [--simulate-missing FILE]
+  python tools/graph_check.py [--graph PATH] queries [--save NAME | --compare NAME]
 """
 from __future__ import annotations
 
@@ -66,6 +70,17 @@ BASE_QUERIES = [  # 앞 3종이 판정 대상(GRAPH_Q)
     "BL-034",
 ]
 PATH_PROBE = ("T-178", "routeDiag", "test_stack_hwm()")
+
+FW_DIR = ROOT / "src" / "v0204" / "fw"
+REPORT_MD = ROOT / "graphify-out" / "GRAPH_REPORT.md"
+# 0204_019_37 DS-03/DS-05: 군집 이름 후보에서 뺄 범용 허브(라벨)
+GENERIC_HUBS = {".log()", "log()", "millis()", "millis", "argparse", "Json_copyStr()", "Json_copyStr"}
+JS_LIFECYCLE = {"constructor()", ".constructor()", "mount()", ".mount()", "unmount()", ".unmount()"}
+ORPHAN_CATS = ["docref", "rationale", "ordinal_enum", "enum_member", "class_field", "struct_field", "method_decl",
+               "js_lifecycle", "js_method", "external", "import", "other"]
+INTENDED_LEAF = ("rationale", "js_lifecycle", "ordinal_enum")
+NON_SYMBOL = ("rationale", "docref", "import", "external")
+EN_TOKEN_RE = re.compile(r"\bEN_\w+\b")
 
 FILE_EXTS = (".h", ".cpp", ".js", ".cjs", ".css", ".py", ".md", ".json", ".html", ".csv", ".bat", ".ini")
 BACKTICK_RE = re.compile(r"`([^`\n]+)`")
@@ -397,6 +412,186 @@ def m_tid_dup() -> dict:
     return {"heading_tids": len(cnt), "duplicated": len(dup), "examples": dup[:10]}
 
 
+# ── 0204_019_37 DS-03: 고아·군집 이름·보고서 지표 ─────────────────────────────
+def _fw_en_counts() -> Counter:
+    """펌웨어 소스(.h·.cpp)에서 EN_ 토큰 출현 수. 한 번만 나오면 선언뿐인 순서 enum(ordinal_enum)."""
+    cnt: Counter = Counter()
+    for p in sorted(FW_DIR.rglob("*")):
+        if p.suffix in (".h", ".cpp") and p.is_file():
+            cnt.update(EN_TOKEN_RE.findall(p.read_text(encoding="utf-8", errors="ignore")))
+    return cnt
+
+
+def _adjacency(g: dict) -> dict[str, list[tuple[str, str, str]]]:
+    """노드 ID → [(관계, 상대 ID, 'in'|'out')]."""
+    adj: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
+    for e in g["links"]:
+        rel = e.get("relation", "")
+        adj[e["source"]].append((rel, e["target"], "out"))
+        adj[e["target"]].append((rel, e["source"], "in"))
+    return adj
+
+
+def _orphan_category(n: dict, edges: list[tuple[str, str, str]], ids: dict, en_cnt: Counter) -> str:
+    """설계 §5.3 분류 규칙 — 위에서부터 처음 맞는 하나."""
+    label = str(n.get("label", ""))
+    sf = str(n.get("source_file", "") or "")
+    rels = {r for r, _o, _d in edges}
+    if n.get("file_type") == "concept" and re.fullmatch(r"ADR-\d+", label):
+        return "docref"
+    if rels == {"rationale_for"}:
+        return "rationale"
+    if any(r == "case_of" and d == "in" for r, _o, d in edges):
+        return "ordinal_enum" if en_cnt.get(label, 0) <= 1 else "enum_member"
+    owners = [ids.get(o, {}) for r, o, d in edges if r == "defines" and d == "in"]
+    if owners:
+        return "class_field" if str(owners[0].get("label", "")).startswith("CL_") else "struct_field"
+    if any(r == "method" and d == "in" for r, _o, d in edges) and sf.endswith(".h"):
+        return "method_decl"
+    if sf.endswith(".js") and label in JS_LIFECYCLE:
+        return "js_lifecycle"
+    if sf.endswith((".js", ".cjs")):
+        return "js_method"
+    if not sf:
+        return "external"
+    if rels and rels <= {"imports", "imports_from"}:
+        return "import"
+    return "other"
+
+
+def m_orphans(g: dict) -> dict:
+    """고아(차수 <= 1) 지표.
+
+    total   : 전체 고아
+    nonmd   : .md·문서 노드를 뺀 고아(분류 대상, by_category 합계)
+    code    : nonmd 중 file_type = code (Phase 0 기준선 721과 같은 정의 — 목표치는 이 값)
+    symbol  : nonmd − (머리 주석·docref·import·외부 타입)
+    review  : code − 의도된 잎(JS 생명주기·순서 enum; 머리 주석은 code가 아님)
+    """
+    adj = _adjacency(g)
+    ids = {n["id"]: n for n in g["nodes"]}
+    en_cnt = _fw_en_counts()
+    total = 0
+    by_cat: Counter = Counter()
+    code_cat: Counter = Counter()
+    for n in g["nodes"]:
+        edges = adj.get(n["id"], [])
+        if len(edges) > 1:
+            continue
+        total += 1
+        if _is_doc_node(n) or str(n.get("source_file", "")).endswith(".md"):
+            continue
+        cat = _orphan_category(n, edges, ids, en_cnt)
+        by_cat[cat] += 1
+        if n.get("file_type") == "code":
+            code_cat[cat] += 1
+    nonmd, code = sum(by_cat.values()), sum(code_cat.values())
+    leaf = sum(code_cat[c] for c in INTENDED_LEAF)
+    return {
+        "total": total,
+        "nonmd": nonmd,
+        "code": code,
+        "symbol": nonmd - sum(by_cat[c] for c in NON_SYMBOL),
+        "by_category": {c: by_cat.get(c, 0) for c in ORPHAN_CATS},
+        "code_by_category": {c: code_cat.get(c, 0) for c in ORPHAN_CATS},
+        "intended_leaf": leaf,
+        "review": code - leaf,
+    }
+
+
+def _community_members(g: dict) -> dict[int, list[dict]]:
+    comms: dict[int, list[dict]] = defaultdict(list)
+    for n in g["nodes"]:
+        c = n.get("community")
+        if c is not None and not _is_doc_node(n):
+            comms[c].append(n)
+    return comms
+
+
+def _community_name(members: list[dict]) -> str:
+    names = Counter(str(m.get("community_name", "")) for m in members)
+    return sorted(names.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] if names else ""
+
+
+def _main_file(members: list[dict]) -> str:
+    files = Counter(Path(str(m.get("source_file", ""))).name for m in members if m.get("source_file"))
+    return sorted(files.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] if files else ""
+
+
+def m_community_names(g: dict) -> dict:
+    """군집 이름 지표(BL-036). mismatch_main_file: 크기 5 이상 군집 중 이름이 가리키는 노드의 파일이 주 파일과 다름."""
+    node_ids = {n["id"] for n in g["nodes"]}
+    comms = _community_members(g)
+    names = {c: _community_name(ms) for c, ms in comms.items()}
+    name_cnt = Counter(names.values())
+    mismatch = big = 0
+    for c, ms in comms.items():
+        if len(ms) < 5:
+            continue
+        big += 1
+        nm, main = names[c], _main_file(ms)
+        if nm == main:
+            continue
+        hit = [m for m in ms if m.get("label") == nm]
+        if not hit or Path(str(hit[0].get("source_file", ""))).name != main:
+            mismatch += 1
+    return {
+        "communities": len(comms),
+        "size5_plus": big,
+        "id_like": sum(1 for v in names.values() if v.startswith("src_v0204_") or v in node_ids),
+        "generic": sum(1 for v in names.values() if v in GENERIC_HUBS),
+        "duplicated": sum(1 for v, k in name_cnt.items() if k > 1),
+        "mismatch_main_file": mismatch,
+    }
+
+
+def m_extra37(g: dict) -> dict:
+    """빈 라벨·파일 노드 위치·소스 없는 노드 중복(DS-02·DS-08 판정용)."""
+    ext = Counter(str(n.get("norm_label") or n.get("label", "")).lower() for n in g["nodes"]
+                  if not n.get("source_file") and n.get("_origin") != SYNC_ORIGIN and n.get("file_type") == "code")
+    file_nodes_not_l1 = 0
+    for n in g["nodes"]:
+        sf = str(n.get("source_file", "") or "")
+        if sf.startswith("src/v0204/fw/") and str(n.get("label", "")) == Path(sf).name and n.get("source_location") != "L1":
+            file_nodes_not_l1 += 1
+    # 메서드 선언 고아 중 .cpp 정의가 정확히 하나인 것(연결됐어야 함). 인라인·생성자(정의 0)·오버로드(정의 2+)는 제외
+    adj = _adjacency(g)
+    ids = {n["id"]: n for n in g["nodes"]}
+    cpp_text = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in sorted(FW_DIR.rglob("*.cpp")))
+    decl_single = 0
+    for n in g["nodes"]:
+        edges = adj.get(n["id"], [])
+        owner = [ids.get(o, {}) for r, o, d in edges if r == "method" and d == "in"]
+        if len(edges) <= 1 and owner and str(n.get("source_file", "")).endswith(".h"):
+            q = f"{owner[0].get('label', '')}::{str(n.get('label', '')).lstrip('.').removesuffix('()')}"
+            if len(re.findall(r"\b" + re.escape(q) + r"\s*\(", cpp_text)) == 1:
+                decl_single += 1
+    return {
+        "decl_single_def_unlinked": decl_single,
+        "empty_label": sum(1 for n in g["nodes"] if not str(n.get("label", "")).strip()),
+        "file_nodes_not_l1": file_nodes_not_l1,
+        "external_dup_labels": sum(1 for _k, v in ext.items() if v > 1),
+    }
+
+
+def m_report(g: dict, report: Path = REPORT_MD) -> dict:
+    """GRAPH_REPORT.md 정합(DS-06): Summary 노드 수·엣지 수(노드 쌍 기준), 빈 라벨 표기(백틱 2개), 금지 갱신 명령 안내."""
+    if not report.is_file():
+        return {"exists": False}
+    text = report.read_text(encoding="utf-8", errors="ignore")
+    m = re.search(r"^- ([\d,]+) nodes · ([\d,]+) edges", text, re.M)
+    nodes = int(m.group(1).replace(",", "")) if m else None
+    edges = int(m.group(2).replace(",", "")) if m else None
+    return {
+        "exists": True,
+        "nodes_match": nodes == len(g["nodes"]),
+        # graphify 엣지 수 = 같은 노드 쌍의 링크(양방향·관계만 다른 것)를 하나로 센 값(비방향 단순 그래프)
+        "edges_match": edges == len({frozenset((e["source"], e["target"])) for e in g["links"]}),
+        "empty_label_marks": len(re.findall(r"(?<!`)``(?!`)", text)),
+        "forbidden_update_cmd": len(re.findall(r"Run `graphify update \.`", text)),
+    }
+
+
 def compute_metrics(g: dict, graph_path: Path = GRAPH_JSON, sim_missing: str | None = None) -> dict:
     deg: Counter = Counter()
     out_ref: Counter = Counter()
@@ -454,6 +649,11 @@ def compute_metrics(g: dict, graph_path: Path = GRAPH_JSON, sim_missing: str | N
                           "resolved": hdr.get("resolved", 0)},
         "adr": m_adr(g),
         "tid_dup": m_tid_dup(),
+        "orphans": m_orphans(g),
+        "community_names": m_community_names(g),
+        "extra37": m_extra37(g),
+        "report": m_report(g),
+        "cppdef_overload_skipped": len(sync_rep.get("cppdef", {}).get("overload_skipped", [])),
     }
 
 
@@ -499,6 +699,55 @@ def judge(m: dict, stage: str) -> list[tuple[str, bool]]:
     return base + [(desc, bool(fn(m))) for desc, st, fn in CRITERIA_30 if STAGES.index(st) <= upto]
 
 
+# 0204_019_37 단계별 기준(prd _04 §5.3 CRITERIA_37 · 계획서 0204_019_38 단계 P0~P6)
+STAGES_37 = ["P0", "P1", "P2", "P3", "P4", "P5", "P6"]
+
+
+def _oc(m: dict, cat: str) -> int:
+    return m["orphans"]["by_category"][cat]
+
+
+CRITERIA_37 = [
+    ("[37] 고아 분류 합계 = 비문서 고아(nonmd) · 코드 분류 합계 = 코드 고아", "P0",
+     lambda m: sum(m["orphans"]["by_category"].values()) == m["orphans"]["nonmd"]
+     and sum(m["orphans"]["code_by_category"].values()) == m["orphans"]["code"]),
+    ("[37] 빈 라벨 노드 0", "P0", lambda m: m["extra37"]["empty_label"] == 0),
+    ("[37] ADR docref 고아 0 · 허브 3 · 허브 전부 ADR 절과 연결", "P1",
+     lambda m: _oc(m, "docref") == 0 and m["adr"]["hubs"] == 3 and m["adr"]["hubs_linked_from_adr_doc"] == 3),
+    ("[37] .cpp 정의가 하나뿐인 메서드 선언의 미연결 0(인라인·생성자·오버로드 제외)", "P1",
+     lambda m: m["extra37"]["decl_single_def_unlinked"] == 0),
+    ("[37] 군집 이름 ID형 0 · 중복 0 · 범용 허브 0", "P2",
+     lambda m: m["community_names"]["id_like"] == 0 and m["community_names"]["duplicated"] == 0
+     and m["community_names"]["generic"] == 0),
+    ("[37] 소스 없는 노드 라벨 중복 0", "P2", lambda m: m["extra37"]["external_dup_labels"] == 0),
+    ("[37] 펌웨어 파일 노드 위치 L1(익명 enum 합침 해소)", "P3", lambda m: m["extra37"]["file_nodes_not_l1"] == 0),
+    ("[37] 열거자 고아 <= 30 (DEC-019-37-17 ①: 클래스 필드 기준 없음)", "P4",
+     lambda m: _oc(m, "enum_member") <= 30),
+    ("[37] 보고서 수치 = graph.json · 빈 라벨 표기 0 · 금지 명령 안내 0", "P5",
+     lambda m: m["report"].get("exists") and m["report"]["nodes_match"] and m["report"]["edges_match"]
+     and m["report"]["empty_label_marks"] == 0 and m["report"]["forbidden_update_cmd"] == 0),
+    ("[37] 코드 고아 <= 510 (DEC-019-37-17 ①)", "P6", lambda m: m["orphans"]["code"] <= 510),
+]
+
+
+def judge37(m: dict, stage: str) -> list[tuple[str, bool]]:
+    upto = STAGES_37.index(stage)
+    return [(desc, bool(fn(m))) for desc, st, fn in CRITERIA_37 if STAGES_37.index(st) <= upto]
+
+
+def _print_orphan_delta(base: dict, now: dict) -> None:
+    """저장된 기준 대비 고아 분류 증감표(판정 없음)."""
+    b, n = base.get("orphans"), now.get("orphans")
+    if not b or not n:
+        return
+    print(f"[graph_check] 고아 증감: 전체 {b['total']}->{n['total']} · 비문서 {b['nonmd']}->{n['nonmd']} · "
+          f"코드 {b['code']}->{n['code']} · 검토 대상 {b['review']}->{n['review']}")
+    for c in ORPHAN_CATS:
+        x, y = b["by_category"].get(c, 0), n["by_category"].get(c, 0)
+        if x != y:
+            print(f"  {c}: {x}->{y} ({y - x:+d})")
+
+
 # ── 하위 명령 ───────────────────────────────────────────────────────────────
 def cmd_metrics(a) -> int:
     g = _load(a.graph)
@@ -512,6 +761,9 @@ def cmd_metrics(a) -> int:
         _out(f"links_{a.save}.json").write_text(json.dumps(_bridge_sets(g), ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"[graph_check] 저장: {_rel(OUT_DIR)}/metrics_{a.save}.json, links_{a.save}.json")
     if a.compare:
+        mpath = _out(f"metrics_{a.compare}.json")
+        if mpath.is_file():
+            _print_orphan_delta(json.loads(mpath.read_text(encoding="utf-8")), m)
         base = json.loads(_out(f"links_{a.compare}.json").read_text(encoding="utf-8"))
         now = _bridge_sets(g)
         for k in ("bridge", "adr"):
@@ -526,6 +778,13 @@ def cmd_metrics(a) -> int:
             print(f"[{'PASS' if ok else 'FAIL'}] {desc}")
             rc |= 0 if ok else 1
         print(f"[graph_check] {a.stage} 판정: {'통과' if rc == 0 else '실패'}")
+    if a.stage37:
+        rc37 = 0
+        for desc, ok in judge37(m, a.stage37):
+            print(f"[{'PASS' if ok else 'FAIL'}] {desc}")
+            rc37 |= 0 if ok else 1
+        print(f"[graph_check] [37] {a.stage37} 판정: {'통과' if rc37 == 0 else '실패'}")
+        rc |= rc37
     return rc
 
 
@@ -547,7 +806,15 @@ def cmd_det(a) -> int:
         print(o1, o2, sep="\n")
         print("[graph_check] det: 동기화 실행 실패")
         return 2
-    same_graph = hook._graph_key(_load(p1)) == hook._graph_key(_load(p2))
+    g1, g2 = _load(p1), _load(p2)
+    same_graph = hook._graph_key(g1) == hook._graph_key(g2)
+    # _graph_key는 community·community_name을 무시하므로 군집 이름 표를 따로 비교(0204_019_37 영향도 §6.2)
+    names1 = sorted((n["id"], str(n.get("community_name", ""))) for n in g1["nodes"])
+    names2 = sorted((n["id"], str(n.get("community_name", ""))) for n in g2["nodes"])
+    same_names = names1 == names2
+    if not same_names:
+        print(f"[graph_check] det: 군집 이름 다름 {sum(1 for x, y in zip(names1, names2) if x != y)}건")
+    same_graph = same_graph and same_names
     same_rep = (not j1.exists() and not j2.exists()) or (
         j1.exists() and j2.exists() and j1.read_bytes() == j2.read_bytes())
     print(f"[graph_check] det: 그래프 {'동일' if same_graph else '다름'} / 보고 "
@@ -601,6 +868,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     pm = sub.add_parser("metrics")
     pm.add_argument("--stage", choices=STAGES)
+    pm.add_argument("--stage37", choices=STAGES_37, help="0204_019_37 CRITERIA_37 단계 판정(--stage와 함께 가능)")
     pm.add_argument("--save")
     pm.add_argument("--compare")
     pm.add_argument("--simulate-missing")

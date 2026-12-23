@@ -853,7 +853,7 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 120.ui.chart.js (10770 bytes) ---- */
+/* ---- 120.ui.chart.js (10238 bytes) ---- */
 // =========================================================
 // 소스명   : 120.ui.chart.js
 // 레이어   : Layer 3 (UI 컴포넌트) — Layer 0~2 참조
@@ -932,22 +932,6 @@ window.SNW = window.SNW || {};
             series.forEach(s => { buffers[s.key] = []; });
             gustExpanded = false;
             draw();
-        }
-
-        function _drawSeries(arr, color) {
-            if (arr.length < 2) return;
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 2;
-            ctx.lineJoin = 'round';
-            ctx.beginPath();
-            for (let i = 0; i < arr.length; i++) {
-                const p = arr[i];
-                const x = (i / (curMaxPoints - 1)) * cw;
-                const y = ch - p.py;
-                if (i === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
         }
 
         let hoverIdx = -1;

@@ -178,15 +178,18 @@ python src/v0204/tools/test_device/e2e_phase2.py <ESP32_IP> --suite 019   # 0204
 
 ### 6. 지식 그래프 (`graphify-out/`, 저장소 루트 `tools/`)
 ```bash
-python tools/graphify_hook.py run                 # 그래프 갱신 단일 경로: 재생성(--force) → 문서 동기화 → 내용 불변 시 부수 변경 복원
+python tools/graphify_hook.py run                 # 그래프 갱신 단일 경로: 재생성(--force) → 문서 동기화 → 보고서 재생성 → 내용 불변 시 부수 변경 복원
 cmd /c update_graph.bat                           # 위와 같음 (Windows 래퍼; Git Bash에서는 절대 경로로 실행)
 python tools/graphify_sync_docs.py --report       # 문서 동기화만 + 문서별 지표 표 (섹션·코드 참조 없는 섹션·연결·모호·미해석)
 python tools/graphify_sync_docs.py --graph <사본.json> --json <보고.json>   # 사본 대상 실행 + 기계 판독 보고(schema 1)
 python tools/graph_check.py metrics --stage P5 --simulate-missing 040.api.js  # 지표·단계별 판정 (0204_019_26 GRAPH_CHK)
-python tools/graph_check.py det                    # 결정성: 원순서·역순 사본 결과 동일 여부
+python tools/graph_check.py metrics --stage P7 --stage37 P6 --compare NAME   # 고아 지표(orphans: 전체·비문서·코드·분류별·검토 대상)·군집 이름·보고서 정합 + 0204_019_37 단계 판정
+python tools/graph_check.py det                    # 결정성: 원순서·역순 사본 결과 동일 여부(군집 이름 표 포함)
 python tools/graph_check.py queries --save NAME | --compare NAME   # 기준 질의 5종 시작 노드·표시/발견 수
 ```
 - 동기화가 더하는 노드: 문서 파일·섹션(H1~H5, 코드 블록 제외)·운영 문서 ID 항목(`BL-`·`DEC-`·`P-`), `.cpp` 정의(`CL_X::m() [def]`), ADR 허브. 연결: `contains`(계층)·`references`(표기 해석)·`cites`(문서 링크)·`implemented_in`(선언→정의)·`verifies`/`tests`/`calls_api`(시험)·FE↔BE 브리지.
+- 사용처 관계(`INFERRED`, context `usage_scan`): `uses_enum`(함수 본문 → `EN_` 열거자)·`calls`(FE JS 유일 함수 호출). 클래스 필드 `uses_field`는 구현만 있고 기본 제외(`BL-050`). 그 밖에 외부 타입 중복 병합·군집 이름 보정(ID형·범용 허브 → 주 파일명)을 한다(0204_019_37).
+- `GRAPH_REPORT.md`는 문서 동기화 **후** 그래프로 다시 만든다(Summary는 전체, God Node·Surprising·질문은 코드 부분 그래프, 엣지 수는 노드 쌍 기준). 실패하면 기존 보고서 머리에 경고 블록이 붙는다. `graph.html`은 동기화 전 산출물이다.
 - 연결 대상이 없으면 `[sync_docs] WARN: <코드>`를 남기고 계속한다(종료 코드 0). 산출물은 `src/v0204/tools/.tmp/graph_check/`.
 - 질의 요령은 `.agents/rules/graphify.md`(ID 조회 `explain`, 방향 혼합 `path --undirected`, 잘림 `--budget`).
 

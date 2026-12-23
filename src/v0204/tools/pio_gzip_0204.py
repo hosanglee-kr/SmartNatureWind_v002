@@ -6,7 +6,9 @@
 기능 요약:
   - 경로: 원본 fe/src/html_v0204/(index.html·css/·js/core·js/app) + fe/src/json/(9종) → 배포 스테이징 fe/dist/, 오프라인 zip <project>/dist/
   - [0/6] 데이터 동기화: check_i18n.py·validate_contracts.py 게이트, C++ Enum → 000.const.js(AUTO-SYNC 마커),
-    JSON → 998.offline_data_0204.js
+    JSON → 998.offline_data_0204.js. Enum은 `typedef enum : uint8_t {...} X_t;`, `enum X_t : uint8_t {...};` 두 형식을 읽고,
+    파싱 실패 시 단계 중단(exit 1)
+
   - [1/6] JS 번들: js/**/*.js 번호순(오프라인 2종 998.offline_data_0204.js·998.offline_0204.js 제외) → app_core/app_ui/app_pages_0204.js
   - [2/6] CSS 번들: css/_*.css(CSS_CHUNKS 순서) → common_base_0204.css/common_pages_0204.css
   - 원본 트리 청크는 concat 원문(Live Server 로컬 검증용), dist .gz만 esbuild Minify(lib/fe_minify_0204.cjs, 식별자 유지·treeShaking off).
@@ -291,27 +293,31 @@ def sync_cpp_to_frontend(project_root: Path) -> int:
 
     content = h_file.read_text(encoding="utf-8")
 
-    # 1. EN_CT10_state_t 파싱
-    state_dict = {}
-    m_state = re.search(r"typedef\s+enum\s*:\s*uint8_t\s*\{([^}]+)\}\s*EN_CT10_state_t;", content)
-    if m_state:
-        for line in m_state.group(1).splitlines():
-            m = re.search(r"EN_CT10_STATE_([A-Za-z0-9_]+)\s*=\s*(\d+)", line)
-            if m:
-                state_dict[m.group(1)] = int(m.group(2))
+    # 1. EN_CT10_state_t 파싱 / 2. EN_CT10_reason_t 파싱
+    #    두 선언 형식을 모두 읽는다(0204_019_37 DS-11):
+    #    typedef enum : uint8_t { ... } EN_X_t;   (기존)  |  enum EN_X_t : uint8_t { ... };   (C++ 형식)
+    def _enum_body(type_name: str) -> str | None:
+        m_typedef = re.search(r"typedef\s+enum\s*:\s*uint8_t\s*\{([^}]+)\}\s*" + type_name + r"\s*;", content)
+        m_named = re.search(r"\benum\s+" + type_name + r"\s*:\s*uint8_t\s*\{([^}]+)\}\s*;", content)
+        m_any = m_typedef or m_named
+        return m_any.group(1) if m_any else None
 
-    # 2. EN_CT10_reason_t 파싱
-    reason_dict = {}
-    m_reason = re.search(r"typedef\s+enum\s*:\s*uint8_t\s*\{([^}]+)\}\s*EN_CT10_reason_t;", content)
-    if m_reason:
-        for line in m_reason.group(1).splitlines():
-            m = re.search(r"EN_CT10_REASON_([A-Za-z0-9_]+)\s*=\s*(\d+)", line)
+    def _enum_values(type_name: str, prefix: str) -> dict:
+        out = {}
+        for line in (_enum_body(type_name) or "").splitlines():
+            m = re.search(prefix + r"([A-Za-z0-9_]+)\s*=\s*(\d+)", line)
             if m:
-                reason_dict[m.group(1)] = int(m.group(2))
+                out[m.group(1)] = int(m.group(2))
+        return out
+
+    state_dict = _enum_values("EN_CT10_state_t", "EN_CT10_STATE_")
+    reason_dict = _enum_values("EN_CT10_reason_t", "EN_CT10_REASON_")
 
     if not state_dict or not reason_dict:
-        _log(f"  [WARN] Enum 파싱 실패 (state={len(state_dict)}, reason={len(reason_dict)})", tag="sync")
-        return 0
+        # 파싱 실패를 경고로 넘기면 000.const.js가 옛 값으로 남아 FE-FW 상수가 조용히 어긋난다 -> 단계 중단
+        _log(f"  [FAIL] Enum 파싱 실패 (state={len(state_dict)}, reason={len(reason_dict)}) - "
+             f"{h_file.name}의 EN_CT10_state_t/EN_CT10_reason_t 선언 형식 확인", tag="sync")
+        return 1
 
     lines_state = ",\n            ".join([f"{k}: {v}" for k, v in state_dict.items()])
     lines_reason = ",\n            ".join([f"{k}: {v}" for k, v in reason_dict.items()])

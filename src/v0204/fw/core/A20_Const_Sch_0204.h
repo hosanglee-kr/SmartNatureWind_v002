@@ -20,23 +20,14 @@
 #include "A20_Const_Const_0204.h"
 
 /* ======================================================
- * Control Run Mode
- *  - 0=Continuous / 1=Schedule
- * ====================================================== */
-typedef enum : uint8_t {
-    EN_A20_CONTROL_RUN_CONTINUE = 0,
-    EN_A20_CONTROL_RUN_SCHEDULE = 1,
-} EN_A20_control_runMode_t;
-
-/* ======================================================
  * Wind Phase (참고용)
  * ====================================================== */
-typedef enum : uint8_t {
+enum EN_A20_WindPhase_t : uint8_t {
     EN_A20_WIND_PHASE_CALM = 0,
     EN_A20_WIND_PHASE_NORMAL,
     EN_A20_WIND_PHASE_STRONG,
     EN_A20_WIND_PHASE_COUNT,
-} EN_A20_WindPhase_t;
+};
 
 typedef struct {
     const EN_A20_WindPhase_t idx;
@@ -54,7 +45,7 @@ inline constexpr ST_A20_WindPhase_t G_A20_WindPhase_Arr[EN_A20_WIND_PHASE_COUNT]
  * Wind Preset (레거시/참고용)
  *  - 신규 sim은 문자열 preset 사용
  * ====================================================== */
-typedef enum : uint8_t {
+enum EN_A20_WindPreset_t : uint8_t {
     EN_A20_WINDPRESET_OCEAN          = 0,
     EN_A20_WINDPRESET_COUNTRY_BREEZE = 1,
     EN_A20_WINDPRESET_MEDITERRANEAN  = 2,
@@ -66,7 +57,7 @@ typedef enum : uint8_t {
     EN_A20_WINDPRESET_TROPICAL_RAIN  = 8,
     EN_A20_WINDPRESET_DESERT_NIGHT   = 9,
     EN_A20_WINDPRESET_COUNT
-} EN_A20_WindPreset_t;
+};
 
 typedef struct {
     EN_A20_WindPreset_t idx;
@@ -90,14 +81,14 @@ inline constexpr ST_A20_WindPreset_t G_A20_WindPreset_Arr[EN_A20_WINDPRESET_COUN
 /* ======================================================
  * Wind Style
  * ====================================================== */
-typedef enum : uint8_t {
+enum EN_A20_WindStyle_t : uint8_t {
     EN_A20_WINDSTYLE_BALANCE = 0,
     EN_A20_WINDSTYLE_ACTIVE  = 1,
     EN_A20_WINDSTYLE_FOCUS   = 2,
     EN_A20_WINDSTYLE_RELAX   = 3,
     EN_A20_WINDSTYLE_SLEEP   = 4,
     EN_A20_WINDSTYLE_COUNT
-} EN_A20_WindStyle_t;
+};
 
 typedef struct {
     const EN_A20_WindStyle_t idx;
@@ -163,12 +154,12 @@ typedef struct {
 /* ======================================================
  * Step Type (v0204 신규)
  * ====================================================== */
-typedef enum : uint8_t {
+enum EN_A20_step_type_t : uint8_t {
     EN_A20_STEP_TYPE_PRESET = 0, // 프리셋+스타일 재생
     EN_A20_STEP_TYPE_FIXED  = 1, // PWM 고정
     EN_A20_STEP_TYPE_REST   = 2, // 팬 정지 (휴지)
     EN_A20_STEP_TYPE_COUNT
-} EN_A20_step_type_t;
+};
 
 typedef struct {
     const EN_A20_step_type_t idx;
@@ -185,11 +176,11 @@ inline constexpr ST_A20_StepType_t G_A20_StepType_Arr[EN_A20_STEP_TYPE_COUNT] = 
 /* ======================================================
  * Enum/Code: Segment Mode
  * ====================================================== */
-typedef enum : uint8_t {
+enum EN_A20_segment_mode_t : uint8_t {
     EN_A20_SEG_MODE_PRESET = 0,
     EN_A20_SEG_MODE_FIXED  = 1,
     EN_A20_SEG_MODE_COUNT
-} EN_A20_segment_mode_t;
+};
 
 typedef struct {
     const EN_A20_segment_mode_t idx;
@@ -206,10 +197,10 @@ inline constexpr ST_A20_SegmentMode_t G_A20_SegmentMode_Arr[EN_A20_SEG_MODE_COUN
  * [Phase 2] TriggerRule 공통 스키마 (신규, Clean Break)
  *  - profile.rule / schedule.rule / session.rule 공통 사용
  * ====================================================== */
-typedef enum : uint8_t {
+enum EN_A20_ruleMode_t : uint8_t {
     EN_A20_RULE_MODE_PAUSE = 0, // 자동 재개 (편의)
     EN_A20_RULE_MODE_STOP  = 1, // 완전 종료 (안전, ACK 필요)
-} EN_A20_ruleMode_t;
+};
 
 typedef struct {
 bool              enabled    = false;
@@ -292,8 +283,6 @@ typedef struct {
     uint16_t              offMinutes = 0;
     EN_A20_segment_mode_t mode       = EN_A20_SEG_MODE_PRESET;
 } ST_A20_Step_t;
-
-typedef ST_A20_SegmentOverride_t ST_A20_StepOverride_t;
 
 /* ======================================================
  * Schedule JSON 구조

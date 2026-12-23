@@ -241,9 +241,6 @@ window.SNW = window.SNW || {};
 		setMode(isProfileMode) {
 			return _fetch(SNW.CFG.API.controlMode, { method: 'POST', body: { profileMode: !!isProfileMode } });
 		},
-		setControlMode(isProfileMode) {
-			return SNW.Api.setMode(isProfileMode);
-		},
 		getMode() {
 			return _fetch(SNW.CFG.API.controlMode);
 		},

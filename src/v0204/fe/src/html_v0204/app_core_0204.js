@@ -2823,7 +2823,7 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 040.api.js (21165 bytes) ---- */
+/* ---- 040.api.js (21084 bytes) ---- */
 // =========================================================
 // 소스명   : 040.api.js
 // 레이어   : Layer 2 (서비스) — Layer 0~1 참조
@@ -3066,9 +3066,6 @@ window.SNW = window.SNW || {};
 		},
 		setMode(isProfileMode) {
 			return _fetch(SNW.CFG.API.controlMode, { method: 'POST', body: { profileMode: !!isProfileMode } });
-		},
-		setControlMode(isProfileMode) {
-			return SNW.Api.setMode(isProfileMode);
 		},
 		getMode() {
 			return _fetch(SNW.CFG.API.controlMode);

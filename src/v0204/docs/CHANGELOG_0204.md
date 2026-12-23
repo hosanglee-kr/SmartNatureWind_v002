@@ -31,4 +31,5 @@
 
 | 날짜 | 세트 버전 | 대상 문서·절 | 요약 | 근거 |
 |---|---|---|---|---|
+| 2026-12-23 | CBD v5.0 | 전체(폴더 배치) | 문서 계층별 폴더 배치 — specification/(SPEC)·verification/(TEST_PLAN, 분할 3종 → TEST_MANUAL_L*)·docs/README(색인)·history/(AUDIT_LOG), 타 프로젝트 용어집 백업. 파일 이동만(git mv), 위치 대응은 history/MOVE_MAP_0204.md | 0204_019_30 P2 ② |
 | 2026-12-23 | CBD v5.0 | 전체 | 통합 변경 이력 도입 — 문서별 개정 이력 절을 `history/REVISIONS_*`로 옮기고 이 표로 일원화. 문서 체계 재편(계층별 폴더·표준 양식)은 같은 세트 버전 안에서 진행 | `0204_019_30` |

@@ -18,3 +18,11 @@
 | `contracts/TEST_PLAN_L9_L11_0204.md#개정-이력` | TEST_PLAN_L9_L11_0204 개정 이력 | `history/REVISIONS_TEST_PLAN_L9_L11_0204.md` | 보관 | P2 ① |
 | `contracts/README_0204.md#8-개정-이력` | README §8 | `history/REVISIONS_README_0204.md` | 보관 | P2 ① |
 | `contracts/AGENT_OPERATIONS_0204.md#8-개정-이력` | AGENT_OPERATIONS §8 | `history/REVISIONS_AGENT_OPERATIONS_0204.md` | 보관 | P2 ① |
+| `contracts/SPEC_0204.md` | SPEC | `specification/SPEC_0204.md` | 이동(파일) | P2 ② |
+| `contracts/TEST_PLAN_0204.md` | TEST_PLAN | `verification/TEST_PLAN_0204.md` | 이동(파일) | P2 ② |
+| `contracts/TEST_PLAN_L1_L5_0204.md` | TEST_PLAN_L1_L5 | `verification/TEST_MANUAL_L1_L5_0204.md` | 이동(파일) | P2 ② |
+| `contracts/TEST_PLAN_L6_L8_0204.md` | TEST_PLAN_L6_L8 | `verification/TEST_MANUAL_L6_L8_0204.md` | 이동(파일) | P2 ② |
+| `contracts/TEST_PLAN_L9_L11_0204.md` | TEST_PLAN_L9_L11 | `verification/TEST_MANUAL_L9_L11_0204.md` | 이동(파일) | P2 ② |
+| `contracts/README_0204.md` | README | `README_0204.md` | 이동(파일) | P2 ② |
+| `contracts/AUDIT_LOG_0204.md` | AUDIT_LOG | `history/AUDIT_LOG_0204.md` | 이동(파일) | P2 ② |
+| `contracts/Ref/UI_TERMINOLOGY_0170.md` | UI_TERMINOLOGY | `src_backup/v0204_backup/docs_ref/UI_TERMINOLOGY_0170.md` | 이동(파일) | P2 ② |

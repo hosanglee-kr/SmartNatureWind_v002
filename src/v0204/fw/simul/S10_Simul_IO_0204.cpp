@@ -1,17 +1,16 @@
 /*
  * ------------------------------------------------------
- * 소스명 : S10_Simul_IO_0204.cpp
- * 모듈약어 : S10
- * 모듈명 : Smart Nature Wind 풍속 시뮬레이션 Manager (IO)
+ * 소스명   : S10_Simul_IO_0204.cpp
+ * 모듈 약어 : S10
+ * 모듈명   : Smart Nature Wind 풍속 시뮬레이션 Manager (IO)
  * ------------------------------------------------------
  * 기능 요약:
- * - toJson / toChartJson / patchFromJson
- * - 최근 풍속 이력 관리 (순환 버퍼)
- *
- * [Batch D-5] toChartJson 힙 할당 제거
- *  - std::vector<ST_ChartEntry> → static 고정 배열 (CHART_CAPACITY)
- *  - <vector> include 제거
- *  - 안전성: toChartJson은 loopTask 전용, _recursiveMutex 보유 하에서만 채움
+ *  - toJson / toChartJson(diffOnly) / patchFromJson
+ *  - 최근 풍속 이력 순환 버퍼 (_updateWindHistory / _getAvgWindFast)
+ *  - Chart 버퍼는 static 고정 배열(CHART_CAPACITY) — 힙 할당 없음
+ * 관련 문서:
+ *  - API §4.11 · API §9 · STATE §3
+ * 동시성: S10::_recursiveMutex, toChartJson은 CT10::s_stateMutex 보유 하에서만
  * ------------------------------------------------------
  */
 

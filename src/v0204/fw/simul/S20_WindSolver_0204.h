@@ -1,28 +1,18 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : S20_WindSolver_0204.h
+ * 소스명   : S20_WindSolver_0204.h
  * 모듈 약어 : S20
- * 모듈명 : Smart Nature Wind - Wind Parameter Solver
+ * 모듈명   : Smart Nature Wind - Wind Parameter Solver
  * ------------------------------------------------------
  * 기능 요약:
- *  - WindDict 기반 프리셋/스타일/보정값을 조합하여
- *    최종 제어용 바람 파라미터(ResolvedWind) 계산
- *  - ControlManager(CT10), Simulation(S10) 등에서 공용 사용
- * ------------------------------------------------------
- * [구현 규칙]
- *  - ArduinoJson 의존 없음 (ConfigManager에서 역직렬화 완료된 구조체만 사용)
- *  - 순수 데이터 연산만 수행, 외부 상태 접근 금지
- *  - JsonDocument 생성/조작 금지
- *  - clamp 및 문자열 복사는 A20_Const_015.h의 공용 유틸 사용
- * ------------------------------------------------------
- * [코드 네이밍 규칙]
- *  - 전역 함수: S20_ 접두사
- *  - 타입: T_S20_ 접두사
- *  - 지역 변수: v_
- *  - 인자: p_
+ *  - S20_resolveWindParams : WindDict 프리셋/스타일/보정값 조합 → 최종 바람 파라미터(ResolvedWind) 계산
+ *  - CT10·S10 공용, 순수 데이터 연산(ArduinoJson·외부 상태 접근 없음)
+ * 관련 문서:
+ *  - FLOW §12 · SPEC §4.3
  * ------------------------------------------------------
  */
+
+#pragma once
 
 #include "A20_Const_0204.h"
 #include "A40_Com_Utils_0204.h"

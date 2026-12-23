@@ -1,11 +1,17 @@
 /*
  * ------------------------------------------------------
- * 소스명 : S10_Simul_Core_0204.cpp
- * 모듈약어 : S10
- * 모듈명 : Smart Nature Wind 풍속 시뮬레이션 Manager (Core)
+ * 소스명   : S10_Simul_Core_0204.cpp
+ * 모듈 약어 : S10
+ * 모듈명   : Smart Nature Wind 풍속 시뮬레이션 Manager (Core)
  * ------------------------------------------------------
- * [Batch C] 매직넘버 → 상수 (G_S10_*)
- * [Batch F-8] applyFan 0% 판정 임계 → G_S10_FAN_ZERO_THRESHOLD
+ * 기능 요약:
+ *  - begin / stop / resetDefaults
+ *  - tick : 주기 지터·Phase·난류·돌풍·열기포 갱신 후 목표 풍속 → PWM 적용
+ *  - applyResolvedWind : 해석된 바람 파라미터 적용
+ *  - applyFan : 출력 적용 (G_S10_FAN_ZERO_THRESHOLD 이하 0% 판정)
+ * 관련 문서:
+ *  - STATE §3 · FLOW §12
+ * 동시성: loopTask(CT10 tickLoop), S10::_recursiveMutex
  * ------------------------------------------------------
  */
 

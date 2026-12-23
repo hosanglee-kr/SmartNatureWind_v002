@@ -1,42 +1,21 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : M10_MotionLogic_0204.h
- * 모듈약어 : M10
- * 모듈명 : Smart Nature Wind Motion Logic Manager
+ * 소스명   : M10_MotionLogic_0204.h
+ * 모듈 약어 : M10
+ * 모듈명   : Smart Nature Wind Motion Logic Manager
  * ------------------------------------------------------
- * 기능 요약
- *  - PIR 센서 근접 감지 통합 제어
- *  - holdSec 기반 유지 로직 (최근 감지 후 일정시간 활성 유지)
- *  - CT10_ControlManager에서 tick() 호출 및 상태 조회
- *  - JSON 직렬화(toJson) 수행 (설정값은 g_A20_config_root.motion 참조)
- *  - 상태 변화 시 콜백(OnChange) 제공 (CT10 등에서 WebSocket diffOnly 활용 가능)
- * ------------------------------------------------------
- * [구현 규칙]
- *  - 항상 소스 시작 주석 부분 체계 유지 및 내용 업데이트
- *  - 소스 시작 주석 부분 구현규칙, 코드네이밍규칙 내용 그대로 유지, 수정금지
- *  - ArduinoJson v7.x.x 사용 (v6 이하 사용 금지)
- *  - JsonDocument 단일 타입만 사용
- *  - createNestedArray/Object/containsKey 사용 금지
- *  - memset + strlcpy 기반 안전 초기화
- *  - 주석/필드명은 JSON 구조와 동일하게 유지
- * ------------------------------------------------------
- * [코드 네이밍 규칙]
- *   - 전역 상수,매크로      : G_모듈약어_ 접두사
- *   - 전역 변수             : g_모듈약어_ 접두사
- *   - 전역 함수             : 모듈약어_ 접두사
- *   - type                  : T_모듈약어_ 접두사
- *   - typedef               : _t  접미사
- *   - enum 상수             : EN_모듈약어_ 접두사
- *   - 구조체                : ST_모듈약어_ 접두사
- *   - 클래스명              : CL_모듈약어_ 접두사
- *   - 클래스 private 멤버   : _ 접두사
- *   - 클래스 멤버(함수/변수) : 모듈약어 접두사 미사용
- *   - 클래스 정적 멤버      : s_ 접두사
- *   - 함수 로컬 변수        : v_ 접두사
- *   - 함수 인자             : p_ 접두사
+ * 기능 요약:
+ *  - PIR 센서 근접 감지 통합 (feedPIR / notifyPIRDetected / getLastDetectedMs)
+ *  - holdSec 기반 유지 로직 (최근 감지 후 일정 시간 활성 유지, tick)
+ *  - isActive / toJson 상태 조회 (설정값은 config 스냅샷 motion 참조)
+ *  - 상태 변화 콜백 setOnChangeCallback (WebSocket diffOnly 활용)
+ * 관련 문서:
+ *  - STATE §3.1 · FLOW §7 · SPEC §3.4
+ * 동시성: CT10 tickLoop·위임 경로에서 호출, 내부 상태는 M10::s_stateMutex
  * ------------------------------------------------------
  */
+
+#pragma once
 
 #include <Arduino.h>
 #include <ArduinoJson.h>

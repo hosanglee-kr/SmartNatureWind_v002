@@ -10,6 +10,8 @@
   - C++ 정의: graphify가 이미 만든 정의 노드(`CL_X::m()`, static 메서드 등)도 헤더 선언과 `implemented_in` 연결(오버로드 제외)
   - ADR 허브: 주석 참조 개념 노드(`ADR-000x`, docref)도 허브에 연결
   - 외부 타입 병합: 소스 파일 없는 같은 라벨 노드(파일마다 생긴 JsonDocument 등)를 하나로 합침(해석기 생성 전)
+  - 사용처 연결: 함수 본문의 EN_ 열거자 참조(uses_enum)·FE JS 유일 함수 호출(calls)을 INFERRED로 연결
+    (클래스 필드 uses_field는 DEC-019-37-17로 기본 제외)
   - 군집 이름 보정(마지막 단계): ID형·범용 허브·주 파일과 다른 이름 → 주 파일명, 같은 이름은 대표 구성원으로 구분
   - header_doc_refs(): 머리 주석의 `관련 문서` 절 참조 추출(check_src_header_0204.py도 사용)
   - 빈 라벨 노드는 파일명으로 보정, `_origin == "local_md_sync"` 노드/링크를 지우고 다시 만들어 멱등
@@ -967,6 +969,202 @@ def fix_community_names(nodes: list[dict], links: list[dict]) -> dict[str, list[
     return dict(sorted(renamed.items(), key=lambda kv: int(kv[0])))
 
 
+# ── 사용처 연결 (0204_019_37 DS-07) ─────────────────────────────────────────────
+# 추출기가 추적하지 않는 사용(열거자·클래스 필드·SNW.* 네임스페이스 호출)을 함수 본문 스캔으로 INFERRED 연결한다.
+MASK_RE = re.compile(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`", re.S)
+WORD_RE = re.compile(r"\b[A-Za-z_]\w*\b")
+JS_CALL_RE = re.compile(r"\.([A-Za-z_$][\w$]*)\s*\(")
+CPP_KEYWORDS = {"return", "case", "else", "delete", "new", "throw", "goto", "sizeof", "typeof", "co_return", "co_yield",
+                "and", "or", "not", "if", "while", "for", "switch", "do"}
+USAGE_JS_SKIP = {"constructor", "mount", "unmount"}
+
+
+def _mask(text: str) -> str:
+    """주석·문자열·템플릿 리터럴을 같은 길이의 공백으로(줄바꿈 유지)."""
+    return MASK_RE.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+
+
+def _line_starts(text: str) -> list[int]:
+    out = [0]
+    for i, ch in enumerate(text):
+        if ch == "\n":
+            out.append(i + 1)
+    return out
+
+
+def _body_range(masked: str, start: int) -> tuple[int, int] | None:
+    """start(정의 줄 첫 글자)부터 첫 `{`의 짝까지. `{`보다 `;`가 먼저면 선언뿐이라 None."""
+    b = masked.find("{", start)
+    sc = masked.find(";", start)
+    if b < 0 or (0 <= sc < b):
+        return None
+    depth = 0
+    for i in range(b, len(masked)):
+        c = masked[i]
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return b, i + 1
+    return None
+
+
+def _parents(bodies: list[tuple[int, int, str]]) -> list[int]:
+    """시작순 본문 목록의 부모 인덱스(-1 = 최상위). 본문은 서로 포함되거나 떨어져 있다."""
+    parent: list[int] = []
+    stack: list[int] = []
+    for i, (s, e, _nid) in enumerate(bodies):
+        while stack and bodies[stack[-1]][1] <= s:
+            stack.pop()
+        parent.append(stack[-1] if stack else -1)
+        stack.append(i)
+    return parent
+
+
+def _innermost(bodies: list[tuple[int, int, str]], starts: list[int], parent: list[int], pos: int) -> str | None:
+    """pos를 포함하는 가장 안쪽 본문의 노드. 시작이 pos 이하인 마지막 본문에서 부모 사슬만 따라간다(O(깊이))."""
+    import bisect
+    i = bisect.bisect_right(starts, pos) - 1
+    while i >= 0:
+        s, e, nid = bodies[i]
+        if s <= pos < e:
+            return nid
+        i = parent[i]
+    return None
+
+
+_SHADOW_CACHE: dict[str, re.Pattern] = {}
+
+
+def _shadow_re(name: str) -> re.Pattern:
+    if name not in _SHADOW_CACHE:
+        _SHADOW_CACHE[name] = re.compile(r"(?<![\w.>])(?!(?:" + "|".join(sorted(CPP_KEYWORDS)) + r")\b)[A-Za-z_][\w:<>]*[\s*&]+"
+                                         + re.escape(name) + r"\s*(?:=|;|\[|\{)")
+    return _SHADOW_CACHE[name]
+
+
+def sync_usage_links(nodes: list[dict], links: list[dict], file_to_id: dict[str, str],
+                     kinds: tuple[str, ...] = ("uses_enum", "calls")) -> dict[str, int]:
+    # DEC-019-37-17 ①: 클래스 필드 사용처(uses_field, T2)는 질의 순위 악화로 기본 제외(구현은 유지, kinds로 선택)
+    callable_at: dict[str, list[tuple[int, str]]] = {}
+    for n in nodes:
+        lab, sf = str(n.get("label", "")), str(n.get("source_file", "") or "")
+        if not sf.endswith((".cpp", ".h", ".js")) or "(" not in lab or n.get("file_type") != "code":
+            continue
+        if n.get("_origin") == SYNC_ORIGIN and not str(n["id"]).startswith("cppdef_"):
+            continue
+        m = re.match(r"L(\d+)", str(n.get("source_location", "")))
+        if m:
+            callable_at.setdefault(sf, []).append((int(m.group(1)), n["id"]))
+    labels = {n["id"]: str(n.get("label", "")) for n in nodes}
+    # T1 열거자(라벨이 유일한 case_of 대상)
+    enum_ids: dict[str, list[str]] = {}
+    for e in links:
+        if e.get("relation") == "case_of" and labels.get(e["target"], "").startswith("EN_"):
+            enum_ids.setdefault(labels[e["target"]], []).append(e["target"])
+    enums = {k: v[0] for k, v in enum_ids.items() if len(set(v)) == 1}
+    # T2 클래스 필드(CL_X가 defines하는 호출 불가 노드, 클래스 안에서 이름 유일) · 메서드 노드 → 클래스
+    fields: dict[str, dict[str, list[str]]] = {}
+    method_cls: dict[str, str] = {}
+    for e in links:
+        src = labels.get(e["source"], "")
+        if not src.startswith("CL_"):
+            continue
+        if e.get("relation") == "defines" and "(" not in labels.get(e["target"], "("):
+            fields.setdefault(src, {}).setdefault(labels[e["target"]], []).append(e["target"])
+        elif e.get("relation") == "method":
+            method_cls[e["target"]] = src
+    cls_fields = {c: {f: ids[0] for f, ids in fs.items() if len(set(ids)) == 1} for c, fs in fields.items()}
+    for n in nodes:
+        lab = str(n.get("label", ""))
+        if "::" in lab and lab.startswith("CL_"):
+            method_cls.setdefault(n["id"], lab.split("::", 1)[0])
+    # T4 JS 유일 이름
+    js_names: dict[str, list[str]] = {}
+    for n in nodes:
+        sf = str(n.get("source_file", "") or "")
+        lab = str(n.get("label", ""))
+        if sf.startswith("src/v0204/fe/src/html_v0204/js/") and lab.endswith("()") and n.get("file_type") == "code":
+            nm = lab.lstrip(".")[:-2]
+            if nm and nm not in USAGE_JS_SKIP:
+                js_names.setdefault(nm, []).append(n["id"])
+    js_unique = {k: v[0] for k, v in js_names.items() if len(v) == 1}
+
+    have = {(e["source"], e["target"], e.get("relation", "")) for e in links}
+    stats = {"uses_enum": 0, "uses_field": 0, "calls": 0, "bodies": 0, "skipped_bodies": 0}
+
+    def add(src: str, dst: str, rel: str, sf: str, line: int) -> None:
+        if rel not in kinds or src == dst or (src, dst, rel) in have:
+            return
+        e = _link(src, dst, rel, "usage_scan", sf, loc=line, score=0.8, weight=0.5)
+        e["confidence"] = "INFERRED"
+        links.append(e)
+        have.add((src, dst, rel))
+        stats[rel] += 1
+
+    for sf in sorted(callable_at):
+        p = ROOT / sf
+        if not p.is_file():
+            continue
+        masked = _mask(_read(p))
+        ls = _line_starts(masked)
+        bodies: list[tuple[int, int, str]] = []
+        for line, nid in sorted(callable_at[sf]):
+            if line - 1 >= len(ls):
+                continue
+            r = _body_range(masked, ls[line - 1])
+            if r:
+                bodies.append((r[0], r[1], nid))
+            else:
+                stats["skipped_bodies"] += 1
+        bodies.sort()
+        stats["bodies"] += len(bodies)
+        starts = [b[0] for b in bodies]
+        parent = _parents(bodies)
+        body_of = {nid: (st, en) for st, en, nid in bodies}
+        shadow: dict[tuple[str, str], bool] = {}
+
+        def line_of(pos: int) -> int:
+            import bisect
+            return bisect.bisect_right(ls, pos)
+
+        if sf.endswith(".js"):
+            fid = file_to_id.get(Path(sf).name)
+            for m in JS_CALL_RE.finditer(masked):
+                dst = js_unique.get(m.group(1))
+                if not dst:
+                    continue
+                src = _innermost(bodies, starts, parent, m.start()) or fid
+                if src:
+                    add(src, dst, "calls", sf, line_of(m.start()))
+            continue
+        for m in WORD_RE.finditer(masked):
+            w = m.group(0)
+            if w.startswith("EN_"):
+                dst = enums.get(w)
+                if dst:
+                    src = _innermost(bodies, starts, parent, m.start())
+                    if src:
+                        add(src, dst, "uses_enum", sf, line_of(m.start()))
+                continue
+            src = _innermost(bodies, starts, parent, m.start())
+            if not src:
+                continue
+            fmap = cls_fields.get(method_cls.get(src, ""), {})
+            dst = fmap.get(w)
+            if not dst:
+                continue
+            # 지역 변수 선언으로 가려지는 경우 제외: `<타입> <이름> (=|;|[|{)` (return·case 등 키워드 뒤는 선언 아님)
+            key = (src, w)
+            if key not in shadow:
+                s0, e0 = body_of[src]
+                shadow[key] = bool(_shadow_re(w).search(masked, s0, e0))
+            if not shadow[key]:
+                add(src, dst, "uses_field", sf, line_of(m.start()))
+    return stats
+
+
 # ── 실행 ────────────────────────────────────────────────────────────────────
 def _api_base() -> str:
     p = W10_DIR / "W10_Web_Const_0204.h"
@@ -1010,6 +1208,8 @@ def run(graph_path: Path) -> dict:
     hdr_rep = sync_header_docs(links, file_to_id, sec_num, warn, stats)
     stats["bridges"] = sync_fe_be_bridges(file_to_id, uri_to_route_files, links, warn)
     stats["adr_hubs"], stats["adr_links"] = sync_adr_hubs(nodes, links, file_to_id)
+    usage = sync_usage_links(nodes, links, file_to_id)
+    stats["usage"] = usage["uses_enum"] + usage["uses_field"] + usage["calls"]
     renamed = fix_community_names(nodes, links)  # 마지막: 모든 노드·링크가 정해진 뒤
     stats["communities_renamed"] = len(renamed)
     stats["fixed_labels"] = fixed_labels
@@ -1034,6 +1234,7 @@ def run(graph_path: Path) -> dict:
             "headers": hdr_rep,
             "target_code_sections": stats["target_code_sections"],
             "ext_merged": ext_merged,
+            "usage": usage,
             "communities_renamed": renamed,
             "warnings": [{"code": c, "msg": m} for c, m in warn.items],
         },
@@ -1079,7 +1280,7 @@ def main(argv: list[str] | None = None) -> int:
         f"(ref {s['ref']}/cites {s['cites']}/contains {s['contains']}/defines {s['defines']}) · documented_in {s['documented_in']}"
         f" · cppdef {s['cppdef']}(skip {s['cppdef_skip']}, existing+{s.get('cppdef_linked', 0)})"
         f" · tests {s['tests']} · bridges {s['bridges']} · ADR {s['adr_hubs']}({s['adr_links']})"
-        f" · ext-{s.get('ext_merged', 0)} · comm {s.get('communities_renamed', 0)}"
+        f" · ext-{s.get('ext_merged', 0)} · usage {s.get('usage', 0)} · comm {s.get('communities_renamed', 0)}"
         f" · labels {s['fixed_labels']} · warn {len(rep['warnings'])} · t={r['seconds']:.2f}s"
     )
     if a.report or a.json:

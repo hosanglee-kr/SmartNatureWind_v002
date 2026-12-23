@@ -720,12 +720,12 @@ CRITERIA_37 = [
      and m["community_names"]["generic"] == 0),
     ("[37] 소스 없는 노드 라벨 중복 0", "P2", lambda m: m["extra37"]["external_dup_labels"] == 0),
     ("[37] 펌웨어 파일 노드 위치 L1(익명 enum 합침 해소)", "P3", lambda m: m["extra37"]["file_nodes_not_l1"] == 0),
-    ("[37] 열거자 고아 <= 30 · 클래스 필드 고아 <= 100", "P4",
-     lambda m: _oc(m, "enum_member") <= 30 and _oc(m, "class_field") <= 100),
+    ("[37] 열거자 고아 <= 30 (DEC-019-37-17 ①: 클래스 필드 기준 없음)", "P4",
+     lambda m: _oc(m, "enum_member") <= 30),
     ("[37] 보고서 수치 = graph.json · 빈 라벨 표기 0 · 금지 명령 안내 0", "P5",
      lambda m: m["report"].get("exists") and m["report"]["nodes_match"] and m["report"]["edges_match"]
      and m["report"]["empty_label_marks"] == 0 and m["report"]["forbidden_update_cmd"] == 0),
-    ("[37] 코드 고아 <= 300", "P6", lambda m: m["orphans"]["code"] <= 300),
+    ("[37] 코드 고아 <= 510 (DEC-019-37-17 ①)", "P6", lambda m: m["orphans"]["code"] <= 510),
 ]
 
 

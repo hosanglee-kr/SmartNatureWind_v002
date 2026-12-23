@@ -1,24 +1,19 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : A23_Com_ResetCfg_0204.h
- * 모듈약어 : A20
- * 모듈명 : Smart Nature Wind 공용 헬퍼/기본값 함수 구현 전용 헤더
+ * 소스명   : A23_Com_ResetCfg_0204.h
+ * 모듈 약어 : A23
+ * 모듈명   : Smart Nature Wind 설정 기본값 리셋 헬퍼
  * ------------------------------------------------------
- * 기능 요약
- *  - 하위 구조체 단위 Reset (Period/Segment/AutoOff/Motion/Adjust 등)
- *  - Default Reset (System/WiFi/Motion/WindDict/NvsSpec/WebPage/Schedules/UserProfiles/Root)
- *
- * [Batch B-6] 기본 preset/style 리터럴 → A20_Const::DEFAULT_* 상수
- *  - A20_resetWindDictDefault: "OCEAN"/"Ocean Breeze"/"BALANCE"/"Balance"
- * ------------------------------------------------------
- * [구현 규칙]
- *  - ArduinoJson v7.x.x 사용 (v6 이하 사용 금지)
- *  - JsonDocument 단일 타입만 사용
- *  - createNestedArray/Object/containsKey 사용 금지
- *  - memset + strlcpy 기반 안전 초기화
+ * 기능 요약:
+ *  - 하위 구조체 Reset: WebSocket·PIR·TriggerRule·SegmentOverride·SchedulePeriod/Segment·Step·UserProfileSegment·ResolvedWind·WindDict 항목·WebPage 항목
+ *  - 섹션 Default Reset: A20_resetSystemDefault · Wifi · Motion · WindDict(A20_Const::DEFAULT_* 사용) · Schedules · UserProfiles · NvsSpec · WebPage
+ *  - A20_resetToDefault : 루트 전체 기본값
+ * 관련 문서:
+ *  - SPEC §3.1 · SPEC §4.6 · SPEC §4.7
  * ------------------------------------------------------
  */
+
+#pragma once
 
 #include <Arduino.h>
 #include <string.h>

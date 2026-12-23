@@ -1,4 +1,15 @@
-// 소스명 : A20_Const_Motion_0204.h
+/*
+ * ------------------------------------------------------
+ * 소스명   : A20_Const_Motion_0204.h
+ * 모듈 약어 : A20
+ * 모듈명   : Smart Nature Wind Motion 설정 구조체
+ * ------------------------------------------------------
+ * 기능 요약:
+ *  - cfg_motion JSON 대응 구조체: ST_A20_MotPirCfg_t · ST_A20_MotTiming_t · ST_A20_MotSimCfg_t (영구 저장 시뮬 파라미터) · ST_A20_MotionConfig_t
+ * 관련 문서:
+ *  - SPEC §4.1 · STATE §6.2
+ * ------------------------------------------------------
+ */
 
 #pragma once
 

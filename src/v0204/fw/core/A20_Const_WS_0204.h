@@ -1,4 +1,16 @@
-// 소스명 : A20_Const_WS_0204.h
+/*
+ * ------------------------------------------------------
+ * 소스명   : A20_Const_WS_0204.h
+ * 모듈 약어 : A20
+ * 모듈명   : Smart Nature Wind WebSocket 채널 설정 타입
+ * ------------------------------------------------------
+ * 기능 요약:
+ *  - WS 채널 enum(state/metrics/chart/summary)과 채널 기본 주기·우선순위 배열 G_A20_WS_CH_Base_Arr
+ *  - WS 기타 설정 기본값 G_A20_WS_ETC_DEFAULT_CONFIG, ST_A20_WebSocketConfig_t
+ * 관련 문서:
+ *  - API §9.1
+ * ------------------------------------------------------
+ */
 
 #pragma once
 

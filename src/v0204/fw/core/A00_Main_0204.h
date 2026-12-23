@@ -1,28 +1,19 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : A00_Main_0204.h
+ * 소스명   : A00_Main_0204.h
  * 모듈 약어 : A00
- * 모듈명 : Smart Nature Wind Main Entrypoint (Interface)
+ * 모듈명   : Smart Nature Wind Main Entrypoint (Interface)
  * ------------------------------------------------------
  * 기능 요약:
- * - 메인 엔트리포인트 인터페이스 (선언 전용)
- * - 구현부는 A00_Main_0204.cpp로 분리 (다중 TU 안전)
- * - 노출 범위:
- *    * 초기화/루프 함수 (A00_init / A00_run)
- *    * 전역 인스턴스 (extern 선언)
- *    * CT10 접근자 (A00_getControl)
- * ------------------------------------------------------
- * [설계 원칙]
- * - 선언/정의 분리 (extern + .cpp) → multiple definition 방지
- * - reference 타입 g_A00_control → A00_getControl() 접근자
- *   → static init order fiasco 회피
- * ------------------------------------------------------
- * [구현 규칙]
- * - 주석 구조, 네이밍 규칙, ArduinoJson v7 단일 문서 정책 준수
- * - 이 헤더는 "선언만" 포함 (인라인 구현 금지)
+ *  - A00_init / A00_run 프로토타입 (선언 전용, 구현은 A00_Main_0204.cpp)
+ *  - 전역 인스턴스 extern 선언: g_A00_server · g_P10_pwm · g_A00_ledController
+ *  - A00_getControl : CL_CT10_ControlManager 참조 접근자
+ * 관련 문서:
+ *  - FLOW §1 · FLOW §2
  * ------------------------------------------------------
  */
+
+#pragma once
 
 #include <Arduino.h>
 #include <ESPAsyncWebServer.h>

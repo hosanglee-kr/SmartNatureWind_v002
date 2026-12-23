@@ -1,30 +1,17 @@
 /*
  * ------------------------------------------------------
- * 소스명 : A00_Main_0204.cpp
+ * 소스명   : A00_Main_0204.cpp
  * 모듈 약어 : A00
- * 모듈명 : Smart Nature Wind Main Entrypoint (Implementation)
+ * 모듈명   : Smart Nature Wind Main Entrypoint (Implementation)
  * ------------------------------------------------------
  * 기능 요약:
- * - A00_init(): 시스템 부팅 시퀀스 (LittleFS → Config → NVS → WiFi
- *               → Time → PWM → Control → Motion → Web → WS → WDT)
- * - A00_run() : 메인 루프 (CT10 tick, WS tick, TM10 tick,
- *               pending free 처리, LED 상태 갱신)
- * - 전역 인스턴스 정의 (헤더 extern에 대응)
- * ------------------------------------------------------
- * [설계 원칙]
- * - 선언/정의 분리: A00_Main_0204.h (선언) ↔ A00_Main_0204.cpp (정의)
- *   → 다중 TU include 시 링크 안전
- * - g_A00_control (reference) → A00_getControl() 접근자
- *   → static init order fiasco 회피
- * ------------------------------------------------------
- * [Batch C] 매직넘버 상수화
- *  - esp_task_wdt_init(10) → A20_Const::G_A00_WDT_TIMEOUT_SEC
- *  - delay(10)            → A20_Const::G_A00_LOOP_DELAY_MS
- * ------------------------------------------------------
- * [Batch E] Dead Code 정리
- *  - <WiFiMulti.h> include 제거 (WF10 경유 transitive 포함)
- *  - commented factory reset 블록 제거
- *  - "=== Boot (v002) ===" → v0204 표기
+ *  - A00_init : 부팅 시퀀스 (LittleFS → C10 설정 → N10 → 필수 섹션 null 방어·복구 AP → LED → WF10 → TM10 → P10 PWM → CT10 → M10 → W10 웹 서버 → CT10 WS → MON 모니터 → Task WDT 등록)
+ *  - A00_run  : 메인 루프 (WDT feed → F-05 pending reload → CT10 tick → CT10 WS tick → M10 tick → TM10 tick → MON tick → C10 pending free → N10 flush tick → LED 갱신 → 루프 지연)
+ *  - A00_getControl : CT10 접근자 (static init order 회피)
+ *  - 전역 인스턴스 정의: g_A00_server · g_P10_pwm · g_A00_ledController · g_M10_motionLogic
+ * 관련 문서:
+ *  - FLOW §1 · FLOW §2 · CONTRACT §1 · BUDGET §2
+ * 동시성: A00_init은 setup, A00_run은 loopTask(T-loop)에서 실행
  * ------------------------------------------------------
  */
 

@@ -1,4 +1,18 @@
- // 소스명 : A20_Const_Sys_0204.h
+/*
+ * ------------------------------------------------------
+ * 소스명   : A20_Const_Sys_0204.h
+ * 모듈 약어 : A20
+ * 모듈명   : Smart Nature Wind System/WebPage/NvsSpec 설정 구조체
+ * ------------------------------------------------------
+ * 기능 요약:
+ *  - ST_A20_cfg_jsonFile_t : 10_cfg_jsonFile.json 섹션별 파일 경로
+ *  - WebPage 설정: PageAsset·PageItem·ReDirectItem·CommonAsset·WebPageConfig
+ *  - System 설정: 팬 구성·팬 PWM/PIR/DHT/LED HW·timeCfg → ST_A20_SystemConfig_t
+ *  - NvsSpec 설정: ST_A20_NvsEntry_t · ST_A20_NvsSpecConfig_t
+ * 관련 문서:
+ *  - SPEC §2 · SPEC §4.1 · SPEC §4.4 · SPEC §4.10
+ * ------------------------------------------------------
+ */
 
 
 #pragma once

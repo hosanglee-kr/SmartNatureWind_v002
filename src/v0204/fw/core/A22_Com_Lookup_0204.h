@@ -1,45 +1,20 @@
-#pragma once
-
 /*
  * ------------------------------------------------------
- * 소스명 : A22_Com_Lookup_0204.h
- * 모듈약어 : A20
- * 모듈명 : Smart Nature Wind 공용 헬퍼/기본값 함수 구현 전용 헤더
+ * 소스명   : A22_Com_Lookup_0204.h
+ * 모듈 약어 : A22
+ * 모듈명   : Smart Nature Wind 공용 코드↔enum 룩업 헬퍼
  * ------------------------------------------------------
- * 기능 요약
- *  - Segment Mode String 매핑 유틸 (A20_modeFromString / A20_modeToString)
- *  - 하위 구조체 단위 Reset(Period/Segment/AutoOff/Motion/Adjust 등)
- *  - Default Reset (System/WiFi/Motion/WindDict/NvsSpec/WebPage/Schedules/UserProfiles/Root)
- *  - WindDict 검색 유틸
- * ------------------------------------------------------
- * [구현 규칙]
- *  - 항상 소스 시작 주석 부분 체계 유지 및 내용 업데이트
- *  - 소스 시작 주석 부분 구현규칙, 코드네이밍규칙 내용 그대로 유지, 수정금지
- *  - ArduinoJson v7.x.x 사용 (v6 이하 사용 금지)
- *  - JsonDocument 단일 타입만 사용
- *  - createNestedArray/Object/containsKey 사용 금지
- *  - memset + strlcpy 기반 안전 초기화
- *  - 주석/필드명은 JSON 구조와 동일하게 유지
- *  - 변수명은 가능한 해석 가능하게
- * ------------------------------------------------------
- * [코드 네이밍 규칙]
- *   - namespace 명        : 모듈약어_ 접두사
- *   - namespace 내 상수    : 모둘약어 접두시 미사용
- *   - 전역 상수,매크로      : G_모듈약어_ 접두사
- *   - 전역 변수             : g_모듈약어_ 접두사
- *   - 전역 함수             : 모듈약어_ 접두사
- *   - type                  : T_모듈약어_ 접두사
- *   - typedef               : _t  접미사
- *   - enum 상수             : EN_모듈약어_ 접두사
- *   - 구조체                : ST_모듈약어_ 접두사
- *   - 클래스명              : CL_모듈약어_ 접두사 , 버전 제거
- *   - 클래스 private 멤버   : _ 접두사
- *   - 클래스 멤버(함수/변수) : 모듈약어 접두사 미사용
- *   - 클래스 정적 멤버      : s_ 접두사
- *   - 함수 로컬 변수        : v_ 접두사
- *   - 함수 인자             : p_ 접두사
+ * 기능 요약:
+ *  - Step 유형·세그먼트 모드 문자열 변환 (A20_stepTypeFromString/ToString, A20_modeFromString/ToString)
+ *  - 정적 프리셋 인덱스·이름 조회 (A20_getStaticPresetIndexByCode, A20_getPresetNameByCode)
+ *  - WindDict 프리셋/스타일 인덱스 검색 (A20_findPresetIndexByCode, A20_findStyleIndexByCode)
+ *  - 정적 배열 포인터 검색 (A20_findPresetByCode, A20_findStyleByCode, A20_findSegModeByCode)
+ * 관련 문서:
+ *  - SPEC §3.1 · SPEC §4.8 · SPEC §4.9
  * ------------------------------------------------------
  */
+
+#pragma once
 
 #include <Arduino.h>
 #include <string.h>

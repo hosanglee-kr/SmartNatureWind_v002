@@ -234,6 +234,67 @@ def sync_fe_be_bridges(file_to_id: dict[str, str], uri_to_route_files: dict[str,
     return added
 
 
+# ── C++ 정의 노드(DS-03) ───────────────────────────────────────────────────
+FW_DIR = ROOT / "src" / "v0204" / "fw"
+CPP_DEF_RE = re.compile(r"^(?![\s#/*])(?:[^;{}()=]*?[\s*&])?(CL_\w+)::(~?\w+)\s*\(")
+
+
+def find_cpp_defs() -> list[tuple[str, int, str, str]]:
+    """`.cpp`의 클래스 밖 정의 → [(rel, 줄, 클래스, 메서드)]. 3줄 안에서 `{`가 `;`보다 먼저 나와야 정의."""
+    out = []
+    for cp in sorted(FW_DIR.rglob("*.cpp"), key=_rel):
+        lines = _read(cp).splitlines()
+        for i, line in enumerate(lines):
+            m = CPP_DEF_RE.match(line)
+            if not m:
+                continue
+            tail = "\n".join(lines[i:i + 3])
+            b, sc = tail.find("{"), tail.find(";")
+            if b >= 0 and (sc < 0 or b < sc):
+                out.append((_rel(cp), i + 1, m.group(1), m.group(2)))
+    return out
+
+
+def sync_cpp_defs(nodes: list[dict], links: list[dict], file_to_id: dict[str, str], stats: dict) -> dict:
+    """graphify가 헤더 선언에 합친 `.cpp` 정의 위치를 정의 노드로 복원한다(선언 → 정의 `implemented_in`)."""
+    defs = find_cpp_defs()
+    at = {(n.get("source_file", ""), n.get("source_location", "")) for n in nodes if n.get("_origin") != SYNC_ORIGIN}
+    count: dict[tuple[str, str], int] = {}
+    for _, _, c, mth in defs:
+        count[(c, mth)] = count.get((c, mth), 0) + 1
+    labels = {n["id"]: n.get("label", "") for n in nodes}
+    files = {n["id"]: n.get("source_file", "") for n in nodes}
+    decls: dict[tuple[str, str], set[str]] = {}
+    for e in links:
+        if e.get("relation") == "method" and files.get(e["target"], "").endswith(".h"):
+            decls.setdefault((labels.get(e["source"], ""), _key(labels.get(e["target"], ""))), set()).add(e["target"])
+    rep = {"detected": len(defs), "existing": 0, "created": 0, "overload_skipped": [], "no_decl": []}
+    for rel, line, cls, mth in defs:
+        if (rel, f"L{line}") in at:
+            rep["existing"] += 1
+            continue
+        if count[(cls, mth)] > 1:
+            rep["overload_skipped"].append(f"{cls}::{mth}")
+            continue
+        cand = decls.get((cls, mth), set())
+        if len(cand) != 1:
+            rep["no_decl"].append(f"{cls}::{mth} ({rel}:L{line}, 선언 {len(cand)})")
+            continue
+        nid = _node_id("cppdef", rel, line)
+        nodes.append({"id": nid, "label": f"{cls}::{mth}() [def]", "_origin": SYNC_ORIGIN,
+                      "community_name": Path(rel).name, "file_type": "code", "norm_label": _norm(f"{cls}::{mth}() [def]"),
+                      "source_file": rel, "source_location": f"L{line}"})
+        links.append(_link(next(iter(cand)), nid, "implemented_in", "cpp_definition", rel, loc=line, score=0.95, weight=1.0))
+        fid = file_to_id.get(Path(rel).name)
+        if fid:
+            links.append(_link(fid, nid, "contains", "cpp_definition", rel, loc=line, score=1.0, weight=1.0))
+        rep["created"] += 1
+    rep["overload_skipped"] = sorted(set(rep["overload_skipped"]))
+    stats["cppdef"] = rep["created"]
+    stats["cppdef_skip"] = len(defs) - rep["existing"] - rep["created"]
+    return rep
+
+
 # ── 표기 해석기(DS-08) ──────────────────────────────────────────────────────
 SRC_EXTS = (".h", ".cpp", ".c", ".js", ".cjs", ".mjs", ".css", ".py", ".json", ".html", ".csv", ".bat", ".ini")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -262,8 +323,8 @@ def _code_shaped(tok: str) -> bool:
 
 
 def _key(label: str) -> str:
-    """정규화 키: 앞 `.` 제거, 뒤 `(…)` 제거, `Class::` 접두 제거."""
-    k = CPP_SUFFIX_RE.sub("", label.strip()).lstrip(".")
+    """정규화 키: 앞 `.` 제거, 뒤 ` [def]`·`(…)` 제거, `Class::` 접두 제거."""
+    k = CPP_SUFFIX_RE.sub("", label.strip().removesuffix(" [def]")).lstrip(".")
     return k.rsplit("::", 1)[-1]
 
 
@@ -278,7 +339,8 @@ class Resolver:
         self.id_to_file = {n["id"]: n.get("source_file", "") for n in nodes}
         self.by_label: dict[str, set[str]] = {}
         self.by_key: dict[str, set[str]] = {}
-        code = [n for n in nodes if n.get("_origin") != SYNC_ORIGIN and n.get("label")]
+        code = [n for n in nodes if n.get("label")
+                and (n.get("_origin") != SYNC_ORIGIN or str(n["id"]).startswith("cppdef_"))]  # 정의 노드 포함(정의 우선)
         for n in code:
             self.by_label.setdefault(n["label"], set()).add(n["id"])
             if n.get("file_type") == "code":
@@ -288,9 +350,9 @@ class Resolver:
         for e in links:
             if e.get("relation") == "method" and e["source"] in labels and e["target"] in labels:
                 self.methods.setdefault(labels[e["source"]], {}).setdefault(_key(labels[e["target"]]), set()).add(e["target"])
-        for n in code:  # `CL_X::m()` 라벨(기존 .cpp 정의 노드)
+        for n in code:  # `CL_X::m()` 라벨(기존 .cpp 정의 노드·DS-03 정의 노드)
             if "::" in n["label"] and n.get("file_type") == "code":
-                cls = CPP_SUFFIX_RE.sub("", n["label"]).rsplit("::", 1)[0]
+                cls = CPP_SUFFIX_RE.sub("", n["label"].removesuffix(" [def]")).rsplit("::", 1)[0]
                 self.methods.setdefault(cls, {}).setdefault(_key(n["label"]), set()).add(n["id"])
         self.mod_nodes: dict[str, list[dict]] = {}
         for n in code:
@@ -567,9 +629,10 @@ def run(graph_path: Path) -> dict:
     uri_to_route_files = _build_uri_to_route_files(warn)
     uri_to_route_nodes = {uri: sorted({file_to_id[f] for f in files if f in file_to_id})
                           for uri, files in sorted(uri_to_route_files.items())}
+    stats = {"docs": 0, "sections": 0, "items": 0, "ref": 0, "cites": 0, "contains": 0, "cppdef": 0, "cppdef_skip": 0, "tests": 0}
+    cpp_rep = sync_cpp_defs(nodes, links, file_to_id, stats)
     resolver = Resolver(nodes, links, file_to_id, uri_to_route_nodes, _api_base())
 
-    stats = {"docs": 0, "sections": 0, "items": 0, "ref": 0, "cites": 0, "contains": 0, "cppdef": 0, "cppdef_skip": 0, "tests": 0}
     doc_report: dict[str, dict] = {}
     sync_doc_sections(docs, nodes, links, resolver, stats, doc_report, ops)
     stats["bridges"] = sync_fe_be_bridges(file_to_id, uri_to_route_files, links, warn)
@@ -590,7 +653,7 @@ def run(graph_path: Path) -> dict:
             "graph_built_at_commit": data.get("built_at_commit", ""),
             "totals": totals,
             "docs": doc_report,
-            "cppdef": {"detected": 0, "existing": 0, "created": 0, "overload_skipped": [], "no_decl": []},
+            "cppdef": cpp_rep,
             "warnings": [{"code": c, "msg": m} for c, m in warn.items],
         },
     }

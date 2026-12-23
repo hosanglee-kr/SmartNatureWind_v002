@@ -48,7 +48,6 @@ DOC_EXCLUDES = [
     "**/CHANGELOG_0204.md",
 ]
 TEST_GLOBS = ["src/v0204/tools/test_device/*.py", "src/v0204/tools/test_e2e/*.cjs"]
-CPP_DIR = ROOT / "src" / "v0204" / "fw"
 W10_DIR = ROOT / "src" / "v0204" / "fw" / "web"
 
 # 옛 갱신 안내 명령 잔존 점검 대상(DS-13)
@@ -68,7 +67,6 @@ FILE_EXTS = (".h", ".cpp", ".js", ".cjs", ".css", ".py", ".md", ".json", ".html"
 BACKTICK_RE = re.compile(r"`([^`\n]+)`")
 HEADER_RE = re.compile(r"^(#{1,6})\s+\S")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
-CPP_DEF_RE = re.compile(r"^(?![ \t]|#|//|/\*|\*|return\b|else\b)[^;{}()]*?\b(\w+)::(~?\w+)\s*\([^;]*$")
 TID_RE = re.compile(r"\bT-(\d+)(?:\s*~\s*T-(\d+))?")
 
 
@@ -265,16 +263,10 @@ def m_filename_refs(g: dict) -> tuple[int, int]:
 
 
 def m_cppdef(g: dict) -> tuple[int, int]:
-    """`.cpp` 밖 정의(Class::method) 중 그래프에 그 위치의 노드가 있는 수 / 전체."""
+    """`.cpp` 클래스 밖 정의(탐지 규칙은 동기화 도구 find_cpp_defs와 공유) 중 그 위치에 노드가 있는 수 / 전체."""
     at: set[tuple[str, int]] = {(n.get("source_file", ""), _loc(n)) for n in g["nodes"]}
-    total = covered = 0
-    for cp in sorted(CPP_DIR.rglob("*.cpp")):
-        rel = _rel(cp)
-        for i, line in enumerate(cp.read_text(encoding="utf-8", errors="ignore").splitlines(), start=1):
-            if CPP_DEF_RE.match(line):
-                total += 1
-                covered += (rel, i) in at
-    return covered, total
+    defs = _import(SYNC_TOOL, "gsd_cpp").find_cpp_defs()
+    return sum(1 for rel, line, _, _ in defs if (rel, line) in at), len(defs)
 
 
 def m_tid_verifies(g: dict) -> tuple[int, int]:

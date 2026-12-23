@@ -6,7 +6,11 @@
 모듈명   : graphify Git 훅 위임·그래프 수동 갱신 단일 경로
 기능 요약:
   - post-checkout·post-commit 훅을 이 스크립트로 위임해 백그라운드에서
-    `python -m graphify update . --force` → `python tools/graphify_sync_docs.py` 순으로 실행(문서 노드 유지)
+    `python -m graphify update . --force` → `python tools/graphify_sync_docs.py` → 보고서 재생성 순으로 실행(문서 노드 유지)
+  - 보고서 재생성: 동기화된 graph.json으로 GRAPH_REPORT.md를 다시 만듦(Summary는 전체 그래프, God Node·Surprising·
+    질문은 문서 노드를 뺀 코드 부분 그래프, 갱신 안내는 이 도구). 실패하면 기존 보고서 머리에 경고 블록을 넣음.
+    graphify 내부 함수(report.generate 등)에 의존 — 확인 버전 graphifyy 0.9.132, 바뀌면 graph_check --stage37 P5로 재확인
+    (대체 경로 시험: GRAPHIFY_REPORT_FAIL=1)
   - graph.json이 커밋본과 같으면 graphify-out/의 부수 변경(보고서 수치·mtime) 복원
   - install: .git/hooks/post-checkout·post-commit을 위임 훅으로 교체(원본 백업)
   - run: 동기 실행(재생성 + 문서 동기화) — update_graph.bat·AGENTS.md 원칙 2의 수동 갱신 경로
@@ -23,6 +27,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -102,6 +107,7 @@ def rebuild():
             if r.returncode != 0:
                 log(f"{name} 실패 — 이후 단계 중단: {r.stderr.strip()[-300:]}")
                 return r.returncode
+        regen_report()
         drop_cosmetic_churn()
         return 0
     finally:
@@ -109,6 +115,83 @@ def rebuild():
             lp.unlink()
         except OSError:
             pass
+
+
+REPORT_CMD = "- Run `python tools/graphify_hook.py run` after code or doc changes (re-sync docs; no API cost)."
+REPORT_NOTE = ("> 문서 동기화(`graphify_sync_docs.py`) 후 `graphify_hook.py`가 다시 만든 보고서다. "
+               "`graph.html`은 동기화 전 산출물이라 수치가 다르다.")
+
+
+def _is_doc_node(d):
+    return d.get("_origin") == "local_md_sync" and d.get("file_type") == "doc"
+
+
+def _build_report(text_old):
+    """동기화된 graph.json → GRAPH_REPORT.md 본문(prd 0204_019_37 DS-06)."""
+    from graphify.analyze import god_nodes, suggest_questions, surprising_connections
+    from graphify.cluster import score_all
+    from graphify.paths import load_node_link_graph
+    from graphify.report import generate, load_report_token_cost
+
+    data = json.loads((OUT / "graph.json").read_text(encoding="utf-8"))
+    G = load_node_link_graph(data)
+    code = G.subgraph([n for n, d in G.nodes(data=True) if not _is_doc_node(d)]).copy()
+    communities, labels = {}, {}
+    for n, d in sorted(code.nodes(data=True)):
+        cid = d.get("community")
+        if cid is None:
+            continue
+        communities.setdefault(int(cid), []).append(n)
+        if d.get("community_name"):
+            labels.setdefault(int(cid), d["community_name"])
+    m = re.search(r"- (\d+) files · ~([\d,]+) words", text_old)
+    detection = {"total_files": int(m.group(1)) if m else len({d.get("source_file") for _, d in code.nodes(data=True)}),
+                 "total_words": int(m.group(2).replace(",", "")) if m else 0}
+    text = generate(G, communities, score_all(code, communities), labels, god_nodes(code),
+                    surprising_connections(code, communities), detection, load_report_token_cost(OUT), ROOT.name,
+                    suggested_questions=suggest_questions(code, communities, labels),
+                    built_at_commit=data.get("built_at_commit"))
+    # Corpus Check 절은 graphify 탐지 결과(미분류 파일 등)를 그대로 유지
+    old_cc = re.search(r"## Corpus Check\n.*?(?=\n## )", text_old, re.S)
+    if old_cc:
+        text = re.sub(r"## Corpus Check\n.*?(?=\n## )", lambda _: old_cc.group(0), text, count=1, flags=re.S)
+    text = re.sub(r"- Run `graphify update \.`[^\n]*", REPORT_CMD, text)
+    first, _, rest = text.partition("\n")
+    note = f"{REPORT_NOTE} 엣지 수는 같은 노드 쌍의 링크를 하나로 센 값이다(`graph.json` 링크 {len(data.get('links', []))}개)."
+    return f"{first}\n\n{note}\n{rest}"
+
+
+def regen_report():
+    """문서 동기화 뒤 GRAPH_REPORT.md 재생성. 실패하면 기존 보고서 머리에 경고 블록(대체 경로)."""
+    rp = OUT / "GRAPH_REPORT.md"
+    try:
+        text_old = rp.read_text(encoding="utf-8") if rp.exists() else ""
+    except OSError:
+        text_old = ""
+    try:
+        if os.environ.get("GRAPHIFY_REPORT_FAIL") == "1":  # 대체 경로 시험용
+            raise RuntimeError("GRAPHIFY_REPORT_FAIL=1")
+        rp.write_text(_build_report(text_old), encoding="utf-8", newline="\n")
+        log("report: 재생성 (동기화 후 그래프 기준)")
+    except Exception as e:  # graphify 내부 API 변경 등 — 동기화 결과는 유지하고 보고서만 경고
+        try:
+            g = json.loads((OUT / "graph.json").read_text(encoding="utf-8"))
+            deg = {}
+            for e2 in g.get("links", []):
+                for k in ("source", "target"):
+                    deg[e2[k]] = deg.get(e2[k], 0) + 1
+            orphan = sum(1 for n in g.get("nodes", []) if deg.get(n["id"], 0) <= 1)
+            nums = f"노드 {len(g.get('nodes', []))} · 링크 {len(g.get('links', []))} · 고아(차수 1 이하) {orphan}"
+        except (OSError, ValueError, KeyError):
+            nums = "graph.json 읽기 실패"
+        warn = ("> ⚠ **이 보고서는 문서 동기화 전 산출물이다** — 보고서 재생성 실패"
+                f"({type(e).__name__}). `graph.json` 기준: {nums}. 갱신은 `python tools/graphify_hook.py run`.\n\n")
+        body = re.sub(r"^> ⚠ \*\*이 보고서는 문서 동기화 전 산출물이다\*\*[^\n]*\n\n", "", text_old)
+        try:
+            rp.write_text(warn + body, encoding="utf-8", newline="\n")
+        except OSError:
+            pass
+        log(f"report: fallback ({type(e).__name__})")
 
 
 _DERIVED = {"community", "community_name"}

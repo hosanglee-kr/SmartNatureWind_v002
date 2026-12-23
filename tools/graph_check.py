@@ -575,7 +575,7 @@ def m_extra37(g: dict) -> dict:
 
 
 def m_report(g: dict, report: Path = REPORT_MD) -> dict:
-    """GRAPH_REPORT.md 정합(DS-06): Summary 노드·엣지 수, 빈 라벨 표기(백틱 2개), 금지 갱신 명령 안내."""
+    """GRAPH_REPORT.md 정합(DS-06): Summary 노드 수·엣지 수(노드 쌍 기준), 빈 라벨 표기(백틱 2개), 금지 갱신 명령 안내."""
     if not report.is_file():
         return {"exists": False}
     text = report.read_text(encoding="utf-8", errors="ignore")
@@ -585,7 +585,8 @@ def m_report(g: dict, report: Path = REPORT_MD) -> dict:
     return {
         "exists": True,
         "nodes_match": nodes == len(g["nodes"]),
-        "edges_match": edges == len(g["links"]),
+        # graphify 엣지 수 = 같은 노드 쌍의 링크(양방향·관계만 다른 것)를 하나로 센 값(비방향 단순 그래프)
+        "edges_match": edges == len({frozenset((e["source"], e["target"])) for e in g["links"]}),
         "empty_label_marks": len(re.findall(r"(?<!`)``(?!`)", text)),
         "forbidden_update_cmd": len(re.findall(r"Run `graphify update \.`", text)),
     }

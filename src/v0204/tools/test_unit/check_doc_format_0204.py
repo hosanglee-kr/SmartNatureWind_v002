@@ -38,7 +38,11 @@ DOCS = ROOT / "src/v0204/docs"
 EXCLUDE_DIRS = ("history", "manual", "introduce", "spec")  # spec = 재편 전 이전 스펙(백업 예정)
 
 # 완성 문서 목록(재편이 끝난 문서만, docs/ 기준 상대 경로) — 0204_019_30 P3·P4에서 문서를 완성할 때마다 추가
-DOCFMT_TARGETS: list[str] = []
+DOCFMT_TARGETS: list[str] = [
+    "README_0204.md", "CHANGELOG_0204.md",
+    "specification/SPEC_0204.md", "specification/API_0204.md", "specification/ADR_0204.md",
+    "contracts/FLOW_0204.md", "contracts/STATE_0204.md", "contracts/CONTRACT_0204.md", "contracts/BUDGET_0204.md",
+]
 
 DOC_MAX_KB = 40
 H2_MAX_KB = 12

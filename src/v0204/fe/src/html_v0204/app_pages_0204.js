@@ -7446,7 +7446,7 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 999.app.js (16947 bytes) ---- */
+/* ---- 999.app.js (16849 bytes) ---- */
 // =========================================================
 // 소스명   : 999.app.js
 // 레이어   : Layer 5 (부트스트랩)
@@ -7633,7 +7633,6 @@ window.SNW = window.SNW || {};
             task.promise = promise;
             return promise;
         },
-        isUploading() { return Object.values(this._tasks).some(t => t.status === 'uploading'); },
         _remove(taskId) { delete this._tasks[taskId]; this._renderHeaderIndicator(); },
         _renderHeaderIndicator() {
             const tasks = Object.values(this._tasks).filter(t => t.status === 'uploading');

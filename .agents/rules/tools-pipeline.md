@@ -11,6 +11,7 @@ description: "v0204 빌드/검증 파이프라인 스크립트 규칙"
 - 하위 폴더: `lib/`(2개 이상 도구가 공유하는 import 전용 모듈), `test_unit/`(장치·브라우저 불필요 검사), `test_e2e/`(로컬 브라우저 E2E·Mock), `test_device/`(실기 ESP32, CI 자동 실행 금지), `.tmp/`(실행 산출물, gitignore)
 - 신규 파일명: `<역할접두>_<대상>[_<세부>]_0204.<ext>` — 접두 `pio_`/`check_`/`fe_`/`run_`/`e2e_`/`mock_`/`tool_`, Node는 `.cjs` 통일
 - 레거시 명칭 예외 4종: `check_i18n.py`, `validate_contracts.py`, `e2e_stage8_4.py`, `e2e_phase2.py`
+- 시험 함수 docstring 표기 규약(첫 줄 `T-xxx: 제목`, 둘째 줄 `대상: …`): 스킬 `regression-run` §2. 판정 로직과 무관한 메타데이터로, 지식 그래프의 `verifies`·`tests`·`calls_api` 연결 근거다(0204_019_26 DS-10)
 - 실행 산출물(로그·스크린샷)은 `src/v0204/tools/.tmp/`에만 기록하고 API 키 값을 남기지 않는다
 
 ## 정적 에셋 파이프라인 (AGENTS.md 원칙 3)

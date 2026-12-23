@@ -2,9 +2,9 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_28_plan_checklist` / `_01` / R06 |
+| 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_28_plan_checklist` / `_01` / R07 |
 | 최초 작성일 / 최종 수정일 | 2026-12-23 / 2026-12-23 |
-| 상태 | 🔄 진행 — STOP-2 승인(2026-12-23), P0~P3 완료 · P4 대기 |
+| 상태 | 🔄 진행 — STOP-2 승인(2026-12-23), P0~P4 완료 · P5 대기 |
 | Refs 키 | `0204_019_26` (사용자 지정 파일명 — 커밋 trailer `Refs` 값) |
 | 근거 | [0204_019_26_prd_01.md](0204_019_26_prd_01.md) R08 · [0204_019_27_design_01.md](0204_019_27_design_01.md) R02 |
 | 브랜치 / 롤백 태그 | `chore/0204_019-graph-tooling`(제안, 분기점 `feat/0203_014` `24afd84`) / `rollback/0204_019_26_p0_baseline` (P0에서 생성) |
@@ -16,15 +16,15 @@
 
 ## §0. 진행 현황
 
-> **재개 정보** — 브랜치 `chore/0204_019-graph-tooling`, 롤백 태그 `rollback/0204_019_26_p0_baseline`(`24afd84`). P0 완료(기준선 `src/v0204/tools/.tmp/graph_check/*_p0.json`, 그래프 재생성 후 기준 `*_p0b.json`) · P1~P3 완료 → 다음은 P4.
+> **재개 정보** — 브랜치 `chore/0204_019-graph-tooling`, 롤백 태그 `rollback/0204_019_26_p0_baseline`(`24afd84`). P0 완료(기준선 `src/v0204/tools/.tmp/graph_check/*_p0.json`, 그래프 재생성 후 기준 `*_p0b.json`) · P1~P4 완료 → 다음은 P5(마감).
 
 | 단계 | 내용 | 설계(DS) | 요구사항 | 상태 | 커밋 |
 |---|---|---|---|:-:|---|
 | P0 | 브랜치·롤백 태그, 기준선 저장(지표·보고·기준 질의·브리지/ADR 링크 집합), `graph_check.py` 골격 | DS-11 | — | ✅ | `98e0792` · `7e971e2` |
 | P1 | 구조 정리·소규모 정정: 설정·ID·경고·CLI·인코딩, 단어 경계, 파일명 참조(ⓐ), 연결 대상 경고, **그래프 갱신 경로 통일** | DS-01·04·06·08(ⓐ)·13 | REQ-03·05·07(ⓐ)·13, NFR-01 | ✅ | `b222b05` · `c457fe9` |
 | P2 | 문서 파일 노드·계층, 운영 문서 수록(항목 노드 포함), 표기 해석 확장, 미해석 보고 | DS-02·05·08·09 | REQ-01·04·07·09 | ✅ | `49ee770` · `aef288f` |
-| P3 | `.cpp` 정의 노드 | DS-03 | REQ-02 | ✅ | 미커밋 |
-| P4 | 시험 코드 연결·표기 정리, 규칙·스킬 안내 | DS-07·10 | REQ-06·10 | ⏳ | — |
+| P3 | `.cpp` 정의 노드 | DS-03 | REQ-02 | ✅ | `6a56725` · `e8028d5` |
+| P4 | 시험 코드 연결·표기 정리, 규칙·스킬 안내 | DS-07·10 | REQ-06·10 | ✅ | 미커밋 |
 | P5 (Pn) | 그래프 재생성·전체 게이트·왕복 검증, 보고 기준선 인계, 백로그·진행 현황 마감, 병합 | DS-12 | REQ-12, NFR-01~04 | ⏳ | — |
 
 ---
@@ -97,12 +97,12 @@
 - [x] `GRAPH_CHK`(P3 기준)·`GRAPH_DET`·`GRAPH_Q --compare p0`
 
 ### P4 — 시험 코드 연결·안내 (DS-07·10)
-- [ ] T-항목 지도(제목·표 행·범위), Python `ast` 시험 해석, `.cjs` 정규식 해석, `verifies`·`tests`·`calls_api` 연결
-- [ ] `e2e_stage8_4.py` S1~S7·TC-05~07 ↔ T-114~T-120 대조, UI 점검 ↔ T-149~T-156 대조 → 대응 표기(docstring·주석만), 대조 결과 §3 기록
-- [ ] `e2e_phase2.py` docstring `대상:` 줄
-- [ ] `.agents/rules/graphify.md`(DS-07)·`tools-pipeline.md`·스킬 `regression-run`(DS-10) → `sync-agent-configs.py`
-- [ ] `graphify path "T-178" "routeDiag" --undirected` ≤ 3단계·`test_stack_hwm()` 경유 확인
-- [ ] `PYCOMPILE`·`SYNC`·`GRAPH_CHK`(P4 기준)·`GRAPH_DET`
+- [x] T-항목 지도(제목·표 행·목록 항목·범위), Python `ast` 시험 해석, `.cjs` 정규식 해석, `verifies`·`tests`·`calls_api` 연결
+- [x] `e2e_stage8_4.py` S1~S7·TC-05~07 ↔ T-114~T-120 대조, UI 점검 ↔ T-149~T-156 대조 → 대응 표기(docstring·주석만), 대조 결과 §3 기록
+- [x] `e2e_phase2.py` docstring `대상:` 줄(17함수) + `test_stack_hwm`
+- [x] `.agents/rules/graphify.md`(DS-07, ID 조회 `explain` 포함)·`tools-pipeline.md`·스킬 `regression-run`(DS-10) → `sync-agent-configs.py`
+- [x] `graphify path "T-178" "routeDiag" --undirected` ≤ 3단계·`test_stack_hwm()` 경유 확인
+- [x] `PYCOMPILE`·`SYNC`·`GRAPH_CHK`(P4 기준)·`GRAPH_DET`
 
 ### P5 (Pn) — 마감 (DS-12)
 - [ ] `src/v0204/tools/README.md` 사용법
@@ -143,14 +143,21 @@
 | P3 | `GRAPH_DET` | ✅ | 그래프·보고 동일 |
 | P3 | `GRAPH_Q --compare p0` | ✅ | 시작 노드 5종 유지. 발견 170→244·70→86·280→460·51→57·24→25, 표시 51→48·61→59·54→52·51→57·24→25 |
 | P3 | 참고 | — | 문서 표기는 선언·정의가 같은 모듈이면 정의 노드로 연결(DS-08 순서 3 "정의 우선"). 점검 지표의 정의 탐지는 도구 `find_cpp_defs`를 공유(탐지 기준 단일화, 대응 판정은 독립) |
+| P4 | `GRAPH_CHK --stage P4` | ✅ 15/15 | 시험 함수 28 해석: `verifies` 18(T-ID 함수 18/18), `tests` 29(`대상:` 미해석 0), `calls_api` 52(`.cjs` 파일 단위 포함), 미확인 T-ID 0. 실행 1.79초 |
+| P4 | `path T-178 → routeDiag --undirected` | ✅ | 5단계 → **3단계**: `T-178:` 시험 docstring → `test_stack_hwm()` →`tests`→ `CL_W10_WebAPI::routeDiag() [def]` ←`implemented_in`← `.routeDiag()` |
+| P4 | `GRAPH_DET` | ✅ | 그래프·보고 동일 |
+| P4 | `GRAPH_Q --compare p0` | ✅ | 시작 노드 5종 유지. 발견 170→281·70→86·280→565·51→59·24→25, 표시 51→47·61→60·54→52·51→57·24→25 — `--budget` 안내(DS-07) 반영 |
+| P4 | 브리지 비교 | ✅ | 기존 21 유지, 시험 → 라우트 `calls_api` 10 추가(의도) |
+| P4 | `PYCOMPILE`·`SYNC` | ✅ | `e2e_phase2.py`·`e2e_stage8_4.py`(docstring만, 판정 로직 불변) · 미러 19개, 드리프트 0 |
+| P4 | 발견 | — | ① T-158~T-177은 제목·표가 아닌 목록 항목(`- **T-158.**`) → T-항목 지도에 목록 포함 ② `test_stack_hwm`의 `/diag`는 보조 함수 `_diag()`에 있음 → 호출하는 보조 함수의 경로까지 수집 ③ `test_device/*.py` 쓰기가 샌드박스에서 `Invalid argument`로 실패 → 샌드박스 밖 임시 파일 복사로 반영 |
 
 **대조·표본 기록**
 
 | 항목 | 결과 |
 |---|---|
 | 오연결 표본 30건(P2) | 심볼 연결 832건 중 고정 시드(19026) 30건: 29건 정상, 1건 오연결(`TEST_PLAN_L1_L5` L761 코드 블록 `location.reload();` → `040.api.js` `reload()`) → 코드 블록 `obj.m()` 제외로 정정. 판단 보류 없음(`presetCode`→S10 세션 필드, `nvsSpec`→A20 상수 확인) |
-| `e2e_stage8_4.py` S1~S7·TC ↔ T-114~T-120 대조(P4) | — |
-| UI 점검 ↔ T-149~T-156 대조(P4) | — |
+| `e2e_stage8_4.py` S1~S7·TC ↔ T-114~T-120 대조(P4) | **완전 대응 0건 → T-ID 미부착**. 부분 대응: S5 Rate Limit·TC-05 `/state` 무블로킹 = T-114 판정 4개 중 각 1개, S3 위험 명령(자연어 거절 허용) ≈ T-115(`/ai/execute-action` 400 판정과 경로 다름), S1·S7·회귀 5대 액션 ≈ T-117 도구 호출(판정 도구 다름). 대응 없음: S2 `_speechHint`·S6 언어·TC-06 TTL·TC-07 heap, 그리고 T-116·T-118·T-119·T-120은 자동화 시험 없음. `TEST_PLAN_L9_L11` §3.5의 "T-114~T-120 7대 시나리오 일괄 자동 검증" 문구는 사실과 다름 → `0204_019_30` 인계(계약 문서 불변), 스킬 `regression-run` 주석만 정정 |
+| UI 점검 ↔ T-149~T-156 대조(P4) | **완전 대응 0건 → T-ID 미부착**. 부분 대응: 대시보드 3탭·퀵 타이머 버튼 존재 ≈ T-153(탭 상태 복원·타이머 기동 판정 없음). T-149(FAB/Toast 부상)·T-151(스타일 탭 44px)·T-150·T-152·T-154~T-156 판정 항목 없음. T-153 "자동화 도구: `e2e_ui_browser_check_0204.cjs`" 표기도 부분 대응 → `0204_019_30` 인계 |
 
 ---
 
@@ -164,3 +171,4 @@
 | R04 | 2026-12-23 | P1 완료 | P1 체크리스트·게이트 기록, `GRAPH_UPD` 명령(절대 경로·임시 함수)·판정 기준 보완, 발견 4건 기록 |
 | R05 | 2026-12-23 | P2 완료 | P2 체크리스트·게이트·표본 기록, `GRAPH_CHK` 기준에 `explain "BL-034"` 추가, 기준선 설명(섹션 829의 셸 주석 포함) 보완 |
 | R06 | 2026-12-23 | P3 완료 | P3 체크리스트·게이트 기록 |
+| R07 | 2026-12-23 | P4 완료 | P4 체크리스트·게이트·대조 기록(stage8_4·UI 완전 대응 0건) |

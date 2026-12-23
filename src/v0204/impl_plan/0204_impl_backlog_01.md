@@ -8,7 +8,7 @@
 | SOP / 진행 현황 | [Agent SOP 적용본 §8](Impl_method/0204_Impl_method_R007.md#8-진행-현황--백로그-관리) / [0204_impl_progress_01.md](0204_impl_progress_01.md) |
 
 > 잔여·결정 항목의 **유일한 원천**. 해소 항목은 삭제하지 않고 §4로 이동한다. 규칙은 SOP §8.3을 따른다.
-> **다음 ID**: `BL-045` / `DEC-04`  (ID 대역: `BL-00x` 기능·정합성 · `BL-01x` 문서 위생 · `BL-02x` 후속 백로그 그룹 이관분)
+> **다음 ID**: `BL-046` / `DEC-04`  (ID 대역: `BL-00x` 기능·정합성 · `BL-01x` 문서 위생 · `BL-02x` 후속 백로그 그룹 이관분)
 
 ---
 
@@ -27,6 +27,7 @@
 | `BL-041` | 019 | P2 | 트리거·타이머 로직 의심: ① 런타임 AutoOff(하드웨어 타이머) 만료 판정이 일시정지 시간을 빼지 않음(`CT10_Ctl_Ctl_0204.cpp:307-308` — 규칙 타이머는 뺌, STATE §7.4) ② 타임존 기본값 `"Asia/Seoul"`을 POSIX 변환 없이 `TZ`에 설정(`TM10_TimeMg_0204.cpp:135`) ③ 스케줄 시간 겹침이 경고 로그만 남기고 저장을 막지 않음(`p_failOnOverlap=true` 호출 없음 — SPEC §4.8) ④ `timer.minutes`·`pirPause.holdSec`·`smartComfort.intervalMin`·`level` 로더 클램프 없음 | 기기: 타이머 중 일시정지 후 정지 시각 측정, `GET /state` `control.time.hour`와 KST 비교 / `grep -rn "p_failOnOverlap" src/v0204/fw` | **필요**(C++) | 📝 | 근거: [history/SPEC_MERGE_MAP_0204.md](../docs/history/SPEC_MERGE_MAP_0204.md)·`0204_019_30` P3 현행화 대조 · **진행 시점(2026-12-23 결정)**: `0204_019_30` 마감(P7) 뒤 별도 작업 단위로 `BL-040`~`BL-043` 묶음 진행, `0204_019_40`보다 먼저 — 2순위. 019_30 안에서 하지 않는 이유: P5 머리 주석 "주석 외 변경 0" 검사·P7 빌드 크기 비교와 충돌 |
 | `BL-042` | 019 | P3 | 웹 API 내부 정합: ① `OPTIONS` 핸들러가 없어 CORS 프리플라이트가 404(응답 헤더 `Allow-Methods`에는 OPTIONS — API §1.6) ② `monitor/events`·`export` 경로 상수가 cpp 지역 상수(`W10_Web_Routes_Monitor_0204.cpp:5-6`, `W10_Web_Const_0204.h` 단일 원천 이탈) ③ `/system/firmware/check` 최신 버전 하드코딩 TODO(`W10_Web_Routes_Network_0204.cpp:207`) ④ `saveAIDailyUsageInternal()`이 `nvs_set_*`·`nvs_commit` 반환값 미검사(B-7 규칙 밖) ⑤ `G_LIVE_TOKEN_TIMEOUT_MS` 미사용 | `curl -X OPTIONS http://<IP>/api/v001/state -i` → 404 여부 / 각 근거 줄 `grep` | **필요**(C++) | 📝 | 근거: [history/SPEC_MERGE_MAP_0204.md](../docs/history/SPEC_MERGE_MAP_0204.md)·`0204_019_30` P3 현행화 대조 · **진행 시점(2026-12-23 결정)**: `0204_019_30` 마감(P7) 뒤 별도 작업 단위로 `BL-040`~`BL-043` 묶음 진행, `0204_019_40`보다 먼저 — 4순위. 019_30 안에서 하지 않는 이유: P5 머리 주석 "주석 외 변경 0" 검사·P7 빌드 크기 비교와 충돌 |
 | `BL-043` | 019 | P3 | 설정 정합: ① `comfortPercentMin`이 팬 곡선 계산에 쓰이지 않음(순서 보정만 — SPEC §4.11) ② 팬 곡선 기본값 두 벌(코드 리셋 10/20/80/95 vs 배포 JSON 18/22/65/90) ③ `wifiMode` 범위 검사는 패치만, `maxEntries>0` 검사는 로드만(`C10_Config_Sys_0204.cpp`) ④ `cfg_nvsSpec_0204.json`이 실제 NVS(`SNW_RUN` 17키)와 다름(SPEC §4.10) ⑤ `freeLazySection()` 호출처 없음 ⑥ 팩토리 리셋이 AI 사용량 4키를 지우지 않음(의도 확인) | 리뷰 + `grep -rn "comfortPercentMin\|freeLazySection" src/v0204/fw` | **필요**(C++·JSON) | 📝 | 근거: [history/SPEC_MERGE_MAP_0204.md](../docs/history/SPEC_MERGE_MAP_0204.md)·`0204_019_30` P3 현행화 대조 · **진행 시점(2026-12-23 결정)**: `0204_019_30` 마감(P7) 뒤 별도 작업 단위로 `BL-040`~`BL-043` 묶음 진행, `0204_019_40`보다 먼저 — 3순위. 019_30 안에서 하지 않는 이유: P5 머리 주석 "주석 외 변경 0" 검사·P7 빌드 크기 비교와 충돌 |
+| `BL-045` | 019 | P3 | TEST_MANUAL 절차 현행화 — 절차·기대값이 현재 코드와 어긋난 34항목(`> **현행 차이**` 표시): 로그 문구 부재(T-2·T-3·T-5), grep 옛 경로(T-7·T-8·T-15·T-37~T-40·T-57·T-58), 기대값(T-16 `FW_Ver_2.0.0`, T-21, T-141, T-150 `--snw-content-pb`), 분할 수(T-22·T-24), 라우트·i18n 키·UI 재편(T-30~T-33, T-47, T-70~T-72, T-95, T-151, T-152), 제거·이동 심볼(T-140·T-145·T-148), 문구(T-147), 재현 수단(T-65) | `grep -c "^> \*\*현행 차이" src/v0204/docs/verification/TEST_MANUAL_*.md` → 합계 0 (P4 시점 34) | 불필요(문서) | 📝 | `0204_019_30` P4 대상 코드 대조 — `BL-038` 시험 코드 전환 시 함께 처리 가능 |
 ---
 
 ## 2. 결정 대기

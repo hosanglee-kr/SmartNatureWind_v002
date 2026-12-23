@@ -1,26 +1,38 @@
-# TEST_PLAN_L6_L8_0204.md — Batch/Phase 회귀 (L6~L8)
+# 수동·미구현 시험 절차 L6~L8 (TEST_MANUAL_L6_L8_0204)
 
-> **범위**: T-46 ~ T-113 (Batch G / Batch I / Phase 1~6 통합).
-> **원본 §번호 유지**: §3.1~§3.4 원본 번호 그대로.
-> **참조**: 개요/환경/사전 준비/매트릭스/릴리스 게이트는 [`TEST_PLAN_0204.md`](TEST_PLAN_0204.md).
-> 이 파일은 **직접 편집**하고 `python src/v0204/tools/enhance_index_links_0204.py --verify`로 앵커를 검증합니다. (최초 분할 도구 `split_test_plan_0204.py`는 0204_017에서 폐기)
+| 항목 | 값 |
+|---|---|
+| 계층 | L3 검증 |
+| 목적 | 시험 코드가 아직 없는(`미구현`) 또는 사람이 직접 해야 하는(`수동`) T-항목의 절차와 기대 결과. 자동 항목은 자동 판정 밖의 보충 판정만 |
+| 소유 대상 | T-46 ~ T-113 절차 — 코드 재검토 P0·P1, 바람 물리 Override·UI, 통합 회귀 ([README 정의 소유 표](../README_0204.md)) |
+| 세트 버전 | [CHANGELOG](../CHANGELOG_0204.md) 첫 행 |
 
-## 🔍 AI 빠른 참조 (이 파일)
+T-46 ~ T-113의 구분·실행 위치·대상 코드 목록은 [TEST_PLAN §5 카탈로그](TEST_PLAN_0204.md#5-t-항목-카탈로그), 표기 규칙은 [TEST_PLAN §1.2](TEST_PLAN_0204.md#12-절차-문서), 환경·사전 준비는 [TEST_PLAN §2](TEST_PLAN_0204.md#2-환경사전-준비)에 있다. 절차가 현재 코드와 어긋난 T-46 ~ T-113 항목은 `> **현행 차이**`로 표시했다(`BL-045`).
 
-| 서브섹션 | 범위 | 필수 |
+## AI 빠른 참조
+
+| 절 | 범위 | 릴리스 필수 |
 |---|---|---|
-| §3.1 Batch G P0 | T-46 ~ T-50 | **5/5 (P0)** |
-| §3.2 Batch G P1 | T-51 ~ T-67 | **8/8** (T-51, T-52, T-53, T-54, T-57, T-58, T-61, T-65) |
-| §3.3 Batch I | T-70 ~ T-73 | **3/3** (T-70, T-71, T-72) |
-| §3.4 Phase 1~6 | T-90 ~ T-113 | **10건** (T-90, T-91, T-94, T-97, T-98, T-99, T-101, T-103, T-105, T-106) |
+| [§1](#1-코드-재검토-p0--크리티컬-회귀-t-46--t-50) 코드 재검토 P0 — 크리티컬 회귀 | T-46 ~ T-50 | 5/5 |
+| [§2](#2-코드-재검토-p1-회귀-t-51--t-67) 코드 재검토 P1 회귀 | T-51 ~ T-67 | 8/8 (T-51, T-52, T-53, T-54, T-57, T-58, T-61, T-65) |
+| [§3](#3-바람-물리-override-및-ui-고도화-회귀-t-70--t-73) 바람 물리 Override 및 UI 고도화 회귀 | T-70 ~ T-73 | 3/3 (T-70, T-71, T-72) |
+| [§4](#4-통합-회귀-t-90--t-113) 통합 회귀 | T-90 ~ T-113 | 10건 (T-90, T-91, T-94, T-97, T-98, T-99, T-101, T-103, T-105, T-106) |
 
-**사전 준비**: [`TEST_PLAN_0204.md §3`](TEST_PLAN_0204.md#3-검증-환경-및-공통-사전-준비) 참조.
+## 목차
+
+1. [코드 재검토 P0 — 크리티컬 회귀 (T-46 ~ T-50)](#1-코드-재검토-p0--크리티컬-회귀-t-46--t-50)
+2. [코드 재검토 P1 회귀 (T-51 ~ T-67)](#2-코드-재검토-p1-회귀-t-51--t-67)
+3. [바람 물리 Override 및 UI 고도화 회귀 (T-70 ~ T-73)](#3-바람-물리-override-및-ui-고도화-회귀-t-70--t-73)
+4. [통합 회귀 (T-90 ~ T-113)](#4-통합-회귀-t-90--t-113)
 
 ---
 
-## 1. Batch G — P0 크리티컬 회귀 (T-46 ~ T-50)
+## 1. 코드 재검토 P0 — 크리티컬 회귀 (T-46 ~ T-50)
 
-### T-46. [C-1] USB 미연결 부팅 — 3초 타임아웃
+### T-46 [C-1] USB 미연결 부팅 — 3초 타임아웃
+
+**구분**: 수동 — USB 케이블 분리·어댑터 전원 인가와 스마트폰 AP 목록 확인이 필요  
+**대상 코드**: `G_A00_USB_CDC_TIMEOUT_MS` · `A00_init()`
 
 **목적**: `while(!Serial)` 무한 대기 버그(C-1) 방지. PC 미연결 상태로 전원 인가 시 3초 후 부팅 계속.
 
@@ -56,7 +68,12 @@ pio device monitor
 
 ---
 
-### T-47. [C-2] 대시보드 프리셋 그리드 — 10개 카드 표시
+### T-47 [C-2] 대시보드 프리셋 그리드 — 10개 카드 표시
+
+**구분**: 미구현  
+**대상 코드**: `200.page.dashboard.js` · `_renderPresetGrid()`
+
+> **현행 차이**: `_mountComponents()` 없음 → 현재 `_renderPresetGrid()`. 대시보드 카드는 `.snw-preset-card`가 아니라 `[data-preset]` 버튼(선택 시 `snw-btn-primary`), `.snw-preset-card`는 `245.page.simulation.js`에서 사용 — 절차 갱신 `BL-045`
 
 **목적**: mount 순서 버그(C-2) 방지. 대시보드 진입 시 프리셋 그리드가 10개 카드 표시.
 
@@ -91,7 +108,10 @@ document.querySelectorAll('.snw-preset-card').length;
 
 ---
 
-### T-48. [C-3] PIR holdSec 정확도 — 2× 버그 방지
+### T-48 [C-3] PIR holdSec 정확도 — 2× 버그 방지
+
+**구분**: 미구현  
+**대상 코드**: `CL_M10_MotionLogic::isActive()` · `CL_W10_WebAPI::routeMotionFeed()`
 
 **목적**: `isActive()` 이중 판정(C-3) 방지. `holdSec=10`일 때 정확히 10초 후 비활성.
 
@@ -131,7 +151,10 @@ curl -s http://$IP/api/v001/state | jq -c '{t:25, active:.control.sensor.motionA
 
 ---
 
-### T-49. [C-4] 업로드 핸들 누수 — 강제 종료 후 재시도
+### T-49 [C-4] 업로드 핸들 누수 — 강제 종료 후 재시도
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeUpload()` · `W10_Web_Upload_0204.cpp`
 
 **목적**: 클라이언트 조기 종료 시 stale 핸들 누수(C-4) 방지. 재업로드 성공.
 
@@ -166,7 +189,10 @@ grep "stale upload handle" serial.log
 
 ---
 
-### T-50. [C-5] 라우터 재진입 — Watcher 누수
+### T-50 [C-5] 라우터 재진입 — Watcher 누수
+
+**구분**: 미구현  
+**대상 코드**: `070.router.js` · `060.store.js`
 
 **목적**: 빠른 페이지 전환 시 watcher/timer 누수(C-5) 방지. `_dispatching` 가드 동작.
 
@@ -204,11 +230,12 @@ console.log('after:', after);
 
 ---
 
----
+## 2. 코드 재검토 P1 회귀 (T-51 ~ T-67)
 
-## 2. Batch G — P1 회귀 (T-51 ~ T-67)
+### T-51 [NEW-C1] 0값 보존 — pin/brightness/holdSec
 
-### T-51. [NEW-C1] 0값 보존 — pin/brightness/holdSec
+**구분**: 미구현  
+**대상 코드**: `240.page.settings.js` · `C10_Config_Sys_0204.cpp`
 
 **목적**: `||` 연산자로 인한 0값 손실(NEW-C1) 방지. `nz()` 헬퍼 동작.
 
@@ -254,7 +281,10 @@ curl -s http://$IP/api/v001/system | jq '.system.hw.led.pin'
 
 ---
 
-### T-52. [NEW-C2] XSS — dht.type 이스케이프
+### T-52 [NEW-C2] XSS — dht.type 이스케이프
+
+**구분**: 미구현  
+**대상 코드**: `240.page.settings.js`
 
 **목적**: `dht.type` 미이스케이프 XSS(NEW-C2) 방지.
 
@@ -283,7 +313,10 @@ curl -s http://$IP/api/v001/system | jq '.system.hw.tempHum.type'
 
 ---
 
-### T-53. [NEW-U1] API Key DOM 노출 방지
+### T-53 [NEW-U1] API Key DOM 노출 방지
+
+**구분**: 미구현  
+**대상 코드**: `240.page.settings.js`
 
 **목적**: API Key 평문 노출(NEW-U1) 방지. DOM 검사로 키 추출 불가 확인.
 
@@ -319,7 +352,10 @@ document.querySelector('[data-slot="form-log"]').textContent.includes('(설정�
 
 ---
 
-### T-54. [NEW-U2] + [B-4] API Key 삭제 — clearApiKey
+### T-54 [NEW-U2] + [B-4] API Key 삭제 — clearApiKey
+
+**구분**: 미구현  
+**대상 코드**: `CL_C10_ConfigManager::patchSystemFromJson()` · `240.page.settings.js`
 
 **목적**: API Key 삭제 UI(NEW-U2) + 백엔드 플래그(B-4) 통합 동작.
 
@@ -362,7 +398,10 @@ curl -s http://$IP/api/v001/system | jq '.security.apiKey'
 
 ---
 
-### T-55. [NEW-U3] wsChConfig 손상 복구
+### T-55 [NEW-U3] wsChConfig 손상 복구
+
+**구분**: 미구현  
+**대상 코드**: `240.page.settings.js`
 
 **목적**: `wsChConfig: []` 손상 시 기본 4채널 복원(NEW-U3).
 
@@ -394,7 +433,10 @@ curl -s http://$IP/api/v001/system | jq '.system.webSocket.wsChConfig'
 
 ---
 
-### T-56. [NEW-U4] 문자열 "false" 방어
+### T-56 [NEW-U4] 문자열 "false" 방어
+
+**구분**: 미구현  
+**대상 코드**: `240.page.settings.js` · `CL_C10_ConfigManager::patchSystemFromJson()`
 
 **목적**: `asBool()` 헬퍼 동작. 문자열 "false" 오판 방지.
 
@@ -426,7 +468,12 @@ document.querySelector('#hw-pir-enabled').checked;
 
 ---
 
-### T-57. [B-1] + [B-7] NVS flush — 단일 커밋 + 반환값 검사
+### T-57 [B-1] + [B-7] NVS flush — 단일 커밋 + 반환값 검사
+
+**구분**: 미구현  
+**대상 코드**: `CL_N10_NvsManager::flush()`
+
+> **현행 차이**: 6단계 grep 경로는 옛 위치(현재 `fw/storage/N10_NvsManager_0204.cpp`) — 절차 갱신 `BL-045`
 
 **목적**: `nvs_commit` 1회화(B-1) + 실패 시 dirty 유지(B-7).
 
@@ -469,7 +516,12 @@ grep "v_setFail\|v_commitErr" src/v0204/N10_NvsManager_0204.cpp
 
 ---
 
-### T-58. [B-2] + [B-9] async_tcp root 스냅샷
+### T-58 [B-2] + [B-9] async_tcp root 스냅샷
+
+**구분**: 미구현  
+**대상 코드**: `CL_C10_ConfigManager::getRootSnapshot()` · `CL_W10_WebAPI::routeWindProfile()`
+
+> **현행 차이**: 절차 grep 경로는 옛 위치(현재 `fw/web/`) — 절차 갱신 `BL-045`
 
 **목적**: `getRootSnapshot()` 경유(B-2, B-9). torn read 방지.
 
@@ -510,7 +562,10 @@ done
 
 ---
 
-### T-59. [B-3] XSS — deviceName/SSID/hostname
+### T-59 [B-3] XSS — deviceName/SSID/hostname
+
+**구분**: 미구현  
+**대상 코드**: `240.page.settings.js` · `270.page.network.js`
 
 **목적**: 사용자 제어 문자열 XSS(B-3) 방지.
 
@@ -537,7 +592,10 @@ document.querySelectorAll('img[src="x"]').length;
 
 ---
 
-### T-60. [B-4] API Key clear flag (백엔드)
+### T-60 [B-4] API Key clear flag (백엔드)
+
+**구분**: 미구현  
+**대상 코드**: `CL_C10_ConfigManager::patchSystemFromJson()`
 
 **목적**: 백엔드 `clearApiKey` 플래그 동작 (UI 없이 curl만).
 
@@ -548,7 +606,10 @@ document.querySelectorAll('img[src="x"]').length;
 
 ---
 
-### T-61. [B-5] Accept-Encoding q=0 파서
+### T-61 [B-5] Accept-Encoding q=0 파서
+
+**구분**: 미구현  
+**대상 코드**: `W10_acceptsGzip()` · `W10_Web_Static_0204.cpp`
 
 **목적**: RFC 7231 준수. `gzip;q=0` 거부, Vary 헤더.
 
@@ -590,7 +651,10 @@ curl -I -H "Accept-Encoding: br, gzip;q=0.8, deflate" $URL | grep -i "content-en
 
 ---
 
-### T-62. [B-6] routeMotion POST/PATCH 응답 동일
+### T-62 [B-6] routeMotion POST/PATCH 응답 동일
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeMotion()` · `_routeMotionPatchBody()`
 
 **목적**: POST/PATCH 공통 헬퍼(B-6). 응답 구조 동일.
 
@@ -619,7 +683,10 @@ curl -s -o /dev/null -w "%{http_code}\n" -X PATCH http://$IP/api/v001/motion -d 
 
 ---
 
-### T-63. [B-8] 로그 필터 — 레벨 셀 정확 매칭
+### T-63 [B-8] 로그 필터 — 레벨 셀 정확 매칭
+
+**구분**: 미구현  
+**대상 코드**: `130.ui.form.js` · `280.page.logs.js`
 
 **목적**: `textContent.includes()` 오매칭(B-8) 방지.
 
@@ -648,7 +715,10 @@ document.querySelector('[data-slot="log-filter"]').dispatchEvent(new Event('chan
 
 ---
 
-### T-64. [B-9] WindProfile GET 캐시 성능
+### T-64 [B-9] WindProfile GET 캐시 성능
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeWindProfile()`
 
 **목적**: LittleFS 재로드(B-9) 제거. 응답시간 < 10ms.
 
@@ -674,7 +744,12 @@ wait
 
 ---
 
-### T-65. [B-11] Config 손상 부팅 복구
+### T-65 [B-11] Config 손상 부팅 복구
+
+**구분**: 미구현  
+**대상 코드**: `A00_init()` · `/api/v001/config/init`
+
+> **현행 차이**: 설정 파일 삭제 수단(ampy)은 Arduino 펌웨어에 맞지 않음 — 설정 없는 LittleFS 이미지 업로드 등으로 대체 필요 — 절차 갱신 `BL-045`
 
 **목적**: config null 시 웹 UI 복구 경로(B-11) 확보.
 
@@ -716,7 +791,10 @@ curl -s http://$IP/api/v001/system | jq '.meta.deviceName'
 
 ---
 
-### T-66. [B-12] OTA 세션 중단 재시도
+### T-66 [B-12] OTA 세션 중단 재시도
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeUpdate()`
 
 **목적**: OTA 세션 잔존(B-12) 방지. `Update.abort()` 후 재시도 정상화.
 
@@ -747,7 +825,10 @@ grep "aborting stale session" serial.log
 
 ---
 
-### T-67. [B-13] LED pin 유효성 검증
+### T-67 [B-13] LED pin 유효성 검증
+
+**구분**: 미구현  
+**대상 코드**: `A00_init()`
 
 **목적**: 음수 pin 크래시(B-13) 방지.
 
@@ -781,14 +862,16 @@ curl -s http://$IP/api/v001/system | jq '.system.hw.led.pin'
 - [ ] 4단계: WARN 로그 존재
 - [ ] 5단계: 원본 설정 유지 (사용자 통지)
 
-
 ---
 
----
+## 3. 바람 물리 Override 및 UI 고도화 회귀 (T-70 ~ T-73)
 
-## 3. Batch I — 바람 물리 Override 및 UI 고도화 회귀 (T-70 ~ T-72)
+### T-70 [OVR-1] 세그먼트 물리 파라미터 절대값 직접 지정 (Override) 검증
 
-### T-70. [OVR-1] 세그먼트 물리 파라미터 절대값 직접 지정 (Override) 검증
+**구분**: 미구현  
+**대상 코드**: `S20_resolveWindParams()` · `/api/v001/schedules`
+
+> **현행 차이**: 절차의 `/api/v001/control/status`·`windParams` 응답이 코드에 없음 — 다른 확인 경로 필요 — 절차 갱신 `BL-045`
 
 **목적**: 기존 상대적 adjust Delta 완전 폐기 및 0~100% 절대값 직접 지정(`override.enabled`, `windIntensity`, `windVariability`, `gustFrequency`) 동작 검증.
 
@@ -845,7 +928,12 @@ curl -s http://$IP/api/v001/control/status | jq '.windParams'
 
 ---
 
-### T-71. [OVR-2] 대시보드 3대 물리 슬라이더 및 SLEEP 모드 실시간 제어 검증
+### T-71 [OVR-2] 대시보드 3대 물리 슬라이더 및 SLEEP 모드 실시간 제어 검증
+
+**구분**: 미구현  
+**대상 코드**: `200.page.dashboard.js` · `patchSim()` · `035.util.feedback.js`
+
+> **현행 차이**: 대시보드 3대 물리 슬라이더·`/control/override` 호출 코드 없음(SLEEP 스타일 버튼은 `patchSim()` 경유). 절차 갱신 필요 — 절차 갱신 `BL-045`
 
 **목적**: 대시보드 세기/변동성/돌풍 슬라이더 조작 시 100ms 디바운스 `/api/v001/control/override` 통신 및 SLEEP 모드 토글 검증.
 
@@ -872,7 +960,12 @@ curl -s http://$IP/api/v001/control/status | jq '.windParams'
 
 ---
 
-### T-72. [OVR-3/OVR-4] 세그먼트 순서 이동(▲/▼) 및 다국어 지원 검증
+### T-72 [OVR-3 OVR-4] 세그먼트 순서 이동(▲/▼) 및 다국어 지원 검증
+
+**구분**: 미구현  
+**대상 코드**: `SNW.Studio._onMoveStep()` · `291.studio.js`
+
+> **현행 차이**: `_reindexSegments` 없음 → 현재 Studio 스텝(`steps[]`) `_onMoveStep()` — 절차 갱신 `BL-045`
 
 **목적**: 세그먼트 순서 이동(▲/▼) 시 `order` 재인덱싱 및 완전 한/영 다국어 지원 검증.
 
@@ -896,7 +989,10 @@ curl -s http://$IP/api/v001/control/status | jq '.windParams'
 
 ---
 
-### T-73. [OFFLINE-1~3] 웹 오프라인 어댑터 및 한/영 다국어 연동 검증
+### T-73 [OFFLINE-1~3] 웹 오프라인 어댑터 및 한/영 다국어 연동 검증
+
+**구분**: 미구현  
+**대상 코드**: `998.offline_0204.js` · `998.offline_data_0204.js` · `300.page.windprofile.js`
 
 **목적**: 브라우저 로컬/오프라인 모드(`SNW_OFFLINE=true`)에서 10개 프리셋/5개 스타일 Mock 데이터 정합성, `/control/override` 인터셉트, 스케줄/프로필 한/영 병기 표기, 언어 토글 시 실시간 동적 번역 무결성 검증.
 
@@ -931,11 +1027,13 @@ console.log(dict.windDict.styles.length);  // 기대: 5 (SLEEP 포함)
 
 ---
 
----
+## 4. 통합 회귀 (T-90 ~ T-113)
 
-## 4. Phase 1~6 통합 회귀 (v0204_011, T-90 ~ T-112)
+### T-90 [N-5] Factory Reset 확인어
 
-### T-90. [Phase 1 N-5] Factory Reset 확인어
+**구분**: 미구현  
+**대상 코드**: `_onFactoryReset()` · `240.page.settings.js` · `020.i18n.js`
+
 **목적**: Factory Reset 확인어 원시 키 노출(N-5) 방지.
 **검증 절차**:
 ```bash
@@ -953,7 +1051,11 @@ document.querySelector('#confirm-word').placeholder;
 
 ---
 
-### T-91. [Phase 1 N-6] 모달 z-index 계층
+### T-91 [N-6] 모달 z-index 계층
+
+**구분**: 미구현  
+**대상 코드**: `_variables.css`
+
 **목적**: 모달 z-index(900) < 하단탭(1000) 문제 해결 검증.
 **검증 절차**:
 ```bash
@@ -967,7 +1069,11 @@ document.querySelector('#confirm-word').placeholder;
 
 ---
 
-### T-92. [Phase 1 N-16] Mutex Lazy-init 크래시 없음
+### T-92 [N-16] Mutex Lazy-init 크래시 없음
+
+**구분**: 수동 — 전원 차단·재인가 콜드 부팅 10회가 필요  
+**대상 코드**: `CL_A40_MutexGuard_Semaphore::_internalInitAndTake()`
+
 **목적**: critical section 내 heap alloc 제거(N-16) 검증.
 **검증 절차**:
 ```bash
@@ -981,7 +1087,11 @@ document.querySelector('#confirm-word').placeholder;
 
 ---
 
-### T-93. [Phase 1 N-18] Modal 리스너 누수
+### T-93 [N-18] Modal 리스너 누수
+
+**구분**: 미구현  
+**대상 코드**: `_onOverlayClick()` · `999.app.js`
+
 **목적**: Modal 리스너 누수(N-18) 방지.
 **검증 절차**:
 ```javascript
@@ -1001,7 +1111,11 @@ getEventListeners(overlay).click?.length; // 기대: 1 (누적 없음)
 
 ---
 
-### T-94. [Phase 2 N-2] Settings timeCfg → TM10 즉시 반영
+### T-94 [N-2] Settings timeCfg → TM10 즉시 반영
+
+**구분**: 미구현  
+**대상 코드**: `_routeSystemPatchBody()` · `CL_TM10_TimeManager::applyTimeConfig()`
+
 **목적**: NTP 서버 변경 시 재부팅 없이 반영 검증.
 **검증 절차**:
 ```bash
@@ -1021,7 +1135,13 @@ curl -s http://$IP/api/v001/state | jq .time.timeValid # 기대: true
 
 ---
 
-### T-95. [Phase 2 N-3] /control/override 404 소멸
+### T-95 [N-3] /control/override 404 소멸
+
+**구분**: 미구현  
+**대상 코드**: `patchSim()` · `/api/v001/simulation`
+
+> **현행 차이**: `overrideParams`는 `010.config.js` 경로 상수만 남고 deprecated 경고 래퍼는 없음 — 판정 2번째 항목 갱신 필요 — 절차 갱신 `BL-045`
+
 **목적**: 프론트의 /control/override 호출이 /simulation으로 통합 검증.
 **검증 절차**:
 ```bash
@@ -1036,7 +1156,11 @@ curl -s http://$IP/api/v001/state | jq .time.timeValid # 기대: true
 
 ---
 
-### T-96. [Phase 2 N-7] Runtime (NVS) 노출
+### T-96 [N-7] Runtime (NVS) 노출
+
+**구분**: 미구현  
+**대상 코드**: `CL_CT10_ControlManager::exportStateJson_v02()` · `250.page.diagnostics.js`
+
 **목적**: Diagnostics §Runtime 정상 표시(N-7) 검증.
 **검증 절차**:
 ```bash
@@ -1051,7 +1175,11 @@ curl -s http://$IP/api/v001/state | jq .runtime
 
 ---
 
-### T-97. [Phase 2 N-10] B-2 규약 준수 재검증
+### T-97 [N-10] B-2 규약 준수 재검증
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::checkApiKey()` · `W10_getGeminiApiKey()` · `CL_C10_ConfigManager::getRootSnapshot()`
+
 **목적**: checkApiKey/getGeminiApiKey snapshot 전환(N-10) 검증.
 **검증 절차**:
 ```bash
@@ -1064,7 +1192,11 @@ curl -s http://$IP/api/v001/state | jq .runtime
 
 ---
 
-### T-98. [Phase 3 N-1] Dashboard 플레이리스트 재생 (핵심)
+### T-98 [N-1] Dashboard 플레이리스트 재생 (핵심)
+
+**구분**: 미구현  
+**대상 코드**: `CL_CT10_ControlManager::startSession()` · `CL_W10_WebAPI::routeSession()` · `292.playlist.js`
+
 **목적**: Session API가 제어 루프와 단절된 N-1 해결 검증.
 **검증 절차**:
 ```bash
@@ -1081,7 +1213,11 @@ curl -s http://$IP/api/v001/state | jq '{sessionType: .control.session.type, ses
 
 ---
 
-### T-99. [Phase 3 N-1] Session pause/resume (Smart Resume)
+### T-99 [N-1] Session pause/resume (Smart Resume)
+
+**구분**: 미구현  
+**대상 코드**: `CL_CT10_ControlManager::pauseSession()` · `CL_CT10_ControlManager::resumeSession()`
+
 **목적**: pause/resume 상태 보존 + Smart Resume 검증.
 **검증 절차**:
 ```bash
@@ -1097,7 +1233,11 @@ curl -s http://$IP/api/v001/state | jq '{sessionType: .control.session.type, ses
 
 ---
 
-### T-100. [Phase 3 N-1] Session stop 멱등성
+### T-100 [N-1] Session stop 멱등성
+
+**구분**: 미구현  
+**대상 코드**: `CL_CT10_ControlManager::stopSession()` · `CL_W10_WebAPI::routeSession()`
+
 **목적**: stop 2회 호출 시 안전성(N-1) 검증.
 **검증 절차**:
 ```bash
@@ -1111,7 +1251,11 @@ curl -s http://$IP/api/v001/state | jq '{sessionType: .control.session.type, ses
 
 ---
 
-### T-101. [Phase 3 ADR-3] Schedule profileId 단일 실행
+### T-101 [ADR-3] Schedule profileId 단일 실행
+
+**구분**: 미구현  
+**대상 코드**: `CL_CT10_ControlManager::tickSchedule()` · `/api/v001/schedules`
+
 **목적**: profileId 참조 단일 스케줄 재생(ADR-3) 검증.
 **검증 절차**:
 ```bash
@@ -1127,7 +1271,11 @@ curl -s http://$IP/api/v001/state | jq '{runSource: .control.runSource, schName:
 
 ---
 
-### T-102. [Phase 3 S-4] NowPlaying Bar 정상 표시
+### T-102 [S-4] NowPlaying Bar 정상 표시
+
+**구분**: 미구현  
+**대상 코드**: `999a.nowplaying.js`
+
 **목적**: profileName, stepRemainSec 노출(S-4) 검증.
 **검증 절차**:
 ```bash
@@ -1144,7 +1292,11 @@ console.log({name: sess.profileName, step: sess.currentStep, remain: sess.stepRe
 
 ---
 
-### T-103. [Phase 4 ADR-2] steps[] 단일 배열 표준 (하위 호환 배제)
+### T-103 [ADR-2] steps[] 단일 배열 표준 (하위 호환 배제)
+
+**구분**: 미구현  
+**대상 코드**: `CL_W10_WebAPI::routeUserProfiles()` · `C10_Config_UzProf_JSON_0204.cpp` · `291.studio.js`
+
 **목적**: 단일 표준 스키마(`steps[]` 및 `repeatSegments`) 적용 및 레거시 `segments[]` 제거 검증.
 **검증 절차**:
 ```bash
@@ -1161,7 +1313,11 @@ curl -s http://$IP/api/v001/user_profiles | jq '.userProfiles.profiles[0]'
 
 ---
 
-### T-104. [Phase 4 N-4] repeatSegments 필드 통일
+### T-104 [N-4] repeatSegments 필드 통일
+
+**구분**: 미구현  
+**대상 코드**: `291.studio.js` · `292.playlist.js` · `C10_Config_UzProf_Util_0204.cpp`
+
 **목적**: Studio repeat → repeatSegments 필드 단일화(N-4) 검증.
 **검증 절차**:
 ```bash
@@ -1175,7 +1331,11 @@ curl -s http://$IP/api/v001/user_profiles | jq '.userProfiles.profiles[0]'
 
 ---
 
-### T-105. [Phase 5 ADR-5] Studio 🎬 미리보기
+### T-105 [ADR-5] Studio 🎬 미리보기
+
+**구분**: 미구현  
+**대상 코드**: `135.util.preview.js` · `140.ui.simulation.js` · `291.studio.js`
+
 **목적**: Preview 파사드(ADR-5) 통합 검증.
 **검증 절차**:
 ```bash
@@ -1191,7 +1351,11 @@ curl -s http://$IP/api/v001/user_profiles | jq '.userProfiles.profiles[0]'
 
 ---
 
-### T-106. [Phase 5 P-2] i18n 완전성
+### T-106 [P-2] i18n 완전성
+
+**구분**: 미구현  
+**대상 코드**: `check_i18n.py` · `020.i18n.js`
+
 **목적**: i18n DICT 완성(P-2) 검증.
 **검증 절차**:
 ```bash
@@ -1208,7 +1372,11 @@ python src/v0204/tools/check_i18n.py --strict
 
 ---
 
-### T-107. [Phase 5 P-3] /monitor 라우트
+### T-107 [P-3] /monitor 라우트
+
+**구분**: 미구현  
+**대상 코드**: `070.router.js` · `260.page.monitor.js`
+
 **목적**: Router /monitor 등재(P-3) 검증.
 **검증 절차**:
 ```bash
@@ -1223,7 +1391,11 @@ python src/v0204/tools/check_i18n.py --strict
 
 ---
 
-### T-108. [Phase 5 P-4] Chart 예상 오버레이
+### T-108 [P-4] Chart 예상 오버레이
+
+**구분**: 미구현  
+**대상 코드**: `210.page.chart.js`
+
 **목적**: _drawOverlay(P-4) 구현 검증.
 **검증 절차**:
 ```bash
@@ -1238,7 +1410,11 @@ python src/v0204/tools/check_i18n.py --strict
 
 ---
 
-### T-109. [Phase 6 N-12] Offline resolvePreset 정확성
+### T-109 [N-12] Offline resolvePreset 정확성
+
+**구분**: 미구현  
+**대상 코드**: `resolvePreset()` · `998.offline_0204.js`
+
 **목적**: factors 경로 수정(N-12) 검증.
 **검증 절차**:
 ```bash
@@ -1251,7 +1427,11 @@ python src/v0204/tools/check_i18n.py --strict
 
 ---
 
-### T-110. [Phase 6 N-14] Offline 툴바 레이아웃
+### T-110 [N-14] Offline 툴바 레이아웃
+
+**구분**: 미구현  
+**대상 코드**: `998.offline_0204.js`
+
 **목적**: 툴바 삽입 위치(N-14) 검증.
 **검증 절차**:
 ```bash
@@ -1267,7 +1447,11 @@ python src/v0204/tools/check_i18n.py --strict
 
 ---
 
-### T-111. [Phase 6 N-28] Offline 세션 진행
+### T-111 [N-28] Offline 세션 진행
+
+**구분**: 미구현  
+**대상 코드**: `startSimulator()` · `998.offline_0204.js`
+
 **목적**: startSimulator step 진행(N-28) 검증.
 **검증 절차**:
 ```bash
@@ -1280,7 +1464,11 @@ python src/v0204/tools/check_i18n.py --strict
 
 ---
 
-### T-112. [Phase 1~6 통합] 전체 회귀 스모크
+### T-112 전체 회귀 스모크
+
+**구분**: 수동 — 콜드 부팅 10회(전원 차단·재인가)가 포함된 종합 스모크  
+**대상 코드**: `A00_init()` · `999.app.js` · `998.offline_0204.js`
+
 **목적**: Phase 1~6 완료 후 전체 시스템 종합 회귀.
 **검증 절차**:
 ```bash
@@ -1298,7 +1486,11 @@ python src/v0204/tools/check_i18n.py --strict
 
 ---
 
-### T-113. [Phase 5+ v0204_011] 세션 타이머 (SNW.TimerPanel) 동작 및 NowPlaying 연동
+### T-113 세션 타이머 (SNW.TimerPanel) 동작 및 NowPlaying 연동
+
+**구분**: 미구현  
+**대상 코드**: `294.timer_panel.js` · `999a.nowplaying.js`
+
 **목적**: 자동화 4번째 탭 타이머 프리셋/슬라이더 조작, 실시간 카운트다운, Now Playing Bar 배지 표시 및 세션 자동 종료 검증.
 **검증 절차**:
 ```bash

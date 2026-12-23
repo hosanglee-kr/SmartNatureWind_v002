@@ -94,7 +94,8 @@ REQUIRED_FILES_V4: Tuple[str, ...] = (
     f"{DOCS_REL}/README_0204.md",
     CHANGELOG_REL,
     f"{DOCS_REL}/specification/SPEC_0204.md",
-    # API_0204.md·ADR_0204.md는 0204_019_30 P3(SPEC 분리)에서 생기며 그때 이 목록에 추가한다
+    f"{DOCS_REL}/specification/API_0204.md",
+    f"{DOCS_REL}/specification/ADR_0204.md",
     f"{DOCS_REL}/contracts/FLOW_0204.md",
     f"{DOCS_REL}/contracts/STATE_0204.md",
     f"{DOCS_REL}/contracts/CONTRACT_0204.md",

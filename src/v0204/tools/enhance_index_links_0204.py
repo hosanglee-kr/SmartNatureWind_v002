@@ -24,8 +24,10 @@ THIS_DIR = Path(__file__).resolve().parent
 DOC_DIR = THIS_DIR.parent / "docs"  # 0204_019_30: 계층별 폴더(specification·contracts·verification)
 ROOT = THIS_DIR.parent.parent.parent
 
-DEFAULT_DOCS = [  # DOC_DIR 기준 — API·ADR는 0204_019_30 P3(SPEC 분리)에서 추가
+DEFAULT_DOCS = [  # DOC_DIR 기준
     "specification/SPEC_0204.md",
+    "specification/API_0204.md",
+    "specification/ADR_0204.md",
     "contracts/CONTRACT_0204.md",
     "contracts/STATE_0204.md",
     "contracts/FLOW_0204.md",

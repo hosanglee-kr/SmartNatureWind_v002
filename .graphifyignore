@@ -1,11 +1,11 @@
 # ==============================================================================
 # .graphifyignore - Graphify Knowledge Graph Exclusion Rules
-# SmartNatureWind_v002 (Active Target: src/v0203 Firmware & Contract Docs)
+# SmartNatureWind_v002 (Active Target: src/v0204 Firmware & Contract Docs)
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
 # 1. src/ 내부 레거시 문서 및 임시 파일 (Legacy Docs & Temp Files in src/)
-#    - 현재 활성 버전은 src/v0203 입니다. src/ 내 하드웨어 테스트 문서를 제외하여
+#    - 현재 활성 버전은 src/v0204 입니다. src/ 내 하드웨어 테스트 문서를 제외하여
 #      그래프 노드 오염을 방지합니다.
 # ------------------------------------------------------------------------------
 src/T2_Doc/              # 하드웨어 센서(LS2420 레이더 등) 테스트 및 과거 초안 문서
@@ -14,7 +14,7 @@ src/T2_Doc/              # 하드웨어 센서(LS2420 레이더 등) 테스트 �
 # 2. 구버전 백업 폴더 및 임시 백업 파일 (Backup Directories & Files)
 #    - src_backup/ 으로 이동된 구버전 펌웨어(v015~v0202) 및 v0203 백업 파일 제외
 # ------------------------------------------------------------------------------
-src_backup/              # 구버전 펌웨어 및 백업 폴더 (v015~v0202, v0203_backup 보관)
+src_backup/              # 구버전 펌웨어 및 백업 폴더 (v015~v0202, v0204_backup 보관)
 **/*_backup/             # 하위 버전 백업 폴더 (v015_backup, v0200_backup 등)
 **/*.bak                 # 백업 임시 파일
 **/*.old                 # 이전 버전 임시 파일
@@ -42,8 +42,9 @@ src/v0204/fe/src/html_v0204/app_*_0204.js      # pio_gzip 생성 concat 번들 (
 src/v0204/fe/src/html_v0204/common_*_0204.css  # pio_gzip 생성 concat 번들 (원본 css/** 중복, D-10)
 src/v0204/tools/node_modules/  # Node 의존성 (esbuild, playwright)
 src/v0204/tools/.tmp/          # 도구 실행 로그·스크린샷 산출물
-
-/src/v0203/User_Introduce/etc/
+src/v0204/impl_plan/           # 구현 계획·레거시 작업 문서 (그래프 노이즈 방지, 계약 문서는 docs/contracts/ 유지)
+src/v0204/docs/UserManual_*.md # 사용자 매뉴얼 (개발 시 미참조, AGENTS.md §2)
+wind-scape.yaml                # ESPHome YAML (v0204 ESP32 펌웨어와 별개)
 
 # ------------------------------------------------------------------------------
 # 5. CI/CD, IDE 및 AI 에이전트 설정 (CI/CD, IDE & Agent Configurations)
@@ -52,6 +53,7 @@ src/v0204/tools/.tmp/          # 도구 실행 로그·스크린샷 산출물
 .github/                 # GitHub Actions CI 워크플로우 YAML
 .vscode/                 # VSCode 작업 환경 설정 JSON
 .agents/                 # 프로젝트 로컬 에이전트 스킬 및 설정
+.claude/                 # .agents/ 생성 미러 디렉토리
 .agent/skills/           # 에이전트 스킬 가이드 마크다운
 
 # ------------------------------------------------------------------------------

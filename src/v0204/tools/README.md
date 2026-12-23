@@ -112,7 +112,7 @@ python src/v0204/tools/commit_contracts_0204.py -m "docs(contracts): 계약 문�
 python src/v0204/tools/commit_contracts_0204.py --add-revision "**제목**: 요지" --dry-run   # 6문서 개정 이력 일괄 추가 미리보기
 python src/v0204/tools/enhance_index_links_0204.py --verify   # TEST_PLAN 등 앵커 검증
 ```
-- `--add-revision`: SPEC·FLOW·CONTRACT·STATE·BUDGET·TEST_PLAN 개정 이력 표 최신 행 위에 같은 내용을 추가합니다(문서별 버전 +1 또는 `--rev-ver`, `--author`, `--date`, `--revision-only`). 하나라도 해석에 실패하면 전 문서 무수정 + exit 1. 상세: [README_0204 §5.1](../docs/README_0204.md#51-계약-문서-커밋-commit_contracts_0204py)
+- `--add-revision`: SPEC·FLOW·CONTRACT·STATE·BUDGET·TEST_PLAN 개정 이력 표 최신 행 위에 같은 내용을 추가합니다(문서별 버전 +1 또는 `--rev-ver`, `--author`, `--date`, `--revision-only`). 하나라도 해석에 실패하면 전 문서 무수정 + exit 1. 상세: [README_0204 §5.1](../docs/history/MILESTONES_0204.md#51-계약-문서-커밋-commit_contracts_0204py)
 - TEST_PLAN 인덱스·분할 파일(`TEST_PLAN_L*_0204.md`)은 **직접 편집** 후 위 `--verify`로 검증합니다.
 
 ### 4. 브라우저 UI E2E (`test_e2e/`)

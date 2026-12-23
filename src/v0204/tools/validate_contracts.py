@@ -94,8 +94,9 @@ def check_api_paths(repo: Path) -> list[str]:
 
     # API 명세의 `/api/v001/ai/live-*` 경로 추출
     spec_live_paths = set()
-    for m in re.finditer(r"`(/api/v001/ai/live-[a-z-]+)`", spec):
-        spec_live_paths.add(m.group(1))
+    # 전체 경로(`/api/v001/ai/live-x`)와 짧은 경로(`/ai/live-x`, API_0204 표기 — 0204_019_30 DS-02 §2.c) 모두 인정
+    for m in re.finditer(r"`(?:/api/v001)?(/ai/live-[a-z-]+)`", spec):
+        spec_live_paths.add("/api/v001" + m.group(1))
 
     # 헤더에 `/ai/live-*` 문자열 상수 존재 여부
     for p in spec_live_paths:
@@ -115,7 +116,7 @@ def check_api_paths(repo: Path) -> list[str]:
         if js_path not in spec_live_paths and "live-token" not in js_path:
             if js_path.startswith("/api/v001/ai/"):
                 # SPEC에 있는지 전체 확인
-                if js_path not in spec:
+                if js_path not in spec and f"`{js_path.split('/api/v001', 1)[-1]}`" not in spec:
                     violations.append(
                         f"프론트엔드 {name}={js_path}가 API 명세에 없음"
                     )

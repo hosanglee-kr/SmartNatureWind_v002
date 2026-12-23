@@ -44,6 +44,7 @@ DOC_EXCLUDES = [
     "src/v0204/docs/manual/**",
     "src/v0204/docs/introduce/**",
     "src/v0204/docs/history/**",
+    "src/v0204/docs/contracts/Ref/**",  # 타 프로젝트 참고 자료(UI_TERMINOLOGY_0170.md) - 0204_019_30에서 정리
     "**/CHANGELOG_0204.md",
 ]
 TEST_GLOBS = ["src/v0204/tools/test_device/*.py", "src/v0204/tools/test_e2e/*.cjs"]

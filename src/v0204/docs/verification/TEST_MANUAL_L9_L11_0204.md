@@ -693,14 +693,7 @@ if (intensitySlider) {
 
 ## 7. Pause/Stop 이원화 + AUTO 모드 회귀 (T-158 ~ T-168)
 
-> **자동화 E2E 스크립트**: `python src/v0204/tools/test_device/e2e_phase2.py <DEVICE_IP>`
-
-### T-158 `ENV_PAUSED` 진입/해제 (PIR)
-
-**구분**: 자동  
-**대상 코드**: `CL_CT10_ControlManager::checkTriggers()` · `CL_CT10_ControlManager::feedPIR()`
-
-**기대 결과**: `pirPause={enabled:true, holdSec:120}` 상태에서 무감지 시 `stateCode=7, pauseReason=1`, 재실 감지 시 자동 재개.
+T-158·T-163~T-168은 `e2e_phase2.py --suite base`가 판정한다. T-158·T-168은 판정이 문서 기대값과 같아 절차를 두지 않고([카탈로그](TEST_PLAN_0204.md#5-t-항목-카탈로그)), T-163~T-167은 자동 판정 밖의 보충 판정만 둔다([대조표](../../impl_plan/0204_019/0204_019_33_crosscheck_01.md)). T-159~T-162는 온습도 주입 API가 없어 `미구현`이다.
 
 ### T-159 TempLow PAUSE 히스테리시스
 
@@ -735,119 +728,47 @@ if (intensitySlider) {
 **구분**: 자동  
 **대상 코드**: `CL_CT10_ControlManager::startAutoFullManual()` · `CL_CT10_ControlManager::tickAutoComfort()`
 
-**기대 결과**: `type=4, trigger=4` 강제 매핑, 5분 주기 프리셋 자동 전환 및 `autoSwitchReason` 기록.
+**자동 판정**: `type==4`·`trigger==4` 강제 매핑 (`test_t163_auto_full`)  
+**보충 판정**(수동 확인 — 시험 보강 `BL-038`): 5분 주기 재평가로 프리셋이 자동 전환되고 `session.autoSwitchReason`이 기록된다.
 
 ### T-164 `AUTO_SELECT` (PRESET base)
 
 **구분**: 자동  
 **대상 코드**: `CL_CT10_ControlManager::startAutoSelectManual()` · `CL_CT10_ControlManager::tickAutoComfort()`
 
-**기대 결과**: `type=5`, `presetCode` 고정 유지 + `styleCode` 5분 주기 자동 변경.
+**자동 판정**: `type==5`, `override.presetCode` 유지 (`test_t164_auto_select_preset`)  
+**보충 판정**(수동 확인 — 시험 보강 `BL-038`): 5분 주기로 `styleCode`가 자동 변경되고 `presetCode`는 그대로다.
 
 ### T-165 `AUTO_SELECT` (PLAYLIST base)
 
 **구분**: 자동  
 **대상 코드**: `CL_CT10_ControlManager::startAutoSelectManual()` · `CL_CT10_ControlManager::tickAutoComfort()`
 
-**기대 결과**: `type=5`, `profileNo` 유지 + step별 스타일 자동 진행.
+**자동 판정**: `type==5` (`test_t165_auto_select_playlist`)  
+**보충 판정**(수동 확인 — 시험 보강 `BL-038`): `profileNo`가 유지되고 스텝마다 스타일이 자동 진행된다.
 
 ### T-166 AUTO 중 사용자 개입
 
 **구분**: 자동  
 **대상 코드**: `CL_CT10_ControlManager::markUserManualChange()`
 
-**기대 결과**: AUTO 세션 중 프리셋·스타일 변경 또는 오버라이드 즉시 `trigger=1(MANUAL)` 전환, **`type` 유지**(예: `AUTO_FULL`이면 4), 이후 5분 재평가 스킵. 세기 슬라이더 변경은 개입이 아니다(T-177).
+**자동 판정**: 오버라이드 고정(`/control/override/fixed`) 개입 직후 `trigger==1`·`type==4` 유지 (`test_t166_auto_manual_override`)  
+**보충 판정**(수동 확인 — 시험 보강 `BL-038`): 프리셋·스타일 변경으로 개입해도 같은 전환이 일어나고, 이후 5분 재평가가 건너뛰어진다(시리얼 `AUTO re-eval skipped`). 세기 슬라이더 변경은 개입이 아니다(T-177, 자동).
 
 ### T-167 PIR 시작 직후 유예 (`graceActive`) & 수동 재개 1시간 유예
 
 **구분**: 자동  
 **대상 코드**: `CL_CT10_ControlManager::checkTriggers()` · `CL_CT10_ControlManager::resumeSession()`
 
-**기대 결과**: 시작 직후 `holdSec` 미만 시 Pause 유예, `POST /session/resume` 시 `pauseBypassUntilMs` 1시간 유예 즉시 재개.
-
-### T-168 `PATCH /api/v001/session/rule` 실시간 규칙 갱신
-
-**구분**: 자동  
-**대상 코드**: `CL_CT10_ControlManager::updateActiveSessionRule()`
-
-**기대 결과**: 가동 중 규칙 변경 시 `timerStartMs`/`pausedAccumMs` 보존 및 즉시 적용.
+**자동 판정**: 시작 2초 뒤 `stateCode!=7`(유예), 12초 뒤 `POST /session/resume` 1초 후 `stateCode!=7` (`test_t167_pir_grace_and_resume_bypass`)  
+**보충 판정**(수동 확인 — 시험 보강 `BL-038`): 유예(`holdSec`) 만료 뒤 실제로 `ENV_PAUSED(7)`에 들어간 상태에서 재개해야 하고, 재개 후 `pauseBypassUntilMs`가 약 1시간 뒤로 잡혀 그동안 PIR Pause가 걸리지 않는다.
 
 ---
 
 ## 8. 규칙 스마트 쾌적 · AUTO 수동 전환 회귀 (T-169 ~ T-177)
 
-> **자동화 E2E 스크립트**: `python src/v0204/tools/test_device/e2e_phase2.py <DEVICE_IP> --suite 019` (약 30분, 5분 대기 4회). 시작 스타일은 `GET /api/v001/comfort`의 `recommend.styleCode`와 **다른** 값으로 고르고, 판정 시점에 추천을 다시 읽어 비교한다(온습도 주입 API 없음).
-
-### T-169 PRESET + `level 2` 스타일 자동 조정
-
-**구분**: 자동  
-**대상 코드**: `CL_CT10_ControlManager::tickRuleComfort()` · `CL_CT10_ControlManager::applyRuleComfortStyle()`
-
-**기대 결과**: `rule.smartComfort={enabled:true, intervalMin:5, level:2}`로 PRESET 세션 시작 → 1주기(5분) 후 `session.styleCode == 추천`, `presetCode` 불변, `autoSwitchReason`이 `rule_comfort_style:`로 시작, `ruleComfort.lastAction == "ADJUSTED"`.
-
-### T-170 PRESET + `level 1` 추천 알림
-
-**구분**: 자동  
-**대상 코드**: `CL_CT10_ControlManager::tickRuleComfort()`
-
-**기대 결과**: 1주기 후 `styleCode` 불변, `ruleComfort.lastAction == "HINT"`, `ruleComfort.recStyle == 추천`.
-
-### T-171 수동 변경 시 일시 중지
-
-**구분**: 자동  
-**대상 코드**: `CL_CT10_ControlManager::markUserManualChange()` · `CL_CT10_ControlManager::tickRuleComfort()`
-
-**기대 결과**: `level 2` PRESET 세션 중 `POST /simulation {sim:{styleCode}}` → 즉시 `ruleComfort.paused == true`, 1주기 후에도 개입 없음.
-
-### T-172 실효 주기 하한
-
-**구분**: 자동  
-**대상 코드**: `CL_CT10_ControlManager::getRuleComfortPeriodMs()`
-
-**기대 결과**: `intervalMin=1` → `ruleComfort.periodMin == 5`, 시작 직후 `nextEvalSec` 240~300.
-
-### T-173 대상 아님
-
-**구분**: 자동  
-**대상 코드**: `CL_CT10_ControlManager::isRuleComfortActive()`
-
-**기대 결과**: `level 0` / `enabled false` / `FIXED` 세션 → `ruleComfort.active == false`.
-
-### T-174 PLAYLIST + `level 2` (스텝 유지)
-
-**구분**: 자동  
-**대상 코드**: `CL_CT10_ControlManager::tickRuleComfort()` · `CL_CT10_ControlManager::applyRuleComfortStyle()`
-
-**기대 결과**: 1주기 후 `control.override.active == false`, 세션 `type == 1` 유지, sim 스타일 == 추천, `autoSwitchReason` 기록.
-
-### T-175 규칙 승계 재시작 (`ruleComfortPaused`)
-
-**구분**: 자동  
-**대상 코드**: `CL_CT10_ControlManager::startSession()`
-
-**기대 결과**: 규칙(`timer` 포함)이 있는 PRESET 세션에서 `POST /session/start {type:"PRESET", payload:{..., rule, ruleComfortPaused:true}}` → 새 세션 `rule.smartComfort.enabled == true`, `rule.timer` 유지, `ruleComfort.paused == true`.
-
-### T-176 `AUTO_SELECT` 수동 전환 (X-1)
-
-**구분**: 자동  
-**대상 코드**: `CL_CT10_ControlManager::markUserManualChange()` · `CL_CT10_ControlManager::tickAutoComfort()`
-
-**기대 결과**: `AUTO_SELECT`(PRESET base) 중 `POST /simulation {sim:{styleCode}}` → 즉시 `trigger == 1`, `type == 5` 유지, 1주기 후 sim 스타일 = 사용자 값, 시리얼 `AUTO re-eval skipped (manual takeover)`.
-
-### T-177 세기 슬라이더는 수동 전환 아님
-
-**구분**: 자동  
-**대상 코드**: `CL_CT10_ControlManager::patchSimFromJson()` · `CL_CT10_ControlManager::markUserManualChange()`
-
-**기대 결과**: `AUTO_FULL` 중 `POST /simulation {sim:{intensity}}`(세기만) → `trigger == 4` 유지.
+이 절의 항목(T-169~T-177)은 모두 자동이다 — `e2e_phase2.py --suite 019`(약 30분, 5분 대기 4회)가 문서 기대값을 모두 판정하므로 절차는 시험 코드와 [카탈로그](TEST_PLAN_0204.md#5-t-항목-카탈로그)에 있다. 시작 스타일은 `GET /api/v001/comfort`의 `recommend.styleCode`와 다른 값으로 고르고, 판정 시점에 추천을 다시 읽어 비교한다(온습도 주입 API 없음).
 
 ## 9. 진단·자원 계측 회귀 (T-178)
 
-> **자동화**: `python src/v0204/tools/test_device/e2e_stage8_4.py <IP> --suite stack [--stack-min 819] [--load-sec 20]`
-
-### T-178 `async_tcp` 스택 여유 (`/diag`)
-
-**구분**: 자동  
-**대상 코드**: `CL_W10_WebAPI::routeDiag()`
-
-**기대 결과**: `GET /api/v001/diag` 응답에 `stack_hwm`(B)·`stack_task` 존재, `stack_task == "async_tcp"`. 병렬 부하(`GET /config`·`/user_profiles`·`/state` 반복 + `POST /ai/gemini` 1건, 20초) 후 `stack_hwm >= 819 B`(BUDGET §5). 미만이면 스택 상향 검토 `BL` 등록. 부하용 `/config` 응답 본문은 출력하지 않는다(비밀 필드).
+이 절의 항목(T-178)은 자동이다 — `e2e_stage8_4.py --suite stack [--stack-min 819] [--load-sec 20]`이 `/diag` `stack_hwm`을 부하 전후로 판정한다(기준 [BUDGET §5](../contracts/BUDGET_0204.md#5-freertos-스택-예산)). 미만이면 스택 상향 검토를 `BL`로 등록한다.

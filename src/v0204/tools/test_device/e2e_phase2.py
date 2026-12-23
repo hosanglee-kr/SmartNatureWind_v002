@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Phase 2 회귀 자동화 — T-158 ~ T-168 (base) · T-169 ~ T-177 (019: 규칙 스마트 쾌적 · AUTO 수동 전환)
+Phase 2 회귀 자동화 — T-158·T-163 ~ T-168 (base) · T-169 ~ T-177 (019: 규칙 스마트 쾌적 · AUTO 수동 전환)
 사용: python src/v0204/tools/test_device/e2e_phase2.py <DEVICE_IP> [--suite base|019|all] [--period-wait SEC]
   - --suite 019 는 5분 평가 주기를 4회 기다리므로 약 30분 소요
   - 기기에 API 키가 설정된 경우 환경 변수 SNW_API_KEY 로 전달 (값은 출력하지 않음)
@@ -83,14 +83,15 @@ def test_t158_pir_pause_resume():
     req('POST', '/session/stop', {})
 
 
-def test_t159_t162_env_placeholders():
-    """T-159~T-162: TempLow/DiLow PAUSE/STOP (센서/모의 환경 확인)
-    대상: CL_CT10_ControlManager::checkTriggers, CL_CT10_ControlManager::evalLowPauseHysteresis
+def test_trigger_rt_exposed():
+    """사전 조건: /state control.triggerRt 노출 (TempLow/DiLow 시험의 관측 필드)
+    대상: CL_CT10_ControlManager::checkTriggers
+    TempLow/DiLow PAUSE·STOP 판정(T-159~T-162)은 온습도 주입 API가 없어 미구현 — BL-038, 0204_019_33 대조표
     """
     st = get_state()
     ctrl = st.get('control', {})
     has_trigger_rt = 'triggerRt' in ctrl
-    check('T-159~T-162 triggerRt 필드 노출', has_trigger_rt, list(ctrl.keys()))
+    check('triggerRt 필드 노출(사전 조건)', has_trigger_rt, list(ctrl.keys()))
 
 
 def test_t163_auto_full():
@@ -405,7 +406,7 @@ def main():
     print(f'=== Phase 2 E2E Regression ({IP}, suite={ARGS.suite}) ===')
     base = [
         test_t158_pir_pause_resume,
-        test_t159_t162_env_placeholders,
+        test_trigger_rt_exposed,
         test_t163_auto_full,
         test_t164_auto_select_preset,
         test_t165_auto_select_playlist,

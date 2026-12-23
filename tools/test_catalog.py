@@ -7,8 +7,11 @@
   - 시험 코드(T-ID docstring·check()·대상: 줄)와 시험 절차 문서(T-항목 제목·표 행·**구분**: 줄)에서
     카탈로그 표(T-ID · 제목 · 구분 · 실행 위치 · 대상 코드 · 절차)를 만든다
   - 구분: 시험 코드에 T-ID가 있으면 자동, 없고 `**구분**: 수동`이면 수동, 그 밖은 미구현
+  - 절차: 수동·미구현은 TEST_MANUAL 절 링크, 자동은 `—`(TEST_MANUAL 제목 절이 남아 있으면 `[보충]` 링크)
   - --write: TEST_PLAN_0204.md의 <!-- CATALOG:BEGIN -->~<!-- CATALOG:END --> 구간을 다시 만든다
-  - --check: 구간이 최신인지, 시험 코드의 T-ID가 문서에 모두 있는지, 같은 T-ID가 두 제목에서 정의되지 않았는지 검사
+  - --check: 구간이 최신인지, 시험 코드의 T-ID가 정의(문서 절 또는 docstring 첫 줄 `T-n: 제목`)를 갖는지,
+    같은 T-ID가 두 제목에서 정의되지 않았는지 검사
+  - 제목: TEST_MANUAL 절 제목 우선, 없으면(본문을 지운 자동 항목) 시험 docstring 첫 줄
 관련 문서:
   - 0204_019_31_design DS-11·DS-10 §10.b (재편 후 TEST_PLAN 카탈로그 절로 이전)
 사용:
@@ -140,6 +143,8 @@ def code_items() -> dict[str, dict]:
                     doc = ast.get_docstring(f) or ""
                     first = doc.splitlines()[0] if doc else ""
                     tids = gsd._tids(first.split(":", 1)[0]) if re.match(r"^T-\d", first) else []
+                    doc_tids = set(tids)
+                    title = first.split(":", 1)[1].strip() if doc_tids and ":" in first else ""
                     for c in ast.walk(f):
                         if (isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id == "check" and c.args
                                 and isinstance(c.args[0], ast.Constant) and isinstance(c.args[0].value, str)):
@@ -148,14 +153,16 @@ def code_items() -> dict[str, dict]:
                                    if (m := re.match(r"^\s*대상:\s*(.+)$", ln))), "")
                     for tid in sorted(set(tids)):
                         base = re.sub(r"[a-z]$", "", tid)
-                        rec = out.setdefault(base, {"where": [], "target": target})
+                        rec = out.setdefault(base, {"where": [], "target": target, "title": ""})
                         loc = f"{p.name}::{f.name}"
                         if loc not in rec["where"]:
                             rec["where"].append(loc)
                         rec["target"] = rec["target"] or target
+                        if tid in doc_tids and len(doc_tids) == 1:  # docstring 첫 줄이 이 T-ID 하나의 정의
+                            rec["title"] = rec["title"] or title
             else:
                 for tid in sorted(set(gsd._tids(" ".join(re.findall(r"\bT-\d+[^\s,)]*", txt))))):
-                    rec = out.setdefault(tid, {"where": [], "target": ""})
+                    rec = out.setdefault(tid, {"where": [], "target": "", "title": ""})
                     if p.name not in rec["where"]:
                         rec["where"].append(p.name)
     return out
@@ -165,17 +172,24 @@ def build_table(plan: Path, items: dict, code: dict) -> list[str]:
     esc = lambda s: s.replace("|", "\\|").strip()
     rows = ["| T-ID | 제목 | 구분 | 실행 위치 | 대상 코드 | 절차 |", "|---|---|---|---|---|---|"]
     for tid in sorted(set(items) | set(code), key=_key):
-        it = items.get(tid, {"title": tid, "file": None, "anchor": None, "kind": None, "target": ""})
         c = code.get(tid)
+        it = items.get(tid, {"title": (c and c.get("title")) or tid, "file": None, "anchor": None, "kind": None,
+                             "target": ""})
         kind = "자동" if c else ("수동" if it.get("kind") == "수동" else "미구현")
         where = " · ".join(f"`{w}`" for w in c["where"]) if c else "—"
         target = (c and c["target"]) or it.get("target") or ""
-        target = f"`{esc(target)}`" if target and "`" not in target else esc(target)
-        if kind == "자동" or not it.get("file") or it["file"] == plan:
+        if target and "`" not in target:  # 시험 docstring `대상:` 줄(쉼표 목록) → 표기 표준 `X()` · `Y()`
+            target = " · ".join(f"`{esc(t.strip())}{'' if t.strip().endswith(')') else '()'}`"
+                                for t in target.split(",") if t.strip())
+        else:
+            target = esc(target)
+        if not it.get("file") or it["file"] == plan or (kind == "자동" and not it.get("anchor")):
             proc = "—" if kind == "자동" else "없음"
         else:
+            # 자동 항목에 TEST_MANUAL 절이 남아 있으면 자동 판정 밖의 보충 판정(0204_019_33 "부분")
             rp = os.path.relpath(it["file"], plan.parent).replace("\\", "/")
-            proc = f"[절차]({rp}#{it['anchor']})" if it.get("anchor") else f"[{it['file'].name}]({rp})"
+            label = "보충" if kind == "자동" else "절차"
+            proc = f"[{label}]({rp}#{it['anchor']})" if it.get("anchor") else f"[{it['file'].name}]({rp})"
         rows.append(f"| {tid} | {esc(it['title'])} | {kind} | {where} | {target or '—'} | {proc} |")
     return rows
 
@@ -196,9 +210,10 @@ def main() -> int:
     errors: list = []
     items = doc_items(plan, procs, errors)
     code = code_items()
-    for tid in sorted(set(code) - set(items), key=_key):
+    # 자동 항목은 시험 docstring 첫 줄(`T-n: 제목`)이 정의 — 문서에도 docstring에도 제목이 없으면 오타·누락
+    for tid in sorted(t for t in set(code) - set(items) if not code[t].get("title")):
         errors.append(("C02", plan, 0, f"시험 코드의 {tid}가 문서에 없음({', '.join(code[tid]['where'])})",
-                       "TEST_MANUAL에 절을 두거나 시험 코드 T-ID를 고친다"))
+                       "시험 docstring 첫 줄을 `T-n: 제목`으로 두거나 TEST_MANUAL에 절을 둔다(또는 T-ID 오타 수정)"))
     table = build_table(plan, items, code)
     text = plan.read_text(encoding="utf-8")
     nl = "\r\n" if "\r\n" in text else "\n"

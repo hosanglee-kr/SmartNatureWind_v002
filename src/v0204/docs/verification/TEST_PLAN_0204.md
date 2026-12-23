@@ -317,6 +317,170 @@ git push origin v0204-release-<YYYY-MM-DD>
 자동 항목의 판정 대조 기록은 [0204_019_33 대조표](../../impl_plan/0204_019/0204_019_33_crosscheck_01.md)에 있다.
 
 <!-- CATALOG:BEGIN -->
+| T-ID | 제목 | 구분 | 실행 위치 | 대상 코드 | 절차 |
+|---|---|---|---|---|---|
+| T-1 | F-03 (M10 tick) — PIR holdSec 정상 만료 | 미구현 | — | `A00_run()` · `CL_M10_MotionLogic::tick()` · `/api/v001/motion/pir/feed` | [절차](TEST_MANUAL_L1_L5_0204.md#t-1-f-03-m10-tick--pir-holdsec-정상-만료) |
+| T-2 | F-04 (N10 tick) — NVS 런타임 저장/복구 | 미구현 | — | `CL_N10_NvsManager::tick()` · `CL_N10_NvsManager::flushIfNeeded()` · `/api/v001/control/reboot` | [절차](TEST_MANUAL_L1_L5_0204.md#t-2-f-04-n10-tick--nvs-런타임-저장복구) |
+| T-3 | F-05 (Reload 위임) — 비동기 202 + pendingReload 폴링 | 미구현 | — | `CL_W10_WebAPI::routeReload()` · `CL_CT10_ControlManager::requestReload()` · `A00_run()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-3-f-05-reload-위임--비동기-202--pendingreload-폴링) |
+| T-4 | F-05 (중복 방지) — 409 Conflict | 미구현 | — | `CL_CT10_ControlManager::requestReload()` · `CL_W10_WebAPI::routeReload()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-4-f-05-중복-방지--409-conflict) |
+| T-5 | F-06 (Motion Sim 위임) — 비동기 패치 + S10 반영 | 미구현 | — | `CL_W10_WebAPI::routeMotion()` · `CL_CT10_ControlManager::requestMotionSimApply()` · `CL_CT10_ControlManager::applyMotionSimConfigToSim()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-5-f-06-motion-sim-위임--비동기-패치--s10-반영) |
+| T-6 | I-2 정책 — 메모리 패치 후 save 없는 reload 시 소실 | 미구현 | — | `CL_W10_WebAPI::routeMotion()` · `CL_W10_WebAPI::routeConfigDirtySave()` · `CL_CT10_ControlManager::reloadAll()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-6-i-2-정책--메모리-패치-후-save-없는-reload-시-소실) |
+| T-7 | I-3 (`_pendingMotionSimApply` 리셋) — 초기화 시 잔재 소거 | 미구현 | — | `CL_CT10_ControlManager::begin()` · `CL_CT10_ControlManager::reloadAll()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-7-i-3-_pendingmotionsimapply-리셋--초기화-시-잔재-소거) |
+| T-8 | I-4 (Private 캡슐화) — 컴파일 검증 | 미구현 | — | `CL_CT10_ControlManager::applyMotionSimConfigToSim()` · `CT10_Ctl_0204.h` | [절차](TEST_MANUAL_L1_L5_0204.md#t-8-i-4-private-캡슐화--컴파일-검증) |
+| T-9 | I-6 (번들/Gzip) — 웹 에셋 무결성 | 미구현 | — | `CL_W10_WebAPI::W10_registerStaticRoute()` · `CL_W10_WebAPI::W10_registerGzipServe()` · `pio_gzip_0204.py` | [절차](TEST_MANUAL_L1_L5_0204.md#t-9-i-6-번들gzip--웹-에셋-무결성) |
+| T-10 | N-1 (`lastReloadOk`) — 상태 노출 | 미구현 | — | `CL_CT10_ControlManager::isLastReloadOk()` · `CL_CT10_ControlManager::reloadAll()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-10-n-1-lastreloadok--상태-노출) |
+| T-11 | G-1 (Accept-Encoding) — gzip/raw 분기 | 미구현 | — | `W10_acceptsGzip()` · `CL_W10_WebAPI::W10_registerStaticRoute()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-11-g-1-accept-encoding--gzipraw-분기) |
+| T-12 | G-2/G-4 (Long Path) — regex gzip | 미구현 | — | `CL_W10_WebAPI::W10_registerGzipServe()` · `W10_acceptsGzip()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-12-g-2g-4-long-path--regex-gzip) |
+| T-13 | N-3 (Root Fallback) — 무한 루프 차단 | 미구현 | — | `CL_W10_WebAPI::routeStaticAssets()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-13-n-3-root-fallback--무한-루프-차단) |
+| T-14 | A-1 — FIXED self-heal 폭주 방지 | 미구현 | — | `CL_CT10_ControlManager::tickSegmentSequence()` · `CL_CT10_ControlManager::applySegmentOn()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-14-a-1--fixed-self-heal-폭주-방지) |
+| T-15 | A-2 — 캡슐화 위임 | 미구현 | — | `CL_W10_WebAPI::routeMotion()` · `CL_CT10_ControlManager::requestMotionSimApply()` · `CT10_Ctl_0204.h` | [절차](TEST_MANUAL_L1_L5_0204.md#t-15-a-2--캡슐화-위임) |
+| T-16 | B-1 — 버전 SSOT | 미구현 | — | `CL_W10_WebAPI::routeVersion()` · `A20_Const_Const_0204.h` | [절차](TEST_MANUAL_L1_L5_0204.md#t-16-b-1--버전-ssot) |
+| T-17 | C — 매직넘버 상수화 물리 출력 무변동 | 미구현 | — | `S10_Simul_Physic_0204.cpp` · `S10_Simul_Const_0204.h` · `CL_S10_Simulation::tick()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-17-c--매직넘버-상수화-물리-출력-무변동) |
+| T-18 | D-1 — WS 배치 mutex | 미구현 | — | `CL_CT10_ControlManager::consumeAllDirty()` · `CT10_WS_collectPending()` · `CL_W10_WebAPI::_broadcast()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-18-d-1--ws-배치-mutex) |
+| T-19 | D-2/3/5 — heap 안정성 | 미구현 | — | `CL_W10_WebAPI::routeDiag()` · `CL_W10_WebAPI::W10_registerStaticRoute()` · `CL_S10_Simulation::toChartJson()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-19-d-235--heap-안정성) |
+| T-20 | E — 링크 무결성 | 미구현 | — | `D10_Logger_0204.h` | [절차](TEST_MANUAL_L1_L5_0204.md#t-20-e--링크-무결성) |
+| T-21 | E-2.1 — TM10 분리 SNTP 재동기화 | 미구현 | — | `CL_TM10_TimeManager::_onSntpTimeSync()` · `CL_TM10_TimeManager::_switchToNextServer()` · `CL_TM10_TimeManager::isTimeValid()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-21-e-21--tm10-분리-sntp-재동기화) |
+| T-22 | E-2.2 — W10 6분할 27 엔드포인트 | 미구현 | — | `CL_W10_WebAPI::begin()` · `W10_Web_Const_0204.h` | [절차](TEST_MANUAL_L1_L5_0204.md#t-22-e-22--w10-6분할-27-엔드포인트) |
+| T-23 | E-2.3 — C10_Sch 분할 + CRUD | 미구현 | — | `CL_W10_WebAPI::routeSchedules()` · `CL_C10_ConfigManager::addScheduleFromJson()` · `C10_validateNoOverlapByDay()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-23-e-23--c10_sch-분할--crud) |
+| T-24 | E-2.4 — CT10_Ctl 4분할 | 미구현 | — | `CL_CT10_ControlManager::tickSegmentSequence()` · `CL_CT10_ControlManager::startOverrideFixed()` · `CL_CT10_ControlManager::startUserProfileByNo()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-24-e-24--ct10_ctl-4분할) |
+| T-25 | E-2.6 — UzProf 5분할 | 미구현 | — | `CL_W10_WebAPI::routeUserProfiles()` · `CL_C10_ConfigManager::addUserProfilesFromJson()` · `CL_C10_ConfigManager::deleteUserProfiles()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-25-e-26--uzprof-5분할) |
+| T-26 | E-2.7 — WindDc 5분할 | 미구현 | — | `CL_W10_WebAPI::routeWindProfile()` · `CL_C10_ConfigManager::addWindProfileFromJson()` · `CL_C10_ConfigManager::deleteWindProfile()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-26-e-27--winddc-5분할) |
+| T-27 | F-1 — Factory reset NVS 초기화 | 미구현 | — | `CL_C10_ConfigManager::factoryResetFromDefault()` · `CL_N10_NvsManager::resetRuntime()` · `/api/v001/control/factoryReset` | [절차](TEST_MANUAL_L1_L5_0204.md#t-27-f-1--factory-reset-nvs-초기화) |
+| T-28 | F-2/F-3 — POST/PATCH 응답 동일성 | 미구현 | — | `CL_W10_WebAPI::routeSystem()` · `CL_W10_WebAPI::routeWifiConfig()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-28-f-2f-3--postpatch-응답-동일성) |
+| T-29 | 초기 로드 — SPA Shell 3자산 | 미구현 | — | `index.html` · `CL_W10_WebAPI::W10_registerGzipServe()` · `pio_gzip_0204.py` | [절차](TEST_MANUAL_L1_L5_0204.md#t-29-초기-로드--spa-shell-3자산) |
+| T-30 | 해시 라우팅 — 12페이지 마운트 | 미구현 | — | `070.router.js` | [절차](TEST_MANUAL_L1_L5_0204.md#t-30-해시-라우팅--12페이지-마운트) |
+| T-31 | 레벨 접근 제어 — L1~L4 | 미구현 | — | `030.util.level.js` · `070.router.js` | [절차](TEST_MANUAL_L1_L5_0204.md#t-31-레벨-접근-제어--l1l4) |
+| T-32 | 언어 토글 — ko/en | 미구현 | — | `020.i18n.js` | [절차](TEST_MANUAL_L1_L5_0204.md#t-32-언어-토글--koen) |
+| T-33 | 대시보드 핵심 동작 | 미구현 | — | `200.page.dashboard.js` · `040.api.js` | [절차](TEST_MANUAL_L1_L5_0204.md#t-33-대시보드-핵심-동작) |
+| T-34 | 설정 Save→Reload 순서 | 미구현 | — | `240.page.settings.js` · `040.api.js` | [절차](TEST_MANUAL_L1_L5_0204.md#t-34-설정-savereload-순서) |
+| T-35 | WS 5채널 + 자동 재연결 | 미구현 | — | `050.ws.js` · `010.config.js` | [절차](TEST_MANUAL_L1_L5_0204.md#t-35-ws-5채널--자동-재연결) |
+| T-36 | 계약 문서 gate (CI) | 미구현 | — | `commit_contracts_0204.py` | [절차](TEST_MANUAL_L1_L5_0204.md#t-36-계약-문서-gate-ci) |
+| T-37 | 잔존 참조 grep | 미구현 | — | `CL_C10_ConfigManager::getRootSnapshot()` · `CL_W10_WebAPI::routeMotion()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-37-잔존-참조-grep) |
+| T-38 | F-10 매크로 승격 | 미구현 | — | `C10_Config_Sch_Internal_0204.h` · `C10_Config_UzProf_Internal_0204.h` | [절차](TEST_MANUAL_L1_L5_0204.md#t-38-f-10-매크로-승격) |
+| T-39 | F-4 Logger 초기 INFO | 미구현 | — | `main.cpp` · `CL_D10_Logger::setLevel()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-39-f-4-logger-초기-info) |
+| T-40 | 프론트엔드 하드코딩 감사 | 미구현 | — | `010.config.js` · `000.const.js` · `040.api.js` | [절차](TEST_MANUAL_L1_L5_0204.md#t-40-프론트엔드-하드코딩-감사) |
+| T-41 | Heap 안정성 (5분) | 미구현 | — | `CL_W10_WebAPI::routeDiag()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-41-heap-안정성-5분) |
+| T-42 | 24시간 장기 안정성 | 미구현 | — | `CL_W10_WebAPI::routeDiag()` · `CL_TM10_TimeManager::isTimeValid()` | [절차](TEST_MANUAL_L1_L5_0204.md#t-42-24시간-장기-안정성) |
+| T-43 | OTA 업데이트 | 미구현 | — | `CL_W10_WebAPI::routeUpdate()` · `260.page.firmware.js` | [절차](TEST_MANUAL_L1_L5_0204.md#t-43-ota-업데이트) |
+| T-44 | Factory reset 반복 3회 | 미구현 | — | `CL_C10_ConfigManager::factoryResetFromDefault()` · `/api/v001/control/factoryReset` | [절차](TEST_MANUAL_L1_L5_0204.md#t-44-factory-reset-반복-3회) |
+| T-45 | 브라우저 크로스 확인 | 미구현 | — | `070.router.js` · `200.page.dashboard.js` | [절차](TEST_MANUAL_L1_L5_0204.md#t-45-브라우저-크로스-확인) |
+| T-46 | [C-1] USB 미연결 부팅 — 3초 타임아웃 | 수동 | — | `G_A00_USB_CDC_TIMEOUT_MS` · `A00_init()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-46-c-1-usb-미연결-부팅--3초-타임아웃) |
+| T-47 | [C-2] 대시보드 프리셋 그리드 — 10개 카드 표시 | 미구현 | — | `200.page.dashboard.js` · `_renderPresetGrid()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-47-c-2-대시보드-프리셋-그리드--10개-카드-표시) |
+| T-48 | [C-3] PIR holdSec 정확도 — 2× 버그 방지 | 미구현 | — | `CL_M10_MotionLogic::isActive()` · `CL_W10_WebAPI::routeMotionFeed()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-48-c-3-pir-holdsec-정확도--2-버그-방지) |
+| T-49 | [C-4] 업로드 핸들 누수 — 강제 종료 후 재시도 | 미구현 | — | `CL_W10_WebAPI::routeUpload()` · `W10_Web_Upload_0204.cpp` | [절차](TEST_MANUAL_L6_L8_0204.md#t-49-c-4-업로드-핸들-누수--강제-종료-후-재시도) |
+| T-50 | [C-5] 라우터 재진입 — Watcher 누수 | 미구현 | — | `070.router.js` · `060.store.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-50-c-5-라우터-재진입--watcher-누수) |
+| T-51 | [NEW-C1] 0값 보존 — pin/brightness/holdSec | 미구현 | — | `240.page.settings.js` · `C10_Config_Sys_0204.cpp` | [절차](TEST_MANUAL_L6_L8_0204.md#t-51-new-c1-0값-보존--pinbrightnessholdsec) |
+| T-52 | [NEW-C2] XSS — dht.type 이스케이프 | 미구현 | — | `240.page.settings.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-52-new-c2-xss--dhttype-이스케이프) |
+| T-53 | [NEW-U1] API Key DOM 노출 방지 | 미구현 | — | `240.page.settings.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-53-new-u1-api-key-dom-노출-방지) |
+| T-54 | [NEW-U2] + [B-4] API Key 삭제 — clearApiKey | 미구현 | — | `CL_C10_ConfigManager::patchSystemFromJson()` · `240.page.settings.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-54-new-u2--b-4-api-key-삭제--clearapikey) |
+| T-55 | [NEW-U3] wsChConfig 손상 복구 | 미구현 | — | `240.page.settings.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-55-new-u3-wschconfig-손상-복구) |
+| T-56 | [NEW-U4] 문자열 "false" 방어 | 미구현 | — | `240.page.settings.js` · `CL_C10_ConfigManager::patchSystemFromJson()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-56-new-u4-문자열-false-방어) |
+| T-57 | [B-1] + [B-7] NVS flush — 단일 커밋 + 반환값 검사 | 미구현 | — | `CL_N10_NvsManager::flush()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-57-b-1--b-7-nvs-flush--단일-커밋--반환값-검사) |
+| T-58 | [B-2] + [B-9] async_tcp root 스냅샷 | 미구현 | — | `CL_C10_ConfigManager::getRootSnapshot()` · `CL_W10_WebAPI::routeWindProfile()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-58-b-2--b-9-async_tcp-root-스냅샷) |
+| T-59 | [B-3] XSS — deviceName/SSID/hostname | 미구현 | — | `240.page.settings.js` · `270.page.network.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-59-b-3-xss--devicenamessidhostname) |
+| T-60 | [B-4] API Key clear flag (백엔드) | 미구현 | — | `CL_C10_ConfigManager::patchSystemFromJson()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-60-b-4-api-key-clear-flag-백엔드) |
+| T-61 | [B-5] Accept-Encoding q=0 파서 | 미구현 | — | `W10_acceptsGzip()` · `W10_Web_Static_0204.cpp` | [절차](TEST_MANUAL_L6_L8_0204.md#t-61-b-5-accept-encoding-q0-파서) |
+| T-62 | [B-6] routeMotion POST/PATCH 응답 동일 | 미구현 | — | `CL_W10_WebAPI::routeMotion()` · `_routeMotionPatchBody()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-62-b-6-routemotion-postpatch-응답-동일) |
+| T-63 | [B-8] 로그 필터 — 레벨 셀 정확 매칭 | 미구현 | — | `130.ui.form.js` · `280.page.logs.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-63-b-8-로그-필터--레벨-셀-정확-매칭) |
+| T-64 | [B-9] WindProfile GET 캐시 성능 | 미구현 | — | `CL_W10_WebAPI::routeWindProfile()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-64-b-9-windprofile-get-캐시-성능) |
+| T-65 | [B-11] Config 손상 부팅 복구 | 미구현 | — | `A00_init()` · `/api/v001/config/init` | [절차](TEST_MANUAL_L6_L8_0204.md#t-65-b-11-config-손상-부팅-복구) |
+| T-66 | [B-12] OTA 세션 중단 재시도 | 미구현 | — | `CL_W10_WebAPI::routeUpdate()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-66-b-12-ota-세션-중단-재시도) |
+| T-67 | [B-13] LED pin 유효성 검증 | 미구현 | — | `A00_init()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-67-b-13-led-pin-유효성-검증) |
+| T-68 | 모달 스크롤/세그먼트 겹침 | 미구현 | — | — | 없음 |
+| T-69 | 로컬 오프라인 통신 실패 | 미구현 | — | — | 없음 |
+| T-70 | [OVR-1] 세그먼트 물리 파라미터 절대값 직접 지정 (Override) 검증 | 미구현 | — | `S20_resolveWindParams()` · `/api/v001/schedules` | [절차](TEST_MANUAL_L6_L8_0204.md#t-70-ovr-1-세그먼트-물리-파라미터-절대값-직접-지정-override-검증) |
+| T-71 | [OVR-2] 대시보드 3대 물리 슬라이더 및 SLEEP 모드 실시간 제어 검증 | 미구현 | — | `200.page.dashboard.js` · `patchSim()` · `035.util.feedback.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-71-ovr-2-대시보드-3대-물리-슬라이더-및-sleep-모드-실시간-제어-검증) |
+| T-72 | [OVR-3 OVR-4] 세그먼트 순서 이동(▲/▼) 및 다국어 지원 검증 | 미구현 | — | `SNW.Studio._onMoveStep()` · `291.studio.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-72-ovr-3-ovr-4-세그먼트-순서-이동-및-다국어-지원-검증) |
+| T-73 | [OFFLINE-1~3] 웹 오프라인 어댑터 및 한/영 다국어 연동 검증 | 미구현 | — | `998.offline_0204.js` · `998.offline_data_0204.js` · `300.page.windprofile.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-73-offline-13-웹-오프라인-어댑터-및-한영-다국어-연동-검증) |
+| T-90 | [N-5] Factory Reset 확인어 | 미구현 | — | `_onFactoryReset()` · `240.page.settings.js` · `020.i18n.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-90-n-5-factory-reset-확인어) |
+| T-91 | [N-6] 모달 z-index 계층 | 미구현 | — | `_variables.css` | [절차](TEST_MANUAL_L6_L8_0204.md#t-91-n-6-모달-z-index-계층) |
+| T-92 | [N-16] Mutex Lazy-init 크래시 없음 | 수동 | — | `CL_A40_MutexGuard_Semaphore::_internalInitAndTake()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-92-n-16-mutex-lazy-init-크래시-없음) |
+| T-93 | [N-18] Modal 리스너 누수 | 미구현 | — | `_onOverlayClick()` · `999.app.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-93-n-18-modal-리스너-누수) |
+| T-94 | [N-2] Settings timeCfg → TM10 즉시 반영 | 미구현 | — | `_routeSystemPatchBody()` · `CL_TM10_TimeManager::applyTimeConfig()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-94-n-2-settings-timecfg--tm10-즉시-반영) |
+| T-95 | [N-3] /control/override 404 소멸 | 미구현 | — | `patchSim()` · `/api/v001/simulation` | [절차](TEST_MANUAL_L6_L8_0204.md#t-95-n-3-controloverride-404-소멸) |
+| T-96 | [N-7] Runtime (NVS) 노출 | 미구현 | — | `CL_CT10_ControlManager::exportStateJson_v02()` · `250.page.diagnostics.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-96-n-7-runtime-nvs-노출) |
+| T-97 | [N-10] B-2 규약 준수 재검증 | 미구현 | — | `CL_W10_WebAPI::checkApiKey()` · `W10_getGeminiApiKey()` · `CL_C10_ConfigManager::getRootSnapshot()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-97-n-10-b-2-규약-준수-재검증) |
+| T-98 | [N-1] Dashboard 플레이리스트 재생 (핵심) | 미구현 | — | `CL_CT10_ControlManager::startSession()` · `CL_W10_WebAPI::routeSession()` · `292.playlist.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-98-n-1-dashboard-플레이리스트-재생-핵심) |
+| T-99 | [N-1] Session pause/resume (Smart Resume) | 미구현 | — | `CL_CT10_ControlManager::pauseSession()` · `CL_CT10_ControlManager::resumeSession()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-99-n-1-session-pauseresume-smart-resume) |
+| T-100 | [N-1] Session stop 멱등성 | 미구현 | — | `CL_CT10_ControlManager::stopSession()` · `CL_W10_WebAPI::routeSession()` | [절차](TEST_MANUAL_L6_L8_0204.md#t-100-n-1-session-stop-멱등성) |
+| T-101 | [ADR-3] Schedule profileId 단일 실행 | 미구현 | — | `CL_CT10_ControlManager::tickSchedule()` · `/api/v001/schedules` | [절차](TEST_MANUAL_L6_L8_0204.md#t-101-adr-3-schedule-profileid-단일-실행) |
+| T-102 | [S-4] NowPlaying Bar 정상 표시 | 미구현 | — | `999a.nowplaying.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-102-s-4-nowplaying-bar-정상-표시) |
+| T-103 | [ADR-2] steps[] 단일 배열 표준 (하위 호환 배제) | 미구현 | — | `CL_W10_WebAPI::routeUserProfiles()` · `C10_Config_UzProf_JSON_0204.cpp` · `291.studio.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-103-adr-2-steps-단일-배열-표준-하위-호환-배제) |
+| T-104 | [N-4] repeatSegments 필드 통일 | 미구현 | — | `291.studio.js` · `292.playlist.js` · `C10_Config_UzProf_Util_0204.cpp` | [절차](TEST_MANUAL_L6_L8_0204.md#t-104-n-4-repeatsegments-필드-통일) |
+| T-105 | [ADR-5] Studio 🎬 미리보기 | 미구현 | — | `135.util.preview.js` · `140.ui.simulation.js` · `291.studio.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-105-adr-5-studio--미리보기) |
+| T-106 | [P-2] i18n 완전성 | 미구현 | — | `check_i18n.py` · `020.i18n.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-106-p-2-i18n-완전성) |
+| T-107 | [P-3] /monitor 라우트 | 미구현 | — | `070.router.js` · `260.page.monitor.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-107-p-3-monitor-라우트) |
+| T-108 | [P-4] Chart 예상 오버레이 | 미구현 | — | `210.page.chart.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-108-p-4-chart-예상-오버레이) |
+| T-109 | [N-12] Offline resolvePreset 정확성 | 미구현 | — | `resolvePreset()` · `998.offline_0204.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-109-n-12-offline-resolvepreset-정확성) |
+| T-110 | [N-14] Offline 툴바 레이아웃 | 미구현 | — | `998.offline_0204.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-110-n-14-offline-툴바-레이아웃) |
+| T-111 | [N-28] Offline 세션 진행 | 미구현 | — | `startSimulator()` · `998.offline_0204.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-111-n-28-offline-세션-진행) |
+| T-112 | 전체 회귀 스모크 | 수동 | — | `A00_init()` · `999.app.js` · `998.offline_0204.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-112-전체-회귀-스모크) |
+| T-113 | 세션 타이머 (SNW.TimerPanel) 동작 및 NowPlaying 연동 | 미구현 | — | `294.timer_panel.js` · `999a.nowplaying.js` | [절차](TEST_MANUAL_L6_L8_0204.md#t-113-세션-타이머-snwtimerpanel-동작-및-nowplaying-연동) |
+| T-114 | REST 비동기 워커 대화 및 폴링 (`/api/v001/ai/gemini`) | 미구현 | — | `CL_W10_WebAPI::routeGeminiProxy()` · `W10_processSingleAiJob()` · `/api/v001/ai/gemini` | [절차](TEST_MANUAL_L9_L11_0204.md#t-114-rest-비동기-워커-대화-및-폴링-apiv001aigemini) |
+| T-115 | 15종 위험 시스템 제어 명령 원천 차단 | 미구현 | — | `CT10_AI::isForbiddenAIFunction()` · `CL_W10_WebAPI::routeAIExecuteAction()` | [절차](TEST_MANUAL_L9_L11_0204.md#t-115-15종-위험-시스템-제어-명령-원천-차단) |
+| T-116 | Live 임시 토큰 발급 및 30분 상한(403) 가드레일 | 미구현 | — | `CL_W10_WebAPI::routeAILive()` · `/api/v001/ai/live-token` | [절차](TEST_MANUAL_L9_L11_0204.md#t-116-live-임시-토큰-발급-및-30분-상한403-가드레일) |
+| T-117 | 12대 안전 Tool Calling 위임 브리지 및 FSM 반영 | 미구현 | — | `CT10_AI::executeAIAction()` · `/api/v001/ai/execute-action` | [절차](TEST_MANUAL_L9_L11_0204.md#t-117-12대-안전-tool-calling-위임-브리지-및-fsm-반영) |
+| T-118 | NVS 4키 일일 사용량 누적 및 자정 자동 리셋 | 미구현 | — | `CL_N10_NvsManager::addAIAudioUsage()` · `CL_N10_NvsManager::resetAIDailyUsageIfNeeded()` · `/api/v001/ai/cost-status` | [절차](TEST_MANUAL_L9_L11_0204.md#t-118-nvs-4키-일일-사용량-누적-및-자정-자동-리셋) |
+| T-119 | AudioWorklet 16k 송신 / 24k PCM16 저지연 재생 및 Barge-in Flush | 수동 | — | `147a.audio.capture.js` · `147b.audio.playback.js` · `147.ai.live.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-119-audioworklet-16k-송신--24k-pcm16-저지연-재생-및-barge-in-flush) |
+| T-120 | 오프라인 모드 AI Mock 인터셉터 동작 | 미구현 | — | `998.offline_0204.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-120-오프라인-모드-ai-mock-인터셉터-동작) |
+| T-121 | [BE-P0-1] factoryReset 후 SPA 자산 서빙 정상화 | 미구현 | — | `A20_resetWebPageDefault()` · `cfg_pages_0204.json` | [절차](TEST_MANUAL_L9_L11_0204.md#t-121-be-p0-1-factoryreset-후-spa-자산-서빙-정상화) |
+| T-122 | [BE-P0-2] AI `add_profile` CRUD 검증 우회 차단 | 미구현 | — | `executeAddProfile()` · `CT10_AI::executeAIAction()` | [절차](TEST_MANUAL_L9_L11_0204.md#t-122-be-p0-2-ai-add_profile-crud-검증-우회-차단) |
+| T-123 | [BE-P0-3] T-async `startOverridePreset` mutex 보호 | 미구현 | — | `CL_CT10_ControlManager::startOverridePreset()` · `CT10_Ctl_Ctl_Ovr_0204.cpp` | [절차](TEST_MANUAL_L9_L11_0204.md#t-123-be-p0-3-t-async-startoverridepreset-mutex-보호) |
+| T-124 | [FE-P0-1] AI 비용 배지 표시 정상화 | 미구현 | — | `290.page.ai.js` · `999b.ai-sheet.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-124-fe-p0-1-ai-비용-배지-표시-정상화) |
+| T-125 | [FE-P0-2] AI Live 함수 경로 정합성 | 미구현 | — | `/api/v001/ai/live-function` · `CL_W10_WebAPI::routeAILive()` · `010.config.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-125-fe-p0-2-ai-live-함수-경로-정합성) |
+| T-126 | [BE-P1-1] TTS 매핑 8/10 오매핑 | 미구현 | — | `presetCodeToKorean()` · `CT10_Ctl_AIPrompt_0204.cpp` | [절차](TEST_MANUAL_L9_L11_0204.md#t-126-be-p1-1-tts-매핑-810-오매핑) |
+| T-127 | [BE-P1-2] begin 실패 시 조기 return | 미구현 | — | `A00_init()` · `G_WIFI_RECOVERY_AP_SSID` | [절차](TEST_MANUAL_L9_L11_0204.md#t-127-be-p1-2-begin-실패-시-조기-return) |
+| T-128 | [BE-P1-3] 부팅 시 로그 레벨 무시 | 미구현 | — | `A00_init()` · `CL_W10_WebAPI::applySystemRuntimeFromConfig()` | [절차](TEST_MANUAL_L9_L11_0204.md#t-128-be-p1-3-부팅-시-로그-레벨-무시) |
+| T-129 | [BE-P1-4] Monitor strict aliasing UB | 미구현 | — | `CL_MON_Monitor::_appendFile()` · `CT10_Monitor_0204.cpp` | [절차](TEST_MANUAL_L9_L11_0204.md#t-129-be-p1-4-monitor-strict-aliasing-ub) |
+| T-130 | [BE-P1-5] T-loop WS send 블로킹 | 미구현 | — | `CL_D10_Logger::broadcastLog()` · `D10_Logger_0204.h` | [절차](TEST_MANUAL_L9_L11_0204.md#t-130-be-p1-5-t-loop-ws-send-블로킹) |
+| T-131 | [BE-P1-6] add_schedule profileId 미검증 | 미구현 | — | `CT10_AI::executeAIAction()` · `/api/v001/ai/execute-action` | [절차](TEST_MANUAL_L9_L11_0204.md#t-131-be-p1-6-add_schedule-profileid-미검증) |
+| T-132 | [FE-P1-1] i18n currentLang undefined | 미구현 | — | `020.i18n.js` · `147c.ai.chat.core.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-132-fe-p1-1-i18n-currentlang-undefined) |
+| T-133 | [FE-P1-2] 오프라인 FSM 명칭 오류 | 미구현 | — | `998.offline_0204.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-133-fe-p1-2-오프라인-fsm-명칭-오류) |
+| T-134 | [FE-P1-3] NowPlaying EQ RAF 재개 | 미구현 | — | `stopEq()` · `999a.nowplaying.js` · `115.ui.eq.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-134-fe-p1-3-nowplaying-eq-raf-재개) |
+| T-135 | [FE-P1-4] 오프라인 브로드캐스트 중지 | 미구현 | — | `startSimulator()`(세션 비활성 시 tick 조기 반환) · `998.offline_0204.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-135-fe-p1-4-오프라인-브로드캐스트-중지) |
+| T-136 | main.cpp 매직넘버 | 미구현 | — | `A00_Main_0204.cpp` · `A20_Const::G_A00_WDT_TIMEOUT_SEC` · `A20_Const::G_A00_LOOP_DELAY_MS` | [절차](TEST_MANUAL_L9_L11_0204.md#t-136-maincpp-매직넘버) |
+| T-137 | ADR-2 레거시 필드 격리 | 미구현 | — | `ST_A20_Step_t` · `A20_Const_Sch_0204.h` | [절차](TEST_MANUAL_L9_L11_0204.md#t-137-adr-2-레거시-필드-격리) |
+| T-138 | dead code no-op 정리 | 미구현 | — | `C10_reissueSegIdsAndValidateSegNos()` · `C10_Config_Sch_Internal_0204.h` | [절차](TEST_MANUAL_L9_L11_0204.md#t-138-dead-code-no-op-정리) |
+| T-139 | ST_A20_ScheduleSegment_t 오버로드 | 미구현 | — | `ST_A20_ScheduleSegment_t` · `A20_Const_Sch_0204.h` | [절차](TEST_MANUAL_L9_L11_0204.md#t-139-st_a20_schedulesegment_t-오버로드) |
+| T-140 | initAutoOffFromSchedule 서식 | 미구현 | — | `CL_CT10_ControlManager::applyRuleToTriggerRt()` · `CL_CT10_ControlManager::initRuleFromSchedule()` | [절차](TEST_MANUAL_L9_L11_0204.md#t-140-initautoofffromschedule-서식) |
+| T-141 | check_i18n.py dead code | 미구현 | — | `check_i18n.py` | [절차](TEST_MANUAL_L9_L11_0204.md#t-141-check_i18npy-dead-code) |
+| T-142 | G_MAX_REQUEST_BODY 3자 표류 | 미구현 | — | `W10_AI_Limits::G_MAX_REQUEST_BODY` · `W10_Web_0204.h` | [절차](TEST_MANUAL_L9_L11_0204.md#t-142-g_max_request_body-3자-표류) |
+| T-143 | AI Rate Limit 정의 표류 | 미구현 | — | `W10_AI_Limits::G_RATE_LIMIT_MS` · `W10_Web_Gemini_0204.cpp` | [절차](TEST_MANUAL_L9_L11_0204.md#t-143-ai-rate-limit-정의-표류) |
+| T-144 | NowPlaying 4px 겹침 | 미구현 | — | `_variables.css` · `_nowplaying.css` | [절차](TEST_MANUAL_L9_L11_0204.md#t-144-nowplaying-4px-겹침) |
+| T-145 | _components.css 모듈 가이드 | 미구현 | — | `_comp_ui.css` | [절차](TEST_MANUAL_L9_L11_0204.md#t-145-_componentscss-모듈-가이드) |
+| T-146 | i18n gate 정책 확인 | 미구현 | — | `check_i18n.py` · `pio_gzip_0204.py` | [절차](TEST_MANUAL_L9_L11_0204.md#t-146-i18n-gate-정책-확인) |
+| T-147 | AISheet 웨이크워드 프라이버시 | 미구현 | — | `999b.ai-sheet.js` · `146.ai.voice.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-147-aisheet-웨이크워드-프라이버시) |
+| T-148 | addWindProfile unwrap 누락 | 미구현 | — | `998.offline_0204.js` · `040.api.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-148-addwindprofile-unwrap-누락) |
+| T-149 | [UI-5 ADR-9] 모바일 하단 뷰포트 레이아웃 스택 및 FAB/Toast 동적 부상 검증 | 미구현 | — | `999a.nowplaying.js` · `_variables.css` · `999b.ai-sheet.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-149-ui-5-adr-9-모바일-하단-뷰포트-레이아웃-스택-및-fabtoast-동적-부상-검증) |
+| T-150 | [UI-6] 메인 콘텐츠 스크롤 하단 여백 연동 및 UI 가림 해소 검증 | 미구현 | — | `_layout.css` · `_variables.css` | [절차](TEST_MANUAL_L9_L11_0204.md#t-150-ui-6-메인-콘텐츠-스크롤-하단-여백-연동-및-ui-가림-해소-검증) |
+| T-151 | [UI-7] 바람 스타일 5종 탭 44px 모바일 터치 접근성 및 래핑 검증 | 미구현 | — | `_renderStyleSelector()` · `200.page.dashboard.js` · `_comp_form.css` | [절차](TEST_MANUAL_L9_L11_0204.md#t-151-ui-7-바람-스타일-5종-탭-44px-모바일-터치-접근성-및-래핑-검증) |
+| T-152 | [UI-8] Now Playing Bar 상세 확장 모달 및 Studio Override 원복 액션 검증 | 미구현 | — | `showNowPlayingDetailsModal()` · `999a.nowplaying.js` · `291.studio.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-152-ui-8-now-playing-bar-상세-확장-모달-및-studio-override-원복-액션-검증) |
+| T-153 | Dashboard 3탭 전환 및 퀵 타이머 검증 | 미구현 | — | `_switchDashTab()` · `_onQuickTimer()` · `200.page.dashboard.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-153-dashboard-3탭-전환-및-퀵-타이머-검증) |
+| T-154 | Comfort 자동 모드 백엔드 주기 평가 및 AutoOff 가드 검증 | 미구현 | — | `CL_CT10_ControlManager::tickAutoComfort()` · `CL_W10_WebAPI::routeComfort()` · `/api/v001/comfort/auto` | [절차](TEST_MANUAL_L9_L11_0204.md#t-154-comfort-자동-모드-백엔드-주기-평가-및-autooff-가드-검증) |
+| T-154-FE | Comfort 자동 모드 UI 5상태 매트릭스 및 Now Playing 배지 표출 검증 | 미구현 | — | `_renderAutoComfortStatus()` · `200.page.dashboard.js` · `999a.nowplaying.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-154-fe-comfort-자동-모드-ui-5상태-매트릭스-및-now-playing-배지-표출-검증) |
+| T-155 | 하드웨어 백엔드 타이머 신뢰성 및 브라우저 종료 후 단독 만료 검증 | 미구현 | — | `CL_CT10_ControlManager::tickLoop()` · `/api/v001/control/timer` | [절차](TEST_MANUAL_L9_L11_0204.md#t-155-하드웨어-백엔드-타이머-신뢰성-및-브라우저-종료-후-단독-만료-검증) |
+| T-156 | 웹 UI/UX 인터랙션 고도화 및 컴포넌트 렌더링 무결성 검증 | 미구현 | — | `260.page.monitor.js` · `_studio.css` · `290.page.ai.js` | [절차](TEST_MANUAL_L9_L11_0204.md#t-156-웹-uiux-인터랙션-고도화-및-컴포넌트-렌더링-무결성-검증) |
+| T-158 | ENV_PAUSED 진입/해제 (PIR) | 자동 | `e2e_phase2.py::test_t158_pir_pause_resume` | `CL_CT10_ControlManager::checkTriggers()` · `CL_CT10_ControlManager::feedPIR()` | — |
+| T-159 | TempLow PAUSE 히스테리시스 | 미구현 | — | `CL_CT10_ControlManager::evalLowPauseHysteresis()` · `CL_CT10_ControlManager::checkTriggers()` | [절차](TEST_MANUAL_L9_L11_0204.md#t-159-templow-pause-히스테리시스) |
+| T-160 | TempLow STOP 래치 | 미구현 | — | `CL_CT10_ControlManager::checkTriggers()` · `CL_CT10_ControlManager::ackEventState()` · `/api/v001/control/ack` | [절차](TEST_MANUAL_L9_L11_0204.md#t-160-templow-stop-래치) |
+| T-161 | DiLow PAUSE | 미구현 | — | `CL_CT10_ControlManager::evalLowPauseHysteresis()` · `CL_CT10_ControlManager::getDiscomfortIndex()` | [절차](TEST_MANUAL_L9_L11_0204.md#t-161-dilow-pause) |
+| T-162 | DiLow STOP 래치 | 미구현 | — | `CL_CT10_ControlManager::checkTriggers()` · `CL_CT10_ControlManager::ackEventState()` · `/api/v001/control/ack` | [절차](TEST_MANUAL_L9_L11_0204.md#t-162-dilow-stop-래치) |
+| T-163 | `AUTO_FULL` 세션 + 5분 재평가 | 자동 | `e2e_phase2.py::test_t163_auto_full` | `CL_CT10_ControlManager::startAutoFullManual()` · `CL_CT10_ControlManager::tickAutoComfort()` | [보충](TEST_MANUAL_L9_L11_0204.md#t-163-auto_full-세션--5분-재평가) |
+| T-164 | `AUTO_SELECT` (PRESET base) | 자동 | `e2e_phase2.py::test_t164_auto_select_preset` | `CL_CT10_ControlManager::startAutoSelectManual()` · `CL_CT10_ControlManager::tickAutoComfort()` | [보충](TEST_MANUAL_L9_L11_0204.md#t-164-auto_select-preset-base) |
+| T-165 | `AUTO_SELECT` (PLAYLIST base) | 자동 | `e2e_phase2.py::test_t165_auto_select_playlist` | `CL_CT10_ControlManager::startAutoSelectManual()` · `CL_CT10_ControlManager::tickAutoComfort()` | [보충](TEST_MANUAL_L9_L11_0204.md#t-165-auto_select-playlist-base) |
+| T-166 | AUTO 중 사용자 개입 | 자동 | `e2e_phase2.py::test_t166_auto_manual_override` | `CL_CT10_ControlManager::markUserManualChange()` | [보충](TEST_MANUAL_L9_L11_0204.md#t-166-auto-중-사용자-개입) |
+| T-167 | PIR 시작 직후 유예 (`graceActive`) & 수동 재개 1시간 유예 | 자동 | `e2e_phase2.py::test_t167_pir_grace_and_resume_bypass` | `CL_CT10_ControlManager::checkTriggers()` · `CL_CT10_ControlManager::resumeSession()` | [보충](TEST_MANUAL_L9_L11_0204.md#t-167-pir-시작-직후-유예-graceactive--수동-재개-1시간-유예) |
+| T-168 | PATCH /api/v001/session/rule 실시간 규칙 갱신 | 자동 | `e2e_phase2.py::test_t168_patch_session_rule` | `CL_CT10_ControlManager::updateActiveSessionRule()` | — |
+| T-169 | PRESET + level 2 → 1주기 후 스타일 = 추천, 프리셋 유지 | 자동 | `e2e_phase2.py::test_t169_preset_level2` | `CL_CT10_ControlManager::tickRuleComfort()` · `CL_CT10_ControlManager::applyRuleComfortStyle()` | — |
+| T-170 | PRESET + level 1 → 스타일 불변, HINT | 자동 | `e2e_phase2.py::test_t170_preset_level1` | `CL_CT10_ControlManager::tickRuleComfort()` | — |
+| T-171 | level 2 중 /simulation 스타일 변경 → paused, 1주기 후 개입 없음 | 자동 | `e2e_phase2.py::test_t171_manual_pause` | `CL_CT10_ControlManager::markUserManualChange()` · `CL_CT10_ControlManager::tickRuleComfort()` | — |
+| T-172 | intervalMin=1 → periodMin 5, nextEvalSec 240~300 | 자동 | `e2e_phase2.py::test_t172_period_floor` | `CL_CT10_ControlManager::getRuleComfortPeriodMs()` | — |
+| T-173 | level 0 / enabled false / FIXED → active false | 자동 | `e2e_phase2.py::test_t173_inactive_targets` | `CL_CT10_ControlManager::isRuleComfortActive()` | — |
+| T-174 | PLAYLIST(프로필 1: OCEAN/SLEEP) + level 2 → 오버라이드 없이 스타일 조정, 스텝 유지 | 자동 | `e2e_phase2.py::test_t174_playlist_level2` | `CL_CT10_ControlManager::tickRuleComfort()` · `CL_CT10_ControlManager::applyRuleComfortStyle()` | — |
+| T-175 | ruleComfortPaused 재시작 → 규칙 승계 + paused | 자동 | `e2e_phase2.py::test_t175_restart_keep_rule` | `CL_CT10_ControlManager::startSession()` | — |
+| T-176 | AUTO_SELECT 중 /simulation 스타일 변경 → trigger 1, type 5 유지, 스타일 유지 | 자동 | `e2e_phase2.py::test_t176_auto_select_manual` | `CL_CT10_ControlManager::markUserManualChange()` · `CL_CT10_ControlManager::tickAutoComfort()` | — |
+| T-177 | AUTO_FULL 중 세기만 변경 → trigger 4 유지 | 자동 | `e2e_phase2.py::test_t177_intensity_not_manual` | `CL_CT10_ControlManager::patchSimFromJson()` · `CL_CT10_ControlManager::markUserManualChange()` | — |
+| T-178 | 부하 전후 /diag stack_hwm (async_tcp 최소 여유) 판정 | 자동 | `e2e_stage8_4.py::test_stack_hwm` | `CL_W10_WebAPI::routeDiag()` | — |
 <!-- CATALOG:END -->
 
 ---

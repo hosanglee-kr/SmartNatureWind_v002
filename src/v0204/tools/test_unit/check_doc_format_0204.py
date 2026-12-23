@@ -42,6 +42,8 @@ DOCFMT_TARGETS: list[str] = [
     "README_0204.md", "CHANGELOG_0204.md",
     "specification/SPEC_0204.md", "specification/API_0204.md", "specification/ADR_0204.md",
     "contracts/FLOW_0204.md", "contracts/STATE_0204.md", "contracts/CONTRACT_0204.md", "contracts/BUDGET_0204.md",
+    "verification/TEST_PLAN_0204.md", "verification/TEST_MANUAL_L1_L5_0204.md",
+    "verification/TEST_MANUAL_L6_L8_0204.md", "verification/TEST_MANUAL_L9_L11_0204.md",
 ]
 
 DOC_MAX_KB = 40

@@ -14,7 +14,7 @@ if ! python tools/sync-agent-configs.py --check > /tmp/sync_check.log 2>&1; then
 fi
 
 # 2) 계약 문서 변경 감지 시 strict 검증
-if git diff --cached --name-only | grep -q "docs/contracts/.*\.md"; then
+if git diff --cached --name-only | grep -qE "^src/v0204/docs/((specification|contracts|verification)/.*\.md|(README|CHANGELOG)_0204\.md)$"; then
     echo "[pre-commit] 계약 문서 변경 감지 → strict 검증"
     python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 fi

@@ -20,12 +20,15 @@ on:
     paths:
       - 'src/v0204/fe/**'
       - 'src/v0204/tools/**'
-      - 'src/v0204/docs/contracts/**'
+      - 'src/v0204/docs/**'
       - 'src/v0204/fw/control/CT10_Ctl_0204.h'
       - '.github/workflows/ci_4_ui_e2e_001.yml'
       - '!src/v0204/tools/.tmp/**'
       - '!**/*.md'
+      - 'src/v0204/docs/specification/**/*.md'
       - 'src/v0204/docs/contracts/**/*.md'
+      - 'src/v0204/docs/verification/**/*.md'
+      - 'src/v0204/docs/*_0204.md'
 
 permissions:
   contents: read

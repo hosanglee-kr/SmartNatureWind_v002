@@ -217,7 +217,7 @@ def load_map(path: str) -> list[dict]:
 
 def _split(loc: str) -> tuple[str, str]:
     f, _, a = loc.partition("#")
-    return f"{DOCS_ROOT}/{f}" if f and not f.startswith("src/") else f, a
+    return f"{DOCS_ROOT}/{f}" if f and not f.startswith(("src/", "src_backup/", "tools/")) else f, a
 
 
 def build_maps(rows: list[dict]):

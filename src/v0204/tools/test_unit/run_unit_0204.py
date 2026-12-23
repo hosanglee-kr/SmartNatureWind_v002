@@ -114,7 +114,7 @@ CHANGED_RULES: list[tuple[str, set[str]]] = [
     ("src/v0204/fe/src/html_v0204/", {"i18n", "js-src", "secrets", "hdrchk"}),
     ("src/v0204/fe/dist/", {"js-dist", "budget", "secrets"}),
     ("src/v0204/docs/contracts/", {"contracts", "docfmt", "catalog"}),
-    ("src/v0204/docs/", {"docfmt", "catalog"}),
+    ("src/v0204/docs/", {"contracts", "docfmt", "catalog"}),  # specification·verification·README·CHANGELOG
     ("src/v0204/tools/test_device/", {"catalog"}),
     ("src/v0204/tools/test_e2e/", {"catalog"}),
 ]

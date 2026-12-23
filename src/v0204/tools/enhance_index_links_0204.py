@@ -21,16 +21,16 @@ import sys
 from pathlib import Path
 
 THIS_DIR = Path(__file__).resolve().parent
-DOC_DIR = THIS_DIR.parent / "docs/contracts"
+DOC_DIR = THIS_DIR.parent / "docs"  # 0204_019_30: 계층별 폴더(specification·contracts·verification)
 ROOT = THIS_DIR.parent.parent.parent
 
-DEFAULT_DOCS = [
-    "SPEC_0204.md",
-    "CONTRACT_0204.md",
-    "STATE_0204.md",
-    "FLOW_0204.md",
-    "BUDGET_0204.md",
-    "TEST_PLAN_0204.md",
+DEFAULT_DOCS = [  # DOC_DIR 기준 — API·ADR는 0204_019_30 P3(SPEC 분리)에서 추가
+    "specification/SPEC_0204.md",
+    "contracts/CONTRACT_0204.md",
+    "contracts/STATE_0204.md",
+    "contracts/FLOW_0204.md",
+    "contracts/BUDGET_0204.md",
+    "verification/TEST_PLAN_0204.md",
 ]
 
 # TOC 파싱 패턴 (다양한 마크다운 목차 포맷 지원)

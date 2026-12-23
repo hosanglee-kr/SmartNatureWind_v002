@@ -47,12 +47,6 @@
     "ast_hash": "d90081cea648438a8289e8bedd870543",
     "semantic_hash": "d90081cea648438a8289e8bedd870543"
   },
-  "wind-scape.yaml": {
-    "mtime": 1789950767.3089502,
-    "seen": 1792559065.1363761,
-    "ast_hash": "89e8685375090d18561f69916e50fe8f",
-    "semantic_hash": "89e8685375090d18561f69916e50fe8f"
-  },
   "AGENTS.md": {
     "mtime": 1797954114.5193284,
     "seen": 1797954597.5484889,
@@ -89,16 +83,10 @@
     "ast_hash": "1ee2ad86621a451e655e6bbd4707d14d",
     "semantic_hash": ""
   },
-  ".claude/settings.json": {
-    "mtime": 1795253245.178903,
-    "seen": 1795253392.4862604,
-    "ast_hash": "229475efa1e291fbad53a70b4d40fcdc",
-    "semantic_hash": ""
-  },
   "tools/graphify_sync_docs.py": {
-    "mtime": 1797955147.7766898,
-    "seen": 1797955259.1912131,
-    "ast_hash": "1f3b47321260512a51b31e6fc3a0392e",
+    "mtime": 1797987443.0028684,
+    "seen": 1797988025.7435405,
+    "ast_hash": "051ee21f9ee2da0e8b02ec39ed15a238",
     "semantic_hash": ""
   },
   "src/v0204/fe/src/html_v0204/css/_chart.css": {
@@ -1121,264 +1109,6 @@
     "ast_hash": "3923a1b3f41bdd6d224c70f68e514e62",
     "semantic_hash": ""
   },
-  "src/v0204/impl_plan/0204_010/0204_010_2_\uc694\uac74\ucd5c\uc885.md": {
-    "mtime": 1797816613.1659646,
-    "seen": 1797817129.1850653,
-    "ast_hash": "57d6d06dc176d1b97a7fa1774ee7d917",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_010/0204_010_3_\uc124\uacc4\uacc4\ud68d.md": {
-    "mtime": 1797816613.1709378,
-    "seen": 1797817129.1850653,
-    "ast_hash": "9938cb073cc10b60a702354ca6a9abc5",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_010/0204_010_4_\uad6c\ud604.md": {
-    "mtime": 1797816613.1836045,
-    "seen": 1797817129.1850653,
-    "ast_hash": "d571ba0e04da6479c34bd60704126aa3",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_010/0204_010_50_\uc774\uc288.md": {
-    "mtime": 1797816613.1898122,
-    "seen": 1797817129.1850653,
-    "ast_hash": "b0e7e93ef702746895b8e612fba150fc",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_010/0204_010_51_\uad6c\ud604.md": {
-    "mtime": 1797816613.1975377,
-    "seen": 1797817129.1850653,
-    "ast_hash": "29142ad9f7be04a1007674b14133e4a4",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_010/0204_010_52_\uacc4\uc57d\ubb38\uc11c.md": {
-    "mtime": 1797816613.2025275,
-    "seen": 1797817129.1850653,
-    "ast_hash": "2904d6bdcbda5142b538c58cfa38e3db",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_011/0204_011_10_llm\uc694\uad6c\uc0ac\ud56d.md": {
-    "mtime": 1797816613.2065244,
-    "seen": 1797817129.1850653,
-    "ast_hash": "a346336d611129c6a5603de6de4946ab",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_011/0204_011_11_llm\uc124\uacc4.md": {
-    "mtime": 1797816613.2065244,
-    "seen": 1797817129.1850653,
-    "ast_hash": "4d8e49a8a36381fab45bef1cb7b44914",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_011/0204_011_12_llm\uad6c\ud604.md": {
-    "mtime": 1797816613.2065244,
-    "seen": 1797817129.1850653,
-    "ast_hash": "5f8bf39d654de38ac095a6c2362728e9",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_012/0204_012_10\uc774\uc288.md": {
-    "mtime": 1797816613.2065244,
-    "seen": 1797817129.1850653,
-    "ast_hash": "28bb205738dbf50dc69401211cfba2ae",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_012/0204_012_11\uad6c\ud604.md": {
-    "mtime": 1797916746.0699606,
-    "seen": 1797916758.4213731,
-    "ast_hash": "322cf1f43f0e422eb6f28dd96fbe72d9",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_012/0204_012_20.md": {
-    "mtime": 1797816613.2230608,
-    "seen": 1797817129.1850653,
-    "ast_hash": "e7fda18e05ae96be2687ad2bf66d7908",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_012/0204_012_30\uc774\uc288.md": {
-    "mtime": 1797816613.2230608,
-    "seen": 1797817129.1850653,
-    "ast_hash": "cb3667674a6b34ad6adf643ee4d019c4",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_012/0204_012_31\uad6c\ud604.md": {
-    "mtime": 1797816613.2230608,
-    "seen": 1797817129.1850653,
-    "ast_hash": "a6f072fa2ef4b4707e6255ead6bb1bf7",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_012/0204_012_40_agent_01.md": {
-    "mtime": 1797954115.0276663,
-    "seen": 1797954597.5484889,
-    "ast_hash": "a84ca6446d51f8ce6b5022460ae01457",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_012/0204_012_40_agent_02.md": {
-    "mtime": 1797916746.0768611,
-    "seen": 1797916758.4213731,
-    "ast_hash": "a79df78ee02faf8a91906a0452e04e82",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_013/0204_013_10\ubcf4\uc644_01.md": {
-    "mtime": 1797816613.246996,
-    "seen": 1797817129.1850653,
-    "ast_hash": "0bd9c6e186dcad2fc5d064d21798db82",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_013/0204_013_11\ubcf4\uc644_02.md": {
-    "mtime": 1797816613.2556756,
-    "seen": 1797817129.1850653,
-    "ast_hash": "51dc9fb085d5030c8ad24198294c8f86",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_013/0204_013_15\uad6c\ud604\uc124\uacc4_02.md": {
-    "mtime": 1797816613.2565715,
-    "seen": 1797817129.1850653,
-    "ast_hash": "3c37f43d6c512337b6a22b3f50d4388e",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_013/0204_013_20_01.md": {
-    "mtime": 1797916746.0818927,
-    "seen": 1797916758.4213731,
-    "ast_hash": "4421de4bad70fb473a80e695e6949b33",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_013/0204_013_20_02.md": {
-    "mtime": 1797816613.2565715,
-    "seen": 1797817129.1850653,
-    "ast_hash": "428ff7e74bc488ddc10abcd28ae9c63a",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_10_01.md": {
-    "mtime": 1797816613.2565715,
-    "seen": 1797817129.1850653,
-    "ast_hash": "af58af7a13dab9c3cb7f35a9ad36d012",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_10_02.md": {
-    "mtime": 1797937378.5697024,
-    "seen": 1797937410.6409764,
-    "ast_hash": "1e1edee4184166d6f9d0036ad9a4c41a",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_11_03.md": {
-    "mtime": 1797816613.27524,
-    "seen": 1797817129.1850653,
-    "ast_hash": "4c0ba7e054d79fd60e9bfdfb06bf1e00",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_12_02.md": {
-    "mtime": 1797816613.2792397,
-    "seen": 1797817129.1850653,
-    "ast_hash": "f738c9769491bc832d48ecb1214b318c",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_13_02.md": {
-    "mtime": 1797816613.283241,
-    "seen": 1797817129.1850653,
-    "ast_hash": "ed83fbdf9416846f3b59f4c624ac3c00",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_14_02.md": {
-    "mtime": 1797816613.2932343,
-    "seen": 1797817129.1850653,
-    "ast_hash": "07d9e13aedb5917daac09db5d41a45bd",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_15_01.md": {
-    "mtime": 1797816613.2966213,
-    "seen": 1797817129.1850653,
-    "ast_hash": "219764ca89f8019c4e1f26fa05b6a88c",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_16_01.md": {
-    "mtime": 1797816613.301641,
-    "seen": 1797817129.1850653,
-    "ast_hash": "c5a642c2ebe9c35bd033002e3f774fb0",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_17_01.md": {
-    "mtime": 1797816613.3053179,
-    "seen": 1797817129.1850653,
-    "ast_hash": "ae66412a799063b27ca17f09f5eee01c",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_18_01.md": {
-    "mtime": 1797816613.3103306,
-    "seen": 1797817129.1850653,
-    "ast_hash": "1e79cadef7f1f7e007bff6846b6e1932",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_18_02.md": {
-    "mtime": 1797916746.093877,
-    "seen": 1797916758.4213731,
-    "ast_hash": "149ca4868cbaa8896a87dd81eaef8e5c",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_19_01.md": {
-    "mtime": 1797816613.319734,
-    "seen": 1797817129.1850653,
-    "ast_hash": "80714f2ab44f7360f64a7fbd0d00172a",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_19_02.md": {
-    "mtime": 1797816613.3225434,
-    "seen": 1797817129.1850653,
-    "ast_hash": "d471f604df0e7400b044c9ea54a70eb2",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_20_01.md": {
-    "mtime": 1797816613.3247454,
-    "seen": 1797817129.1850653,
-    "ast_hash": "04a4847b1552237d72bf8061058a1d5b",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_014/0204_014_21_01.md": {
-    "mtime": 1797816613.3267338,
-    "seen": 1797817129.1850653,
-    "ast_hash": "e628796a8f785d8e08fcd7b8ffab2d08",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_015/0204_015_10_01.md": {
-    "mtime": 1797916746.0989053,
-    "seen": 1797916758.4213731,
-    "ast_hash": "c5371704c15c4fcf5e4b706e63530f2d",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_015/0204_015_10_02.md": {
-    "mtime": 1797916746.1052387,
-    "seen": 1797916758.4213731,
-    "ast_hash": "89ec62872c4ed00e14c201d68ff5b1fb",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_080/0204_080_10_01.md": {
-    "mtime": 1797816613.3384762,
-    "seen": 1797817129.1850653,
-    "ast_hash": "4ebd9a2e9dd4e51dd6d96b2715e5eb93",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_090/0204_090_10_sta_llm\uc694\uad6c\uc0ac\ud56d.md": {
-    "mtime": 1797816613.3408937,
-    "seen": 1797817129.1850653,
-    "ast_hash": "caa4ca436f56cefaf906ef38041bd07b",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_090/0204_090_11_sta_llm\uc124\uacc4.md": {
-    "mtime": 1797816613.342893,
-    "seen": 1797817129.1850653,
-    "ast_hash": "4dbc873a9841bf803c69e6d88e944852",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_090/0204_090_12_sta_llm\uad6c\ud604.md": {
-    "mtime": 1797816613.3458884,
-    "seen": 1797817129.1850653,
-    "ast_hash": "3d2f96380a54bd91626ff5fe2295e794",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_017/0204_017_10_01.md": {
-    "mtime": 1797843036.4157722,
-    "seen": 1797843503.771969,
-    "ast_hash": "7293c504d03935314847bf7cda65f8bd",
-    "semantic_hash": ""
-  },
   "src/v0204/tools/README.md": {
     "mtime": 1797954115.1865833,
     "seen": 1797954597.5484889,
@@ -1413,24 +1143,6 @@
     "mtime": 1797853958.0640948,
     "seen": 1797854120.8441632,
     "ast_hash": "3436d210339bd510cdcba1b7f8dae422",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_017/0204_017_10_req_001.md": {
-    "mtime": 1797855303.541193,
-    "seen": 1797855397.2979639,
-    "ast_hash": "68f60358cde30c4292fb963ce445dcc3",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_017/0204_017_11_design_001.md": {
-    "mtime": 1797855303.539188,
-    "seen": 1797855397.2979639,
-    "ast_hash": "0d1de16f8dc17d625c2b2d0d51119b3d",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_017/0204_017_12_plan_checklist_001.md": {
-    "mtime": 1797856425.3845215,
-    "seen": 1797856445.9665072,
-    "ast_hash": "d7d155d1717b438488a831daa5f4b132",
     "semantic_hash": ""
   },
   "src/v0204/tools/lib/fe_budget_0204.py": {
@@ -1511,102 +1223,6 @@
     "ast_hash": "fcef17e5a4518f94884e5eb4724511a7",
     "semantic_hash": ""
   },
-  "src/v0204/impl_plan/0204_impl_backlog_01.md": {
-    "mtime": 1797955218.6805441,
-    "seen": 1797955259.1912131,
-    "ast_hash": "b2bb0bcae50c3bd41b4e135fade0d1d5",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_impl_progress_01.md": {
-    "mtime": 1797955218.6805441,
-    "seen": 1797955259.1912131,
-    "ast_hash": "c3621447c31c548775cfc44e86675c7f",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md": {
-    "mtime": 1797954115.1598265,
-    "seen": 1797954597.5484889,
-    "ast_hash": "934cb36e9f7b13b598745f8790637747",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/Impl_method/Impl_method_R007.md": {
-    "mtime": 1797922072.0142138,
-    "seen": 1797922283.642577,
-    "ast_hash": "d27a59ef53c0881f3775ca8f4b35379e",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_020/0204_020_10_01.md": {
-    "mtime": 1797816613.3346164,
-    "seen": 1797912809.1679192,
-    "ast_hash": "b6207343b0e3211ca25ef81a8f68b268",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_018/0204_018_prd_01.md": {
-    "mtime": 1797916746.1148427,
-    "seen": 1797916758.4213731,
-    "ast_hash": "e12587d3461cde9ef5ad399a2b438b08",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_018/0204_018_design_01.md": {
-    "mtime": 1797916746.1082556,
-    "seen": 1797916758.4213731,
-    "ast_hash": "9ee254a9d5539988878be3c065dd611e",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_018/0204_018_plan_checklist_01.md": {
-    "mtime": 1797938170.459435,
-    "seen": 1797953971.7447102,
-    "ast_hash": "7ba0d83aaa8ff181d03de426959265ca",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_019/0204_019_10_prd_01.md": {
-    "mtime": 1797937378.5779383,
-    "seen": 1797937410.6409764,
-    "ast_hash": "b18cb99fccc3ae575a97585c2f33fa3d",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_019/0204_019_11_design_01.md": {
-    "mtime": 1797937378.5874841,
-    "seen": 1797937410.6409764,
-    "ast_hash": "d667ccfe676ad186bebc5de0361b8dd2",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_019/0204_019_12_plan_checklist_01.md": {
-    "mtime": 1797937560.8868093,
-    "seen": 1797937725.137841,
-    "ast_hash": "1b4706cfd7943006a9f4d8ad5efa022d",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_019/0204_019_20_prd_01.md": {
-    "mtime": 1797925806.059811,
-    "seen": 1797929863.7115395,
-    "ast_hash": "fa047038306afba7be9000ab4e26bc44",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_019/0204_019_20_prd_02.md": {
-    "mtime": 1797925806.0638132,
-    "seen": 1797929863.7115395,
-    "ast_hash": "c68a7aadfa0576b3f7e1cef8a30270e9",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_019/0204_019_20_prd_03.md": {
-    "mtime": 1797926431.0851033,
-    "seen": 1797929863.7115395,
-    "ast_hash": "5bee9bb8e2cdcd35e0927f2b4bdbbd4d",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_019/0204_019_21_design_01.md": {
-    "mtime": 1797937378.6198525,
-    "seen": 1797937410.6409764,
-    "ast_hash": "8eee6c64f8aded66e063b00bd8599ba2",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_019/0204_019_22_plan_checklist_01.md": {
-    "mtime": 1797937700.1960852,
-    "seen": 1797937725.137841,
-    "ast_hash": "86e6ec68206acf816905c93e9a804d2a",
-    "semantic_hash": ""
-  },
   "tools/plan_sync.py": {
     "mtime": 1797954115.2235744,
     "seen": 1797954597.5484889,
@@ -1617,24 +1233,6 @@
     "mtime": 1797954115.2365868,
     "seen": 1797954597.5484889,
     "ast_hash": "52a57488a5a7a0b03206060659055b5b",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_019/0204_019_23_prd_01.md": {
-    "mtime": 1797954115.0369806,
-    "seen": 1797954597.5484889,
-    "ast_hash": "347bfb972969869baadf2e3dc98374ae",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_019/0204_019_24_design_01.md": {
-    "mtime": 1797954115.0592816,
-    "seen": 1797954597.5484889,
-    "ast_hash": "fa97d4e1a9a1f6144cea8f6ac41e4c99",
-    "semantic_hash": ""
-  },
-  "src/v0204/impl_plan/0204_019/0204_019_25_plan_checklist_01.md": {
-    "mtime": 1797954115.0952678,
-    "seen": 1797954597.5484889,
-    "ast_hash": "84cb41b4fdaeb305a0e5dead6239c37a",
     "semantic_hash": ""
   },
   "tools/trailer_lint_allow.txt": {

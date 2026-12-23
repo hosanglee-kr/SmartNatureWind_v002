@@ -32,7 +32,7 @@
 | L2 | [BUDGET_0204.md](contracts/BUDGET_0204.md) | 시간·메모리·번들 예산과 실측 | WCET·스택·RAM/Flash·FE 번들 상한 |
 | L3 | [TEST_PLAN_0204.md](verification/TEST_PLAN_0204.md) | 검증 계층·게이트·회귀 매트릭스·T-항목 카탈로그 | T-ID·판정 |
 | L3 | [TEST_MANUAL_L1_L5_0204.md](verification/TEST_MANUAL_L1_L5_0204.md) · [TEST_MANUAL_L6_L8_0204.md](verification/TEST_MANUAL_L6_L8_0204.md) · [TEST_MANUAL_L9_L11_0204.md](verification/TEST_MANUAL_L9_L11_0204.md) | 수동·미구현 T-항목 절차 | 계층별 절차 |
-| 운영 | [AGENT_OPERATIONS_0204.md](contracts/AGENT_OPERATIONS_0204.md) | 에이전트 운영 표준(재편 마감 때 `AGENTS.md`·규칙·스킬로 흡수) | — |
+| 보관 | [MOVE_MAP_0204.md](history/MOVE_MAP_0204.md) | 재편 전 위치 → 새 위치 이동 대응표(`python tools/md_links.py where "<옛 위치>"`) | — |
 | 보관 | [AUDIT_LOG_0204.md](history/AUDIT_LOG_0204.md) | 해결된 감사 이력 | — |
 
 - `history/`에는 문서별 옛 개정 이력(`REVISIONS_*`), 마일스톤, 이동 대응표, 이전 스펙 통폐합 대응표를 둔다. 현행 사양이 아니며 그래프·형식 검사 대상이 아니다.

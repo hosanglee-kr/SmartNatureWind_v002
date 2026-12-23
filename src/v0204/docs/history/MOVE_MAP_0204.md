@@ -219,3 +219,4 @@
 | `verification/TEST_MANUAL_L9_L11_0204.md#-ai-빠른-참조-이-파일` | TEST_MANUAL_L9_L11 AI 빠른 참조 | `verification/TEST_MANUAL_L9_L11_0204.md#ai-빠른-참조` | 제목 정리 | P4 |
 | `verification/TEST_PLAN_0204.md#-ai-빠른-참조-분할-맵` | TEST_PLAN AI 빠른 참조 | `verification/TEST_PLAN_0204.md#ai-빠른-참조` | 제목 정리 | P4 |
 | `verification/TEST_PLAN_0204.md#-목차` | TEST_PLAN 목차 | `verification/TEST_PLAN_0204.md#목차` | 제목 정리 | P4 |
+| `contracts/AGENT_OPERATIONS_0204.md` | AGENT_OPERATIONS | `../../../AGENTS.md` | 흡수 후 삭제(§1·§4·§5·§6 → AGENTS §5, §2 시나리오 → AGENTS §2.1·스킬 `contract-update`, §7 → 스킬 `graphify`) | P6 |

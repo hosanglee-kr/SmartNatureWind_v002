@@ -19,31 +19,49 @@
 
 ---
 
-## 2. SSOT 계약 문서 맵 — **섹션 단위 Read**
+## 2. 문서 맵 — 작업 유형별 시작점 (섹션 단위 Read)
 
-전체 파일을 여는 대신 **필요 섹션만** 최소 범위로 Read한다.
+전체 파일을 여는 대신 **필요한 절만** Read한다. 문서 목록·정의 소유 표·변경 영향 매트릭스·용어집의 원천은 [README_0204](src/v0204/docs/README_0204.md)다. 재편 전 절 번호(예: `SPEC §5.1.4`, `TEST_PLAN_L9_L11`)는 이동 대응표 `MOVE_MAP_0204.md`로 찾는다 — `python tools/md_links.py where "SPEC §5.1.4"`.
 
-| 문서 | 언제 여는가 | **시작 섹션** | 링크 |
+### 2.1 작업 유형별 경로
+
+| 작업 유형 | 먼저 | 그다음 |
+|---|---|---|
+| API 추가·변경 | [API](src/v0204/docs/specification/API_0204.md) 해당 자원 절 | [README §3 변경 영향 매트릭스](src/v0204/docs/README_0204.md#3-변경-영향-매트릭스) → 해당 시 CONTRACT·BUDGET·FLOW |
+| 설정 스키마·NVS·핀맵 | [SPEC §4](src/v0204/docs/specification/SPEC_0204.md#4-설정nvs-스키마)·[§2](src/v0204/docs/specification/SPEC_0204.md#2-하드웨어핀맵) | API §5, STATE 해당 절 |
+| FSM·상태 변경 | [STATE §2](src/v0204/docs/contracts/STATE_0204.md#2-ct10-메인-제어-상태머신-7-state-fsm) | FLOW 해당 시퀀스, CONTRACT 소유·락 |
+| 락·태스크 경계 | [CONTRACT §2](src/v0204/docs/contracts/CONTRACT_0204.md#2-뮤텍스스핀락세마포어-인벤토리)·[§5](src/v0204/docs/contracts/CONTRACT_0204.md#5-락-획득-순서-및-데드락-방지) | [BUDGET §1](src/v0204/docs/contracts/BUDGET_0204.md#1-태스크별-자원-할당-매트릭스)·§5 스택 |
+| 부팅·루프·시퀀스 | [FLOW §1](src/v0204/docs/contracts/FLOW_0204.md#1-부팅-시퀀스-a00_init)·[§2](src/v0204/docs/contracts/FLOW_0204.md#2-메인-루프-파이프라인-a00_run) | STATE 해당 FSM |
+| 예산(WCET·스택·RAM·번들) | [BUDGET](src/v0204/docs/contracts/BUDGET_0204.md) 해당 절(§2·§3 WCET, §5 스택, §8.5 번들, §9 메모리) | — |
+| FE 화면·자산 | [SPEC §5](src/v0204/docs/specification/SPEC_0204.md#5-fe-자산화면-구성) | [FLOW §11](src/v0204/docs/contracts/FLOW_0204.md#11-웹-에셋-빌드서빙-파이프라인)·§14 |
+| 아키텍처 결정 | [ADR](src/v0204/docs/specification/ADR_0204.md) | — |
+| 회귀 실행 | [TEST_PLAN §5 카탈로그](src/v0204/docs/verification/TEST_PLAN_0204.md#5-t-항목-카탈로그) | 자동이면 시험 코드, 수동·미구현이면 TEST_MANUAL 절 |
+| 파일 역할 확인 | 소스 머리 주석(`기능 요약`·`관련 문서`) | `graphify explain "<파일>"`의 `documented_in` |
+| 변경 경위 | [CHANGELOG](src/v0204/docs/CHANGELOG_0204.md) 첫 행(세트 버전) | `history/` 보관 |
+
+### 2.2 문서 목록
+
+| 문서 | 계층 | 언제 여는가 | 시작 절 |
 |---|---|---|---|
-| SPEC_0204.md | 스키마/API/핀맵 변경 | §4, §5 | [SPEC §4](src/v0204/docs/specification/SPEC_0204.md#4-설정nvs-스키마) · [§5](src/v0204/docs/specification/API_0204.md) |
-| API_0204.md | REST/WS 엔드포인트·응답 필드 | §1, 해당 자원 절 | [API](src/v0204/docs/specification/API_0204.md) |
-| ADR_0204.md | 아키텍처 결정 | — | [ADR](src/v0204/docs/specification/ADR_0204.md) |
-| CHANGELOG_0204.md | 계약 문서 변경 이력(세트 버전) | 이력 표 첫 행 | [CHANGELOG](src/v0204/docs/CHANGELOG_0204.md) |
-| CONTRACT_0204.md | 락/위임/태스크 경계 | §2, §5, §7.{해당 배치} | [§2](src/v0204/docs/contracts/CONTRACT_0204.md#2-뮤텍스스핀락세마포어-인벤토리) · [§5](src/v0204/docs/contracts/CONTRACT_0204.md#5-락-획득-순서-및-데드락-방지) · [§7](src/v0204/docs/contracts/CONTRACT_0204.md#7-감사-관측-및-이슈-추적표) |
-| STATE_0204.md | FSM/단일 Writer | §2, §6, §7 | [§2](src/v0204/docs/contracts/STATE_0204.md#2-ct10-메인-제어-상태머신-7-state-fsm) · [§6](src/v0204/docs/contracts/STATE_0204.md#6-위임-플래그-라이프사이클-f-05-f-06) · [§7](src/v0204/docs/contracts/STATE_0204.md#7-autooff-래치-및-이벤트-상태) |
-| FLOW_0204.md | 새 시퀀스/부팅 | §1, §2, §11~14 | [§1](src/v0204/docs/contracts/FLOW_0204.md#1-부팅-시퀀스-a00_init) · [§2](src/v0204/docs/contracts/FLOW_0204.md#2-메인-루프-파이프라인-a00_run) · [§13](src/v0204/docs/contracts/FLOW_0204.md#13-ai-제어-및-gemini-live-실시간-음성-시퀀스) · [§14](src/v0204/docs/contracts/FLOW_0204.md#14-웹-uiux-동적-뷰포트-레이아웃-및-인터랙션-흐름) |
-| BUDGET_0204.md | WCET/RAM/Flash/번들 | §2, §3, §8.5, §9 | [§2](src/v0204/docs/contracts/BUDGET_0204.md#2-looptask-wcet-예산-a00_run) · [§8.5](src/v0204/docs/contracts/BUDGET_0204.md#85-예산-대비-실측-판정) · [§9](src/v0204/docs/contracts/BUDGET_0204.md#9-메모리-사용-실측-buildfs링크-결과) |
-| **TEST_PLAN_0204.md** | T-항목 카탈로그(자동·수동·미구현, 실행 위치, 대상 코드)·게이트·매트릭스 | §5, §3, §4 | [§5 카탈로그](src/v0204/docs/verification/TEST_PLAN_0204.md#5-t-항목-카탈로그) · [§3 게이트](src/v0204/docs/verification/TEST_PLAN_0204.md#3-게이트릴리스-게이트) |
-| **TEST_MANUAL_L1_L5_0204.md** | T-1~T-45 수동·미구현 절차 | §1~§5 | [L1_L5](src/v0204/docs/verification/TEST_MANUAL_L1_L5_0204.md) |
-| **TEST_MANUAL_L6_L8_0204.md** | T-46~T-113 수동·미구현 절차 | §1~§4 | [L6_L8](src/v0204/docs/verification/TEST_MANUAL_L6_L8_0204.md) |
-| **TEST_MANUAL_L9_L11_0204.md** | T-114~T-178 수동·미구현 절차·자동 보충 판정 | §1~§9 | [L9_L11](src/v0204/docs/verification/TEST_MANUAL_L9_L11_0204.md) |
-| **AUDIT_LOG_0204.md** | **감사 이력** | §1~§11 | [AUDIT_LOG](src/v0204/docs/history/AUDIT_LOG_0204.md) |
-| **AGENT_OPERATIONS_0204.md** | **운영 표준** | §1~§5 | [OPS](src/v0204/docs/contracts/AGENT_OPERATIONS_0204.md) |
-| README_0204.md | CBD 워크플로/커밋 도구 | §4, §5 | [README §4](src/v0204/docs/README_0204.md) |
-| **UserManual_0204_*.md** | **개발 시 참조하지 않음** (사용자 문서) | — | — |
-| **0204_Impl_method_R007.md** | **구현 작업 절차(Agent SOP) 프로젝트 적용본** — 신규 그룹 착수·문서 작성·마감·커밋 | §0, §3, §5.2, §7, §8, §P | [적용본](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md) · [§3 워크플로](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md#3-에이전트-실행-워크플로-4-phase-sop) · [§8 진행 관리](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md#8-진행-현황--백로그-관리) · [공통 원본](src/v0204/impl_plan/Impl_method/Impl_method_R007.md) |
-| **0204_impl_progress_01.md** | 전체 그룹 진행 현황 · 세션 재개 시작점 | §1, §2 | [진행 현황](src/v0204/impl_plan/0204_impl_progress_01.md) |
-| **0204_impl_backlog_01.md** | 잔여 작업(`BL`)·결정 대기(`DEC`) 원천 | §1, §2 | [백로그](src/v0204/impl_plan/0204_impl_backlog_01.md) |
+| [README_0204.md](src/v0204/docs/README_0204.md) | L0 | 문서 목록·정의 소유·변경 영향·용어 | §1~§3 |
+| [CHANGELOG_0204.md](src/v0204/docs/CHANGELOG_0204.md) | L0 | 계약 문서 변경 이력(세트 버전 `CBD vX.Y`) | 이력 표 첫 행 |
+| [SPEC_0204.md](src/v0204/docs/specification/SPEC_0204.md) | L1 | 핀맵·파일 역할·설정 스키마·NVS·제어 규칙·FE 자산 | §3, §4, §5 |
+| [API_0204.md](src/v0204/docs/specification/API_0204.md) | L1 | REST·WS 엔드포인트·응답 필드·상태 코드 | §1, 해당 자원 절 |
+| [ADR_0204.md](src/v0204/docs/specification/ADR_0204.md) | L1 | 아키텍처 결정 | 해당 ADR |
+| [FLOW_0204.md](src/v0204/docs/contracts/FLOW_0204.md) | L2 | 부팅·루프·위임·세션·AI 시퀀스 | §1, §2, §11~§14 |
+| [STATE_0204.md](src/v0204/docs/contracts/STATE_0204.md) | L2 | 단일 Writer·FSM·Pause/Stop Reason·위임 플래그 | §2, §6, §7 |
+| [CONTRACT_0204.md](src/v0204/docs/contracts/CONTRACT_0204.md) | L2 | 태스크·락 인벤토리·락 순서·위임·규약 ID | §2, §5, §7 |
+| [BUDGET_0204.md](src/v0204/docs/contracts/BUDGET_0204.md) | L2 | 태스크 값·WCET·스택·RAM/Flash·FE 번들 | §1, §2, §8.5, §9 |
+| [TEST_PLAN_0204.md](src/v0204/docs/verification/TEST_PLAN_0204.md) | L3 | T-항목 카탈로그·게이트·매트릭스 | §5, §3, §4 |
+| [TEST_MANUAL_L1_L5_0204.md](src/v0204/docs/verification/TEST_MANUAL_L1_L5_0204.md) | L3 | T-1~T-45 수동·미구현 절차 | §1~§5 |
+| [TEST_MANUAL_L6_L8_0204.md](src/v0204/docs/verification/TEST_MANUAL_L6_L8_0204.md) | L3 | T-46~T-113 수동·미구현 절차 | §1~§4 |
+| [TEST_MANUAL_L9_L11_0204.md](src/v0204/docs/verification/TEST_MANUAL_L9_L11_0204.md) | L3 | T-114~T-178 수동·미구현 절차·자동 보충 판정 | §1~§9 |
+| [MOVE_MAP_0204.md](src/v0204/docs/history/MOVE_MAP_0204.md) | 보관 | 재편 전 위치 → 새 위치 | 첫 표 |
+| [AUDIT_LOG_0204.md](src/v0204/docs/history/AUDIT_LOG_0204.md) | 보관 | 해결된 감사 이력 | 해당 ID |
+| **UserManual_0204_*.md** | — | **개발 시 참조하지 않음** (사용자 문서) | — |
+| **0204_Impl_method_R007.md** — 구현 작업 절차(Agent SOP) 적용본 | — | 신규 그룹 착수·문서 작성·마감·커밋 | §0, §3, §5.2, §7, §8, §P — [적용본](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md) · [§3 워크플로](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md#3-에이전트-실행-워크플로-4-phase-sop) · [§8 진행 관리](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md#8-진행-현황--백로그-관리) · [공통 원본](src/v0204/impl_plan/Impl_method/Impl_method_R007.md) |
+| [0204_impl_progress_01.md](src/v0204/impl_plan/0204_impl_progress_01.md) | — | 전체 그룹 진행 현황 · 세션 재개 시작점 | §1, §2 |
+| [0204_impl_backlog_01.md](src/v0204/impl_plan/0204_impl_backlog_01.md) | — | 잔여 작업(`BL`)·결정 대기(`DEC`) 원천 | §1, §2 |
 
 ---
 
@@ -74,13 +92,14 @@ python src/v0204/tools/pio_gzip_0204.py
 - 배포본(`fe/dist`)만 esbuild Minify(식별자 유지), 원본 트리 번들은 concat 원문. 번들 예산 `strict`(BUDGET §8.5.1) 초과 시 실패
 - dist는 결정적 gzip이므로 재스테이징 후 `git diff -- src/v0204/fe` 변화분을 원본 변경과 함께 커밋 (CI `DIST_FRESH`)
 
-### 원칙 4 — CBD 계약 동시 갱신
-인터페이스/FSM/스키마 변경 시 **6문서 동시 갱신** 후 커밋:
+### 원칙 4 — 계약 문서 동시 갱신
+인터페이스·FSM·스키마·동시성 변경 시 [README §3 변경 영향 매트릭스](src/v0204/docs/README_0204.md#3-변경-영향-매트릭스)에 따라 **소유 문서**를 갱신하고, [CHANGELOG](src/v0204/docs/CHANGELOG_0204.md)에 1행을 같은 커밋으로 남긴다(절차: 스킬 `contract-update`).
 ```
-
+python src/v0204/tools/commit_contracts_0204.py --add-revision "요약" --targets "문서 §절" --refs "작업 ID" --revision-only
 python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
-
 ```
+- 계약 문서를 바꾸면서 `CHANGELOG`를 함께 커밋하지 않으면 pre-commit이 막는다(exit 3).
+- 문서 형식·카탈로그는 `python src/v0204/tools/test_unit/run_unit_0204.py --only docfmt,catalog,contracts`로 확인한다.
 
 ---
 
@@ -92,11 +111,12 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 | 작업 | 명령 | Skill |
 |---|---|---|
 | 빌드 + 플래시 | `pio run -e esp32-s3-zero -j 12 [--target upload/uploadfs]` (`BypassSandbox: true`, 미인식 시 `%USERPROFILE%\.platformio\penv\Scripts\pio.exe`) | `build-and-flash` |
-| 계약 갱신 | `commit_contracts_0204.py --dry-run --strict` | `contract-update` |
-| 회귀 실행 | `python src/v0204/tools/test_device/e2e_stage8_4.py <IP> [--suite base\|015\|all]` · `e2e_phase2.py <IP> [--suite base\|019\|all]` (기기 API 키: 환경 변수 `SNW_API_KEY`) / TEST_PLAN T-항목 | `regression-run` |
-| UI E2E 점검 | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--dist]` (원본 / 배포본+Mock API) | `regression-run` |
+| 계약 갱신 | `commit_contracts_0204.py --add-revision … --targets … --refs …` → `--dry-run --strict` | `contract-update` |
+| 회귀 실행 | 카탈로그(TEST_PLAN §5)에서 T-ID 확인 → 자동: `e2e_stage8_4.py <IP> [--suite base\|015\|all\|stack]` · `e2e_phase2.py <IP> [--suite base\|019\|all]`(기기 API 키: 환경 변수 `SNW_API_KEY`) / 수동·미구현: TEST_MANUAL 절 | `regression-run` |
+| UI E2E 점검 | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--dist\|--online]` | `regression-run` |
 | 프론트 번들 | `pio_gzip_0204.py` (+ `check_i18n.py --strict`, esbuild Minify, 번들 예산 `strict`) | `bundle-frontend` |
-| 통합 정적 게이트 | `python src/v0204/tools/test_unit/run_unit_0204.py` (i18n·SSOT·JS 구문·민감 키·예산) | `bundle-frontend` |
+| 통합 정적 게이트 | `python src/v0204/tools/test_unit/run_unit_0204.py` (i18n·SSOT·JS 구문·민감 키·예산·문서 형식·카탈로그·머리 주석) | `bundle-frontend` |
+| 문서 검사 | `run_unit_0204.py --only docfmt,catalog,hdrchk,contracts` · `python tools/md_links.py check\|where "<옛 위치>"` · `python tools/test_catalog.py --write` | `contract-update` |
 | 그래프 질의 | `graphify query "<q>"` | `graphify` |
 | 그래프 갱신 | `python tools/graphify_hook.py run` (또는 `cmd /c update_graph.bat`) | `graphify` |
 | 그래프 탐색 | `graphify explain "<concept>"` / `graphify path "<A>" "<B>"` | `graphify` |
@@ -104,16 +124,33 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 
 ---
 
-## 5. 세션 학습 영속화
+## 5. 세션 운영
 
-- **Claude Code**: Auto memory 자동 (`~/.claude/projects/<repo>/memory/`)
+### 5.1 시작
+- **Claude Code**: `CLAUDE.md`(`@AGENTS.md` import)와 경로가 맞는 `.claude/rules/*.md`가 로드됐는지 `/context`로 확인. Auto memory 자동 로드.
+- **Antigravity**: `AGENTS.md`와 `.agents/rules/*.md`(glob) 로드 확인. Auto memory 없음 — 중요한 결정은 `/learn`으로 저장.
+- 구현 작업이면 진행 현황 → 대상 그룹 `plan_checklist` §0 재개 정보 순으로 확인한다(§7).
+
+### 5.2 세션 학습 영속화
+- **Claude Code**: Auto memory 자동 (`~/.claude/projects/<repo>/memory/`, `user`·`feedback`·`project`·`reference`)
 - **Antigravity**: `/learn` 명령으로 수동 저장 (rules/skill 제안 → 승인)
+- **저장 대상**: 반복 지적(예: "`_0204` 접미사 누락은 리젝트"), 마일스톤 결정(예: "ADR-10 데스크톱 영구 사이드바 확정")
+- **저장 금지**: 이미 AGENTS.md/계약서에 명시된 내용, 코드에서 유추 가능한 정보
 
-**저장 대상**
-- 반복 지적 (예: "`_0204` 접미사 누락은 리젝트")
-- 마일스톤 결정 (예: "ADR-10 데스크톱 영구 사이드바 확정")
+### 5.3 종료
+- [ ] 코드·문서를 바꿨으면 `python tools/graphify_hook.py run`
+- [ ] 계약 문서를 바꿨으면 `commit_contracts_0204.py --dry-run --strict` 통과
+- [ ] `.agents/`를 바꿨으면 `python tools/sync-agent-configs.py` 후 `--check` exit 0
 
-**저장 금지**: 이미 AGENTS.md/계약서에 명시된 내용, 코드에서 유추 가능한 정보
+### 5.4 문제 해결
+| 증상 | 원인 | 조치 |
+|---|---|---|
+| `.claude/rules` 미적용 | 동기화 안 함 | `python tools/sync-agent-configs.py` |
+| Claude Code가 AGENTS.md를 안 읽음 | `CLAUDE.md` 없음 | `CLAUDE.md`에 `@AGENTS.md` |
+| AGENTS.md 무시(Antigravity) | frontmatter 있음 | frontmatter 제거(always_on) |
+| Hook이 C++ 수정 차단 | 승인 마커 없음 | 원칙 1 승인 후 `.agents/state/backend-approval.json` |
+| 계약 커밋 거부(exit 3) | CHANGELOG 행 없음 | `commit_contracts_0204.py --add-revision …` |
+| 옛 절 번호로 문서를 못 찾음 | 재편으로 이동 | `python tools/md_links.py where "<옛 위치>"` |
 
 ---
 
@@ -124,9 +161,11 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 | `src/v0204/**/*.{h,cpp}` | `.agents/rules/backend-cpp.md` |
 | `src/v0204/fe/src/**/*.js` | `.agents/rules/frontend-js.md` |
 | `src/v0204/fe/src/**/*.css` | `.agents/rules/frontend-css.md` |
-| `src/v0204/docs/contracts/**/*.md` | `.agents/rules/contracts.md` |
-| `src/v0204/tools/*.py` | `.agents/rules/tools-pipeline.md` |
+| `src/v0204/docs/**/*.md` | `.agents/rules/contracts.md` |
+| `src/v0204/tools/**/*.py`·`tools/*.py` | `.agents/rules/tools-pipeline.md` |
 | `src/v0204/impl_plan/**/*.md` | `.agents/rules/impl_method.md` |
+
+- 모든 소스(BE·FE·도구)는 표준 머리 주석(`소스명`·`모듈 약어|레이어|분류`·`모듈명`·`기능 요약`·`관련 문서`)을 둔다. `run_unit`의 `hdrchk`가 PR마다 검사하므로 머리 주석 없는 새 파일은 CI에서 실패한다. 언어별 형식은 각 규칙 파일.
 
 ---
 

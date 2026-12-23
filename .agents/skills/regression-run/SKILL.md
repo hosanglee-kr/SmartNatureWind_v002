@@ -40,14 +40,26 @@ python src/v0204/tools/test_unit/run_unit_0204.py --changed  # 로컬 변경분�
 실제 ESP32 보드가 네트워크에 연결되어 있을 때 실행합니다 (CI 자동 실행 대상 아님).
 
 ```bash
-# T-114 ~ T-120 (Stage 8 AI 및 핵심 REST API) 7대 시나리오
-python src/v0204/tools/test_device/e2e_stage8_4.py <DEVICE_IP> [--suite base|015|all] [--soak N] [--state-max-ms MS]
+# Stage 8 AI 시나리오 S1~S7 + 회귀 5대 액션 (T-114·T-115·T-117 일부 판정만 대응 - 전 항목 대응 아님, 0204_019_28 §3)
+# --suite 015: TC-05~07 실기 측정 / --suite stack: T-178 async_tcp 스택 여유
+python src/v0204/tools/test_device/e2e_stage8_4.py <DEVICE_IP> [--suite base|015|all|stack] [--soak N] [--state-max-ms MS]
 
 # T-158 ~ T-168 (Phase 2 L12 회귀) / T-169 ~ T-177 (규칙 스마트 쾌적, --suite 019 약 30분)
 python src/v0204/tools/test_device/e2e_phase2.py <DEVICE_IP> [--suite base|019|all] [--period-wait SEC]
 ```
 - 기기에 REST API 키가 설정된 경우 환경 변수 `SNW_API_KEY`로 전달한다(값은 출력·기록하지 않음).
 - 보드 REST 응답에 `geminiApiKey`가 포함될 수 있으므로 전체 JSON을 그대로 출력하지 않는다 (`security.md`).
+- **시험 함수 표기 규약 (0204_019_26 DS-10)** — 지식 그래프가 시험 ↔ T-항목 ↔ 코드를 연결하는 근거:
+  ```python
+  def test_t158_pir_pause_resume():
+      """T-158: ENV_PAUSED 진입/해제 (PIR)
+      대상: CL_CT10_ControlManager::checkTriggers, CL_CT10_ControlManager::feedPIR
+      """
+  ```
+  - docstring 첫 줄: `T-xxx` 또는 범위 `T-xxx~T-yyy`(여러 개는 `·`/`,`) + `:` 제목. T-항목과 **판정이 같은** 시험에만 붙인다(부분 대응은 붙이지 않음)
+  - 둘째 줄 `대상:`(선택): 검증 대상 함수·파일을 쉼표로 나열(`CL_X::m`·`MOD::sym`·파일명)
+  - `check('T-158a …')` 첫 인자의 T-ID도 인정. 시험·보조 함수 안의 `/경로` 문자열은 라우트 연결(`calls_api`)이 된다
+  - 그래프에서 확인: `graphify path "T-178" "routeDiag" --undirected` (시험 연결은 시험 함수에서 나가는 방향이라 `--undirected` 필요)
 
 ## 3. CBD 계약 문서 검증 게이트
 ```bash

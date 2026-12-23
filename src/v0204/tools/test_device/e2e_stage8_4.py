@@ -350,7 +350,9 @@ def _diag():
 
 
 def test_stack_hwm():
-    """T-178: 부하 전후 /diag stack_hwm (async_tcp 최소 여유) 판정"""
+    """T-178: 부하 전후 /diag stack_hwm (async_tcp 최소 여유) 판정
+    대상: CL_W10_WebAPI::routeDiag
+    """
     print("[RUN] T-178: async_tcp 스택 여유 측정...")
     d0 = _diag()
     if "stack_hwm" not in d0:

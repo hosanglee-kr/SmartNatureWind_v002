@@ -53,7 +53,7 @@ C++ 소스(`.h`, `.cpp`) 수정이 필요하면 **목적·기능변화를 먼저
 ### 원칙 2 — Graph-First
 1. `graphify query "<질문>"` / `path` / `explain`으로 **파일:라인 확정**
 2. 확정된 최소 라인 범위만 `Read`
-3. 작업 후 `graphify update . ; python tools/graphify_sync_docs.py` (또는 `cmd /c update_graph.bat`)
+3. 작업 후 `python tools/graphify_hook.py run` (또는 `cmd /c update_graph.bat`) — 코드 재생성(`--force`)과 문서 동기화를 한 번에 수행. `graphify update .` 단독 실행은 노드 감소로 덮어쓰기를 거부하므로 쓰지 않는다
 
 무차별 `grep_search`/`view_file` 금지.
 
@@ -84,7 +84,7 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 ## 4. 주요 CLI (상세는 Skill 참조)
 
 > **원칙 2 (Graph-First) 실행 순서**:
-> `check` → `query` (자연어 직행) → 최소 라인 Read → 작업 → `build --update`
+> `check` → `query` (자연어 직행) → 최소 라인 Read → 작업 → `python tools/graphify_hook.py run`
 
 | 작업 | 명령 | Skill |
 |---|---|---|
@@ -95,7 +95,7 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 | 프론트 번들 | `pio_gzip_0204.py` (+ `check_i18n.py --strict`, esbuild Minify, 번들 예산 `strict`) | `bundle-frontend` |
 | 통합 정적 게이트 | `python src/v0204/tools/test_unit/run_unit_0204.py` (i18n·SSOT·JS 구문·민감 키·예산) | `bundle-frontend` |
 | 그래프 질의 | `graphify query "<q>"` | `graphify` |
-| 그래프 갱신 | `graphify update . ; python tools/graphify_sync_docs.py` | `graphify` |
+| 그래프 갱신 | `python tools/graphify_hook.py run` (또는 `cmd /c update_graph.bat`) | `graphify` |
 | 그래프 탐색 | `graphify explain "<concept>"` / `graphify path "<A>" "<B>"` | `graphify` |
 | 동기화 | `python tools/sync-agent-configs.py [--check]` | — |
 
@@ -129,7 +129,7 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 
 ## 7. 구현 방법론 (Agent SOP) 바인딩
 
-신규 기능·개선·도구 작업은 [Agent SOP 적용본 `0204-R007-r07`](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md)(공통 원본 `R007-r09` 기준)을 따른다. 아래는 요약이며 전체 값은 적용본 §0, 게이트는 적용본 §5.2, 프로젝트 전용 규칙은 적용본 §P가 원천이다.
+신규 기능·개선·도구 작업은 [Agent SOP 적용본 `0204-R007-r08`](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md)(공통 원본 `R007-r09` 기준)을 따른다. 아래는 요약이며 전체 값은 적용본 §0, 게이트는 적용본 §5.2, 프로젝트 전용 규칙은 적용본 §P가 원천이다.
 
 | 문서 | 역할 | 수정 조건 |
 |---|---|---|

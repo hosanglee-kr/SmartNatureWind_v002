@@ -12,7 +12,8 @@ tools/graphify_hook.py — graphify Git 훅 위임 대상 (BL-033)
 
 사용법:
   python tools/graphify_hook.py install        # .git/hooks/post-checkout·post-commit 을 위임 훅으로 교체(원본 백업)
-  python tools/graphify_hook.py run            # 동기 실행 (재생성 + 문서 동기화) — 수동 갱신·검증용
+  python tools/graphify_hook.py run            # 동기 실행 (재생성 + 문서 동기화) — 수동 갱신의 단일 경로
+                                               # (update_graph.bat·AGENTS.md 원칙 2가 이 명령을 쓴다, 0204_019_26 DS-13)
   (훅 내부) graphify_hook.py post-checkout <prev> <new> <flag> / post-commit
 
 건너뛰는 경우: GRAPHIFY_SKIP_HOOK=1, rebase/merge/cherry-pick 중, 보조 worktree, graphify-out 없음,
@@ -31,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / os.environ.get("GRAPHIFY_OUT", "graphify-out")
 LOG = Path.home() / ".cache" / "graphify-rebuild.log"
 HOOKS = ("post-checkout", "post-commit")
+ECHO = False  # `run`(수동 실행)에서는 로그를 콘솔에도 출력
 MARK = "# SmartNatureWind: tools/graphify_hook.py 위임 (BL-033)"
 
 
@@ -51,6 +53,8 @@ def log(msg):
     LOG.parent.mkdir(parents=True, exist_ok=True)
     with LOG.open("a", encoding="utf-8") as f:
         f.write(f"[graphify_hook {time.strftime('%Y-%m-%d %H:%M:%S')}] {msg}\n")
+    if ECHO:
+        print(f"[graphify_hook] {msg}", flush=True)
 
 
 def should_skip(event, args):
@@ -195,6 +199,9 @@ def main():
     if cmd == "install":
         return install()
     if cmd == "run":
+        global ECHO
+        ECHO = True
+        log("run: 그래프 재생성(--force) + 문서 동기화 시작")
         return rebuild()
     if cmd in HOOKS:
         why = should_skip(cmd, args)

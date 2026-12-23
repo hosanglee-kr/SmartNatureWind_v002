@@ -106,7 +106,7 @@ python tools/graphify_init.py explain "CL_CT10_Ctl"
 | `graphify: command not found` | `uv tool install graphifyy` 또는 `pip install graphifyy` |
 | PowerShell 5.1 스크롤 깨짐 | Windows Terminal 사용 (graspologic ANSI) |
 | `graph.json` 없음 | `python tools/graphify_init.py build` |
-| `graph.json` 오래됨 | `python tools/graphify_init.py build --update` |
+| `graph.json` 오래됨 | `python tools/graphify_hook.py run` (재생성 + 문서 동기화) |
 
 ## Honesty Rules (원본 유지)
 

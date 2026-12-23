@@ -11,6 +11,7 @@ description: "v0204 빌드/검증 파이프라인 스크립트 규칙"
 - 하위 폴더: `lib/`(2개 이상 도구가 공유하는 import 전용 모듈), `test_unit/`(장치·브라우저 불필요 검사), `test_e2e/`(로컬 브라우저 E2E·Mock), `test_device/`(실기 ESP32, CI 자동 실행 금지), `.tmp/`(실행 산출물, gitignore)
 - 신규 파일명: `<역할접두>_<대상>[_<세부>]_0204.<ext>` — 접두 `pio_`/`check_`/`fe_`/`run_`/`e2e_`/`mock_`/`tool_`, Node는 `.cjs` 통일
 - 레거시 명칭 예외 4종: `check_i18n.py`, `validate_contracts.py`, `e2e_stage8_4.py`, `e2e_phase2.py`
+- 시험 함수 docstring 표기 규약(첫 줄 `T-xxx: 제목`, 둘째 줄 `대상: …`): 스킬 `regression-run` §2. 판정 로직과 무관한 메타데이터로, 지식 그래프의 `verifies`·`tests`·`calls_api` 연결 근거다(0204_019_26 DS-10)
 - 실행 산출물(로그·스크린샷)은 `src/v0204/tools/.tmp/`에만 기록하고 API 키 값을 남기지 않는다
 
 ## 정적 에셋 파이프라인 (AGENTS.md 원칙 3)
@@ -51,6 +52,6 @@ description: "v0204 빌드/검증 파이프라인 스크립트 규칙"
 - **fast path 보존**: `graphify-out/graph.json` 존재 + 자연어 질문 → `query` 직행. 재빌드 신호(`--update`, `--cluster-only`, URL) 없으면 탐지 스킵
 - 원본 `SKILL.md` PowerShell은 `SKILL.original.md`로 백업 후 참조만
 - AGENTS.md 원칙 2 준수: `grep_search`/무차별 `view_file` 금지 → `query`/`path`/`explain` 우선
-- 코드/설계 변경 후 `build --update` 필수 (그래프 최신화)
-- **Git 훅 (BL-033)**: `post-checkout`·`post-commit`은 `tools/graphify_hook.py`로 위임 — 백그라운드에서 `graphify update . --force` → `graphify_sync_docs.py` 실행, `graph.json`이 커밋본과 같으면 부수 변경(보고서 수치·mtime) 복원. 새 클론·`graphify hook install` 재실행 후에는 `python tools/graphify_hook.py install`로 재설치, 끄기 `GRAPHIFY_SKIP_HOOK=1`, 수동 동기 실행 `python tools/graphify_hook.py run`
+- 코드/설계 변경 후 `python tools/graphify_hook.py run` 필수 (그래프 최신화 — 재생성 `--force` + 문서 동기화, `update_graph.bat`도 같은 경로). `graphify update .`·`graphify_init.py build --update`는 문서 노드를 다시 붙이지 않거나 덮어쓰기를 거부하므로 쓰지 않는다
+- **Git 훅 (BL-033)**: `post-checkout`·`post-commit`은 `tools/graphify_hook.py`로 위임 — 백그라운드에서 `graphify update . --force` → `graphify_sync_docs.py` 실행, `graph.json`이 커밋본과 같으면 부수 변경(보고서 수치·mtime) 복원. 새 클론·`graphify hook install` 재실행 후에는 `python tools/graphify_hook.py install`로 재설치, 끄기 `GRAPHIFY_SKIP_HOOK=1`, 수동 갱신도 같은 경로 `python tools/graphify_hook.py run`(0204_019_26 DS-13)
 

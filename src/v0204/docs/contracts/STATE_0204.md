@@ -152,16 +152,16 @@
 ---
 
 
-## 2.5 Session FSM ↔ runCtx FSM 관계 (ADR-1 확정)
+### 2.5 Session FSM ↔ runCtx FSM 관계 (ADR-1 확정)
 
-### 2.5.1 이중 상태의 명확한 분리
+#### 2.5.1 이중 상태의 명확한 분리
 
 | 계층 | 상태 | 소유 | 목적 |
 |---|---|---|---|
 | **`runCtx.state`** | `EN_CT10_STATE_*` (7종) | T-loop (`applyDecision`) | **제어 로직 판단** — 팬 on/off, override/schedule 결정 |
 | **`_session.state`** | `EN_SESSION_runtime_t` (3종) | T-async (`start/pause/resume/stop`) | **API 응답 계층** — 프론트 NowPlaying Bar |
 
-### 2.5.2 핵심 계약
+#### 2.5.2 핵심 계약
 1. `decideRunSource()`는 **절대 `_session`을 참조하지 않음**.
 2. `_session`은 `startSession`에서 위임된 실행 컨텍스트(`runSource`/`overrideState`/`curProfileIndex`)의 "사용자 명시 세션 여부"만 미러링.
 3. `_session.trigger`: 1=MANUAL, 2=SCHEDULE, 3=AUTO_COMFORT (Comfort 자동 모드에 의한 세션 기동 식별), 4=MANUAL_AUTO_FULL, 5=MANUAL_AUTO_SELECT. AUTO 세션(4·5)은 사용자 프리셋·스타일 변경·오버라이드 시 1로 전환된다(§1, 0204_019).
@@ -171,7 +171,7 @@
    - `_pausedExec.valid == true` → 실행 컨텍스트 복원 → 다음 tick에서 FSM이 OVERRIDE/PROFILE_RUN 진입
    - `_session.state = ACTIVE`
 
-### 2.5.3 세션 전이 매트릭스
+#### 2.5.3 세션 전이 매트릭스
 ```text
 [IDLE/COMPLETED] ── startSession() ──► [ACTIVE]
                        │                  ▲
@@ -186,7 +186,7 @@
                [IDLE/COMPLETED]
 ```
 
-### 2.5.4 타임라인 예시 (PLAYLIST)
+#### 2.5.4 타임라인 예시 (PLAYLIST)
 ```text
 t=0    : startSession(PLAYLIST) → startUserProfileByNo 위임
          _session.state=ACTIVE, runCtx.state=IDLE (다음 tick에서 PROFILE_RUN)
@@ -200,7 +200,7 @@ t=65ms : tickLoop → decideRunSource → PROFILE_RUN
          runCtx.state=PROFILE_RUN, sim.active=true, phaseStart 재개
 ```
 
-### 2.5.5 금지 패턴
+#### 2.5.5 금지 패턴
 - ❌ `decideRunSource`에서 `_session.state` 조건 분기
 - ❌ `_session.state == ACTIVE`일 때 `overrideState.active` 자동 설정 (이미 위임 시점에 설정됨)
 - ❌ `_session` 직접 쓰기 (반드시 startSession/pauseSession 경유)
@@ -224,7 +224,7 @@ t=65ms : tickLoop → decideRunSource → PROFILE_RUN
 
 ---
 
-## 3.1 M10 모션 감지 상태 (C-3 반영)
+### 3.1 M10 모션 감지 상태 (C-3 반영)
 
 | 필드 | Writer | 판정 규약 |
 |---|---|---|
@@ -243,13 +243,6 @@ t=65ms : tickLoop → decideRunSource → PROFILE_RUN
 t=0     : PIR 감지 → pirActive=true,  lastDetected=0
 t=120s  : tick() → pirActive=false,   lastChange=120s
 t=120s+ : isActive()==false (단일 판정) ✓
-```
-
-**타임라인 (이전 버그)**:
-```
-t=120s  : pirActive=false, lastChange=120s
-t=120s+ : isActive()==true (lastChange 기준 120s 미경과) ← 2×버그
-t=240s  : isActive()==false
 ```
 
 ---
@@ -282,7 +275,7 @@ t=240s  : isActive()==false
 - `s_wifiUp == false` 시 SNTP 실행 안 함
 - **Batch C**: `_isTimeSane()`이 `A20_Const::G_TIME_EPOCH_SANE_MIN` / `G_TIME_YEAR_MIN/MAX` 사용
 
-## 5.1 W10 AI 프록시 Job 슬롯 상태머신 (0204_015)
+### 5.1 W10 AI 프록시 Job 슬롯 상태머신 (0204_015)
 
 `POST /api/v001/ai/gemini`는 요청을 **단일 Job 슬롯**(`s_aiJob`, `W10_Web_Gemini_0204.cpp`)에 등록하고 `202`로 즉시 응답한다. 실제 Gemini 호출은 전용 워커 `T-ai`(`gemini_worker`, 10,240 B, Core 1)가 처리하며, 클라이언트는 `GET ?jobId=`로 결과를 폴링한다. 상태는 `IDLE` / `RUNNING` / `DONE` / `ERROR` 4종이며, 완료 결과 보존 TTL은 `W10_AI_Limits::G_AI_JOB_TTL_MS = 30000`(`W10_Web_0204.h`)이다. 모든 상태 읽기·쓰기는 `s_aiJobMutex`(100 ms) 안에서 수행한다.
 
@@ -422,6 +415,27 @@ stopSession()
 
 ## 7. AutoOff 래치 및 이벤트 상태
 
+### 7.1 래치 해제 경로
+
+`_autoOffLatched = false` 설정 위치 (모두 `s_stateMutex` 하):
+1. `ackEventState()` — 사용자 ACK (`POST /api/v001/control/ack`, UI 모달 확인 버튼)
+2. `setProfileMode()` — 모드 변경 (`POST /api/v001/control/mode`)
+3. `startOverrideFixed()` / `applyManualResolved()` — 수동 개입
+
+### 7.2 AutoOff offTime 재트리거 방지
+
+- `_persistOffTimeLastYday` (CT10 멤버) — **yday 기반 1일 1회**
+- 리셋 시점: 오직 `reloadAll()` (설정 재적용)
+- **A-2**: 이전 `autoOffRt.offTimeLastYday`는 source 재진입 시 매번 리셋되어 3초 주기 무한 루프 위험 → 영속 필드로 승격
+
+### 7.3 이벤트 상태 hold/ACK
+
+| 상태 | hold | ACK 필수 | 해제 조건 |
+|---|---|---|---|
+| `AUTOOFF_STOPPED` | 3초 (`S_EVENT_HOLD_MS`) | 선택 | `ackEvent` / 사용자 재개 |
+| `TIME_INVALID` | 3초 | ❌ | NTP 회복 |
+| `MOTION_BLOCKED` | 없음 | ❌ | 재실 감지 |
+
 ### 7.4 Pause Reason 및 Stop Reason (v3.7 Phase 2)
 
 #### 7.4.1 Pause Reason (`EN_CT10_pause_t`, `runCtx.pauseReason`)
@@ -449,40 +463,6 @@ pauseMask == 0 일 때만 ENV_PAUSED 해소 (완전 재개)
 | 11 | `USER_STOP` | `stopSession()` 명시 호출 | ✅ |
 | 12 | `TEMP_LOW_STOP` | `tempLow.mode==STOP && tempC < threshold` | ✅ |
 | 13 | `DI_LOW_STOP` | `diLow.mode==STOP && DI < threshold` | ✅ |
-
-#### 7.4.3 `autoOffRt` → `triggerRt` 이관
-
-| 기존 `autoOffRt` | 신규 `triggerRt` | 비고 |
-|---|---|---|
-| `timerArmed`/`timerStartMs`/`timerMinutes` | 동일 | - |
-| `offTimeEnabled`/`offTimeMinutes` | 동일 | - |
-| `offTimeLastYday`/`offTimeLastMin` | 동일 | 참고용 (실 트리거 방지는 `_persistOffTimeLastYday`) |
-| `offTempEnabled`/`offTemp` | 제거 | `rule.tempLow`로 이관 |
-| (없음) | `pauseMask` (uint8) | 신규 비트마스크 |
-| (없음) | `lastCheckTempC` (float) | 신규 |
-| (없음) | `lastCheckDI` (float) | 신규 |
-| (없음) | `lastEnvCheckMs` (uint32) | 신규 1초 게이트 |
-
-### 7.1 래치 해제 경로
-
-`_autoOffLatched = false` 설정 위치 (모두 `s_stateMutex` 하):
-1. `ackEventState()` — 사용자 ACK (`POST /api/v001/control/ack`, UI 모달 확인 버튼)
-2. `setProfileMode()` — 모드 변경 (`POST /api/v001/control/mode`)
-3. `startOverrideFixed()` / `applyManualResolved()` — 수동 개입
-
-### 7.2 AutoOff offTime 재트리거 방지
-
-- `_persistOffTimeLastYday` (CT10 멤버) — **yday 기반 1일 1회**
-- 리셋 시점: 오직 `reloadAll()` (설정 재적용)
-- **A-2**: 이전 `autoOffRt.offTimeLastYday`는 source 재진입 시 매번 리셋되어 3초 주기 무한 루프 위험 → 영속 필드로 승격
-
-### 7.3 이벤트 상태 hold/ACK
-
-| 상태 | hold | ACK 필수 | 해제 조건 |
-|---|---|---|---|
-| `AUTOOFF_STOPPED` | 3초 (`S_EVENT_HOLD_MS`) | 선택 | `ackEvent` / 사용자 재개 |
-| `TIME_INVALID` | 3초 | ❌ | NTP 회복 |
-| `MOTION_BLOCKED` | 없음 | ❌ | 재실 감지 |
 
 ---
 

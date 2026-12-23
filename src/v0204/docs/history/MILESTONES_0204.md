@@ -296,3 +296,24 @@ Phase 5에서 `020.i18n.js`에 **~250키** (ko/en × 125) 대량 추가. 번들 
 | **펌웨어 빌드 실측 (`esp32-s3-zero`, 구 `default_4MB.csv` C7 시점)** | RAM: **30.8%** (`100,992 / 327,680 B`), Flash: **43.7%** (`1,373,457 / 3,145,728 B`) *(현행 `boards/partitions_4mb_ota_0204.csv` 기준은 [§9](#9-메모리-사용-실측-buildfs링크-결과) 참조)* | ✅ `[과거 이력]` |
 | **동적 Body 누적 버퍼 상한** | 일반 POST/PUT/PATCH 최대 **1MB** (`W10_MAX_ACCUM_BODY`), AI 최대 `G_MAX_REQUEST_BODY` | ✅ `p_total` 선검사 및 단일 블록 해제로 누수/DoS 차단 |
 | **정적 자산 `Cache-Control` 대역폭 절감** | HTML `no-cache, must-revalidate` / JS·CSS·자산 `public, max-age=86400` | ✅ 재접속 시 불필요 재전송 감소 |
+
+## STATE 이력성 내용 (§3.1 옛 버그 타임라인·§7.4.3 autoOffRt → triggerRt 이관)
+
+**타임라인 (이전 버그)**:
+```
+t=120s  : pirActive=false, lastChange=120s
+t=120s+ : isActive()==true (lastChange 기준 120s 미경과) ← 2×버그
+t=240s  : isActive()==false
+```
+#### 7.4.3 `autoOffRt` → `triggerRt` 이관
+
+| 기존 `autoOffRt` | 신규 `triggerRt` | 비고 |
+|---|---|---|
+| `timerArmed`/`timerStartMs`/`timerMinutes` | 동일 | - |
+| `offTimeEnabled`/`offTimeMinutes` | 동일 | - |
+| `offTimeLastYday`/`offTimeLastMin` | 동일 | 참고용 (실 트리거 방지는 `_persistOffTimeLastYday`) |
+| `offTempEnabled`/`offTemp` | 제거 | `rule.tempLow`로 이관 |
+| (없음) | `pauseMask` (uint8) | 신규 비트마스크 |
+| (없음) | `lastCheckTempC` (float) | 신규 |
+| (없음) | `lastCheckDI` (float) | 신규 |
+| (없음) | `lastEnvCheckMs` (uint32) | 신규 1초 게이트 |

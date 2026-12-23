@@ -16,14 +16,14 @@
 
 ## §0. 진행 현황
 
-> **재개 정보** — STOP-2 승인(2026-12-23). P0 완료(`56ad352`), P1 완료(`8417350`·`7118bca`), P2 완료(`9ccf577`~`21f7403`). 다음: P3 문서별 완성(SPEC → SPEC·API·ADR부터). **재편 기간 계약 문서 변경 동결 중**. 기준선 저장 위치 `src/v0204/tools/.tmp/docs_restructure/`(Git 제외). 재편 기간(P2~P3)에는 다른 작업의 계약 문서 수정을 동결한다(진행 현황에 표시).
+> **재개 정보** — STOP-2 승인(2026-12-23). P0 완료(`56ad352`), P1 완료(`8417350`·`7118bca`), P2 완료(`9ccf577`~`21f7403`), P3 완료(`d8516c9`~`8517749`, 24커밋, 세트 버전 `CBD v5.6`). 다음: P4 TEST_PLAN 카탈로그화. **재편 기간 계약 문서 변경 동결 중**. 기준선 저장 위치 `src/v0204/tools/.tmp/docs_restructure/`(Git 제외). 재편 기간(P2~P3)에는 다른 작업의 계약 문서 수정을 동결한다(진행 현황에 표시).
 
 | 단계 | 내용 | 설계(DS) | 요구사항 | 상태 | 커밋 |
 |---|---|---|---|:-:|---|
 | P0 | 브랜치·롤백 태그, 기준선(그래프 보고·문서 인벤토리·대상별 서술 지도·T-ID 정의 수·머리 주석 실측·코드 주석 참조·L2 절 번호·BE 빌드 크기) | DS-03·10·13 | — | ✅ | `56ad352` |
 | P1 | **도구 일괄**: 규칙 초안 + 검사·변환 도구 전부를 현행 문서 대상으로 먼저 완성(`DOCFMT`·`md_links`·`commit_contracts` 이중 모드·`validate_contracts`·그래프 동기화·`graph_check` 기준·`test_catalog`·`HDRCHK`) | DS-02·04·05·06·07·08·09·10·11(도구)·13(도구)·15·17 | REQ-03·04·07·08·12 | ✅ | `8417350` · `7118bca` |
 | P2 | **기계적 재배치**(스크립트): 이력 추출 → `CHANGELOG`·`history/`, 폴더 이동(`git mv`), 링크 재배선, 도구·훅·CI 경로 전환 | DS-01·05·14(경로)·15 | REQ-01·05, NFR-02·05 | ✅ | `117a24e` · `9ccf577` · `4b9c83d` · `d12c7e6` · `21f7403` |
-| P3 | **문서별 완성**(문서 하나씩 끝까지): 분리·통합 → 이전 스펙 흡수·현행화 → 단일 정의·항목 템플릿·표기·태그·`**대상 코드**:` | DS-01·02·03·04·07·12 | REQ-01·02·04·06·09, NFR-01 | ⏳ | |
+| P3 | **문서별 완성**(문서 하나씩 끝까지): 분리·통합 → 이전 스펙 흡수·현행화 → 단일 정의·항목 템플릿·표기·태그·`**대상 코드**:` | DS-01·02·03·04·07·12 | REQ-01·02·04·06·09, NFR-01 | ✅ | `d8516c9`~`8517749` (SPEC `ffa2590`·`4235b77`·`7461fc3` · API `a9d8053`·`cb3a2d2` · BUDGET `d6a3fdb`·`e1ceaee` · STATE `1749c72`·`a219cab`·`5517052` · CONTRACT `6040327`·`08ede5b` · FLOW `4c736b7`·`f725bc8`·`874c813` · README `ab5b46e`·`2742acc` · MOVE_MAP `4efdd84` · 통폐합 `4cf3f9a`) |
 | P4 | TEST_PLAN 카탈로그화: 판정 대조, 자동 항목 본문 삭제, `TEST_MANUAL` 3종 정리 | DS-11 | REQ-10, NFR-03 | ⏳ | |
 | P5 | 소스 머리 주석: 초안 생성 스크립트 → 검토·현행화 → BE 8 · FE 2 · 도구 1 커밋 | DS-13 | REQ-14, NFR-06 | ⏳ | |
 | P6 | 운영 규칙·문서 맵(라우팅 표)·스킬·SOP 적용본 | DS-14·17 | REQ-11 | ⏳ | |
@@ -122,13 +122,13 @@
 
 ### P3 — 문서별 완성 (문서마다: 커밋 ① 분리·이동(내용 그대로) → 커밋 ② 정리)
 - 문서마다 할 일: 표준 목차(DS-02 §2.a) → 이전 스펙 해당분 흡수·현행화(DS-12, `SPEC_MERGE_MAP` 행) → 단일 정의(요약 + 링크, 값 불일치는 `BL`) → 항목 템플릿·표기 표준 → 시점 태그·이력성 절(`MILESTONES`) → `**대상 코드**:` → `MOVE_MAP` 행 → `md_links.py rewrite`(절 단위 이동분) → `docfmt` 완성 목록에 추가 → `DOCFMT`·`LINKS`
-- [ ] ① `SPEC_0204` → `SPEC`·`API`·`ADR`(부록 A, UI 규격 SPEC — D-12, ADR 절 형식 — D-15) + v002 `APP-01`·`APP-02`·`FN-*` 흡수 + v001 파일 역할(SPEC 모듈 표 "역할" 열 초안)
-- [ ] ② `STATE`(+ v002 `APP-03` 상태 매트릭스) ③ `CONTRACT`(§7 해결 행 보관, + `APP-03` 뮤텍스) ④ `FLOW`(크기 경고 확인, 번호 유지 — D-7) ⑤ `BUDGET`(§10 보관)
-- [ ] ⑥ `README` 색인(문서 목록·정의 소유 표·영향 매트릭스·모듈↔파일 지도·기능 지도·용어집 — D-13·D-14, v002 마스터 인덱스 흡수), `AGENT_OPERATIONS` 흡수 대상 목록 작성(반영은 P6)
-- [ ] L2 절 번호가 P0 목록과 같음(재번호 0, 결번 허용 — D-7)
-- [ ] `docs/spec/0204-v001`·`0204-v002` → `src_backup/v0204_backup/docs_spec/`, 새 사양 내용은 별도 커밋(`Req: REQ-09`, `CHANGELOG` 행)
-- [ ] 표본 15개 리뷰·정의 절 `**대상 코드**:` 목록(100%) §3 기록
-- [ ] `DOCFMT`(L0~L2 완성 문서 오류 0)·`CONTRACTS`·`LINKS`·`UNIT`·`GRAPH_CHK --stage P3`·`GRAPH_Q`·`GRAPH_REPORT`(중간)
+- [x] ① `SPEC_0204` → `SPEC`·`API`·`ADR`(부록 A, UI 규격 SPEC — D-12, ADR 절 형식 — D-15) + v002 `APP-01`·`APP-02`·`FN-*` 흡수 + v001 파일 역할(SPEC 모듈 표 "역할" 열 초안)
+- [x] ② `STATE`(+ v002 `APP-03` 상태 매트릭스) ③ `CONTRACT`(§7 해결 행 보관, + `APP-03` 뮤텍스) ④ `FLOW`(크기 경고 확인, 번호 유지 — D-7) ⑤ `BUDGET`(§10 보관)
+- [x] ⑥ `README` 색인(문서 목록·정의 소유 표·영향 매트릭스·모듈↔파일 지도·기능 지도·용어집 — D-13·D-14, v002 마스터 인덱스 흡수), `AGENT_OPERATIONS` 흡수 대상 목록 작성(반영은 P6)
+- [x] L2 절 번호가 P0 목록과 같음(재번호 0, 결번 허용 — D-7)
+- [x] `docs/spec/0204-v001`·`0204-v002` → `src_backup/v0204_backup/docs_spec/`, 새 사양 내용은 별도 커밋(`Req: REQ-09`, `CHANGELOG` 행)
+- [x] 표본 15개 리뷰·정의 절 `**대상 코드**:` 목록(100%) §3 기록
+- [x] `DOCFMT`(L0~L2 완성 문서 오류 0)·`CONTRACTS`·`LINKS`·`UNIT`·`GRAPH_CHK --stage P3`·`GRAPH_Q`·`GRAPH_REPORT`(중간)
 
 ### P4 — TEST_PLAN 카탈로그화
 - [ ] 수동 판정(물리 조작 후보 6개 → 본문 확인), `**구분**:` 표시, 표 행 항목 23개 → 제목 절, 인덱스 전용 T-68·T-69 출처 확인
@@ -147,6 +147,7 @@
 
 ### P6 — 운영 규칙·문서 맵·스킬
 - [ ] `AGENTS.md` §2 라우팅 표(D-13·DS-17, MOVE_MAP 안내 한 줄)·§3 원칙 4·§4·§5(`AGENT_OPERATIONS` 흡수분)·§6, `DOCFMT` `D02` 통과 → `AGENT_OPERATIONS_0204.md` 삭제
+- [ ] (P3 인계) 규칙·스킬의 옛 표기 정정: `backend-cpp.md` `isDangerousAction` → `CT10_AI::isForbiddenAIFunction()`, `SPEC §5.1.4`·`CONTRACT §7.15~7.18` 등 옛 절 참조(→ `md_links.py where`), README 옛 §4·§5(워크플로·커밋 도구 설명)는 `history/MILESTONES_0204.md` 보관본을 바탕으로 새 절차로 재작성
 - [ ] `.agents/rules/contracts.md` 전면 개정, `backend-cpp.md`·`frontend-js.md`(SPEC §6 컨벤션 흡수)·`frontend-css.md`·`tools-pipeline.md`(머리 주석)
 - [ ] 스킬 `contract-update`(기여자 순서)·`regression-run`·`build-and-flash`·`bundle-frontend`(링크 경로), `src/v0204/tools/README.md`(새 도구·규칙 코드표), 새 검사의 CI 적용 안내(F-22)
 - [ ] SOP 적용본 `0204-R007-r09`(§0 `ssot`·`approval_required`·`track_override`, §5.2 `LINKS`, §P P-04 — F-17), `.agents/rules/impl_method.md`, `AGENTS.md` §7 인용 리비전
@@ -197,6 +198,18 @@
 | P2 | `UNIT` | ✅ 10/10 | |
 | P2 | `GRAPH_Q`·`GRAPH_CHK P1`(사본) | ✅ / ✅ | 시작 노드 5종 유지 / 통과. 보고: 문서 16·섹션 509(감사 이력 보관·개정 이력 절 제거)·모호 71·연결 1,198, `verifies` 18·미확인 T-ID 0 |
 | P2 | `CATALOG`(생성 시험) | ✅ | `verification/TEST_MANUAL_L*` 기준 행 162 · 자동 21 · 오류 0 |
+| P3 | 커밋 구성 | ✅ 24커밋 | 문서마다 ① 분리·보관(원문 이동) → ② 형식 정리(값 불변) → ③ 이전 스펙 흡수·코드 기준 현행화(`Req: REQ-09`, 세트 버전 MINOR +1: `CBD v5.1`~`v5.6`). 문서 순서 SPEC·ADR → BUDGET → API → STATE → CONTRACT → FLOW → README. 이전 스펙 대조는 하위 에이전트 4개(API 라우트 인벤토리·스키마·FN/APP-03·v001 역할)가 읽기 전용으로 분석, 결과는 `.tmp/docs_restructure/merge/` |
+| P3 | 현행화(문서 오류 정정) | ✅ | 코드와 어긋난 서술을 코드 기준으로 정정: API 20건(`live-func` 경로·버전 2.0.4·AI 응답 스키마 6·도구 14종·차단 15종·Live 한도 = 일일 audioSec 1,800초·비용 기록만 등), STATE 우선순위(AutoOff 래치 1순위 — 문서는 OVERRIDE 1순위였음)·`MOTION_BLOCKED` 행·`autoOffRt` 이름, CONTRACT 락 순서 [2-C]·`s_monitorMutex` 누락·async_tcp 스택, FLOW 부팅 순서(TM10·MON·런타임 설정 위치)·장애 5행, SPEC TriggerRule 기본값·hysteresis·레거시 로그 등 |
+| P3 | 이전 스펙 통폐합 | ✅ `4cf3f9a` | `history/SPEC_MERGE_MAP_0204.md` 311행(v001 79 · APP-02/FN-03 36 · FN·APP-03 등 146 · APP-01 50), 미반영 '옮김'은 사유 기록(코드 미검증 3·형식 채택 보류 2). `docs/spec/` → `src_backup/v0204_backup/docs_spec/`(폴더 잠금으로 파일 단위 `git mv`), 0바이트 2개 삭제 |
+| P3 | L2 절 번호(D-7) | ✅ | 기존 번호 전부 유지(제목 단계·태그만 정리). 결번 = 보관 절(BUDGET §7.1·§7.2·§8.1~§8.3·§8.5.2·§8.6·§10, STATE §7.4.3). 새 번호 FLOW §2.1(`tickLoop` 순서, §2 하위) 1개 |
+| P3 | `DOCFMT` | ✅ 오류 0 · 경고 8 | 완성 목록 9종 등록(`673ec51`). 경고: 크기 SPEC 46.8KB(§4 15.9·§5 12.6KB)·API 53.3KB(§4 14.9KB)·FLOW 45.1KB·CONTRACT §7 18.7KB, CONTRACT §7.0 색인 표 F07 — `DEC-05` ② 경고 목록(마감 보고) |
+| P3 | 표본 리뷰(DS-03) | ✅ 15/15 · 중복 1 | API 경로 3(`/state`·`/session/start`·`/diag` → API만 필드 정의) · 락 3(`CT10::s_stateMutex`·`N10::s_mutex`·`MON::s_monitorMutex` → CONTRACT §2) · 태스크 3(T-loop·T-async·T-ai) · FSM 상태 3(ENV_PAUSED·AUTOOFF_STOPPED·TIME_INVALID → STATE §2.1) · 화면 규격 3(하단 스택·44px·Z-index → SPEC §5.5·§5.7, CONTRACT §7.17·§7.22는 링크). **중복 1**: 태스크 스택·우선순위가 CONTRACT §1과 BUDGET §1에 모두 있음(T-dht·T-ai는 CONTRACT만) → `BL-044` |
+| P3 | `**대상 코드**:` | ✅ 91절 · defines 100% | 정의 절 대상 코드 줄 91개(SPEC 17·API 30·STATE 14·CONTRACT 6·FLOW 1·BUDGET 9·ADR 관련 코드 10 외), 심볼 존재 전수 확인(없는 이름 `isDangerousAction` → 실제 `CT10_AI::isForbiddenAIFunction()`). BUDGET §9는 CSV·ini만이라 연결 0 → `pio_gzip_0204.py` 보탬 |
+| P3 | `GRAPH_CHK --stage P3`·`GRAPH_Q`(사본 `g_p3.json`) | ✅ / ✅ | P3 판정 통과(대상 코드 절 defines 100%·ADR 절 10·허브 연결). 기준 질의 5종 시작 노드 유지 |
+| P3 | `GRAPH_REPORT`(중간) | ✅ 모호 27 · ⏳ 코드 참조 0개 31.8% | L1~L3: 모호 참조 91(P0) → 73 → **27**(한정 표기 `003d78c`, 목표 ≤ 30 달성), 연결 1,318 → 1,509. 코드 참조 0개 절 158/427(37%) → 132/415(**31.8%**, 목표 ≤ 25%) — L1·L2만 49/237(20.7%). 남은 몫은 TEST_MANUAL 62/141(P4 T-항목 `**대상 코드**:`)·AGENT_OPERATIONS 12/20(P6 흡수 삭제) |
+| P3 | `LINKS` | ✅ | `enhance --verify` 0. `md_links`: MOVE_MAP 124행(P3 121 + 3) → 재배선 11개. 깨진 링크 3,358 → **153**(이전 스펙 내보내기 잔재가 백업 경로로 빠짐), P2 기준선 밖 0 |
+| P3 | `CONTRACTS`·`UNIT` | ✅ / ✅ 10/10 | pre-commit 통합 이력 모드 매 커밋 통과. `validate_contracts`가 API 짧은 경로를 인정하지 않아 `contracts` 단계 실패 → 도구 정정(`8517749`) 후 10/10 |
+| P3 | 백로그 | ✅ `BL-040`~`BL-044` | 코드 의심(문서는 코드 기준으로 정정, 코드는 미수정 — 원칙 1): 동시성 3·트리거/타이머 4·웹 API 내부 5·설정 정합 6, 문서 위생 1(태스크 표 중복) |
 
 ---
 

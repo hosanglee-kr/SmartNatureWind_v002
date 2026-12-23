@@ -150,3 +150,72 @@
 | `contracts/STATE_0204.md#641-pause-t-async-s_statemutex-보유` | STATE §6.4.1 | `contracts/STATE_0204.md#641-pause-t-async-ct10s_statemutex-보유` | 제목 정리(한정 표기) | P3 |
 | `contracts/STATE_0204.md#642-resume-t-async-s_statemutex-보유` | STATE §6.4.2 | `contracts/STATE_0204.md#642-resume-t-async-ct10s_statemutex-보유` | 제목 정리(한정 표기) | P3 |
 | `contracts/STATE_0204.md#643-stop-t-async-s_statemutex-보유` | STATE §6.4.3 | `contracts/STATE_0204.md#643-stop-t-async-ct10s_statemutex-보유` | 제목 정리(한정 표기) | P3 |
+| `verification/TEST_PLAN_0204.md#1-분할-파일-링크` | TEST_PLAN §1 | `verification/TEST_PLAN_0204.md#12-절차-문서` | 재편(표준 목차) | P4 |
+| `verification/TEST_PLAN_0204.md#2-검증-계층-구조-l1l11` | TEST_PLAN §2 | `verification/TEST_PLAN_0204.md#11-계층-구조` | 재편(표준 목차) | P4 |
+| `verification/TEST_PLAN_0204.md#21-검증-계층-구조` | TEST_PLAN §2.1 | `verification/TEST_PLAN_0204.md#11-계층-구조` | 재편(표준 목차) | P4 |
+| `verification/TEST_PLAN_0204.md#3-검증-환경-및-공통-사전-준비` | TEST_PLAN §3 | `verification/TEST_PLAN_0204.md#2-환경사전-준비` | 재편(표준 목차) | P4 |
+| `verification/TEST_PLAN_0204.md#31-검증-환경` | TEST_PLAN §3.1 | `verification/TEST_PLAN_0204.md#21-검증-환경` | 재편(표준 목차) | P4 |
+| `verification/TEST_PLAN_0204.md#32-사전-준비` | TEST_PLAN §3.2 | `verification/TEST_PLAN_0204.md#22-사전-준비` | 재편(표준 목차) | P4 |
+| `verification/TEST_PLAN_0204.md#33-도구-준비` | TEST_PLAN §3.3 | `verification/TEST_PLAN_0204.md#23-도구-준비` | 재편(표준 목차) | P4 |
+| `verification/TEST_PLAN_0204.md#4-회귀-매트릭스-요약` | TEST_PLAN §4 | `verification/TEST_PLAN_0204.md#4-회귀-매트릭스` | 재편(표준 목차) | P4 |
+| `verification/TEST_PLAN_0204.md#릴리스-차단-필수-세트-최소-50건` | TEST_PLAN §4 필수 세트 | `verification/TEST_PLAN_0204.md#42-릴리스-차단-필수-세트` | 재편(표준 목차) | P4 |
+| `verification/TEST_PLAN_0204.md#5-장애-진단-및-트러블슈팅` | TEST_PLAN §5 | `verification/TEST_PLAN_0204.md#6-장애-진단` | 재편(표준 목차) | P4 |
+| `verification/TEST_PLAN_0204.md#6-phase-7-릴리스-게이트` | TEST_PLAN §6 | `verification/TEST_PLAN_0204.md#3-게이트릴리스-게이트` | 재편(표준 목차) | P4 |
+| `verification/TEST_PLAN_0204.md#91-게이트-체크리스트` | TEST_PLAN §9.1 | `verification/TEST_PLAN_0204.md#31-게이트-체크리스트` | 재편(표준 목차) | P4 |
+| `verification/TEST_PLAN_0204.md#92-릴리스-승인-조건` | TEST_PLAN §9.2 | `verification/TEST_PLAN_0204.md#32-릴리스-승인-조건` | 재편(표준 목차) | P4 |
+| `verification/TEST_PLAN_0204.md#93-릴리스-태그` | TEST_PLAN §9.3 | `verification/TEST_PLAN_0204.md#33-릴리스-태그` | 재편(표준 목차) | P4 |
+| `verification/TEST_MANUAL_L1_L5_0204.md#2-백엔드-기존-회귀` | TEST_MANUAL_L1_L5 §2 | `verification/TEST_MANUAL_L1_L5_0204.md#1-백엔드-기존-회귀-t-1--t-13` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L1_L5_0204.md#3-백엔드-batch-af-신규` | TEST_MANUAL_L1_L5 §3 | `verification/TEST_MANUAL_L1_L5_0204.md#2-백엔드-확장-회귀-t-14--t-28` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L1_L5_0204.md#4-프론트엔드-v0204-spa` | TEST_MANUAL_L1_L5 §4 | `verification/TEST_MANUAL_L1_L5_0204.md#3-프론트엔드-spa-t-29--t-35` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L1_L5_0204.md#5-정적-감사` | TEST_MANUAL_L1_L5 §5 | `verification/TEST_MANUAL_L1_L5_0204.md#4-정적-감사-t-36--t-40` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L1_L5_0204.md#6-부하안정성` | TEST_MANUAL_L1_L5 §6 | `verification/TEST_MANUAL_L1_L5_0204.md#5-부하안정성-t-41--t-45` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L1_L5_0204.md#-ai-빠른-참조-이-파일` | TEST_MANUAL_L1_L5 AI 빠른 참조 | `verification/TEST_MANUAL_L1_L5_0204.md#ai-빠른-참조` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#31-batch-g--p0-크리티컬-회귀-t-46--t-50` | TEST_MANUAL_L6_L8 §3.1 | `verification/TEST_MANUAL_L6_L8_0204.md#1-코드-재검토-p0--크리티컬-회귀-t-46--t-50` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#32-batch-g--p1-회귀-t-51--t-67` | TEST_MANUAL_L6_L8 §3.2 | `verification/TEST_MANUAL_L6_L8_0204.md#2-코드-재검토-p1-회귀-t-51--t-67` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#33-batch-i--바람-물리-override-및-ui-고도화-회귀-t-70--t-72` | TEST_MANUAL_L6_L8 §3.3 | `verification/TEST_MANUAL_L6_L8_0204.md#3-바람-물리-override-및-ui-고도화-회귀-t-70--t-73` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-72-ovr-3ovr-4-세그먼트-순서-이동-및-다국어-지원-검증` | T-72 | `verification/TEST_MANUAL_L6_L8_0204.md#t-72-ovr-3-ovr-4-세그먼트-순서-이동-및-다국어-지원-검증` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#34-phase-16-통합-회귀-v0204_011-t-90--t-112` | TEST_MANUAL_L6_L8 §3.4 | `verification/TEST_MANUAL_L6_L8_0204.md#4-통합-회귀-t-90--t-113` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-90-phase-1-n-5-factory-reset-확인어` | T-90 | `verification/TEST_MANUAL_L6_L8_0204.md#t-90-n-5-factory-reset-확인어` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-91-phase-1-n-6-모달-z-index-계층` | T-91 | `verification/TEST_MANUAL_L6_L8_0204.md#t-91-n-6-모달-z-index-계층` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-92-phase-1-n-16-mutex-lazy-init-크래시-없음` | T-92 | `verification/TEST_MANUAL_L6_L8_0204.md#t-92-n-16-mutex-lazy-init-크래시-없음` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-93-phase-1-n-18-modal-리스너-누수` | T-93 | `verification/TEST_MANUAL_L6_L8_0204.md#t-93-n-18-modal-리스너-누수` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-94-phase-2-n-2-settings-timecfg--tm10-즉시-반영` | T-94 | `verification/TEST_MANUAL_L6_L8_0204.md#t-94-n-2-settings-timecfg--tm10-즉시-반영` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-95-phase-2-n-3-controloverride-404-소멸` | T-95 | `verification/TEST_MANUAL_L6_L8_0204.md#t-95-n-3-controloverride-404-소멸` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-96-phase-2-n-7-runtime-nvs-노출` | T-96 | `verification/TEST_MANUAL_L6_L8_0204.md#t-96-n-7-runtime-nvs-노출` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-97-phase-2-n-10-b-2-규약-준수-재검증` | T-97 | `verification/TEST_MANUAL_L6_L8_0204.md#t-97-n-10-b-2-규약-준수-재검증` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-98-phase-3-n-1-dashboard-플레이리스트-재생-핵심` | T-98 | `verification/TEST_MANUAL_L6_L8_0204.md#t-98-n-1-dashboard-플레이리스트-재생-핵심` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-99-phase-3-n-1-session-pauseresume-smart-resume` | T-99 | `verification/TEST_MANUAL_L6_L8_0204.md#t-99-n-1-session-pauseresume-smart-resume` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-100-phase-3-n-1-session-stop-멱등성` | T-100 | `verification/TEST_MANUAL_L6_L8_0204.md#t-100-n-1-session-stop-멱등성` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-101-phase-3-adr-3-schedule-profileid-단일-실행` | T-101 | `verification/TEST_MANUAL_L6_L8_0204.md#t-101-adr-3-schedule-profileid-단일-실행` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-102-phase-3-s-4-nowplaying-bar-정상-표시` | T-102 | `verification/TEST_MANUAL_L6_L8_0204.md#t-102-s-4-nowplaying-bar-정상-표시` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-103-phase-4-adr-2-steps-단일-배열-표준-하위-호환-배제` | T-103 | `verification/TEST_MANUAL_L6_L8_0204.md#t-103-adr-2-steps-단일-배열-표준-하위-호환-배제` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-104-phase-4-n-4-repeatsegments-필드-통일` | T-104 | `verification/TEST_MANUAL_L6_L8_0204.md#t-104-n-4-repeatsegments-필드-통일` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-105-phase-5-adr-5-studio--미리보기` | T-105 | `verification/TEST_MANUAL_L6_L8_0204.md#t-105-adr-5-studio--미리보기` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-106-phase-5-p-2-i18n-완전성` | T-106 | `verification/TEST_MANUAL_L6_L8_0204.md#t-106-p-2-i18n-완전성` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-107-phase-5-p-3-monitor-라우트` | T-107 | `verification/TEST_MANUAL_L6_L8_0204.md#t-107-p-3-monitor-라우트` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-108-phase-5-p-4-chart-예상-오버레이` | T-108 | `verification/TEST_MANUAL_L6_L8_0204.md#t-108-p-4-chart-예상-오버레이` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-109-phase-6-n-12-offline-resolvepreset-정확성` | T-109 | `verification/TEST_MANUAL_L6_L8_0204.md#t-109-n-12-offline-resolvepreset-정확성` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-110-phase-6-n-14-offline-툴바-레이아웃` | T-110 | `verification/TEST_MANUAL_L6_L8_0204.md#t-110-n-14-offline-툴바-레이아웃` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-111-phase-6-n-28-offline-세션-진행` | T-111 | `verification/TEST_MANUAL_L6_L8_0204.md#t-111-n-28-offline-세션-진행` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-112-phase-16-통합-전체-회귀-스모크` | T-112 | `verification/TEST_MANUAL_L6_L8_0204.md#t-112-전체-회귀-스모크` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#t-113-phase-5-v0204_011-세션-타이머-snwtimerpanel-동작-및-nowplaying-연동` | T-113 | `verification/TEST_MANUAL_L6_L8_0204.md#t-113-세션-타이머-snwtimerpanel-동작-및-nowplaying-연동` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L6_L8_0204.md#-ai-빠른-참조-이-파일` | TEST_MANUAL_L6_L8 AI 빠른 참조 | `verification/TEST_MANUAL_L6_L8_0204.md#ai-빠른-참조` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#35-stage-8-ai-제어-및-gemini-live-실시간-음성-회귀-t-114--t-120` | TEST_MANUAL_L9_L11 §3.5 | `verification/TEST_MANUAL_L9_L11_0204.md#1-ai-제어-및-gemini-live-실시간-음성-회귀-t-114--t-120` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#36-통합-감사-회귀-t-121--t-148` | TEST_MANUAL_L9_L11 §3.6 | `verification/TEST_MANUAL_L9_L11_0204.md#2-통합-감사-회귀-t-121--t-148` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#361-p0-회귀-5건--릴리스-차단-필수` | TEST_MANUAL_L9_L11 §3.6.1 | `verification/TEST_MANUAL_L9_L11_0204.md#3-통합-감사-p0--릴리스-차단-필수-t-121--t-125` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#362-p1-회귀-10건--릴리스-전-필수` | TEST_MANUAL_L9_L11 §3.6.2 | `verification/TEST_MANUAL_L9_L11_0204.md#4-통합-감사-p1--릴리스-전-필수-t-126--t-135` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#363-p2-회귀-13건--후속-정리` | TEST_MANUAL_L9_L11 §3.6.3 | `verification/TEST_MANUAL_L9_L11_0204.md#5-통합-감사-p2--후속-정리-t-136--t-148` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#364-l10-회귀-매트릭스` | TEST_MANUAL_L9_L11 §3.6.4 | `verification/TEST_MANUAL_L9_L11_0204.md#21-l10-회귀-매트릭스` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#37-stage-9--웹-uiux-레이아웃-표준화-및-인터랙션-회귀-t-149--t-152` | TEST_MANUAL_L9_L11 §3.7 | `verification/TEST_MANUAL_L9_L11_0204.md#6-웹-uiux-레이아웃-표준화-및-인터랙션-회귀-t-149--t-156` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#t-149-ui-5adr-9-모바일-하단-뷰포트-레이아웃-스택-및-fabtoast-동적-부상-검증` | T-149 | `verification/TEST_MANUAL_L9_L11_0204.md#t-149-ui-5-adr-9-모바일-하단-뷰포트-레이아웃-스택-및-fabtoast-동적-부상-검증` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#t-153-stage-10-dashboard-3탭-전환-및-퀵-타이머-검증` | T-153 | `verification/TEST_MANUAL_L9_L11_0204.md#t-153-dashboard-3탭-전환-및-퀵-타이머-검증` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#t-154-stage-10-comfort-자동-모드-백엔드-주기-평가-및-autooff-가드-검증` | T-154 | `verification/TEST_MANUAL_L9_L11_0204.md#t-154-comfort-자동-모드-백엔드-주기-평가-및-autooff-가드-검증` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#t-154-fe-stage-10--stage-101-comfort-자동-모드-ui-5상태-매트릭스-및-now-playing-배지-표출-검증` | T-154-FE | `verification/TEST_MANUAL_L9_L11_0204.md#t-154-fe-comfort-자동-모드-ui-5상태-매트릭스-및-now-playing-배지-표출-검증` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#t-155-stage-101-하드웨어-백엔드-타이머-신뢰성-및-브라우저-종료-후-단독-만료-검증` | T-155 | `verification/TEST_MANUAL_L9_L11_0204.md#t-155-하드웨어-백엔드-타이머-신뢰성-및-브라우저-종료-후-단독-만료-검증` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#t-156-b3d06c2-웹-uiux-인터랙션-고도화-및-컴포넌트-렌더링-무결성-검증` | T-156 | `verification/TEST_MANUAL_L9_L11_0204.md#t-156-웹-uiux-인터랙션-고도화-및-컴포넌트-렌더링-무결성-검증` | 제목 정리 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#38-phase-2--pausestop-이원화--auto-모드-회귀-t-158--t-168` | TEST_MANUAL_L9_L11 §3.8 | `verification/TEST_MANUAL_L9_L11_0204.md#7-pausestop-이원화--auto-모드-회귀-t-158--t-168` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#39-규칙-스마트-쾌적--auto-수동-전환-회귀-t-169--t-177-0204_019` | TEST_MANUAL_L9_L11 §3.9 | `verification/TEST_MANUAL_L9_L11_0204.md#8-규칙-스마트-쾌적--auto-수동-전환-회귀-t-169--t-177` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#310-진단자원-계측-회귀-t-178-0204_019_23` | TEST_MANUAL_L9_L11 §3.10 | `verification/TEST_MANUAL_L9_L11_0204.md#9-진단자원-계측-회귀-t-178` | 절 번호 정렬 | P4 |
+| `verification/TEST_MANUAL_L9_L11_0204.md#-ai-빠른-참조-이-파일` | TEST_MANUAL_L9_L11 AI 빠른 참조 | `verification/TEST_MANUAL_L9_L11_0204.md#ai-빠른-참조` | 제목 정리 | P4 |
+| `verification/TEST_PLAN_0204.md#-ai-빠른-참조-분할-맵` | TEST_PLAN AI 빠른 참조 | `verification/TEST_PLAN_0204.md#ai-빠른-참조` | 제목 정리 | P4 |
+| `verification/TEST_PLAN_0204.md#-목차` | TEST_PLAN 목차 | `verification/TEST_PLAN_0204.md#목차` | 제목 정리 | P4 |

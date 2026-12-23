@@ -76,6 +76,13 @@ int CL_C10_ConfigManager::addScheduleFromJson(const JsonDocument& p_doc) {
     int v_index = (int)v_root.count;
     v_root.count++;
 
+    // [0204_019 BL-041] DEC-019-34-03 ①: 지연 저장(saveDirtyConfigs) 실패 방지 위해 진입점에서 겹침 선검증
+    if (!C10_validateNoOverlapByDay(v_root, true, __func__)) {
+        v_root.count = (uint8_t)v_index;
+        CL_D10_Logger::log(EN_L10_LOG_ERROR, "[C10] addSchedule: overlap rejected (schId=%u)", (unsigned)s.schId);
+        return -7;
+    }
+
     A40_ComFunc::Dirty_setAtomic(_dirty_schedules, s_dirtyflagSpinlock);
     CL_D10_Logger::log(EN_L10_LOG_INFO, "[C10] Schedule added (index=%d, schId=%u, schNo=%u)",
                        v_index, (unsigned)s.schId, (unsigned)s.schNo);
@@ -127,12 +134,17 @@ bool CL_C10_ConfigManager::updateScheduleFromJson(uint16_t p_id, const JsonDocum
         return false;
     }
 
-    if (!C10_reissueSegIdsAndValidateSegNos(v_new, __func__)) {
-        CL_D10_Logger::log(EN_L10_LOG_ERROR, "[C10] updateSchedule: segment validation failed (schId=%u)", (unsigned)v_keepId);
+    // [0204_019 BL-046 ① / DEC-019-34-04 ②] ADR-3 dead code(C10_reissueSegIdsAndValidateSegNos) 제거
+    // [0204_019 BL-041 ③ / DEC-019-34-03 ①] 지연 저장 실패 방지 위해 수정 시 겹침 선검증 + 롤백
+    static ST_A20_ScheduleItem_t v_prev;
+    memcpy(&v_prev, &v_root.items[(uint8_t)v_idx], sizeof(ST_A20_ScheduleItem_t));
+    memcpy(&v_root.items[(uint8_t)v_idx], &v_new, sizeof(ST_A20_ScheduleItem_t));
+
+    if (!C10_validateNoOverlapByDay(v_root, true, __func__)) {
+        memcpy(&v_root.items[(uint8_t)v_idx], &v_prev, sizeof(ST_A20_ScheduleItem_t));
+        CL_D10_Logger::log(EN_L10_LOG_ERROR, "[C10] updateSchedule: overlap rejected (schId=%u)", (unsigned)v_keepId);
         return false;
     }
-
-    memcpy(&v_root.items[(uint8_t)v_idx], &v_new, sizeof(ST_A20_ScheduleItem_t));
 
     A40_ComFunc::Dirty_setAtomic(_dirty_schedules, s_dirtyflagSpinlock);
     CL_D10_Logger::log(EN_L10_LOG_INFO, "[C10] Schedule updated (PUT, schId=%u, index=%d, schNo=%u)",

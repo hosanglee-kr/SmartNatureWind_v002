@@ -38,8 +38,8 @@ DEFAULT_LIMITS_BYTES: dict[str, int] = {
     "app_core_0204.js.gz":      34_921,   # P4 31,746  (P0 42,838)
     "app_ui_0204.js.gz":        23_263,   # P4 21,148  (P0 31,227)
     "app_pages_0204.js.gz":     73_399,   # P4 66,726  (P0 86,395)
-    "common_base_0204.css.gz":   7_624,   # P4  6,930  (P0 11,126)
-    "common_pages_0204.css.gz":  5_839,   # P4  5,308  (P0  8,297)
+    "common_base_0204.css.gz":   6_575,   # 0204_019_34  5,977  (P0 11,126)
+    "common_pages_0204.css.gz":  6_760,   # 0204_019_34  6,145  (P0  8,297)
     "index.html.gz":             2_731,   # P4  2,482  (P0  2,496)
     TOTAL_KEY:                 147_774,   # P4 134,340 (P0 182,379)
 }

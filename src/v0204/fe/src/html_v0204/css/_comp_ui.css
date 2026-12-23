@@ -99,9 +99,23 @@
 }
 
 .snw-btn--sm {
-    min-height: 28px;
+    min-height: 32px;
     padding: 4px 10px;
     font-size: 12px;
+}
+
+.snw-btn--full {
+    width: 100%;
+    min-height: 44px;
+    font-size: 14px;
+    border-radius: var(--snw-radius-sm, 4px);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.snw-btn--full:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 
 .snw-btn-primary {

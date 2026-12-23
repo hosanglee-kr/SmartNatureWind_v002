@@ -49,7 +49,9 @@ void C10_fromJson_TriggerRule(const JsonObjectConst& p_js, ST_A20_TriggerRule_t&
         JsonObjectConst v_t = p_js["timer"].as<JsonObjectConst>();
         if (!v_t.isNull()) {
             p_out.timer.enabled = A40_ComFunc::Json_getBool(v_t, "enabled", false);
-            p_out.timer.minutes = A40_ComFunc::Json_getNum<uint32_t>(v_t, "minutes", 0);
+            uint32_t v_min      = A40_ComFunc::Json_getNum<uint32_t>(v_t, "minutes", 0);
+            if (v_min > 1440u) v_min = 1440u;
+            p_out.timer.minutes = v_min;
         }
     }
 
@@ -100,7 +102,10 @@ void C10_fromJson_TriggerRule(const JsonObjectConst& p_js, ST_A20_TriggerRule_t&
         JsonObjectConst v_pp = p_js["pirPause"].as<JsonObjectConst>();
         if (!v_pp.isNull()) {
             p_out.pirPause.enabled = A40_ComFunc::Json_getBool(v_pp, "enabled", false);
-            p_out.pirPause.holdSec = A40_ComFunc::Json_getNum<uint16_t>(v_pp, "holdSec", 120);
+            uint16_t v_hold        = A40_ComFunc::Json_getNum<uint16_t>(v_pp, "holdSec", 120);
+            if (v_hold < 10u) v_hold = 10u;
+            if (v_hold > 3600u) v_hold = 3600u;
+            p_out.pirPause.holdSec = v_hold;
         }
     }
 
@@ -109,8 +114,14 @@ void C10_fromJson_TriggerRule(const JsonObjectConst& p_js, ST_A20_TriggerRule_t&
         JsonObjectConst v_sc = p_js["smartComfort"].as<JsonObjectConst>();
         if (!v_sc.isNull()) {
             p_out.smartComfort.enabled     = A40_ComFunc::Json_getBool(v_sc, "enabled", false);
-            p_out.smartComfort.intervalMin = A40_ComFunc::Json_getNum<uint16_t>(v_sc, "intervalMin", 5);
-            p_out.smartComfort.level       = A40_ComFunc::Json_getNum<uint8_t>(v_sc, "level", 2);
+            uint16_t v_iv                  = A40_ComFunc::Json_getNum<uint16_t>(v_sc, "intervalMin", 5);
+            if (v_iv < 1u) v_iv = 1u;
+            if (v_iv > 120u) v_iv = 120u;
+            p_out.smartComfort.intervalMin = v_iv;
+            uint8_t v_lvl                  = A40_ComFunc::Json_getNum<uint8_t>(v_sc, "level", 2);
+            if (v_lvl < 1u) v_lvl = 1u;
+            if (v_lvl > 3u) v_lvl = 3u;
+            p_out.smartComfort.level       = v_lvl;
         }
     }
 }

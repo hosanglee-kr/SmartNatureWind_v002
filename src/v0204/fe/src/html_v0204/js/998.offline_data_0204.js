@@ -1058,7 +1058,7 @@ window.SNW = window.SNW || {};
                 "nvsSpec": {
                         "version": "0204",
                         "jsonFile": "cfg_nvsSpec_0204.json",
-                        "namespace": "SNW",
+                        "namespace": "SNW_RUN",
                         "entries": [
                                 {
                                         "key": "run_mode",
@@ -1113,11 +1113,36 @@ window.SNW = window.SNW || {};
                                 {
                                         "key": "man_prof",
                                         "type": "int16",
-                                        "defaultValue": "-1"
+                                        "defaultValue": "0"
                                 },
                                 {
                                         "key": "man_ovr_sch",
                                         "type": "uint8",
+                                        "defaultValue": "0"
+                                },
+                                {
+                                        "key": "auto_comfort",
+                                        "type": "uint8",
+                                        "defaultValue": "0"
+                                },
+                                {
+                                        "key": "ai_rst_dt",
+                                        "type": "string",
+                                        "defaultValue": ""
+                                },
+                                {
+                                        "key": "ai_a_s",
+                                        "type": "uint32",
+                                        "defaultValue": "0"
+                                },
+                                {
+                                        "key": "ai_t_c",
+                                        "type": "uint16",
+                                        "defaultValue": "0"
+                                },
+                                {
+                                        "key": "ai_cos",
+                                        "type": "uint32",
                                         "defaultValue": "0"
                                 }
                         ]

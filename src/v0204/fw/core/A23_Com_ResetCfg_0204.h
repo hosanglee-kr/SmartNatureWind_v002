@@ -296,10 +296,10 @@ static inline void A20_resetTriggerRuleDefault(ST_A20_TriggerRule_t& p_rule) {
         p_cfg.hw.fanPwm.freq    = 25000;
         p_cfg.hw.fanPwm.res     = 10;
 
-        p_cfg.hw.fanConfig.startPercentMin   = 10;
-        p_cfg.hw.fanConfig.comfortPercentMin = 20;
-        p_cfg.hw.fanConfig.comfortPercentMax = 80;
-        p_cfg.hw.fanConfig.hardPercentMax    = 95;
+        p_cfg.hw.fanConfig.startPercentMin   = 18;
+        p_cfg.hw.fanConfig.comfortPercentMin = 22;
+        p_cfg.hw.fanConfig.comfortPercentMax = 65;
+        p_cfg.hw.fanConfig.hardPercentMax    = 90;
 
         p_cfg.hw.pir.enabled     = true;
         p_cfg.hw.pir.pin         = 13;
@@ -466,7 +466,7 @@ static inline void A20_resetTriggerRuleDefault(ST_A20_TriggerRule_t& p_rule) {
     inline void A20_resetNvsSpecDefault(ST_A20_NvsSpecConfig_t & p_cfg) {
         memset(&p_cfg, 0, sizeof(p_cfg));
 
-        A40_ComFunc::copyStr2Buffer_safe(p_cfg.namespaceName, "SNW", sizeof(p_cfg.namespaceName));
+        A40_ComFunc::copyStr2Buffer_safe(p_cfg.namespaceName, "SNW_RUN", sizeof(p_cfg.namespaceName));
         p_cfg.entryCount = 0;
 
         auto v_addEntry = [&](const char* p_key, const char* p_type, const char* p_def) {
@@ -482,12 +482,24 @@ static inline void A20_resetTriggerRuleDefault(ST_A20_TriggerRule_t& p_rule) {
             p_cfg.entryCount++;
         };
 
-        v_addEntry("runMode", "uint8", "0");
-        v_addEntry("actProfileNo", "uint8", "0");
-        v_addEntry("actSegmentNo", "uint8", "0");
-        v_addEntry("presetCode", "string", "");
-        v_addEntry("styleCode", "string", "");
-        v_addEntry("wifiConnected", "bool", "false");
+        // [0204_019 BL-043 ④] SNW_RUN 실제 17키(N10_NvsManager_0204.h·cfg_nvsSpec_0204.json) 동기화
+        v_addEntry("run_mode", "uint8", "0");
+        v_addEntry("run_src", "uint8", "0");
+        v_addEntry("sched_no", "int16", "-1");
+        v_addEntry("uprofile_no", "int16", "-1");
+        v_addEntry("ovr_en", "uint8", "0");
+        v_addEntry("ovr_mode", "uint8", "0");
+        v_addEntry("ovr_fixed", "float", "0.0");
+        v_addEntry("ovr_preset", "string", "");
+        v_addEntry("ovr_style", "string", "");
+        v_addEntry("man_active", "uint8", "0");
+        v_addEntry("man_prof", "int16", "0");
+        v_addEntry("man_ovr_sch", "uint8", "0");
+        v_addEntry("auto_comfort", "uint8", "0");
+        v_addEntry("ai_rst_dt", "string", "");
+        v_addEntry("ai_a_s", "uint32", "0");
+        v_addEntry("ai_t_c", "uint16", "0");
+        v_addEntry("ai_cos", "uint32", "0");
     }
 
     // -------------------------

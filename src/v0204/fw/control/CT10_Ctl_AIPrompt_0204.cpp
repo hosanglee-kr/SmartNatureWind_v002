@@ -10,7 +10,7 @@
  *  - 30초 프롬프트 캐시 + 세션 해시(유형·상태·프로필 번호) 검증, 프리셋 코드 한글명 변환
  * 관련 문서:
  *  - API §7 · FLOW §13.1 · CONTRACT §7.15
- * 동시성: W10 AI 프록시·Live 라우트에서 호출, 세션 해시는 getSessionSnapshot()(CT10::s_stateMutex) 경유
+ * 동시성: W10 AI 프록시·Live 라우트(gemini_worker·async_tcp)에서 호출, 세션 해시는 getSessionSnapshot()(CT10::s_stateMutex) 경유, 프롬프트 캐시는 s_promptCacheMutex(리프 락)로 보호
  * ------------------------------------------------------
  */
 
@@ -18,10 +18,23 @@
 #include "D10_Logger_0204.h"
 
 namespace {
-// 프롬프트 캐시
-static String   s_cachedPrompt;
-static uint32_t s_cachedPromptMs    = 0;
-static uint32_t s_cachedSessionHash = 0;
+// 프롬프트 캐시 (s_promptCacheMutex 리프 락으로 보호 — gemini_worker·async_tcp 공유)
+static SemaphoreHandle_t s_promptCacheMutex  = nullptr;
+static portMUX_TYPE      s_promptCacheInitMx = portMUX_INITIALIZER_UNLOCKED;
+static String            s_cachedPrompt;
+static uint32_t          s_cachedPromptMs    = 0;
+static uint32_t          s_cachedSessionHash = 0;
+
+SemaphoreHandle_t getPromptCacheMutex() {
+    if (!s_promptCacheMutex) {
+        portENTER_CRITICAL(&s_promptCacheInitMx);
+        if (!s_promptCacheMutex) {
+            s_promptCacheMutex = xSemaphoreCreateMutex();
+        }
+        portEXIT_CRITICAL(&s_promptCacheInitMx);
+    }
+    return s_promptCacheMutex;
+}
 
 // 세션 상태 간이 해시 계산
 uint32_t computeSessionHash() {
@@ -57,8 +70,15 @@ String buildAIPromptStrict(const char* p_lang, bool p_voiceMode) {
     uint32_t v_now  = millis();
     uint32_t v_hash = computeSessionHash();
 
-    if (s_cachedPrompt.length() > 0 && (v_now - s_cachedPromptMs < 30000UL) && (v_hash == s_cachedSessionHash)) {
-        return s_cachedPrompt;
+    if (SemaphoreHandle_t v_mx = getPromptCacheMutex()) {
+        if (xSemaphoreTake(v_mx, pdMS_TO_TICKS(50)) == pdTRUE) {
+            if (s_cachedPrompt.length() > 0 && (v_now - s_cachedPromptMs < 30000UL) && (v_hash == s_cachedSessionHash)) {
+                String v_hit = s_cachedPrompt;
+                xSemaphoreGive(v_mx);
+                return v_hit;
+            }
+            xSemaphoreGive(v_mx);
+        }
     }
 
     String v_p;
@@ -137,11 +157,16 @@ String buildAIPromptStrict(const char* p_lang, bool p_voiceMode) {
     v_p += "- '스케줄대로 해' -> release_manual_to_schedule\n";
     v_p += "- '프로필 만들어줘' -> add_profile\n";
 
-    s_cachedPrompt      = v_p;
-    s_cachedPromptMs    = v_now;
-    s_cachedSessionHash = v_hash;
+    if (SemaphoreHandle_t v_mx = getPromptCacheMutex()) {
+        if (xSemaphoreTake(v_mx, pdMS_TO_TICKS(50)) == pdTRUE) {
+            s_cachedPrompt      = v_p;
+            s_cachedPromptMs    = v_now;
+            s_cachedSessionHash = v_hash;
+            xSemaphoreGive(v_mx);
+        }
+    }
 
-    return s_cachedPrompt;
+    return v_p;
 }
 
 // [2] S2: 로컬 음성 폴백 힌트 (2-turn 실패 시 백엔드가 음성 문구 생성)

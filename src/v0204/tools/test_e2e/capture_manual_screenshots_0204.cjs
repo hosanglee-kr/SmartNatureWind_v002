@@ -24,7 +24,10 @@ try {
         const globalRoot = execSync('npm root -g', { encoding: 'utf-8' }).trim();
         playwright = require(path.join(globalRoot, 'playwright'));
     } catch {
-        const fallbackPath = 'C:/Users/A003comlhsd/AppData/Roaming/npm/node_modules/playwright';
+        const fallbackPath = process.env.APPDATA
+            ? path.join(process.env.APPDATA, 'npm', 'node_modules', 'playwright')
+            : '';
+        if (!fallbackPath) throw new Error('playwright 모듈을 찾을 수 없습니다.');
         playwright = require(fallbackPath);
     }
 }

@@ -127,7 +127,7 @@ def check_ai_limits(repo: Path) -> list[str]:
     # 헤더 상수 추출
     limits = {}
     for name in ("G_MAX_REQUEST_BODY", "G_MAX_RESPONSE_BYTES",
-                 "G_RATE_LIMIT_MS", "G_GEMINI_TIMEOUT_MS", "G_LIVE_TOKEN_TIMEOUT_MS"):
+                 "G_RATE_LIMIT_MS", "G_GEMINI_TIMEOUT_MS"):
         m = re.search(rf"{name}\s*=\s*(\d+)", hdr)
         if m:
             limits[name] = int(m.group(1))

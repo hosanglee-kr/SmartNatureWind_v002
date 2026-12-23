@@ -2205,7 +2205,7 @@ SNW.UI = SNW.UI || {};
 
 
 
-/* ---- 145.ai.client.js (1850 bytes) ---- */
+/* ---- 145.ai.client.js (1887 bytes) ---- */
 // =========================================================
 // 소스명   : 145.ai.client.js
 // 레이어   : Layer 3 (코어 UI / AI 통신 클라이언트)
@@ -2221,9 +2221,8 @@ window.SNW = window.SNW || {};
 (function(SNW) {
 	'use strict';
 
-	const CACHE_MAX = 20;
 	const HISTORY_MAX = 20;
-	const STORAGE_KEY = 'snw.ai.history';
+	const STORAGE_KEY = (SNW.CFG && SNW.CFG.LS_KEY && SNW.CFG.LS_KEY.AI_HISTORY) || 'snw.ai.history';
 
 	const _cache = new Map();
 	let _pendingPromise = null;
@@ -2463,7 +2462,7 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 147.ai.live.js (10871 bytes) ---- */
+/* ---- 147.ai.live.js (10955 bytes) ---- */
 // =========================================================
 // 소스명   : 147.ai.live.js
 // 레이어   : Layer 3 (UI/시각/AI)
@@ -2585,11 +2584,11 @@ window.SNW = window.SNW || {};
 					if (_sessionLimitId) clearTimeout(_sessionLimitId);
 					if (maxMs > warnBeforeMs) {
 						_sessionWarnId = setTimeout(() => {
-							if (SNW.ToastUtil) SNW.ToastUtil.warn('1분 후 음성 세션이 자동 종료됩니다.');
+							if (SNW.ToastUtil) SNW.ToastUtil.warn(SNW.I18n ? SNW.I18n.t('ai.liveSessionWarn') : 'Voice session will end automatically in 1 minute.');
 						}, maxMs - warnBeforeMs);
 					}
 					_sessionLimitId = setTimeout(() => {
-						if (SNW.ToastUtil) SNW.ToastUtil.info('최대 음성 세션 시간(14분) 도달로 안전 종료합니다.');
+						if (SNW.ToastUtil) SNW.ToastUtil.info(SNW.I18n ? SNW.I18n.t('ai.liveSessionLimit') : 'Reached max voice session duration (14 min). Ending safely.');
 						this.stopSession();
 					}, maxMs);
 

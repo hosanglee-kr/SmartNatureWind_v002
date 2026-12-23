@@ -122,7 +122,7 @@ void CL_W10_WebAPI::routeWebSocket() {
     s_wsServerLogs->onEvent([](AsyncWebSocket*, AsyncWebSocketClient* client, AwsEventType type, void*, uint8_t*, size_t) {
         if (!client) return;
         if (type == WS_EVT_CONNECT) {
-            CL_D10_Logger::log(EN_L10_LOG_INFO, "[W10] WS /logs connected (id=%u)", client->id());
+            CL_D10_Logger::log(EN_L10_LOG_INFO, "[W10] WS /ws/log connected (id=%u)", client->id());
         }
     });
     s_server->addHandler(s_wsServerLogs);

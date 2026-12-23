@@ -133,10 +133,25 @@ void CL_TM10_TimeManager::_stopSntp() {
     s_running = false;
 }
 
+namespace {
+// [0204_019 BL-041] ESP32 newlib TZ용 IANA → POSIX 최소 변환 (API/JSON은 IANA 유지)
+const char* _toPosixTz(const char* p_tz) {
+    if (!p_tz || !p_tz[0]) return "KST-9";
+    if (strcasecmp(p_tz, "Asia/Seoul") == 0) return "KST-9";
+    if (strcasecmp(p_tz, "Asia/Tokyo") == 0) return "JST-9";
+    if (strcasecmp(p_tz, "UTC") == 0 || strcasecmp(p_tz, "Etc/UTC") == 0) return "UTC0";
+    if (strchr(p_tz, '/') != nullptr) {
+        CL_D10_Logger::log(EN_L10_LOG_WARN, "[TM10] Unknown IANA TZ '%s' (using raw)", p_tz);
+    }
+    return p_tz;
+}
+} // namespace
+
 void CL_TM10_TimeManager::_startSntpWithServer(uint8_t p_idx) {
     if (p_idx >= 4) p_idx = 0;
 
-    setenv("TZ", s_tz, 1);
+    const char* v_posixTz = _toPosixTz(s_tz);
+    setenv("TZ", v_posixTz, 1);
     tzset();
 
     _stopSntp();

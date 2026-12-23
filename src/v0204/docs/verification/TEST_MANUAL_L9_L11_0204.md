@@ -309,11 +309,11 @@ T-114 ~ T-178의 구분·실행 위치·대상 코드 목록은 [TEST_PLAN §5 �
 ### T-138 dead code no-op 정리
 
 **구분**: 미구현  
-**대상 코드**: `C10_reissueSegIdsAndValidateSegNos()` · `C10_Config_Sch_Internal_0204.h`
+**대상 코드**: `C10_Config_Sch_Internal_0204.h` · `C10_Config_Sch_CRUD_0204.cpp` · `C10_Config_Sch_JSON_0204.cpp`
 
-**검증 방식**: `C10_reissueSegIdsAndValidateSegNos`  
+**검증 방식**: `grep -rn C10_reissueSegIdsAndValidateSegNos src/v0204/fw` → 0건 (ADR-3 이후 `ST_A20_ScheduleItem_t`에 세그먼트 없음)  
 **합격 판정**:
-- [ ] 인라인 안전 브릿지 배치
+- [ ] `C10_reissueSegIdsAndValidateSegNos()` dead code 및 호출부 2곳 제거 확인
 
 ### T-139 ST_A20_ScheduleSegment_t 오버로드
 

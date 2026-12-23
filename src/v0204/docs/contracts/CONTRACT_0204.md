@@ -75,11 +75,13 @@
 
 | 심볼 | 타입 | 초기화 | 타임아웃 | 보호 대상 |
 |---|---|---|---|---|
-| `CT10::s_stateMutex` | Recursive Mutex | Lazy-init | 100 ms | `runCtx`, FSM, override, 런타임, AI 프롬프트 캐시, AutoOff |
+| `CT10::s_stateMutex` | Recursive Mutex | Lazy-init | 100 ms | `runCtx`, FSM, override, 런타임, AutoOff |
+| `CT10_AI::s_promptCacheMutex` | Mutex | Lazy-init | 50 ms | AI 프롬프트 캐시 (`s_cachedPrompt`, `s_cachedPromptMs`, `s_cachedSessionHash`, 리프 락 — `gemini_worker`·`async_tcp` 공유) |
+| `D10::s_bufMux` | portMUX | 정적 | Critical | D10 로그 순환 버퍼 (`s_buffer`, `s_head`, `s_count`, 엔트리 1건 복사) |
 | `C10::s_recursiveMutex` | Recursive Mutex | `C10::begin()` | 100 ms | 파일 I/O, 설정 CRUD |
 | `C10::s_rootSwapMux` | portMUX | 정적 | Critical | `g_A20_config_root` 8포인터 스냅샷/스왑 |
 | `C10::s_dirtyflagSpinlock` | portMUX | 정적 | Critical | 8섹션 dirty 플래그 |
-| `C10::s_pendingFreeMux` | portMUX | 정적 | Critical | `s_pendingFree` 2-슬롯 큐 |
+| `C10::s_pendingFreeMux` | portMUX | 정적 | Critical | `s_pendingFree` 2-슬롯 큐 (가득 차면 가장 오래된 루트를 락 밖에서 즉시 `freeAll`) |
 | `M10::s_stateMutex` | Recursive Mutex | Lazy-init | 100 ms | `M10::_pir`, `M10::_state` |
 | `N10::s_mutex` | Recursive Mutex | Lazy-init | 100 ms | `N10::s_state`, Flush 큐, AI 일일 사용량(`s_aiUsage`) |
 | `WF10::s_wifiMutex` | Recursive Mutex | Lazy-init | 100 ms | Wi-Fi 상태, 재연결 태스크 생성 |

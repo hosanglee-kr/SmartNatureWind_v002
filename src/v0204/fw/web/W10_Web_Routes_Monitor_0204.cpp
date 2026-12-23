@@ -19,10 +19,6 @@
 #include "W10_Web_0204.h"
 #include "CT10_Monitor_0204.h"
 
-// [P-22] 정적 경로 상수 (임시 String .c_str() dangling 방지)
-static constexpr const char* G_W10_PATH_MONITOR_EVENTS = "/api/v001/monitor/events";
-static constexpr const char* G_W10_PATH_MONITOR_EXPORT = "/api/v001/monitor/export";
-
 void CL_W10_WebAPI::routeMonitor() {
     // 1. /api/v001/monitor (기본 실시간 쿼리)
     s_server->on(W10_Const::HTTP_API_MONITOR, HTTP_GET, [](AsyncWebServerRequest* p_request) {
@@ -55,7 +51,7 @@ void CL_W10_WebAPI::routeMonitor() {
     }).setFilter(W10_exactUri(W10_Const::HTTP_API_MONITOR));
 
     // 2. [MON-E] GET /api/v001/monitor/events?days=7
-        s_server->on(G_W10_PATH_MONITOR_EVENTS, HTTP_GET, [](AsyncWebServerRequest* p_request) {
+        s_server->on(W10_Const::HTTP_API_MONITOR_EVENTS, HTTP_GET, [](AsyncWebServerRequest* p_request) {
             if (!requireApiKey(p_request)) return;
             uint8_t days = 7;
             if (p_request->hasParam("days")) days = (uint8_t)p_request->getParam("days")->value().toInt();
@@ -65,7 +61,7 @@ void CL_W10_WebAPI::routeMonitor() {
         });
 
     // 3. [MON-F] GET /api/v001/monitor/export?type=wind&range=30m&format=csv[&all=1]
-            s_server->on(G_W10_PATH_MONITOR_EXPORT, HTTP_GET, [](AsyncWebServerRequest* p_request) {
+            s_server->on(W10_Const::HTTP_API_MONITOR_EXPORT, HTTP_GET, [](AsyncWebServerRequest* p_request) {
                 if (!requireApiKey(p_request)) return;
                 const char* type = p_request->hasParam("type") ? p_request->getParam("type")->value().c_str() : "wind";
                 const char* range = p_request->hasParam("range") ? p_request->getParam("range")->value().c_str() : "30m";

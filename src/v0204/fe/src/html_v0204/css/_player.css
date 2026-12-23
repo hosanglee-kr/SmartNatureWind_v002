@@ -97,9 +97,3 @@
     gap: 8px;
     flex-wrap: wrap;
 }
-
-.snw-btn--sm {
-    min-height: 32px;
-    padding: 4px 10px;
-    font-size: 12px;
-}

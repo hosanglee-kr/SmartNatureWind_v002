@@ -38,7 +38,6 @@ namespace W10_AI_Limits {
     constexpr uint32_t G_AI_JOB_TTL_MS         = 30000; // 30초 (완료 결과 보존 TTL)
     constexpr uint32_t G_RATE_LIMIT_MS         = 5000;  // 5초
     constexpr uint32_t G_GEMINI_TIMEOUT_MS     = 20000; // 20초
-    constexpr uint32_t G_LIVE_TOKEN_TIMEOUT_MS = 10000; // 10초
 }
 
 #include "A20_Const_0204.h"
@@ -110,7 +109,7 @@ class CL_W10_WebAPI {
     static AsyncWebSocket* s_wsServerSummary;
 
     // --------------------------------------------------
-    // Static Assets & Menu (W10_Web_Static_032.cpp)
+    // Static Assets & Menu (W10_Web_Static_0204.cpp)
     // --------------------------------------------------
 
     // JSON 파일 경로 (v032)
@@ -128,7 +127,7 @@ class CL_W10_WebAPI {
 
     // 메뉴 API에 필요한 전역 상태 (정적 멤버로 관리)
     struct ST_W10_MenuState_t {
-        std::vector<ST_W10_PageEntry_t> pages_sorted; // /api/v1/menu 응답용 정렬된 리스트
+        std::vector<ST_W10_PageEntry_t> pages_sorted; // 정적 메뉴 응답용 정렬된 리스트
         String                          main_path;    // isMain == true 인 첫 번째 페이지 path
 
         ST_W10_MenuState_t() : pages_sorted(), main_path() {}

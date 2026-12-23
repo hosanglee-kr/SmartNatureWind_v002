@@ -272,3 +272,64 @@
 .snw-snapslider__stop:active {
     transform: scale(0.94);
 }
+
+/* =====================================================
+ * [0204_019 BL-047] _comp_form.css에서 이관 — 대시보드 바람 스타일 선택 세그먼트 버튼
+ * ===================================================== */
+.snw-style-selector {
+    display: flex;
+    gap: 6px;
+    background: var(--snw-surface-2);
+    padding: 4px;
+    border-radius: var(--snw-radius);
+    border: 1px solid var(--snw-border);
+}
+
+.snw-style-btn {
+    flex: 1;
+    min-height: 44px;
+    padding: 10px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    background: transparent;
+    border: none;
+    border-radius: var(--snw-radius-sm);
+    color: var(--snw-text-dim);
+    cursor: pointer;
+    transition: all var(--snw-transition);
+}
+
+.snw-style-btn:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--snw-text);
+}
+
+.snw-style-btn.is-active {
+    background: var(--snw-primary);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(74, 158, 255, 0.4);
+}
+
+.snw-style-btn:active {
+    transform: scale(0.96);
+}
+
+/* =========================================================
+   [Stage 7] TimerPanel 전용 컴포넌트 스타일 (_comp_form.css 이관)
+   ========================================================= */
+.snw-timer-preset-btn.is-active {
+    background: var(--snw-primary, #4ea8de) !important;
+    color: #ffffff !important;
+    border-color: var(--snw-primary, #4ea8de) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 0 10px rgba(78, 168, 222, 0.45) !important;
+}
+
+.snw-timer-card {
+    background: var(--snw-surface, #1b2028);
+    border: 1px solid var(--snw-border, #2f3844);
+    border-radius: var(--snw-radius-lg, 12px);
+    padding: 18px;
+}

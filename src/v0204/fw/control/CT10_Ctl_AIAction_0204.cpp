@@ -342,7 +342,7 @@ String executeAIAction(const char* p_fn, JsonObjectConst p_args) {
         memset(v_item.period.days, 1, sizeof(v_item.period.days)); // 매일
         v_sch.count++;
 
-        return CL_C10_ConfigManager::saveSchedules(v_sch) ? "ok" : "error:save_failed";
+        return CL_C10_ConfigManager::saveSchedules(v_sch, true) ? "ok" : "error:save_failed";
     }
 
     // 13. 스케줄 목록 조회

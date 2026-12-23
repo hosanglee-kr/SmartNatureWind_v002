@@ -41,13 +41,17 @@
 
 ## 1. 태스크별 자원 할당 매트릭스
 
-**대상 코드**: `A00_Main_0204.cpp` · `WF10_WiFiMgr_0204.cpp`
+**대상 코드**: `A00_Main_0204.cpp` · `WF10_WiFiMgr_0204.cpp` · `CT10_Ctl_Basic_0204.cpp` · `W10_Web_Gemini_0204.cpp`
+
+태스크 값(코어·우선순위·주기·스택)의 단일 정의다. 생성 주체와 역할은 [CONTRACT §1](CONTRACT_0204.md#1-실행-컨텍스트-freertos-task).
 
 | 태스크 ID | 명칭 | 코어 | 우선순위 | 주기 | 스택 | WCET | 안전 마진 |
 |---|---|---|---|---|---|---|---|
 | **T-loop** | `loopTask` | C1/C0 | 1 | 10 ms | 8,192 B | 평상 15~25 ms / Reload 시 단일 스파이크 100~500 ms | WDT 10초 대비 5% 미만 |
-| **T-async** | `async_tcp` | C1/C0 | 1 | 비동기 | 4,096 B | 일반 API < 5 ms | F-05/F-06 위임으로 대기 제거 |
+| **T-async** | `async_tcp` | C1/C0 | 1 | 비동기 | 라이브러리 설정값([§5](#5-freertos-스택-예산)) | 일반 API < 5 ms | F-05/F-06 위임으로 대기 제거 |
 | **T-wf** | `WF10_Reconnect` | Any | 1 | 세마포어 | 8,192 B | 재연결 실패 최대 90초 (5회) | WDT 미등록 (블로킹 허용) |
+| **T-dht** | `dht_task` | C1 고정 | 1 | `tempHum.intervalSec`(2초 이상, 기본 5초) | 3,072 B | 미실측 | DHT 읽기 블로킹이 loopTask와 분리 |
+| **T-ai** | `gemini_worker` | C1 고정 | 1 | 요청 시(작업 큐) | 10,240 B (`G_AI_WORKER_STACK_BYTES`) | Gemini 왕복(네트워크 대기) | 응답 버퍼는 PSRAM Job 버퍼 |
 | **T-sys_evt** | `esp_event_loop` | Any | 20+ | 시스템 | 3,584 B | 이벤트당 < 10 ms | 프레임워크 기본 |
 | **T-timer** | `esp_timer` | Any | 22 | SW 타이머 | - | < 1 ms | SNTP 콜백 |
 
@@ -152,6 +156,8 @@ F-05(reload 위임)·F-06(motion sim 위임)·D-1(WS mutex 배치) 적용 상태
 | `async_tcp` | 라이브러리 설정값(`ESP32Async/AsyncTCP`, 미확인) — 기존 기재 4,096 B는 **실측과 모순**(여유만 13.7 KB) | 부팅 후 여유 13,748 B → 부하 후 **13,396 B** | **13,396 B** (≫ 판정 819 B) | `GET /diag` `stack_hwm` 실측(T-178): 병렬 부하 20초(`/config` 158·`/user_profiles` 204·`/state` 227회 + AI 1건) — 상향 불필요. 업로드·OTA 경로는 미포함 |
 | `WF10_Reconnect` | 8,192 B | 3,000~4,000 B | ~4.0 KB | HighWaterMark 로깅 |
 | `esp_event_loop` | 3,584 B | 2,000~2,500 B | ~1.0 KB | 프레임워크 기본 |
+| `dht_task` | 3,072 B | 미실측 | 미실측 | 관측 경로 없음 |
+| `gemini_worker` | 10,240 B | 미실측 | 미실측 | 작업마다 `[AI_PROF] … stackHwm=` 로그(`W10_Web_Gemini_0204.cpp`) |
 
 ---
 

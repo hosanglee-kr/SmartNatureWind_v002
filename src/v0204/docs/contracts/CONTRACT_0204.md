@@ -52,18 +52,20 @@
 
 ## 1. 실행 컨텍스트 (FreeRTOS Task)
 
-**대상 코드**: `A00_Main_0204.cpp` · `_ensureWifiTask()` · `_ct10_ensureDhtTask()` · `_w10_ensureAiWorker()`
+**대상 코드**: `A00_Main_0204.cpp` · `_ensureWifiTask()` · `_ct10_ensureDhtTask()` · `W10_ensureAiWorker()`
 
-| 태스크 ID | 식별자 | 생성 주체 | 우선순위 | 스택 | 역할 |
-|---|---|---|---|---|---|
-| **T-loop** | `loopTask` | Arduino Core | 1 | 8,192 B | `A00_run()` 메인 주기 루프 |
-| **T-async** | `async_tcp` | ESPAsyncWebServer / AsyncTCP | 1 | 라이브러리 설정값([BUDGET §5](BUDGET_0204.md#5-freertos-스택-예산)) | HTTP/WebSocket 이벤트 |
-| **T-wf** | `WF10_Reconnect` | `_ensureWifiTask` | 1 | 8,192 B | Wi-Fi 재연결 전담 (WDT 미등록) |
-| **T-dht** | `dht_task` | `_ct10_ensureDhtTask` | 1 | 3,072 B | DHT22 온·습도 주기 폴링 (Core 1 전용) |
-| **T-ai** | `gemini_worker` | `_w10_ensureAiWorker` | 1 | 10,240 B | Gemini REST 비동기 프록시 전담 (PSRAM Job 버퍼) |
-| **T-sys_evt** | `esp_event_loop` | ESP-IDF | 시스템 | 3,584 B | Wi-Fi/IP 이벤트 콜백 |
-| **T-IDLE** | `IDLE0/1` | FreeRTOS | 0 | - | 백그라운드 정리/전력 |
-| **T-timer** | `esp_timer` | ESP-IDF | 22 | - | SNTP 콜백 |
+태스크의 코어·우선순위·주기·스택 값은 [BUDGET §1](BUDGET_0204.md#1-태스크별-자원-할당-매트릭스)·[§5](BUDGET_0204.md#5-freertos-스택-예산)가 소유한다. 이 표는 생성 주체와 역할(경계)만 둔다.
+
+| 태스크 ID | 식별자 | 생성 주체 | 역할 |
+|---|---|---|---|
+| **T-loop** | `loopTask` | Arduino Core | `A00_run()` 메인 주기 루프 |
+| **T-async** | `async_tcp` | ESPAsyncWebServer / AsyncTCP | HTTP/WebSocket 이벤트 |
+| **T-wf** | `WF10_Reconnect` | `_ensureWifiTask` | Wi-Fi 재연결 전담 (WDT 미등록) |
+| **T-dht** | `dht_task` | `_ct10_ensureDhtTask` | DHT22 온·습도 주기 폴링 |
+| **T-ai** | `gemini_worker` | `W10_ensureAiWorker` | Gemini REST 비동기 프록시 전담 (PSRAM Job 버퍼) |
+| **T-sys_evt** | `esp_event_loop` | ESP-IDF | Wi-Fi/IP 이벤트 콜백 |
+| **T-IDLE** | `IDLE0/1` | FreeRTOS | 백그라운드 정리/전력 |
+| **T-timer** | `esp_timer` | ESP-IDF | SNTP 콜백 |
 
 ---
 

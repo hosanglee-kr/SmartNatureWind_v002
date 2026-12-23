@@ -14,7 +14,7 @@
   python tools/md_links.py rewrite [--map FILE] [--dry-run]
   python tools/md_links.py where "SPEC §5.1.4" [--map FILE]
 
-이동 대응표 형식(src/v0204/docs/history/MOVE_MAP_0204.md, 첫 표만 읽음):
+이동 대응표 형식(src/v0204/docs/history/MOVE_MAP_0204.md, `구 위치` 열이 있는 첫 표를 읽음):
   | 구 위치 | 구 절 | 신 위치 | 처리 | 커밋 |
   위치는 src/v0204/docs/ 기준 상대 경로, `파일` 또는 `파일#앵커`. 신 위치가 `삭제(…)`면 재배선하지 않는다.
   파일 단위 행(앵커 없음)은 그 파일 안의 모든 앵커를 함께 옮긴다(절 단위 행이 있으면 절 단위가 우선).
@@ -36,7 +36,7 @@ from urllib.parse import quote, unquote
 ROOT = Path(__file__).resolve().parent.parent
 DOCS_ROOT = "src/v0204/docs"
 DEFAULT_MAP = f"{DOCS_ROOT}/history/MOVE_MAP_0204.md"
-EXCLUDE_PREFIXES = ("src_backup/", "graphify-out/", ".claude/")
+EXCLUDE_PREFIXES = ("src_backup/", "graphify-out/", ".claude/", "src/v0204/docs/history/")  # history = 원문 보관
 EXCLUDE_PARTS = ("node_modules",)
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -194,10 +194,16 @@ def load_map(path: str) -> list[dict]:
         if not line.lstrip().startswith("|"):
             if header and rows:
                 break
+            header = None if not rows else header
             continue
         cells = [c.strip().strip("`").strip() for c in line.strip().strip("|").split("|")]
         if header is None:
-            header = cells
+            if "구 위치" not in cells:
+                header = []  # 다른 표(메타 표 등) — 건너뜀
+            else:
+                header = cells
+            continue
+        if not header:
             continue
         if set("".join(cells)) <= set("-: "):
             continue
@@ -257,6 +263,9 @@ def cmd_rewrite(args) -> int:
                 cur = resolve(rel, path)
                 base = cur if (ROOT / cur).exists() else resolve(old_self, path)
                 mapped = map_target(base, anchor, file_map, sec_map)
+            moved_self = old_self != rel
+            if mapped is None and not (moved_self and path and not (ROOT / resolve(rel, path)).exists()):
+                continue  # 대상이 옮겨지지 않았고 이 파일도 그대로면(또는 링크가 이미 맞으면) 손대지 않는다
             nf, na = mapped if mapped else (base, anchor)
             if nf == rel:
                 new_raw = f"#{na}" if na else (raw if not path else Path(rel).name)

@@ -1,10 +1,14 @@
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_WindDc_JSON_0204.cpp
+ * 소스명   : C10_Config_WindDc_JSON_0204.cpp
  * 모듈 약어 : C10
- * 모듈명 : Config Manager - WindDict (JSON Export/Patch)
+ * 모듈명   : Config Manager - WindDict (JSON Export/Patch)
  * ------------------------------------------------------
- * [E-2.7] toJson_WindDict / patchWindDictFromJson 이관
+ * 기능 요약:
+ *  - toJson_WindDict / patchWindDictFromJson
+ * 관련 문서:
+ *  - SPEC §4.9 · API §5.3
+ * 동시성: s_recursiveMutex(재귀) 경유
  * ------------------------------------------------------
  */
 

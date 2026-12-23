@@ -1,43 +1,18 @@
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_Extras_0204.cpp
+ * 소스명   : C10_Config_Extras_0204.cpp
  * 모듈 약어 : C10
- * 모듈명 : Smart Nature Wind Configuration Manager - Extras (NvsSpec/WebPage)
+ * 모듈명   : Smart Nature Wind Configuration Manager - Extras (NvsSpec/WebPage)
  * ------------------------------------------------------
  * 기능 요약:
- *  - NvsSpec / WebPage 설정 Load/Save
- *  - NvsSpec / WebPage 설정 JSON Patch 적용
- *  - NvsSpec / WebPage 설정 JSON Export
- *  - camelCase only (snake_case fallback 제거)
- *  - WebPage는 루트형(JSON root: pages/reDirect/assets) 저장/로드/패치/익스포트 (옵션 B 확정)
- *  - NvsSpec는 랩핑(nvsSpec) 또는 루트형 모두 로드/패치 허용 (저장은 nvsSpec 랩핑 유지)
- * ------------------------------------------------------
- * [구현 규칙]
- *  - 항상 소스 시작 주석 부분 체계 유지 및 내용 업데이트
- *  - 소스 시작 주석 부분 구현규칙, 코드네이밍규칙 내용 그대로 유지, 수정금지
- *  - ArduinoJson v7.x.x 사용 (v6 이하 사용 금지)
- *  - JsonDocument 단일 타입만 사용
- *  - createNestedArray/Object/containsKey 사용 금지
- *  - memset + strlcpy 기반 안전 초기화
- *  - 주석/필드명은 JSON 구조와 동일하게 유지
- *  - 변수명은 가능한 해석 가능하게
- * ------------------------------------------------------
- * [코드 네이밍 규칙]
- *   - namespace 명        : 모듈약어_ 접두사
- *   - namespace 내 상수    : 모둘약어 접두시 미사용
- *   - 전역 상수,매크로      : G_모듈약어_ 접두사
- *   - 전역 변수             : g_모듈약어_ 접두사
- *   - 전역 함수             : 모듈약어_ 접두사
- *   - type                  : T_모듈약어_ 접두사
- *   - typedef               : _t  접미사
- *   - enum 상수             : EN_모듈약어_ 접두사
- *   - 구조체                : ST_모듈약어_ 접두사
- *   - 클래스명              : CL_모듈약어_ 접두사 , 버전 제거
- *   - 클래스 private 멤버   : _ 접두사
- *   - 클래스 멤버(함수/변수) : 모듈약어 접두사 미사용
- *   - 클래스 정적 멤버      : s_ 접두사
- *   - 함수 로컬 변수        : v_ 접두사
- *   - 함수 인자             : p_ 접두사
+ *  - loadNvsSpecConfig / saveNvsSpecConfig / patchNvsSpecFromJson / toJson_NvsSpec
+ *  - loadWebPageConfig / saveWebPageConfig / patchWebPageFromJson / toJson_WebPage
+ *  - camelCase 키만 허용(snake_case 미지원)
+ *  - WebPage는 루트형(pages/reDirect/assets)으로 저장·로드·패치·Export
+ *  - NvsSpec은 nvsSpec 랩핑·루트형 모두 로드·패치 허용, 저장은 nvsSpec 랩핑
+ * 관련 문서:
+ *  - SPEC §4.4 · SPEC §4.9 · SPEC §4.10
+ * 동시성: s_recursiveMutex(재귀) 경유
  * ------------------------------------------------------
  */
 

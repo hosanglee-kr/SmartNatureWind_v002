@@ -1,11 +1,14 @@
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_WindDc_CRUD_0204.cpp
+ * 소스명   : C10_Config_WindDc_CRUD_0204.cpp
  * 모듈 약어 : C10
- * 모듈명 : Config Manager - WindDict (CRUD)
+ * 모듈명   : Config Manager - WindDict (CRUD)
  * ------------------------------------------------------
- * [E-2.7] addWindProfileFromJson / updateWindProfileFromJson /
- *         deleteWindProfile 이관
+ * 기능 요약:
+ *  - addWindProfileFromJson / updateWindProfileFromJson / deleteWindProfile
+ * 관련 문서:
+ *  - SPEC §4.9 · API §5.4
+ * 동시성: s_recursiveMutex(재귀) 경유
  * ------------------------------------------------------
  */
 

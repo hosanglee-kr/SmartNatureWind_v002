@@ -1,64 +1,24 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_0204.h
+ * 소스명   : C10_Config_0204.h
  * 모듈 약어 : C10
- * 모듈명 : Smart Nature Wind Configuration Manager
+ * 모듈명   : Smart Nature Wind Configuration Manager
  * ------------------------------------------------------
-* 기능 요약:
-*  - Smart Nature Wind 전체 설정(JSON 기반) 관리 매니저
-*  - 설정 파일 단위 분리 관리 (system / wifi / motion / schedules / userProfiles / windDict / nvsSpec / webPage)
-*  - 구조체 ↔ JSON 직렬화 및 역직렬화 (ArduinoJson v7 전용)
-*  - 파일 백업(.bak) / 복구 / 공장초기화(factoryResetFromDefault) 지원
-*  - PATCH 기반 부분 업데이트(patchConfigFromJson) 지원
-*  - Lazy-Load 하이브리드 구성 (필요 섹션만 동적 로드)
-*  - Wi-Fi 등 재초기화 판단 로직 확장 가능
-*
-* [Policy] 주요 운영 정책 요약
-*  - g_A20_config_root 원자 접근:
-*    * getRootSnapshot()으로 8개 포인터를 portMUX critical section에서 캡처
-*    * reloadAll의 swap과 상호 배타 (s_rootSwapMux)
-*  - 지연 free (E-1):
-*    * reloadAll은 즉시 freeAll 대신 queuePendingFree()로 큐 등록
-*    * processPendingFree()가 grace(3초) 경과 후 실제 free
-*    * W10 GET이 v_snap 캡처 후 toJson 실행 사이의 UAF 방지
-*    * 큐 슬롯: 2개 (연속 reload 대비), oldest 즉시 free fallback
-*  - Mutex:
-*    * s_recursiveMutex: 모든 load/save/free/patch 경로 보호
-*    * 재귀 mutex (setXxx→begin, freeAll 재진입 등)
-*  - Dirty Flag:
-*    * s_dirtyflagSpinlock (portMUX) 기반 원자 read/clear
-*    * saveDirtyConfigs()가 dirty 섹션만 저장
-
- * ------------------------------------------------------
- * [구현 규칙]
- *  - 항상 소스 시작 주석 부분 체계 유지 및 내용 업데이트
- *  - 소스 시작 주석 부분 구현규칙, 코드네이밍규칙 내용 그대로 유지, 수정금지
- *  - ArduinoJson v7.x.x 사용 (v6 이하 사용 금지)
- *  - JsonDocument 단일 타입만 사용
- *  - createNestedArray/Object/containsKey 사용 금지
- *  - memset + strlcpy 기반 안전 초기화
- *  - 주석/필드명은 JSON 구조와 동일하게 유지
- *  - 변수명은 가능한 해석 가능하게
- * ------------------------------------------------------
- * [코드 네이밍 규칙]
- *   - namespace 명        : 모듈약어_ 접두사
- *   - namespace 내 상수    : 모둘약어 접두시 미사용
- *   - 전역 상수,매크로      : G_모듈약어_ 접두사
- *   - 전역 변수             : g_모듈약어_ 접두사
- *   - 전역 함수             : 모듈약어_ 접두사
- *   - type                  : T_모듈약어_ 접두사
- *   - typedef               : _t  접미사
- *   - enum 상수             : EN_모듈약어_ 접두사
- *   - 구조체                : ST_모듈약어_ 접두사
- *   - 클래스명              : CL_모듈약어_ 접두사 , 버전 제거
- *   - 클래스 private 멤버   : _ 접두사
- *   - 클래스 멤버(함수/변수) : 모듈약어 접두사 미사용
- *   - 클래스 정적 멤버      : s_ 접두사
- *   - 함수 로컬 변수        : v_ 접두사
- *   - 함수 인자             : p_ 접두사
+ * 기능 요약:
+ *  - CL_C10_ConfigManager : 설정 섹션 8종(system·wifi·motion·schedules·userProfiles·windDict·nvsSpec·webPage) 관리 선언
+ *  - 섹션별 load/save/patch/toJson, 스케줄·프로필·windDict CRUD, factoryResetFromDefault
+ *  - getRootSnapshot() : g_A20_config_root 8포인터를 s_rootSwapMux 임계 구역에서 원자 캡처
+ *  - queuePendingFree()/processPendingFree() : CT10::reloadAll 교체 후 옛 루트를 3초 유예 뒤 해제(슬롯 2개, 넘치면 가장 오래된 것 즉시 해제)
+ *  - Dirty 플래그(s_dirtyflagSpinlock) 원자 읽기·해제, saveDirtyConfigs()는 dirty 섹션만 저장
+ *  - freeLazySection() : 필요 섹션만 로드·해제하는 지연 로드
+ * 관련 문서:
+ *  - SPEC §3.2 · SPEC §4.6 · CONTRACT §2 · CONTRACT §3.1
+ * 동시성: load/save/free/patch는 s_recursiveMutex(재귀), 루트 교체는 s_rootSwapMux, dirty는 s_dirtyflagSpinlock, 지연 해제 큐는 s_pendingFreeMux
+ * 참고:
+ *  - ArduinoJson v7 JsonDocument만 사용(createNestedArray/Object·containsKey 금지), memset+strlcpy 초기화
  * ------------------------------------------------------
  */
+#pragma once
 
 #include <ArduinoJson.h>
 #include <freertos/FreeRTOS.h>

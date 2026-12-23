@@ -1,10 +1,14 @@
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_UzProf_CRUD_0204.cpp
+ * 소스명   : C10_Config_UzProf_CRUD_0204.cpp
  * 모듈 약어 : C10
- * 모듈명 : Config Manager - UserProfiles (CRUD)
+ * 모듈명   : Config Manager - UserProfiles (CRUD)
  * ------------------------------------------------------
- * [E-2.6] add/update/delete 이관
+ * 기능 요약:
+ *  - addUserProfilesFromJson / updateUserProfilesFromJson / deleteUserProfiles
+ * 관련 문서:
+ *  - SPEC §4.8 · API §5.4
+ * 동시성: s_recursiveMutex(재귀) 경유
  * ------------------------------------------------------
  */
 

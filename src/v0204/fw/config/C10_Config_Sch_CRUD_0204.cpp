@@ -1,10 +1,14 @@
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_Sch_CRUD_0204.cpp
+ * 소스명   : C10_Config_Sch_CRUD_0204.cpp
  * 모듈 약어 : C10
- * 모듈명 : Smart Nature Wind Config Manager - Schedule (CRUD)
+ * 모듈명   : Smart Nature Wind Config Manager - Schedule (CRUD)
  * ------------------------------------------------------
- * [E-2.3] add/update/delete 이관
+ * 기능 요약:
+ *  - addScheduleFromJson / updateScheduleFromJson / deleteSchedule
+ * 관련 문서:
+ *  - SPEC §4.8 · API §5.4
+ * 동시성: s_recursiveMutex(재귀) 경유
  * ------------------------------------------------------
  */
 

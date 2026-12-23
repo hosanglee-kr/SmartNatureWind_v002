@@ -1,10 +1,14 @@
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_WindDc_LoadSave_0204.cpp
+ * 소스명   : C10_Config_WindDc_LoadSave_0204.cpp
  * 모듈 약어 : C10
- * 모듈명 : Config Manager - WindDict (LoadSave)
+ * 모듈명   : Config Manager - WindDict (LoadSave)
  * ------------------------------------------------------
- * [E-2.7] loadWindDict / saveWindDict 이관
+ * 기능 요약:
+ *  - loadWindDict / saveWindDict : windDict 파일 로드·검증·저장
+ * 관련 문서:
+ *  - SPEC §4.6 · SPEC §4.9
+ * 동시성: s_recursiveMutex(재귀) 경유
  * ------------------------------------------------------
  */
 

@@ -1,37 +1,16 @@
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_Sys_0204.cpp
+ * 소스명   : C10_Config_Sys_0204.cpp
  * 모듈 약어 : C10
- * 모듈명 : Smart Nature Wind Configuration Manager - System/Wifi/Motion
+ * 모듈명   : Smart Nature Wind Configuration Manager - System/Wifi/Motion
  * ------------------------------------------------------
  * 기능 요약:
- *  - System / Wifi / Motion 설정 Load/Save
- *  - System / Wifi / Motion 설정 JSON Patch 적용
- *  - System / Wifi / Motion 설정 JSON Export
- * ------------------------------------------------------
- * [구현 규칙]
- *  - 항상 소스 시작 주석 체계 유지
- *  - ArduinoJson v7.x.x 사용 (v6 이하 사용 금지)
- *  - JsonDocument 단일 타입만 사용
- *  - createNestedArray/Object/containsKey 사용 금지
- *  - memset + strlcpy 기반 안전 초기화
- *  - 주석/필드명은 JSON 구조와 동일하게 유지
- *  - 모듈별 헤더(h) + 목적물별 cpp 분리 구성 (Core/System/Schedule)
- * ------------------------------------------------------
- * [코드 네이밍 규칙]
- *   - 전역 상수,매크로      : G_모듈약어_ 접두사
- *   - 전역 변수             : g_모듈약어_ 접두사
- *   - 전역 함수             : 모듈약어_ 접두사
- *   - type                  : T_모듈약어_ 접두사
- *   - typedef               : _t  접미사
- *   - enum 상수             : EN_모듈약어_ 접두사
- *   - 구조체                : ST_모듈약어_ 접두사
- *   - 클래스명              : CL_모듈약어_ 접두사
- *   - 클래스 private 멤버   : _ 접두사
- *   - 클래스 멤버(함수/변수) : 모듈약어 접두사 미사용
- *   - 클래스 정적 멤버      : s_ 접두사
- *   - 함수 로컬 변수        : v_ 접두사
- *   - 함수 인자             : p_ 접두사
+ *  - loadSystemConfig / saveSystemConfig / patchSystemFromJson / toJson_System
+ *  - loadWifiConfig / saveWifiConfig / patchWifiFromJson / toJson_Wifi
+ *  - loadMotionConfig / saveMotionConfig / patchMotionFromJson / toJson_Motion
+ * 관련 문서:
+ *  - SPEC §4.1 · SPEC §4.7 · API §2.2 · API §3.1
+ * 동시성: s_recursiveMutex(재귀) 경유
  * ------------------------------------------------------
  */
 

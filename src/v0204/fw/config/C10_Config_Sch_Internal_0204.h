@@ -1,17 +1,19 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_Sch_Internal_0204.h
+ * 소스명   : C10_Config_Sch_Internal_0204.h
  * 모듈 약어 : C10
- * 모듈명 : Smart Nature Wind Config Manager - Schedule (Internal)
+ * 모듈명   : Smart Nature Wind Config Manager - Schedule (Internal)
  * ------------------------------------------------------
- * [E-2.3] C10_Config_Sch_0204.cpp → 5파일 분할 시 internal helper 공유
- *  - Util_0204.cpp에서 정의, LoadSave/CRUD/JSON_0204.cpp에서 참조
- *  - 외부 모듈은 이 헤더 include 금지 (C10_Config_0204.h만 사용)
- *  - Dead code 제거: C10_nextSegId_u8, C10_isSegIdDuplicatedInSchedule,
- *                    C10_isSegNoDuplicatedInSchedule, C10_nextSegNo_u16_byStep
+ * 기능 요약:
+ *  - Schedule 분할 파일(Util·LoadSave·CRUD·JSON) 공유 helper 선언, 정의는 C10_Config_Sch_Util_0204.cpp
+ *  - ID/NO 정책 매크로(G_C10_SCH_ID_*·G_C10_SEG_ID_*) 공유
+ *  - C10_reissueSegIdsAndValidateSegNos : no-op inline 브릿지
+ *  - 외부 모듈은 이 헤더를 include하지 않는다(C10_Config_0204.h만 사용)
+ * 관련 문서:
+ *  - SPEC §4.8 · CONTRACT §4.4
  * ------------------------------------------------------
  */
+#pragma once
 
 #include <Arduino.h>
 #include <ArduinoJson.h>

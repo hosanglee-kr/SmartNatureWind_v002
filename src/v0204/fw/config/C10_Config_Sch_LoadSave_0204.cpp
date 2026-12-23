@@ -1,10 +1,14 @@
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_Sch_LoadSave_0204.cpp
+ * 소스명   : C10_Config_Sch_LoadSave_0204.cpp
  * 모듈 약어 : C10
- * 모듈명 : Smart Nature Wind Config Manager - Schedule (LoadSave)
+ * 모듈명   : Smart Nature Wind Config Manager - Schedule (LoadSave)
  * ------------------------------------------------------
- * [E-2.3] loadSchedules / saveSchedules 이관
+ * 기능 요약:
+ *  - loadSchedules / saveSchedules : 스케줄 파일 로드·검증·저장
+ * 관련 문서:
+ *  - SPEC §4.6 · SPEC §4.8
+ * 동시성: s_recursiveMutex(재귀) 경유
  * ------------------------------------------------------
  */
 

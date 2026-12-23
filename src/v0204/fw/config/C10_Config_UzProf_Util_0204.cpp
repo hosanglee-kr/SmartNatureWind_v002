@@ -1,10 +1,17 @@
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_UzProf_Util_0204.cpp
+ * 소스명   : C10_Config_UzProf_Util_0204.cpp
  * 모듈 약어 : C10
- * 모듈명 : Smart Nature Wind Config Manager - UserProfiles (Util)
+ * 모듈명   : Smart Nature Wind Config Manager - UserProfiles (Util)
  * ------------------------------------------------------
- * [E-2.6] 원본의 모든 helper (C10_*, profileId/no 검증, decode, validate)
+ * 기능 요약:
+ *  - C10_parseRuleMode / C10_ruleModeToString / C10_fromJson_TriggerRule : TriggerRule 파싱
+ *  - C10_nextProfileId_u8 / C10_isProfileIdDuplicated / C10_isProfileNoDuplicated : ID·번호 발급·중복 검사
+ *  - C10_fromJson_UserProfileItem : JSON → 프로필 항목 decode
+ *  - C10_reissueProfileSegIdsAndValidateSegNos : segId 재발급·segNo 검증
+ *  - C10_validateUserProfilesLoaded / C10_validateUserProfilesBeforeSave : 로드·저장 전 검증
+ * 관련 문서:
+ *  - SPEC §4.2 · SPEC §4.7 · SPEC §4.8
  * ------------------------------------------------------
  */
 

@@ -1,14 +1,19 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : C10_Config_UzProf_Internal_0204.h
+ * 소스명   : C10_Config_UzProf_Internal_0204.h
  * 모듈 약어 : C10
- * 모듈명 : Smart Nature Wind Config Manager - UserProfiles (Internal)
+ * 모듈명   : Smart Nature Wind Config Manager - UserProfiles (Internal)
  * ------------------------------------------------------
- * [E-2.6] C10_Config_UzProf_0204.cpp → 4파일 분할 시 internal helper 공유
- *  - 외부 모듈은 이 헤더 include 금지 (C10_Config_0204.h만 사용)
+ * 기능 요약:
+ *  - UserProfiles 분할 파일(Util·LoadSave·CRUD·JSON) 공유 helper 선언, 정의는 C10_Config_UzProf_Util/JSON_0204.cpp
+ *  - ID/NO 정책 매크로(G_C10_PROFILE_ID_*·G_C10_PROFILE_SEG_ID_*) 공유
+ *  - TriggerRule helper(C10_fromJson_TriggerRule·C10_toJson_TriggerRule·C10_parseRuleMode·C10_ruleModeToString) extern 선언
+ *  - 외부 모듈은 이 헤더를 include하지 않는다(C10_Config_0204.h만 사용)
+ * 관련 문서:
+ *  - SPEC §4.2 · SPEC §4.8 · CONTRACT §4.4
  * ------------------------------------------------------
  */
+#pragma once
 
 #include <Arduino.h>
 #include <ArduinoJson.h>

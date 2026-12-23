@@ -1,0 +1,143 @@
+# 지식 그래프(graphify) 구조 결함 정정 · 운용 보완 · 문서·시험 코드 해석 확장 — 진행 계획 및 체크리스트
+
+| 항목 | 값 |
+|---|---|
+| 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_28_plan_checklist` / `_01` / R03 |
+| 최초 작성일 / 최종 수정일 | 2026-12-23 / 2026-12-23 |
+| 상태 | 🔄 진행 — STOP-2 승인(2026-12-23), P0 완료 · P1 대기 |
+| Refs 키 | `0204_019_26` (사용자 지정 파일명 — 커밋 trailer `Refs` 값) |
+| 근거 | [0204_019_26_prd_01.md](0204_019_26_prd_01.md) R08 · [0204_019_27_design_01.md](0204_019_27_design_01.md) R02 |
+| 브랜치 / 롤백 태그 | `chore/0204_019-graph-tooling`(제안, 분기점 `feat/0203_014` `24afd84`) / `rollback/0204_019_26_p0_baseline` (P0에서 생성) |
+| 방법론 | [Agent SOP 적용본 `0204-R007-r07`](../Impl_method/0204_Impl_method_R007.md) |
+
+범례: 📝 작성 중 · 📌 확정 · ⏳ 착수 대기 · 🔄 진행 · ✅ 구현 완료 · ⏸ 이연
+
+---
+
+## §0. 진행 현황
+
+> **재개 정보** — 브랜치 `chore/0204_019-graph-tooling`, 롤백 태그 `rollback/0204_019_26_p0_baseline`(`24afd84`). P0 완료(기준선 `src/v0204/tools/.tmp/graph_check/*_p0.json`) → 다음은 P1.
+
+| 단계 | 내용 | 설계(DS) | 요구사항 | 상태 | 커밋 |
+|---|---|---|---|:-:|---|
+| P0 | 브랜치·롤백 태그, 기준선 저장(지표·보고·기준 질의·브리지/ADR 링크 집합), `graph_check.py` 골격 | DS-11 | — | ✅ | 미커밋 |
+| P1 | 구조 정리·소규모 정정: 설정·ID·경고·CLI·인코딩, 단어 경계, 파일명 참조(ⓐ), 연결 대상 경고, **그래프 갱신 경로 통일** | DS-01·04·06·08(ⓐ)·13 | REQ-03·05·07(ⓐ)·13, NFR-01 | ⏳ | — |
+| P2 | 문서 파일 노드·계층, 운영 문서 수록, 표기 해석 확장, 미해석 보고 | DS-02·05·08·09 | REQ-01·04·07·09 | ⏳ | — |
+| P3 | `.cpp` 정의 노드 | DS-03 | REQ-02 | ⏳ | — |
+| P4 | 시험 코드 연결·표기 정리, 규칙·스킬 안내 | DS-07·10 | REQ-06·10 | ⏳ | — |
+| P5 (Pn) | 그래프 재생성·전체 게이트·왕복 검증, 보고 기준선 인계, 백로그·진행 현황 마감, 병합 | DS-12 | REQ-12, NFR-01~04 | ⏳ | — |
+
+---
+
+## §1. 게이트
+
+| 게이트 ID | 명령 | 통과 기준 | 적용 시점 |
+|---|---|---|---|
+| `PYCOMPILE` | `python -m py_compile tools/graphify_sync_docs.py tools/graph_check.py <변경 시험 .py>` · `node --check <변경 .cjs>` | exit 0 | P1~P5 |
+| `GRAPH_CHK` | `python tools/graph_check.py metrics [--simulate-missing 040.api.js]` | 아래 단계별 기준 | P1~P5 |
+| `GRAPH_DET` | `python tools/graph_check.py det` | 두 실행의 `_graph_key`·JSON 보고 동일 | P1~P5 |
+| `GRAPH_Q` | `python tools/graph_check.py queries --save p0` (P0) / `--compare p0` (P2·P3·P5) | 기준 3종 시작 노드 유지 또는 개선, 표시 비율 변화 기록 | P0, P2, P3, P5 |
+| `GRAPH_UPD` | 도구 파일(`tools/plan_sync.py`) 끝에 빈 줄 임시 추가 → `cmd /c update_graph.bat` → 종료 코드·해당 노드 갱신·문서 노드 확인 → 원복 → 다시 실행 → `git status --short -- graphify-out/ tools/` | 종료 코드 0, 문서 노드 > 0, 원복 후 0줄 | P1, P5 |
+| `GRAPH_RT` | `git switch feat/0203_014` → 훅 완료(`~/.cache/graphify-rebuild.log`) → `git switch chore/0204_019-graph-tooling` → 훅 완료 → `git status --short -- graphify-out/` | 0줄 | P5 |
+| `SYNC` | `python tools/sync-agent-configs.py --check` | exit 0 | P4, P5 |
+| `UNIT` | `python src/v0204/tools/test_unit/run_unit_0204.py` | 전 항목 통과(기존 수 유지) | P0, P5 |
+| `AUDIT` | `python tools/progress_audit.py --check` | 경고 0 | P5 |
+| `LINT` | `python tools/plan_sync.py --lint-range feat/0203_014..HEAD` | 오류 0 | P5 |
+
+**`GRAPH_CHK` 단계별 기준**
+
+| 지표 | 기준선(P0 예상) | 통과 기준 | 확인 단계 |
+|---|---|---|---|
+| 제외 경로 출처 노드 수 | 0 | 0 | P1~ |
+| 상수 단어 경계 대조 불일치(도구 매핑 / 그래프 연결) | 1(`/wifi`) / 0 | 0 / 0 | P1~ |
+| 파일명 참조 연결 비율(섹션·파일명 쌍) | 14.9%(37/249) | ≥ 95% | P1~ |
+| 경고(정상 실행) / `--simulate-missing 040.api.js` | 0 / 0 | 0 / 1 | P1~ |
+| 연결 0개 문서 섹션 수 | 614 | 0 | P2~ |
+| 문서 섹션 → 코드 `references` 연결 수(백틱·API 경로 포함) | 439 | ≥ 900 (P2에서 정의 재확인) | P2~ |
+| 앵커 규칙 대조 불일치 | — | 0 | P2~ |
+| `cppdef` 대응률(그 위치에 노드가 있는 `.cpp` 정의) | 40.7%(131/322) | ≥ 90%(시제품 99%) | P3~ |
+| T-ID 시험 함수의 `verifies` 연결 | 0/18 | 100% | P4~ |
+| `graphify_sync_docs.py` 실행 시간 | 0.68초 | ≤ 3초 | P1~ |
+| 규모 점검(코드 노드 직전 커밋본 대비, 문서 노드 수) | 2,426(±0%) / 829 | ±10% 이내, > 0 | P1~ |
+| 안내 명령 `graphify update . ;` 잔존(`AGENTS.md`·`.agents/rules`·`update_graph.bat`·`src/v0204/tools/README.md`) | 4 | 0 | P1~ |
+| `graphify path "T-178" "routeDiag" --undirected` 단계 수·경유 | 5단계(`test_stack_hwm()`→`time`→`TM10_TimeMg_0204.h` 경유) | ≤ 3단계, `test_stack_hwm()` 경유 | P4~ |
+
+---
+
+## §2. 단계별 체크리스트
+
+### P0 — 기준선 (DS-11)
+- [x] STOP-2 승인 기록(본 계획서·설계서 상태 📌)
+- [x] 브랜치 `chore/0204_019-graph-tooling` 생성, `rollback/0204_019_26_p0_baseline` 태그
+- [x] `tools/graph_check.py` 골격(`metrics [--stage]`·`det`·`queries`) 작성 → 현행 도구로 기준선 저장(`.tmp/graph_check/`): 지표, 기준 질의(`--save p0`), FE↔BE 브리지·ADR 링크 집합
+- [x] `UNIT`·`PYCOMPILE`
+
+### P1 — 구조 정리·소규모 정정 (DS-01·04·06·08ⓐ)
+- [ ] 설정 상수(`DOC_GLOBS`·`DOC_EXCLUDES`·`OPS_DOCS`·`BRIDGE_TARGETS`·`TEST_GLOBS`), `_node_id`, 경고 수집기, CLI(`--report`·`--json`·`--graph`), 요약 출력
+- [ ] 단어 경계 매칭(`\bNAME\b`)
+- [ ] 파일명 참조 → 파일 노드(`_build_file_node_map`)
+- [ ] 연결 대상 누락 경고 5종, stdout UTF-8 재설정(cp949 대응)
+- [ ] 그래프 갱신 경로 통일(DS-13): `update_graph.bat` 위임, `AGENTS.md` §3 원칙 2-3·§4, `.agents/rules/graphify.md`·`tools-pipeline.md`, SOP 적용본 §P P-06(`r08`) + `AGENTS.md` §7·`impl_method.md` 인용 리비전 → `sync-agent-configs.py`
+- [ ] `graph_check.py metrics` 규모 점검 추가
+- [ ] 브리지·ADR 링크 집합이 P0와 같음(`/wifi` 오탐 제거분 제외)
+- [ ] `PYCOMPILE`·`GRAPH_CHK`(P1 기준)·`GRAPH_DET`·`GRAPH_UPD`·`SYNC`
+
+### P2 — 문서 계층·운영 문서·해석·보고 (DS-02·05·08·09)
+- [ ] 문서 파일 노드 + H1~H5 계층 `contains`(코드 블록 안 `#` 제외)
+- [ ] 운영 문서 3종 수록
+- [ ] 해석기: 백틱 span 전체, 코드 모양 판정, 해석 순서 1~7, 코드 블록·mermaid 식별자, 링크 `cites`(앵커 규칙)
+- [ ] 보고: 지표 5종, `--report` 표, `--json` 스키마
+- [ ] `GRAPH_CHK`(P2 기준)·`GRAPH_DET`·`GRAPH_Q --compare p0`
+- [ ] 오연결 표본 30건 수기 확인 기록(§3)
+
+### P3 — `.cpp` 정의 노드 (DS-03)
+- [ ] 정의 탐지, 건너뛰기(기존·오버로드), 선언 대응, 노드·연결 생성
+- [ ] `graphify query "routeDiag"`에 `W10_Web_Routes_System_0204.cpp` L250 표시
+- [ ] `GRAPH_CHK`(P3 기준)·`GRAPH_DET`·`GRAPH_Q --compare p0`
+
+### P4 — 시험 코드 연결·안내 (DS-07·10)
+- [ ] T-항목 지도(제목·표 행·범위), Python `ast` 시험 해석, `.cjs` 정규식 해석, `verifies`·`tests`·`calls_api` 연결
+- [ ] `e2e_stage8_4.py` S1~S7·TC-05~07 ↔ T-114~T-120 대조, UI 점검 ↔ T-149~T-156 대조 → 대응 표기(docstring·주석만), 대조 결과 §3 기록
+- [ ] `e2e_phase2.py` docstring `대상:` 줄
+- [ ] `.agents/rules/graphify.md`(DS-07)·`tools-pipeline.md`·스킬 `regression-run`(DS-10) → `sync-agent-configs.py`
+- [ ] `graphify path "T-178" "routeDiag" --undirected` ≤ 3단계·`test_stack_hwm()` 경유 확인
+- [ ] `PYCOMPILE`·`SYNC`·`GRAPH_CHK`(P4 기준)·`GRAPH_DET`
+
+### P5 (Pn) — 마감 (DS-12)
+- [ ] `src/v0204/tools/README.md` 사용법
+- [ ] 그래프 재생성(`graphify update . --force` → `graphify_sync_docs.py`)
+- [ ] 전체 게이트: `GRAPH_CHK`·`GRAPH_DET`·`GRAPH_Q --compare p0`·`GRAPH_UPD`·`GRAPH_RT`·`SYNC`·`UNIT`·`LINT`
+- [ ] `--json` 보고 → `0204_019_30` 기준선 인계(경로 기록)
+- [ ] 백로그 `BL-034`·`BL-035`·`BL-037` 해소 이력 이동(재판정 결과 포함), 진행 현황 재집계, `AUDIT`
+- [ ] 커밋(작업 커밋 → `chore(graphify)` 별도), 태그 `done/0204_019_26`, `feat/0203_014` 병합 — 사용자 요청 시
+
+---
+
+## §3. 게이트 기록표
+
+| 단계 | 게이트 | 결과 | 비고 |
+|---|---|---|---|
+| P0 | `PYCOMPILE` | ✅ | `tools/graph_check.py` |
+| P0 | `GRAPH_CHK` 기준선 | ✅ 저장 | `metrics --save p0 --simulate-missing 040.api.js` — 위 §1 표 기준선 열(실측). `--stage P1` 판정은 현행 도구에서 4항목 실패(단어 경계·파일명 참조·누락 경고·옛 안내 명령) → 기준이 결함을 구별함 |
+| P0 | `GRAPH_DET` | ✅ | 원순서·역순 사본 결과 동일(보고 기능은 P2부터) |
+| P0 | `GRAPH_Q --save p0` | ✅ | 시작 노드: `stack_hwm diag route` → `diag()`·`_routeSystemPatchBody()`·`test_stack_hwm()`(표시 51/170), `rate limit 429 gemini` → `gemini()`·`test_rate_limit()`·`_vibrate()`(61/70), `W10_exactUri route prefix` → `W10_exactUri()`·`W10_Web_Routes_System_0204.cpp`·`_routeSystemPatchBody()`(54/280), `routeDiag` → `.routeDiag()`(51/51), `BL-034` → `034.util.toast.js`(24/24, 운영 문서 미수록 ④의 실례) |
+| P0 | 브리지·ADR 링크 집합 | ✅ 저장 | 브리지 21 · ADR 8(`links_p0.json`) |
+| P0 | `UNIT` | ✅ 7/7 | `[WARN] dist가 원본보다 오래됨`은 기존 상태(본 작업 무관) |
+
+**대조·표본 기록**
+
+| 항목 | 결과 |
+|---|---|
+| 오연결 표본 30건(P2) | — |
+| `e2e_stage8_4.py` S1~S7·TC ↔ T-114~T-120 대조(P4) | — |
+| UI 점검 ↔ T-149~T-156 대조(P4) | — |
+
+---
+
+## 개정 이력
+
+| 리비전 | 날짜 | 구분 | 내용 |
+|---|---|---|---|
+| R01 | 2026-12-23 | 최초 작성 | 단계 P0~P5, 게이트 9종(`GRAPH_CHK` 단계별 기준 10항목), 체크리스트, 기록표 |
+| R02 | 2026-12-23 | 영향도 반영 | 설계 R02 영향도 분석 반영: P1에 DS-13(그래프 갱신 경로 통일)·인코딩·규모 점검 추가, 게이트 `GRAPH_UPD` 신설, `GRAPH_CHK` 기준 3항목 추가(규모 점검, 안내 명령 잔존 0, `path --undirected` 단계 수) |
+| R03 | 2026-12-23 | P0 완료 | STOP-2 승인 기록, 브랜치·롤백 태그 생성, `tools/graph_check.py`(`metrics --stage`·`det`·`queries`) 작성, 기준선 실측값으로 §1 표 갱신(파일명 참조 14.9%, 코드 참조 연결 439 — 정의 명시, `cppdef` 131/322, 경로 5단계 등), §3 게이트 기록 |

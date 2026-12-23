@@ -170,12 +170,13 @@ def check_fsm_names(repo: Path) -> list[str]:
     valid_states = set()
     valid_reasons = set()
 
-    m_state = re.search(r"CT10_stateToString.*?\{(.*?)\n\}", stmg, re.DOTALL)
+    # 정의부에 고정 — 머리 주석의 함수명 언급(0204_019_30 P5)에 걸리지 않게
+    m_state = re.search(r"const\s+char\s*\*\s*CT10_stateToString\s*\([^)]*\)\s*\{(.*?)\n\}", stmg, re.DOTALL)
     if m_state:
         for m in re.finditer(r'return "([A-Z_]+)";', m_state.group(1)):
             valid_states.add(m.group(1))
 
-    m_reason = re.search(r"CT10_reasonToString.*?\{(.*?)\n\}", stmg, re.DOTALL)
+    m_reason = re.search(r"const\s+char\s*\*\s*CT10_reasonToString\s*\([^)]*\)\s*\{(.*?)\n\}", stmg, re.DOTALL)
     if m_reason:
         for m in re.finditer(r'return "([A-Z_]+)";', m_reason.group(1)):
             valid_reasons.add(m.group(1))

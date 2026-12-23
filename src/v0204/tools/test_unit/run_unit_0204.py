@@ -1,33 +1,24 @@
 #!/usr/bin/env python3
 """
-run_unit_0204.py — v0204 통합 단위·정적 게이트 러너 (0204_017 DS-04)
-
-[단계] (표 순서대로 실행, 앞 단계가 실패해도 나머지는 계속 실행)
-  i18n      : check_i18n.py --strict
-  contracts : validate_contracts.py --strict
-  js-src    : test_unit/check_js_syntax_0204.py --src      (node 필수)
-  js-dist   : test_unit/check_js_syntax_0204.py --dist     (node 필수)
-  secrets   : test_unit/check_offline_secrets_0204.py
-  budget    : lib/fe_budget_0204.check_bundle_budget()
-  mock-reset: test_unit/check_mock_reset_0204.py (Mock API reset 무결성, 127.0.0.1 loopback 기동)
-  docfmt    : test_unit/check_doc_format_0204.py (계약·스펙·시험 문서 형식 — 완성 문서 목록, 0204_019_30)
-  catalog   : tools/test_catalog.py --check (TEST_PLAN T-항목 카탈로그 최신성 — 구간이 생긴 뒤부터, 0204_019_30)
-  hdrchk    : test_unit/check_src_header_0204.py (소스 머리 주석 표준 — 완성 파일 목록, 0204_019_30)
-
-[옵션]
-  --only <a,b>        지정 단계만 실행
-  --skip <a,b>        지정 단계 제외 (--only 적용 후)
-  --budget-mode M     warn|strict (우선순위: CLI > ENV V0204_BUDGET_MODE > tool_config budget.mode > warn)
-  --changed [REF]     변경 파일 기반 선택 실행 (로컬 개발용, CI 사용 금지)
-                        REF 없음: 작업 트리(git diff HEAD + untracked) / REF 지정: REF...HEAD + 작업 트리
-                        매핑 불명 파일·tools/ 변경·git 실패·변경 0건 → 전체 실행
-  --json              요약을 JSON으로 출력
-
-[산출물]  src/v0204/tools/.tmp/latest_unit/<step>.log, summary.json (gitignore)
-[종료 코드]  0 전체 PASS / 1 일부 FAIL / 2 사용법 오류
-
-[주의]  스테이징은 수행하지 않는다. js-dist·budget 은 현재 fe/dist 기준이며,
-        원본이 dist 보다 새로우면 경고한다 (pio_gzip_0204.py 선실행 권장).
+소스명   : run_unit_0204.py
+분류     : 게이트
+모듈명   : 통합 단위·정적 게이트 러너
+기능 요약:
+  - 단계(표 순서, 앞 단계가 실패해도 계속):
+    i18n(check_i18n.py --strict) · contracts(validate_contracts.py --strict) · js-src/js-dist(check_js_syntax_0204.py, node 필수) ·
+    secrets(check_offline_secrets_0204.py) · budget(lib/fe_budget_0204.check_bundle_budget()) · mock-reset(check_mock_reset_0204.py) ·
+    docfmt(check_doc_format_0204.py) · catalog(tools/test_catalog.py --check) · hdrchk(check_src_header_0204.py)
+  - --only/--skip 단계 선택, --budget-mode warn|strict(CLI > ENV V0204_BUDGET_MODE > tool_config budget.mode > warn)
+  - --changed [REF]: 변경 파일 기반 선택 실행(로컬 전용, 매핑 불명·tools/ 변경·git 실패·변경 0건이면 전체 실행)
+  - 산출물: src/v0204/tools/.tmp/latest_unit/<step>.log, summary.json
+  - 종료 코드: 0 전체 PASS / 1 일부 FAIL / 2 사용법 오류
+관련 문서:
+  - TEST_PLAN §3.1 · TEST_PLAN §2.3
+사용:
+  python src/v0204/tools/test_unit/run_unit_0204.py [--only a,b] [--skip a,b] [--budget-mode strict] [--json]
+  python src/v0204/tools/test_unit/run_unit_0204.py --changed [REF]
+참고:
+  - 스테이징은 하지 않는다. js-dist·budget은 현재 fe/dist 기준이며 원본이 dist보다 새로우면 경고한다(pio_gzip_0204.py 선실행 권장)
 """
 from __future__ import annotations
 

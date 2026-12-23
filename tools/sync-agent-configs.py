@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""`.agents/` → `.claude/` 동기화 (SmartNatureWind v0204).
-
-`.agents/` 를 canonical로 하고 `.claude/` 는 생성물로 취급한다.
-CI/pre-commit 에서 `--check` 로 drift 감지.
-
-Usage:
-    python tools/sync-agent-configs.py           # sync
-    python tools/sync-agent-configs.py --check   # drift 검사 (exit 1 if drift)
+"""
+소스명   : sync-agent-configs.py
+분류     : 운영
+모듈명   : .agents/ → .claude/ 설정 미러 동기화
+기능 요약:
+  - .agents/를 원천으로 rules·skills·workflows(commands)를 .claude/로 변환·생성(frontmatter globs 변환, 고아 파일 정리)
+  - --check: drift만 감지(drift 시 exit 1) — CI·pre-commit 훅이 사용
+관련 문서:
+  - (없음)
+사용:
+  python tools/sync-agent-configs.py [--check]
 """
 from __future__ import annotations
 

@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""로컬 마크다운 문서(.md) 섹션, 빈 라벨 보정, FE↔BE 매핑 브리지 엣지를 graphify-out/graph.json에 증분 동기화.
-
-- `graphify update . --force`는 코드 AST만 만든다. 이 도구는 계약 문서·AGENTS.md·README.md·운영 문서(진행 현황·
-  백로그·SOP 적용본)의 파일·섹션 계층과 본문 표기(백틱·API 경로·코드 블록·링크) 연결, FE↔BE 상수/API/FSM
-  매핑 엣지를 API 비용 없이 로컬 파싱으로 보강한다.
-- 빈 라벨("") 노드(예: typedef enum : uint8_t 익명 별칭)는 파일명으로 보정한다.
-- 기존 `_origin == "local_md_sync"` 노드/링크를 지우고 다시 만들므로 멱등이다.
-- 그래프 갱신은 `python tools/graphify_hook.py run`(재생성 → 본 도구 → 부수 변경 복원)으로 한다.
-
-사용법:
+"""
+소스명   : graphify_sync_docs.py
+분류     : 그래프
+모듈명   : 마크다운 문서·FE↔BE 브리지 그래프 증분 동기화
+기능 요약:
+  - `graphify update . --force`(코드 AST만)에 더해 계약 문서·AGENTS.md·README.md·운영 문서의 파일·섹션 계층과
+    본문 표기(백틱·API 경로·코드 블록·링크) 연결을 로컬 파싱으로 graph.json에 보강
+  - FE↔BE 상수/API/FSM 매핑 엣지, C++ 정의 노드, 시험 T-ID 연결, 소스 머리 주석 관련 문서 연결, ADR 허브 동기화
+  - header_doc_refs(): 머리 주석의 `관련 문서` 절 참조 추출(check_src_header_0204.py도 사용)
+  - 빈 라벨 노드는 파일명으로 보정, `_origin == "local_md_sync"` 노드/링크를 지우고 다시 만들어 멱등
+  - 종료 코드는 항상 0(그래프 파일이 없으면 SKIP, 연결 대상이 없으면 WARN 후 계속)
+관련 문서:
+  - (없음)
+사용:
+  python tools/graphify_hook.py run          (권장: 재생성 → 본 도구 → 부수 변경 복원)
   python tools/graphify_sync_docs.py [--graph PATH] [--report] [--json PATH]
-  종료 코드는 항상 0이다(그래프 파일이 없으면 SKIP). 연결 대상이 없으면 WARN 줄을 남기고 계속한다.
 """
 from __future__ import annotations
 

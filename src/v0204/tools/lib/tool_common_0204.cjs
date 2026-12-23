@@ -1,12 +1,19 @@
-/**
- * tool_common_0204.cjs — v0204 도구 공통 설정·유틸 (0204_017 DS-05, import 전용)
- * tool_common_0204.py 와 동등 기능 (Node)
- *
- *   findRepoRoot()               : platformio.ini 가 있는 저장소 루트
- *   loadToolConfig(overrides)    : tool_config_0204.jsonc + 병합 (CLI > ENV(V0204_*) > 파일 > 기본값)
- *   listenFree(server, preferred): 서버를 직접 listen (preferred>0 → 시도, 실패/0 → OS 할당, 최후 fallback_base+n)
- *   createRunDir(kind, cfg)      : tools/.tmp/run_<ts>_<kind>/ → finalize() 로 latest_<kind>/ 미러링
- */
+// =========================================================
+// 소스명   : tool_common_0204.cjs
+// 분류     : 운영
+// 모듈명   : 도구 공통 설정·유틸(Node, require 전용)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - findRepoRoot()                : platformio.ini가 있는 저장소 루트
+//  - loadToolConfig(overrides)     : tool_config_0204.jsonc + 병합(CLI > ENV(V0204_*) > 파일 > 기본값)
+//  - listenFree(server, preferred) : 서버를 직접 listen(preferred>0 → 시도, 실패/0 → OS 할당, 최후 fallback_base+n)
+//  - createRunDir(kind, cfg)       : tools/.tmp/run_<ts>_<kind>/ → finalize()로 latest_<kind>/ 미러링
+//  - Python 동등 구현: tool_common_0204.py
+// 관련 문서:
+//  - TEST_PLAN §2.3
+// 사용:
+//  const tc = require('../lib/tool_common_0204.cjs');
+// =========================================================
 'use strict';
 const fs = require('fs');
 const path = require('path');

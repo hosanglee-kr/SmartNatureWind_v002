@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """
-check_mock_reset_0204.py — Mock API reset 무결성 검사 (0204_017 DS-08 §2.8.2)
-
-[절차]
-  1) test_e2e/mock_api_0204.py --port 0 기동 → MOCK_READY 대기
-  2) 초기 스냅샷: GET state · session/current · config · config/dirty · system · /api/mock/fault
-  3) 상태 변경: session start(FIXED) → pause, system 패치(dirty), fault 주입
-     + FSM 규약 확인(비허용 전이 400, fault 1회 소진)
-  4) POST /api/mock/reset → 재조회 → 휘발 필드 제거 후 Deep Equal
-  5) Mock 종료
-
-[네트워크] 127.0.0.1 loopback 만 사용 — test_unit/ 의 "네트워크 의존 금지" 규칙 예외 (README 명시)
-[종료 코드] 0 PASS / 1 FAIL / 2 Mock 기동 실패
+소스명   : check_mock_reset_0204.py
+분류     : 게이트
+모듈명   : Mock API reset 무결성 검사
+기능 요약:
+  - test_e2e/mock_api_0204.py --port 0 기동 → MOCK_READY 대기
+  - 초기 스냅샷(GET state·session/current·config·config/dirty·system·/api/mock/fault) 수집
+  - 상태 변경(session start(FIXED) → pause, system 패치(dirty), fault 주입) + FSM 규약 확인(비허용 전이 400, fault 1회 소진)
+  - POST /api/mock/reset → 재조회 → 휘발 필드 제거 후 Deep Equal, Mock 종료
+  - 127.0.0.1 loopback만 사용(test_unit/ "네트워크 의존 금지" 규칙 예외)
+  - 종료 코드: 0 PASS / 1 FAIL / 2 Mock 기동 실패
+관련 문서:
+  - TEST_PLAN §3.1
+사용:
+  python src/v0204/tools/test_unit/check_mock_reset_0204.py
 """
 from __future__ import annotations
 

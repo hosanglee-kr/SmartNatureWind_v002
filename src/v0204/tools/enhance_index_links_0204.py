@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""계약 문서 "AI 빠른 참조" 블록의 §섹션을 실제 헤딩 앵커로 링크화.
-
-전략:
-- 각 문서의 TOC에서 `- [N.M 제목](#anchor)` 패턴을 파싱 → anchor 맵 구축
-- "## 🔍 AI 빠른 참조" 블록 영역에서 `§N.M` 패턴만 `[§N.M](#anchor)`로 변환
-- "연관 계약" 컬럼은 다른 문서 참조이므로 그대로 유지 (in-place 링크 X)
-- 이미 링크화된 항목은 skip (idempotent)
-
-Usage:
-    python src/v0204/tools/enhance_index_links_0204.py --dry-run
-    python src/v0204/tools/enhance_index_links_0204.py
-    python src/v0204/tools/enhance_index_links_0204.py --verify      # anchor 유효성 검증
-    python src/v0204/tools/enhance_index_links_0204.py --docs path1 path2
+"""
+소스명   : enhance_index_links_0204.py
+분류     : 게이트
+모듈명   : 문서 "AI 빠른 참조" 절 번호 링크화·앵커 검증
+기능 요약:
+  - 각 문서 목차(TOC)의 `[N.M 제목](#anchor)` 형식을 파싱해 앵커 맵 구축
+  - "AI 빠른 참조" 블록의 `§N.M`만 `[§N.M](#anchor)`로 변환("연관 계약" 열·이미 링크된 항목은 유지, 멱등)
+  - --verify: 목차 앵커가 실제 제목과 맞는지 검증
+  - 기본 대상: specification/(SPEC·API·ADR)·contracts/(CONTRACT·STATE·FLOW·BUDGET)·verification/TEST_PLAN
+관련 문서:
+  - README §4
+사용:
+  python src/v0204/tools/enhance_index_links_0204.py --verify
+  python src/v0204/tools/enhance_index_links_0204.py [--dry-run] [--docs <경로> ...]
 """
 from __future__ import annotations
 

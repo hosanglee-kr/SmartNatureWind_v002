@@ -1,37 +1,25 @@
 #!/usr/bin/env python3
 """
-src/v0204/docs/contracts 커밋 스크립트 (Python 3.7+ 크로스 플랫폼) - v0204 도구
-
-기능:
-  1. git 저장소 루트 자동 감지 (git rev-parse --show-toplevel)
-  2. 필수 문서 존재 검증 (--strict 시 선택 문서도 필수화)
-  3. staging 후 단일 커밋
-  4. 커밋 후 요약 출력 (author/date, 다음 push 명령)
-
+소스명   : commit_contracts_0204.py
+분류     : 게이트
+모듈명   : 계약 문서 검증·변경 이력 기록·커밋 도구
+기능 요약:
+  - git 저장소 루트 자동 감지, 필수 계약 문서 존재 검증(--strict 시 선택 문서도 필수), 스테이징 후 단일 커밋
+  - 문서 배치(contracts/ 단일 ↔ specification/·contracts/·verification/ 계층)를 폴더 존재로 자동 판별
+  - 통합 변경 이력 모드(CHANGELOG_0204.md가 있으면 자동): --add-revision이 CHANGELOG "이력" 표 맨 위에 1행
+    (날짜·세트 버전·대상 문서·절·요약·근거) 추가. 버전 미지정 시 첫 행 MINOR +1, same은 같은 버전
+  - 문서별 개정 이력 모드(CHANGELOG가 없을 때): 6문서 개정 이력 표 최신 행 위에 1행 삽입, 열은 헤더 이름으로 매핑하고
+    하나라도 해석 실패 시 전 문서 무수정
+  - --strict(통합 이력 모드): 스테이징된 spec·contracts·verification 문서가 있는데 CHANGELOG가 없으면 exit 3,
+    변경 영향 매트릭스의 "해당 시 갱신" 문서를 안내(실패 아님)
+  - 종료 코드: 0 정상 / 1 문서 누락·이력 해석 실패 / 2 Git 오류 / 3 CHANGELOG 행 누락(--strict)
+  - UTF-8 출력 강제(Windows cp949 회피)
+관련 문서:
+  - README §3 · TEST_PLAN §3.1
 사용:
-  python src/v0204/tools/commit_contracts_0204.py
+  python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
+  python src/v0204/tools/commit_contracts_0204.py --add-revision "요약" --targets "API §4, STATE §2" --refs 0204_0xx [--rev-ver same|CBD v4.1] [--revision-only]
   python src/v0204/tools/commit_contracts_0204.py -m "docs(contracts): 계약 문서 갱신"
-  python src/v0204/tools/commit_contracts_0204.py --dry-run
-  python src/v0204/tools/commit_contracts_0204.py --dry-run --strict  # CI gate
-
-  # [0204_017 DS-09] CBD 6문서 개정 이력 행 일괄 추가 (최신 행 위에 삽입)
-  python src/v0204/tools/commit_contracts_0204.py --add-revision "**제목**: 내용" --dry-run   # 미리보기
-  python src/v0204/tools/commit_contracts_0204.py --add-revision "..." --revision-only      # 기록만 (커밋 안 함)
-  python src/v0204/tools/commit_contracts_0204.py --add-revision "..." [--rev-ver v4.0] [--author "Claude Code"] [--date 2026-12-21]
-    · 버전: --rev-ver 지정 시 6문서 동일, 미지정 시 문서별 최신 행 버전의 마지막 자리 +1 (v3.17 → v3.18)
-    · 열 위치는 헤더 이름(날짜/버전/변경 내용·내용/작성자)으로 매핑, 하나라도 해석 실패 시 전 문서 무수정 + exit 1
-
-  # [0204_019_30 DS-05·06] 통합 변경 이력 모드 — src/v0204/docs/CHANGELOG_0204.md가 있으면 자동 전환
-  python src/v0204/tools/commit_contracts_0204.py --add-revision "요약" --targets "API §4, STATE §2" --refs 0204_0xx [--rev-ver same|CBD v4.1]
-    · CHANGELOG "이력" 표 맨 위에 1행(날짜·세트 버전·대상 문서·절·요약·근거). 버전 미지정 시 첫 행 MINOR +1, same은 같은 버전
-  --strict(통합 이력 모드): 스테이징된 spec·contracts·verification 문서가 있는데 CHANGELOG가 없으면 exit 3,
-    변경 문서별로 변경 영향 매트릭스의 "해당 시 갱신" 문서를 안내(실패 아님 — 설계 D-10)
-  문서 배치(현행 contracts/ ↔ 재편 specification/·contracts/·verification/)는 폴더 존재로 자동 판별
-
-종료 코드: 0 정상 / 1 문서 누락·이력 해석 실패 / 2 Git 오류 / 3 CHANGELOG 행 누락(--strict)
-
-지원 OS: Windows / macOS / Linux
-인코딩 : UTF-8 강제 (Windows cp949 회피)
 """
 
 from __future__ import annotations

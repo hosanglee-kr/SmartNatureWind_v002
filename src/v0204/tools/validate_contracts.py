@@ -1,30 +1,21 @@
 #!/usr/bin/env python3
 """
-validate_contracts.py — SSOT 자동 대조 CI (Phase 3 신규)
-
-[목적]
-  - 계약 문서(SPEC/README/BUDGET) ↔ C++ 헤더 ↔ JS 상수 3자 정합성 검증
-  - 코드 리뷰 누락으로 인한 표류(주로 문서 outdate) 원천 차단
-
-[검증 항목]
-  1. API 명세(AI Live 엔드포인트) 경로 ↔ W10_Web_Const_0204.h
-  2. API 명세(AI 안전 가드레일) 상수 ↔ W10_Web_0204.h::W10_AI_Limits
-  ※ 1·2는 문서 절 번호가 아니라 표기(경로·상수명)로 찾는다. 읽을 문서는 API_DOC_CANDIDATES 중
-     있는 것 전부(재편 후 specification/API_0204.md, 재편 전 contracts/SPEC_0204.md — 0204_019_30 DS-14)
-  3. C++ FSM 상태/이유명 ↔ offline 어댑터 (998.offline_0204.js)
-  4. SPA 스키마 규칙(SPEC 설정 스키마 절) ↔ cfg_pages_0204.json
-  ※ i18n ko/en 대칭성은 본 스크립트가 아닌 check_i18n.py --strict 가 독립 검사한다
-     (pio_gzip_0204.py·run_unit_0204.py 가 각각 1회 호출)
-
-[사용]
-  python src/v0204/tools/validate_contracts.py             # 리포트만
-  python src/v0204/tools/validate_contracts.py --strict    # exit 1
-  python src/v0204/tools/validate_contracts.py --warn-only # 경고만 (CI 초기)
-
-[Exit codes]
-  0 : 정합성 통과
-  1 : 위반 발견 (--strict)
-  2 : 파일 경로 오류
+소스명   : validate_contracts.py
+분류     : 게이트
+모듈명   : SSOT 자동 대조(문서 ↔ C++ 헤더 ↔ FE 설정·오프라인 어댑터)
+기능 요약:
+  - check_api_paths()  : API 명세의 AI Live 엔드포인트 경로 ↔ W10_Web_Const_0204.h
+  - check_ai_limits()  : API 명세의 AI 안전 가드레일 상수 ↔ W10_Web_0204.h::W10_AI_Limits
+    (절 번호가 아니라 경로·상수명 표기로 찾음, API_DOC_CANDIDATES 중 있는 문서 전부 읽음)
+  - check_fsm_names()  : C++ FSM 상태·이유명 ↔ 998.offline_0204.js
+  - check_spa_schema() : SPEC 설정 스키마 규칙 ↔ cfg_pages_0204.json
+  - i18n ko/en 대칭성은 check_i18n.py --strict가 따로 검사
+  - 종료 코드: 0 통과 / 1 위반(--strict) / 2 경로 오류
+  - pio_gzip_0204.py 스테이징·run_unit_0204.py(contracts 단계)가 호출
+관련 문서:
+  - TEST_PLAN §3.1 · API §7.4 · SPEC §4.4
+사용:
+  python src/v0204/tools/validate_contracts.py [--strict|--warn-only]
 """
 from __future__ import annotations
 

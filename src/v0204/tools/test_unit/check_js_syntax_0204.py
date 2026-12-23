@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """
-check_js_syntax_0204.py — v0204 FE JavaScript 구문 검사 (0204_017 DS-04, 읽기 전용)
-
-[검사 대상]
-  --src  : src/v0204/fe/src/html_v0204/js/**/*.js 원본 전수 (`node --check`)
-  --dist : src/v0204/fe/dist/html_v0204/*.js.gz 배포본을 해제해 `node --check`
-           (해제본은 작업 폴더에 `.js` 확장자로 기록 — `.mjs`/`.cjs` 금지, 해석 모드 고정)
-
-[종료 코드]
-  0 : 전부 PASS
-  1 : 구문 오류·Gzip 손상·대상 부재·node 미설치 (CI/정적 게이트에서는 node 필수)
-
-[사용]
+소스명   : check_js_syntax_0204.py
+분류     : 게이트
+모듈명   : FE JavaScript 구문 검사(읽기 전용)
+기능 요약:
+  - --src  : src/v0204/fe/src/html_v0204/js/**/*.js 원본 전수 `node --check`
+  - --dist : fe/dist/html_v0204/*.js.gz 배포본을 해제해 `node --check`(해제본은 `.js` 확장자로 기록 — 해석 모드 고정)
+  - 종료 코드: 0 전부 PASS / 1 구문 오류·Gzip 손상·대상 부재·node 미설치
+  - run_unit_0204.py의 js-src·js-dist 단계가 호출
+관련 문서:
+  - TEST_PLAN §3.1
+사용:
   python src/v0204/tools/test_unit/check_js_syntax_0204.py --src
   python src/v0204/tools/test_unit/check_js_syntax_0204.py --dist [--work-dir <path>]
 """

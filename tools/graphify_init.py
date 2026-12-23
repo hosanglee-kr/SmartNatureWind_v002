@@ -1,28 +1,19 @@
 #!/usr/bin/env python3
-"""v0204 graphify CLI 래퍼 (cross-platform).
-
-`.agents/skills/graphify/SKILL.md`의 PowerShell 파이프라인을 위임받는다.
-fast path(graph.json 존재 시 query 직행)는 이 래퍼를 거치지 않아도 된다.
-
-Subcommands:
-    build    그래프 빌드 (기본: full / --update / --cluster-only)
-    check    graph.json 존재 확인 (exit 0/1)
-    query    자연어 질문 BFS/DFS
-    path     두 노드 간 최단 경로
-    explain  단일 노드 설명
-    export   내보내기 (--html/--obsidian/--wiki/--svg/--graphml/--neo4j/--falkordb)
-    mcp      MCP stdio 서버 (--watch)
-
-Usage:
-    python tools/graphify_init.py build --mode deep
-    python tools/graphify_init.py check
-    python tools/graphify_init.py query "Session FSM이 어떻게 동작해?"
-    python tools/graphify_init.py query "..." --budget 1500 --dfs
-    python tools/graphify_init.py path "Session" "runCtx"
-    python tools/graphify_init.py explain "CT10::startSession"
-    python tools/graphify_init.py export --obsidian --obsidian-dir ~/vaults/my-project
-    python tools/graphify_init.py export --wiki --svg --graphml
-    python tools/graphify_init.py mcp --watch
+"""
+소스명   : graphify_init.py
+분류     : 그래프
+모듈명   : graphify CLI 래퍼(크로스 플랫폼)
+기능 요약:
+  - .agents/skills/graphify/SKILL.md의 PowerShell 파이프라인을 대신하는 정식 진입점
+  - 하위 명령: build(full/--update/--cluster-only) · check(graph.json 존재, exit 0/1) · query(BFS/DFS) · path · explain ·
+    export(--html/--obsidian/--wiki/--svg/--graphml/--neo4j/--falkordb) · mcp(stdio 서버, --watch)
+  - fast path: graph.json이 있으면 query는 이 래퍼 없이 직행 가능
+관련 문서:
+  - (없음)
+사용:
+  python tools/graphify_init.py check
+  python tools/graphify_init.py query "Session FSM이 어떻게 동작해?" [--budget 1500] [--dfs]
+  python tools/graphify_init.py path "Session" "runCtx"
 """
 from __future__ import annotations
 

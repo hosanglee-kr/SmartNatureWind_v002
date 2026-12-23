@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """
-tool_common_0204.py — v0204 도구 공통 설정·유틸 (0204_017 DS-05, import 전용)
-
-[제공]
-  find_repo_root()            : platformio.ini 가 있는 저장소 루트
-  load_tool_config(overrides) : tool_config_0204.jsonc 로드 + 병합 (CLI > ENV(V0204_*) > 파일 > 기본값)
-  find_free_port(preferred)   : preferred>0 이면 바인드 시도, 실패/0 이면 OS 할당, 그마저 실패 시 fallback_base+n
-  create_run_dir(kind)        : tools/.tmp/run_<YYYYMMDD_HHMMSS>_<kind>/ 생성 → RunDir.finalize() 로 latest_<kind>/ 미러링
-
-동등 구현: tool_common_0204.cjs (Node)
+소스명   : tool_common_0204.py
+분류     : 운영
+모듈명   : 도구 공통 설정·유틸(Python, import 전용)
+기능 요약:
+  - find_repo_root()            : platformio.ini가 있는 저장소 루트
+  - load_tool_config(overrides) : tool_config_0204.jsonc 로드 + 병합(CLI > ENV(V0204_*) > 파일 > 기본값)
+  - find_free_port(preferred)   : preferred>0이면 바인드 시도, 실패/0이면 OS 할당, 그마저 실패 시 fallback_base+n
+  - create_run_dir(kind)        : tools/.tmp/run_<YYYYMMDD_HHMMSS>_<kind>/ 생성 → RunDir.finalize()로 latest_<kind>/ 미러링
+  - Node 동등 구현: tool_common_0204.cjs
+관련 문서:
+  - TEST_PLAN §2.3
+사용:
+  from lib.tool_common_0204 import load_tool_config, create_run_dir   (src/v0204/tools 기준 import)
 """
 from __future__ import annotations
 

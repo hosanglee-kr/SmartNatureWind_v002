@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""지식 그래프(graphify-out/graph.json) 점검 도구 — 0204_019_26 DS-11, 0204_019_30 DS-10 §10.c.
-
-하위 명령
-  metrics  [--stage P1..P7] [--save NAME] [--compare NAME] [--simulate-missing FILE] [--json PATH]
-           현재 graph.json에서 지표를 계산한다. --stage는 0204_019_30 계획서 GRAPH_CHK 단계 기준으로 판정
-           (0204_019_26 기준은 모두 P1부터 회귀 기준으로 적용, 019_30 기준은 P1 idstab · P3 defines·ADR ·
-           P5 documented_in · P7 T-ID 정의 중복),
-           --save/--compare는 FE<->BE 브리지·ADR 허브 링크 집합을 저장·비교한다.
-  det      [--simulate-missing FILE]
-           graph.json 사본 2개(원순서·역순)에 graphify_sync_docs.py를 실행해 결과가 같은지 확인한다.
-  queries  [--save NAME | --compare NAME]
-           기준 질의 5종의 시작 노드·발견/표시 노드 수를 저장·비교한다.
-
-산출물: src/v0204/tools/.tmp/graph_check/ (Git 제외). graph.json은 읽기만 하고 바꾸지 않는다.
-종료 코드: 0 통과 / 1 판정 실패 / 2 실행 오류.
+"""
+소스명   : graph_check.py
+분류     : 그래프
+모듈명   : 지식 그래프(graphify-out/graph.json) 점검 도구
+기능 요약:
+  - metrics : graph.json 지표 계산, --stage P1..P7 단계 기준 판정(idstab·defines·ADR·documented_in·T-ID 정의 중복 등),
+    --save/--compare로 FE<->BE 브리지·ADR 허브 링크 집합 저장·비교
+  - det     : graph.json 사본 2개(원순서·역순)에 graphify_sync_docs.py를 실행해 결정성 확인
+  - queries : 기준 질의 5종의 시작 노드·발견/표시 노드 수 저장·비교
+  - graph.json은 읽기만, 산출물은 src/v0204/tools/.tmp/graph_check/
+  - 종료 코드: 0 통과 / 1 판정 실패 / 2 실행 오류
+관련 문서:
+  - (없음)
+사용:
+  python tools/graph_check.py metrics [--stage P1..P7] [--save NAME] [--compare NAME] [--simulate-missing FILE] [--json PATH]
+  python tools/graph_check.py det [--simulate-missing FILE]
+  python tools/graph_check.py queries [--save NAME | --compare NAME]
 """
 from __future__ import annotations
 

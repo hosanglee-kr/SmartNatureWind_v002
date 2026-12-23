@@ -1,30 +1,18 @@
 #!/usr/bin/env python3
 """
-check_i18n.py — i18n DICT 키 완전성 검증 (CI Gate)
-
-[목적]
-  - 프론트엔드 JS에서 SNW.I18n.t('key')로 참조되는 모든 키가
-    020.i18n.js DICT에 정의되어 있는지 검증
-  - 미정의 키 발견 시 exit 1 (CI 실패)
-
-[사용]
-  python src/v0204/tools/check_i18n.py                # 리포트만
-  python src/v0204/tools/check_i18n.py --strict       # 미정의 시 exit 1
-
-[검출 대상]
-  - SNW.I18n.t('key')
-  - SNW.I18n.t("key")
-  - I18n.t('key') (별칭)
-  - data-i18n="key" (HTML)
-
-[제외]
-  - 동적 키: t('preset.' + c)  (concat 표현식은 스킵)
-  - 주석 내부 (선택적 — 기본 포함)
-
-[Exit codes]
-  0 : 모든 키 정의됨 (또는 --strict 미사용)
-  1 : 미정의 키 발견 (--strict)
-  2 : 파일 경로 오류
+소스명   : check_i18n.py
+분류     : 게이트
+모듈명   : i18n DICT 키 완전성·ko/en 대칭성 검증
+기능 요약:
+  - FE JS·HTML의 SNW.I18n.t('key')·I18n.t('key')·data-i18n="key" 참조 키가 020.i18n.js DICT에 있는지 검사
+  - DICT의 ko/en 키 대칭성 검사(한쪽에만 있는 키 보고)
+  - 동적 키(문자열 연결 표현식)는 건너뜀
+  - 종료 코드: 0 통과(또는 --strict 미사용) / 1 미정의 키·ko/en 불일치(--strict) / 2 경로 오류
+  - pio_gzip_0204.py 스테이징 진입부·run_unit_0204.py(i18n 단계)·pre-commit 훅이 호출
+관련 문서:
+  - TEST_PLAN §3.1
+사용:
+  python src/v0204/tools/check_i18n.py [--strict] [--verbose]
 """
 from __future__ import annotations
 

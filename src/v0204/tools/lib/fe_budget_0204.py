@@ -1,23 +1,16 @@
 #!/usr/bin/env python3
 """
-fe_budget_0204.py — v0204 FE 배포 번들 용량 예산 판정 (0204_017 DS-03)
-
-[목적]
-  - fe/dist/html_v0204/ 의 gzip 에셋 6종과 합계를 바이트 상한과 대조한다.
-  - pio_gzip_0204.py 스테이징 말미와 test_unit/run_unit_0204.py 가 공용으로 호출한다.
-
-[상한 SSOT]
-  - BUDGET_0204.md §8.5 (본 파일의 DEFAULT_LIMITS_BYTES 는 그 사본 — 변경 시 같은 커밋으로 갱신)
-  - P2 기준선: P0 실측(2026-12-21) × 1.10 올림, mode=warn
-  - P4 재기준선(현행): esbuild Minify 후 실측(2026-12-21) × 1.10 올림, mode=strict
-    (Minify 폴백·우회 실행은 pio_gzip_0204.py 가 warn으로 강등 — NFR-02)
-
-[모드]
-  - warn   : 상한 초과 시 경고만, exit 0
-  - strict : 상한 초과 시 exit 1
-  - 공통   : 필수 에셋 누락 시 exit 1
-
-[CLI]  (lib/ 배치 규칙상 자가 진단 용도)
+소스명   : fe_budget_0204.py
+분류     : 빌드
+모듈명   : FE 배포 번들 용량 예산 판정
+기능 요약:
+  - check_bundle_budget() : fe/dist/html_v0204/의 gzip 에셋 6종과 합계를 바이트 상한과 대조
+  - baseline_limits()     : 기본 상한 DEFAULT_LIMITS_BYTES(BUDGET §8.5.1의 사본 — 변경 시 같은 커밋으로 갱신) 반환
+  - 모드: warn(초과 시 경고, exit 0) / strict(초과 시 exit 1) / 공통으로 필수 에셋 누락 시 exit 1
+  - pio_gzip_0204.py 스테이징 말미와 test_unit/run_unit_0204.py(budget 단계)가 공용 호출(import 전용 모듈, CLI는 자가 진단용)
+관련 문서:
+  - BUDGET §8.5.1
+사용:
   python src/v0204/tools/lib/fe_budget_0204.py [--mode warn|strict] [--json] [--dist-dir <path>]
 """
 from __future__ import annotations

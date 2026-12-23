@@ -7,6 +7,8 @@
   - `graphify update . --force`(코드 AST만)에 더해 계약 문서·AGENTS.md·README.md·운영 문서의 파일·섹션 계층과
     본문 표기(백틱·API 경로·코드 블록·링크) 연결을 로컬 파싱으로 graph.json에 보강
   - FE↔BE 상수/API/FSM 매핑 엣지, C++ 정의 노드, 시험 T-ID 연결, 소스 머리 주석 관련 문서 연결, ADR 허브 동기화
+  - C++ 정의: graphify가 이미 만든 정의 노드(`CL_X::m()`, static 메서드 등)도 헤더 선언과 `implemented_in` 연결(오버로드 제외)
+  - ADR 허브: 주석 참조 개념 노드(`ADR-000x`, docref)도 허브에 연결
   - header_doc_refs(): 머리 주석의 `관련 문서` 절 참조 추출(check_src_header_0204.py도 사용)
   - 빈 라벨 노드는 파일명으로 보정, `_origin == "local_md_sync"` 노드/링크를 지우고 다시 만들어 멱등
   - 종료 코드는 항상 0(그래프 파일이 없으면 SKIP, 연결 대상이 없으면 WARN 후 계속)
@@ -290,10 +292,25 @@ def sync_cpp_defs(nodes: list[dict], links: list[dict], file_to_id: dict[str, st
     for e in links:
         if e.get("relation") == "method" and files.get(e["target"], "").endswith(".h"):
             decls.setdefault((labels.get(e["source"], ""), _key(labels.get(e["target"], ""))), set()).add(e["target"])
-    rep = {"detected": len(defs), "existing": 0, "created": 0, "overload_skipped": [], "no_decl": []}
+    # graphify가 정의 노드(`CL_X::m()`)를 이미 만든 위치 → 노드 ID (static 메서드 등, 0204_019_37 DS-04)
+    at_def: dict[tuple[str, str], list[str]] = {}
+    for n in nodes:
+        if n.get("_origin") != SYNC_ORIGIN and "::" in str(n.get("label", "")):
+            at_def.setdefault((n.get("source_file", ""), n.get("source_location", "")), []).append(n["id"])
+    linked = {(e["source"], e["target"]) for e in links if e.get("relation") == "implemented_in"}
+    rep = {"detected": len(defs), "existing": 0, "linked_existing": 0, "created": 0, "overload_skipped": [], "no_decl": []}
     for rel, line, cls, mth in defs:
         if (rel, f"L{line}") in at:
             rep["existing"] += 1
+            cand = decls.get((cls, mth), set())
+            hits = [i for i in at_def.get((rel, f"L{line}"), []) if _key(labels.get(i, "")) == mth]
+            if count[(cls, mth)] == 1 and len(cand) == 1 and len(hits) == 1:
+                decl = next(iter(cand))
+                if decl != hits[0] and (decl, hits[0]) not in linked:
+                    links.append(_link(decl, hits[0], "implemented_in", "cpp_definition_existing", rel,
+                                       loc=line, score=0.95, weight=1.0))
+                    linked.add((decl, hits[0]))
+                    rep["linked_existing"] += 1
             continue
         if count[(cls, mth)] > 1:
             rep["overload_skipped"].append(f"{cls}::{mth}")
@@ -313,6 +330,7 @@ def sync_cpp_defs(nodes: list[dict], links: list[dict], file_to_id: dict[str, st
         rep["created"] += 1
     rep["overload_skipped"] = sorted(set(rep["overload_skipped"]))
     stats["cppdef"] = rep["created"]
+    stats["cppdef_linked"] = rep["linked_existing"]
     stats["cppdef_skip"] = len(defs) - rep["existing"] - rep["created"]
     return rep
 
@@ -809,7 +827,10 @@ def sync_adr_hubs(nodes: list[dict], links: list[dict], file_to_id: dict[str, st
         if m_adr and n.get("source_file"):
             f_id = file_to_id.get(Path(n["source_file"]).name)
             if f_id:
-                adr_sources.setdefault(f"ADR-{int(m_adr.group(1)):04d}", set()).add(f_id)
+                code = f"ADR-{int(m_adr.group(1)):04d}"
+                adr_sources.setdefault(code, set()).add(f_id)
+                if n.get("file_type") == "concept":  # 주석 참조 개념 노드(docref)도 허브에 연결(0204_019_37 DS-01)
+                    adr_sources[code].add(n["id"])
     for doc_n in nodes:
         if doc_n.get("_origin") == SYNC_ORIGIN and doc_n.get("file_type") == "doc":
             for m_doc in ADR_DOC_RE.finditer(str(doc_n.get("label", ""))):
@@ -938,7 +959,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"[sync_docs] 완료: docs {s['docs']}(sections {s['sections']}, items {s['items']}) · links {links_total}"
         f"(ref {s['ref']}/cites {s['cites']}/contains {s['contains']}/defines {s['defines']}) · documented_in {s['documented_in']}"
-        f" · cppdef {s['cppdef']}(skip {s['cppdef_skip']})"
+        f" · cppdef {s['cppdef']}(skip {s['cppdef_skip']}, existing+{s.get('cppdef_linked', 0)})"
         f" · tests {s['tests']} · bridges {s['bridges']} · ADR {s['adr_hubs']}({s['adr_links']})"
         f" · labels {s['fixed_labels']} · warn {len(rep['warnings'])} · t={r['seconds']:.2f}s"
     )

@@ -58,7 +58,7 @@
 |---|---|---|---|---|
 | `runCtx` | T-loop (`CT10::tickLoop`) | T-async (`exportStateJson_v02`), T-loop | `CT10::s_stateMutex` (100ms) | FSM 상태/이유/홀드 |
 | `overrideState` | T-loop, T-async (`startOverride*`) | T-loop (`tickOverride`, `decideRunSource`) | `CT10::s_stateMutex` | 수동/오버라이드 |
-| `autoOffRt` | T-loop (`tickLoop`) | T-loop | `CT10::s_stateMutex` | AutoOff 런타임 |
+| `triggerRt` (`ST_CT10_TriggerRuntime_t`) | T-loop (`tickLoop`·`checkTriggers`), T-async (`applyRuleToTriggerRt`·`resumeSession`) | T-loop, T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | 규칙 타이머·offTime·Pause 누적 런타임. 실행 단위 교체 시 `triggerRt = {}` |
 | `scheduleSegRt` / `profileSegRt` | T-loop (`tickSegmentSequence`) | T-loop | `CT10::s_stateMutex` | 세그먼트 스텝/경과 |
 | `_persistOffTimeLastYday` | T-loop (`reloadAll` 리셋) | T-loop (`checkAutoOff`) | `CT10::s_stateMutex` | offTime 재트리거 방지 |
 | `_autoOffLatched` | T-loop (발동 시 `true`), T-async (`POST /api/v001/control/ack` 해제 시 `false`) | T-loop (`decideRunSource`) | `CT10::s_stateMutex` | 사용자 확인 전 재진입 차단 |
@@ -78,7 +78,8 @@
 | `_session.payload.playlist.profileName` | T-async (`startSession` PLAYLIST) | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | NowPlaying Bar 제목 |
 | `_session.payload.playlist.currentStepStartMs` | T-loop (startSession), T-async (pause/resume 시 시프트) | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | stepRemainSec 계산 기준점 |
 | `runCtx.state` | T-loop (`applyDecision`) | T-async (`exportStateJson_v02`), T-loop | `CT10::s_stateMutex` | FSM 실제 상태 (session과 별개) |
-| `s_aiDailyUsage` (N10) | T-async (`reportAIUsage`, `resetAICost`) | T-async (`getAIDailyUsage`) | `N10::s_mutex` | 당일 비용 누적 및 자정 자동 리셋 (NVS 4키 영구화) |
+| `s_aiUsage` (N10, `ST_N10_AIDailyUsage_t`) | T-async (`reportAIUsage`, `resetAICost`) | T-async (`getAIDailyUsage`) | `N10::s_mutex` | 당일 비용 누적 및 자정 자동 리셋 (NVS 4키 영구화) |
+| `s_dhtCache` (`CT10_Ctl_Basic_0204.cpp` 파일 범위: `temp`·`hum`·`lastReadMs`) | T-dht (`_ct10_readDhtOnce`) | T-loop·T-async (`getCurrentTemperatureMock`·`getCurrentHumidityMock`) | `s_dhtMux` (portMUX) | 초기값 24.0 °C / 55 % |
 | `s_promptCache` (CT10_AI) | T-async (`buildAIPromptStrict`) | T-async | 30초 유효 타임스탬프 | I2C 센서 블로킹 및 힙 파편화 방지 |
 | `runtimeAutoOff` (CT10 `_session.runtimeAutoOffMin`, `runtimeAutoOffStartMs`) | T-async (`setSessionAutoOff`, `POST /control/timer`, `AI set_timer`), T-loop (`tickLoop` 만료) | T-async (`getTimerDurationMin`, `getSessionAutoOffRemainSec`), T-loop | `CT10::s_stateMutex` | 하드웨어 백엔드 타이머 런타임 상태 (만료 시 stopSession + setAutoComfort(false)) |
 | `s_autoComfortEnabled` (CT10) | T-async (`POST /comfort/auto`), T-loop (`begin()`) | T-loop (`tickAutoComfort`), T-async (`GET /comfort/auto`) | `CT10::s_stateMutex` + NVS | Comfort 자동 모드 활성 플래그 |
@@ -112,18 +113,20 @@
 
 ### 2.2 상태 전이 우선순위 (`decideRunSource`)
 
-```text
-[1] overrideState.active                → OVERRIDE
-[2] _autoOffLatched                     → AUTOOFF_STOPPED (Stop 래치)
-[3] checkTriggers() == STOP             → AUTOOFF_STOPPED (TEMP_LOW_STOP / DI_LOW_STOP)
-[4] checkTriggers() == PAUSE            → ENV_PAUSED (pauseMask != 0)
-[5] ENV_PAUSED 상태 + 모든 조건 해소     → 재개 (계속 진행)
-[6] useProfileMode + profile 유효         → PROFILE_RUN
-[7] useProfileMode + profile 미선택       → IDLE (F-5)
-[8] !TM10::isTimeValid()                → TIME_INVALID
-[9] findActiveScheduleIndex() >= 0       → SCHEDULE_RUN
-[10] else                               → IDLE
-```
+위에서부터 처음 맞는 조건이 다음 상태를 정한다. 실행 문맥 = `ENV_PAUSED` 상태이거나 오버라이드·프로필·스케줄 실행 중.
+
+| 순서 | 조건 | 다음 상태 | reason | sim 정지 |
+|---|---|---|---|---|
+| 1 | `_autoOffLatched` | AUTOOFF_STOPPED | 기존 유지 | 예 |
+| 2 | 실행 문맥 + `checkTriggers()` STOP | AUTOOFF_STOPPED | `AUTOOFF_TIMER`/`AUTOOFF_TIME`/`TEMP_LOW_STOP`/`DI_LOW_STOP` | 예 |
+| 3 | 실행 문맥 + `checkTriggers()` PAUSE | ENV_PAUSED | 기존 유지, `pauseReason` 설정 | 예 |
+| 4 | `overrideState.active` (Pause 해소 후 자동 복귀 포함) | OVERRIDE | `OVERRIDE_ACTIVE` | 아니오 |
+| 5 | `useProfileMode` + 프로필 선택됨 | PROFILE_RUN | `PROFILE_MODE` | 아니오 |
+| 6 | `useProfileMode` + 미선택 (F-5) | IDLE | `PROFILE_MODE` | 예 |
+| 7 | `runSource=USER_PROFILE` + 프로필 선택됨 | PROFILE_RUN | `USER_PROFILE_ACTIVE` | 아니오 |
+| 8 | `!TM10::isTimeValid()` | TIME_INVALID | `TIME_NOT_VALID` | 예 |
+| 9 | 스케줄 없음 / 활성 스케줄 있음 | IDLE / SCHEDULE_RUN | `NO_SCHEDULES` / `SCHEDULE_ACTIVE` | — |
+| 10 | 그 밖 | IDLE | `NO_ACTIVE_SCHEDULE` | — |
 
 ### 2.3 상태 전이표
 
@@ -133,7 +136,7 @@
 |---|---|---|---|---|
 | Any | OVERRIDE | 수동 API 호출 | 세그먼트 런타임 클리어, 팬 즉시 구동 | 시간 만료/명시 정지 |
 | Any | AUTOOFF_STOPPED | 타이머/offTime/offTemp | `sim.stop()`, `_autoOffLatched=true` | `ackEvent`/`setMode`/`startOverride` |
-| Any | MOTION_BLOCKED | `isMotionBlocked()` | `sim.stop()` | 재실 감지 회복 |
+| 실행 문맥 | ENV_PAUSED | `checkTriggers()` PAUSE (재실 미감지·저온·저DI) | `sim.stop()`, `pauseReason`·`pauseMask` 설정 | `pauseMask == 0` 시 이전 실행 복귀 |
 | Any | TIME_INVALID | NTP 미동기 + 스케줄 진입 | `sim.stop()`, 3초 홀드 | `s_timeValid=true` |
 | Any | SCHEDULE_RUN | 활성 시간대 + 재실 | 세그먼트 시퀀스, PWM | 스케줄 종료/모션 차단 |
 | Any | PROFILE_RUN | 프로파일 모드 + 재실 | 프로파일 시퀀스 | 종료/수동 정지 |
@@ -217,6 +220,14 @@ t=65ms : tickLoop → decideRunSource → PROFILE_RUN
 | `s_chartBuffer[120]` | `tick()` (`_recursiveMutex` 내) | 1Hz/2Hz 샘플 |
 | `s_chartHead`, `s_chartCount` | `tick()`, `toChartJson` | 링버퍼 삽입/상한 120 |
 
+**바람 위상 전이** (`updatePhase()`, `phaseDurationSec` 만료 때만 전이, 풍속 하한 0.2 m/s):
+
+| 현재 위상 | 다음 위상 확률 | 진입 후 지속(s) | 풍속 구간 (Δ = max(base 스팬, 0.5)) |
+|---|---|---|---|
+| CALM | NORMAL 70 % / STRONG 30 % | 90~210 | baseMin ~ baseMin+0.60Δ |
+| NORMAL | CALM 40 % / NORMAL 40 % / STRONG 20 % | 120~300 | baseMin+0.15Δ ~ baseMin+0.85Δ |
+| STRONG | NORMAL 70 % / CALM 30 % | 60~150 | baseMin+0.40Δ ~ baseMax |
+
 **불변식 (Invariants)**:
 - `currentWindSpeed ∈ [G_S10_WIND_MIN_MS, G_S10_WIND_MAX_MS]` = `[0.2, 11.0]` m/s (**Batch C 상수**)
 - `s_chartCount ≤ CHART_CAPACITY (= 120)`
@@ -267,6 +278,8 @@ t=120s+ : isActive()==false (단일 판정) ✓
 
 - `s_staConnected`: `std::atomic<bool>` (**D-4**). GOT_IP 시 `store(true)`, DISCONNECTED 시 `store(false)`.
 - `s_reconnectAttempts`: 연속 실패 (최대 `G_WF10_RECONNECT_MAX=5`, **C-7**)
+- **모드** `wifiMode`: 0=AP 전용, 1=STA 전용(연결 실패 시 `WIFI_AP_STA`로 바꿔 SoftAP 폴백), 2=AP+STA(기본, 둘 중 하나라도 성공하면 성공)
+- SoftAP 비밀번호가 8자 미만이면 비워서 개방형 AP로 띄운다(WPA2 거부 방지). 호스트 이름은 `NatureWind-%04X`(난수)
 - 재연결 백오프: `G_WF10_BACKOFF_INIT_MS=500` × `G_WF10_BACKOFF_MUL=2` → `G_WF10_BACKOFF_MAX_MS=4000` 상한 (**C-8**)
 
 ---
@@ -279,6 +292,9 @@ t=120s+ : isActive()==false (단일 판정) ✓
 - `s_timeSyncedRecently`: 최근 10분 (`G_TM10_SYNC_RECENT_WINDOW_MS`) 내 동기화 성공
 - `s_waitingCallback`: SNTP 응답 대기 (15초 초과 시 다음 fallback 서버)
 - `s_wifiUp == false` 시 SNTP 실행 안 함
+- **서버 풀 4개**: `[0]` `timeCfg.ntpServer`(기본 `kr.pool.ntp.org`), `[1..3]` `ntpFallbackServers`(빈 값이면 `time.google.com`·`pool.ntp.org`·`time.cloudflare.com`). 15초 무응답이면 2초(`G_TM10_RETRY_BACKOFF_MS`) 뒤 다음 서버
+- **동기 주기**: `syncIntervalMin`(0이면 6시간)을 5분~24시간으로 클램프해 `esp_sntp_set_sync_interval()`에 넣는다
+- 유효 상태에서 `_isTimeSane()`이 깨지면 `s_timeValid=false` 후 재동기. Wi-Fi 끊김 시 SNTP만 멈추고 `s_timeValid`는 `_isTimeSane()` 결과로 유지
 - `_isTimeSane()`이 `A20_Const::G_TIME_EPOCH_SANE_MIN` / `G_TIME_YEAR_MIN/MAX` 사용
 
 ### 5.1 W10 AI 프록시 Job 슬롯 상태머신
@@ -371,7 +387,7 @@ CT10_WS_tick (T-loop)
 pauseSession()
   ├─ ① 검증: _session.type != NONE, _session.state == ACTIVE
   ├─ ② 백업 (_pausedExec):
-  │     valid=true, runSource, profileIndex, override, profileSegRt, autoOffRt
+  │     valid=true, runSource, profileIndex, override, profileSegRt, triggerRt
   ├─ ③ 물리 정지: sim.stop() + pwm 0%
   ├─ ④ 실행 상태 해제:
   │     overrideState = 0, runSource = NONE, curProfileIndex = -1, profileSegRt.index = -1
@@ -385,7 +401,7 @@ pauseSession()
 resumeSession()
   ├─ ① 검증: _session.state == PAUSED, _pausedExec.valid == true
   ├─ ② 일시정지 시간 계산: pauseDuration = millis() - pausedAtMs
-  ├─ ③ 백업 복원: runSource, curProfileIndex, overrideState, profileSegRt, autoOffRt
+  ├─ ③ 백업 복원: runSource, curProfileIndex, overrideState, profileSegRt, triggerRt
   ├─ ④ Smart Resume (PLAYLIST만):
   │     ├─ > 30분 (S_PAUSE_STEP_RESET_MS):  step=1, phaseStart=millis()
   │     ├─ 5~30분 (S_PAUSE_CONTINUE_MS):    phaseStart=millis() (step 유지)
@@ -450,7 +466,7 @@ stopSession()
 |---|---|---|---|
 | `AUTOOFF_STOPPED` | 3초 (`S_EVENT_HOLD_MS`) | 선택 | `ackEvent` / 사용자 재개 |
 | `TIME_INVALID` | 3초 | ❌ | NTP 회복 |
-| `MOTION_BLOCKED` | 없음 | ❌ | 재실 감지 |
+| `ENV_PAUSED` | 없음 | ❌ | Pause 조건 모두 해소(자동 재개) |
 
 ### 7.4 Pause Reason 및 Stop Reason
 
@@ -476,11 +492,13 @@ pauseMask == 0 일 때만 ENV_PAUSED 해소 (완전 재개)
 
 | 값 | 이름 | 조건 | ACK |
 |:---:|---|---|:---:|
-| 9 | `AUTOOFF_TIMER` | `timerArmed && elapsedMin >= timerMinutes` | ✅ |
+| 9 | `AUTOOFF_TIMER` | `timerArmed && 순수 가동 분 >= timerMinutes` (아래 식) | ✅ |
 | 10 | `AUTOOFF_TIME` | `offTime` 도달 (yday 1회) | ✅ |
 | 11 | `USER_STOP` | `stopSession()` 명시 호출 | ✅ |
 | 12 | `TEMP_LOW_STOP` | `tempLow.mode==STOP && tempC < threshold` | ✅ |
 | 13 | `DI_LOW_STOP` | `diLow.mode==STOP && DI < threshold` | ✅ |
+
+- **규칙 타이머 순수 가동 시간**: `net = now − timerStartMs − (pausedAccumMs + 진행 중 pause 경과)`, `net/60000 ≥ timerMinutes`이면 `AUTOOFF_TIMER`. 남은 시간 표시(`getSessionAutoOffRemainSec`)도 같은 식을 쓴다.
 
 ---
 
@@ -499,8 +517,8 @@ pauseMask == 0 일 때만 ENV_PAUSED 해소 (완전 재개)
 | `C10_Config_WindDc_*` | 프리셋 CRUD | - |
 | `TM10_TimeMg_0204.cpp` | SNTP 상태 | (모두 헤더 inline static) |
 | `CT10_Ctl_AIPrompt_0204.cpp` | `s_promptCache`, `s_promptCacheValidUntil` (30초 캐시) | - |
-| `CT10_Ctl_AIAction_0204.cpp` | 13개 안전 도구 디스패처 (set_timer 포함, CT10 공개 함수 위임) | - |
-| `W10_Web_Routes_AILive_0204.cpp` | Live 토큰 / 30분 상한 판정 및 일일 비용 라우팅 핸들러 | - |
+| `CT10_Ctl_AIAction_0204.cpp` | 14개 안전 도구 디스패처 (set_timer 포함, CT10 공개 함수 위임) | - |
+| `W10_Web_Routes_AILive_0204.cpp` | Live 토큰 발급(일일 누적 오디오 1,800초 한도 판정)·사용량 기록 라우팅 핸들러 | - |
 | `W10_Web_Gemini_0204.cpp` | AI 프록시 비동기 Job 슬롯 (`IDLE/RUNNING/DONE/ERROR`, 30s TTL, 전이 규칙 [§5.1](#51-w10-ai-프록시-job-슬롯-상태머신)) | `s_aiJobMutex` |
 
 > **F-10 계약**: 분할 .cpp 간 공유 매크로는 `*_Internal_0204.h` 승격 필수. 파일 스코프 정의 금지.

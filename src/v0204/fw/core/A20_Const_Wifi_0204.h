@@ -18,11 +18,11 @@
 #include "A20_Const_Const_0204.h"
 
 
-typedef enum : uint8_t {
+enum EN_A20_WIFI_MODE_t : uint8_t {
     EN_A20_WIFI_MODE_AP     = 0,
     EN_A20_WIFI_MODE_STA    = 1,
     EN_A20_WIFI_MODE_AP_STA = 2,
-} EN_A20_WIFI_MODE_t;
+};
 
 // ------------------------------------------------------
 // WIFI 설정 (cfg_wifi_xxx.json) : camelCase 정합

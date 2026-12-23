@@ -389,7 +389,6 @@ class CL_A40_MuxGuard_Critical {
   private:
     portMUX_TYPE* _flagSpinlock = nullptr;
 };
-using CL_A40_muxGuard_Critical = CL_A40_MuxGuard_Critical;
 
 // ======================================================
 // 4) Dirty Flag Atomic Helper

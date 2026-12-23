@@ -44,29 +44,29 @@
 /* ======================================================
  * [v0204 신규] Session Type / Trigger / Runtime State
  * ====================================================== */
-typedef enum : uint8_t {
+enum EN_CT10_session_type_t : uint8_t {
     EN_CT10_SESSION_NONE        = 0,
     EN_CT10_SESSION_PLAYLIST    = 1, // Profile 재생 (Step 시퀀스)
     EN_CT10_SESSION_PRESET      = 2, // 프리셋 1개 즉시 실행
     EN_CT10_SESSION_FIXED       = 3, // PWM 고정 (일반 선풍기)
     EN_CT10_SESSION_AUTO_FULL   = 4, // [Phase 2] 완전 자동 (5분 주기 프리셋 자동 선택)
     EN_CT10_SESSION_AUTO_SELECT = 5, // [Phase 2] 선택 자동 (기본 유지 + 환경 보정)
-} EN_CT10_session_type_t;
+};
 
-typedef enum : uint8_t {
+enum EN_CT10_trigger_t : uint8_t {
     EN_CT10_TRIGGER_NONE               = 0,
     EN_CT10_TRIGGER_MANUAL             = 1, // 사용자 "▶ 재생" / 1~5단
     EN_CT10_TRIGGER_SCHEDULE           = 2, // 시간 윈도우 진입
     EN_CT10_TRIGGER_AUTO_COMFORT       = 3, // [Stage 10.1 갭 3-A] Comfort 자동 모드
     EN_CT10_TRIGGER_MANUAL_AUTO_FULL   = 4, // [Phase 2] 완전 자동 수동 트리거
     EN_CT10_TRIGGER_MANUAL_AUTO_SELECT = 5, // [Phase 2] 선택 자동 수동 트리거
-} EN_CT10_trigger_t;
+};
 
-typedef enum : uint8_t {
+enum EN_SESSION_runtime_t : uint8_t {
     EN_SESSION_ACTIVE    = 0,
     EN_SESSION_PAUSED    = 1,
     EN_SESSION_COMPLETED = 2,
-} EN_SESSION_runtime_t;
+};
 
 /* ======================================================
  * [v0204 신규] Session Context (Manual + Schedule 통합)
@@ -126,13 +126,13 @@ typedef struct ST_CT10_SessionContext_t {
     ST_CT10_SessionContext_t() { memset(this, 0, sizeof(*this)); }
 } ST_CT10_SessionContext_t;
 
-typedef enum : uint8_t {
+enum EN_CT10_run_source_t : uint8_t {
     EN_CT10_RUN_NONE         = 0,
     EN_CT10_RUN_SCHEDULE     = 1,
     EN_CT10_RUN_USER_PROFILE = 2
-} EN_CT10_run_source_t;
+};
 
-typedef enum : uint8_t {
+enum EN_CT10_state_t : uint8_t {
     EN_CT10_STATE_IDLE            = 0,
     EN_CT10_STATE_OVERRIDE        = 1,
     EN_CT10_STATE_PROFILE_RUN     = 2,
@@ -140,16 +140,16 @@ typedef enum : uint8_t {
     EN_CT10_STATE_AUTOOFF_STOPPED = 5,
     EN_CT10_STATE_TIME_INVALID    = 6,
     EN_CT10_STATE_ENV_PAUSED      = 7,
-} EN_CT10_state_t;
+};
 
-typedef enum : uint8_t {
+enum EN_CT10_pause_t : uint8_t {
     EN_CT10_PAUSE_NONE     = 0,
     EN_CT10_PAUSE_MOTION   = 1,
     EN_CT10_PAUSE_TEMP_LOW = 2,
     EN_CT10_PAUSE_DI_LOW   = 3,
-} EN_CT10_pause_t;
+};
 
-typedef enum : uint8_t {
+enum EN_CT10_reason_t : uint8_t {
     EN_CT10_REASON_NONE                = 0,
     EN_CT10_REASON_OVERRIDE_ACTIVE     = 1,
     EN_CT10_REASON_PROFILE_MODE        = 2,
@@ -164,7 +164,7 @@ typedef enum : uint8_t {
     EN_CT10_REASON_USER_STOP           = 11,
     EN_CT10_REASON_TEMP_LOW_STOP       = 12,
     EN_CT10_REASON_DI_LOW_STOP         = 13,
-} EN_CT10_reason_t;
+};
 
 typedef struct {
     EN_CT10_state_t      nextState;
@@ -253,18 +253,18 @@ char     rcRecStyle[A20_Const::MAX_CODE_LEN]; // 마지막 평가의 추천 스�
 ST_CT10_TriggerRuntime_t;
 
 // [0204_019] 규칙 스마트 쾌적 실행 단위 / 평가 결과
-typedef enum : uint8_t {
+enum EN_CT10_rc_unit_t : uint8_t {
     EN_CT10_RC_UNIT_NONE     = 0,
     EN_CT10_RC_UNIT_PRESET   = 1, // PRESET 세션 (override 경로)
     EN_CT10_RC_UNIT_PROFILE  = 2, // PLAYLIST 세션 · 프로필 실행 (세그먼트 경로)
     EN_CT10_RC_UNIT_SCHEDULE = 3, // 스케줄 실행 (세그먼트 경로)
-} EN_CT10_rc_unit_t;
+};
 
-typedef enum : uint8_t {
+enum EN_CT10_rc_action_t : uint8_t {
     EN_CT10_RC_ACTION_NONE     = 0,
     EN_CT10_RC_ACTION_ADJUSTED = 1, // level 2: 스타일 조정
     EN_CT10_RC_ACTION_HINT     = 2, // level 1: 추천 알림만
-} EN_CT10_rc_action_t;
+};
 
 const char* CT10_stateToString(EN_CT10_state_t p_s);
 const char* CT10_reasonToString(EN_CT10_reason_t p_r);

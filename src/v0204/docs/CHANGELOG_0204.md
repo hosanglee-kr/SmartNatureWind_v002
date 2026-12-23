@@ -31,6 +31,7 @@
 
 | 날짜 | 세트 버전 | 대상 문서·절 | 요약 | 근거 |
 |---|---|---|---|---|
+| 2026-12-23 | CBD v5.6 | STATE §2.2 | 표기 정정 — STATE §2.2 대상 코드 줄, AGENTS.md §2 BUDGET 시작 절 §10(보관) → §9 | 0204_019_30 P3 |
 | 2026-12-23 | CBD v5.6 | docs/spec → 백업 | 이전 스펙 통폐합 마감 — 대응표 history/SPEC_MERGE_MAP_0204(311행: v001 79·APP-02/FN-03 36·FN-01~07/APP-03/보완/양식 146·APP-01 50, 분석 번호 → 최종 위치), docs/spec/0204-v001·0204-v002 → src_backup/v0204_backup/docs_spec/(0바이트 2개 삭제) | 0204_019_30 P3 REQ-09 |
 | 2026-12-23 | CBD v5.6 | MOVE_MAP, 링크 | P3 절 이동·제목 정리 대응을 history/MOVE_MAP_0204에 기록(121행: SPEC → SPEC·API·ADR·BUDGET, L2 제목 정리, 보관 절 → MILESTONES)하고 md_links.py rewrite로 링크 11개 재배선 | 0204_019_30 P3 |
 | 2026-12-23 | CBD v5.6 | README 전체 | README 색인 재작성 — 표준 목차 7절(문서 목록·역할·소유 대상, 정의 소유 표, 변경 영향 매트릭스, 계층·폴더 규칙, 모듈↔파일 지도, 기능 → 관련 절 지도, 용어집 21항 — v002 Master Index 흡수). AGENTS.md §2에 API·ADR·CHANGELOG 행 추가, TEST_PLAN_L* 표기 → TEST_MANUAL_L*(D02 문서 집합 일치) | 0204_019_30 P3 REQ-09 |

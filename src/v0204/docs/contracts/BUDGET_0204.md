@@ -62,7 +62,7 @@
 | `esp_task_wdt_reset()` | < 10 μs | 레지스터 갱신 |
 | **[F-05] `consumePendingReload()`** | **< 1 μs** | atomic exchange |
 | **[F-05] `reloadAll()`** | **100 ~ 500 ms** | Reload 발생 주기에만 1회 스파이크 (WDT 안전) |
-| `CT10::tick()` | 1 ~ 5 ms | 40ms 스로틀, FSM + 물리 |
+| `CL_CT10_ControlManager::tick()` | 1 ~ 5 ms | 40ms 스로틀, FSM + 물리 |
 | **`tickAutoComfort()`** | **< 0.1 μs** (게이트 미도달) / **< 150 μs** (기동 시) | 5분 게이트, 평상 조기 반환, 만료 시 추천 산출 및 프리셋 세션 시작 |
 | **`tickRuleComfort()`** | **< 1 μs** (규칙 비활성·주기 미도달 조기 반환) / **< 300 μs** (평가 시, 추정) | 실효 주기 `max(intervalMin,5)`분. 평가 시 추천 산출 + `level 2`에서 `S20_resolveWindParams` 1회(세그먼트) 또는 `startOverridePreset`(PRESET). 세그먼트 OFF 구간에서는 매 tick 스냅샷 포인터 캡처(portMUX)만 수행 |
 | **[F-06] `_pendingMotionSimApply` 소비** | **< 100 μs** | atomic exchange + 파라미터 복사 |
@@ -232,7 +232,7 @@ F-05(reload 위임)·F-06(motion sim 위임)·D-1(WS mutex 배치) 적용 상태
 
 ## 9. 메모리 사용 실측 (buildfs/링크 결과)
 
-**대상 코드**: `boards/partitions_4mb_ota_0204.csv` · `platformio.ini`
+**대상 코드**: `boards/partitions_4mb_ota_0204.csv` · `platformio.ini` · `pio_gzip_0204.py`
 
 > **현행 파티션 SSOT**: `boards/partitions_4mb_ota_0204.csv` (S3/C3 공통 — `app0`/`app1` 각 **`1,900,544 B` / 1,856 KB**, `spiffs`/LittleFS **`262,144 B` / 256 KB**, `coredump` **`65,536 B` / 64 KB**).
 

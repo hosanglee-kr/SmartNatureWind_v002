@@ -78,8 +78,8 @@
 | `C10::s_rootSwapMux` | portMUX | 정적 | Critical | `g_A20_config_root` 8포인터 스냅샷/스왑 |
 | `C10::s_dirtyflagSpinlock` | portMUX | 정적 | Critical | 8섹션 dirty 플래그 |
 | `C10::s_pendingFreeMux` | portMUX | 정적 | Critical | `s_pendingFree` 2-슬롯 큐 |
-| `M10::s_stateMutex` | Recursive Mutex | Lazy-init | 100 ms | `_pir`, `_state` |
-| `N10::s_mutex` | Recursive Mutex | Lazy-init | 100 ms | `s_state`, Flush 큐, AI 일일 사용량(`s_aiUsage`) |
+| `M10::s_stateMutex` | Recursive Mutex | Lazy-init | 100 ms | `M10::_pir`, `M10::_state` |
+| `N10::s_mutex` | Recursive Mutex | Lazy-init | 100 ms | `N10::s_state`, Flush 큐, AI 일일 사용량(`s_aiUsage`) |
 | `WF10::s_wifiMutex` | Recursive Mutex | Lazy-init | 100 ms | Wi-Fi 상태, 재연결 태스크 생성 |
 | `TM10::s_mutex` | Recursive Mutex | Lazy-init | 100 ms | SNTP 상태, fallback 인덱스 |
 | `S10::_recursiveMutex` | Recursive Mutex | `S10::begin()` | 100 ms | 시뮬 파라미터, 120-샘플 링버퍼 |
@@ -105,7 +105,7 @@
 | `g_A00_server` | A00 | 모든 태스크 | `A00_init()`만 | 라우트 등록 불변 |
 | `g_P10_pwm` | A00 | CT10, S10 | `A00_init()`만 | HW 쓰레드 안전 |
 | `g_A00_ledController` | A00 | T-loop | `A00_init()`만 | 루프 단일 제어 |
-| `g_M10_motionLogic` | A00/M10 | CT10, A00_run, W10 | `A00_init()`만 | 내부 `s_stateMutex` |
+| `g_M10_motionLogic` | A00/M10 | CT10, A00_run, W10 | `A00_init()`만 | 내부 `M10::s_stateMutex` |
 | `A00_getControl()` | A00/CT10 | 모든 태스크 | 싱글톤 내부 | `instance()` 반환 |
 
 ### 3.1 `g_A20_config_root` 생명주기 (핵심 CBD 계약)
@@ -124,7 +124,7 @@
 
 | 피호출 함수 | T-loop | T-async | T-wf | T-sys_evt | 제약 |
 |---|:---:|:---:|:---:|:---:|---|
-| `CT10::tick()` | ✅ | ❌ | ❌ | ❌ | T-loop 전용 |
+| `CL_CT10_ControlManager::tick()` | ✅ | ❌ | ❌ | ❌ | T-loop 전용 |
 | `CT10::requestReload()` | ❌ | ✅ | ❌ | ❌ | **F-05** CAS만 (<1μs) |
 | `CT10::consumePendingReload()` | ✅ | ❌ | ❌ | ❌ | `A00_run` 최상단만 |
 | `CT10::reloadAll()` | ✅ | ❌ | ❌ | ❌ | **F-05** T-loop만 |
@@ -172,8 +172,8 @@
 ### 4.2 CT10 캡슐화 위임 계약 (A-2)
 
 1. `CT10::motion`, `sim`은 **private 멤버**로만 유지.
-2. 외부(async_tcp)는 반드시 위임 경유: `feedPIR(bool)`, `patchSimFromJson(JsonDocument&)`, `exportSimJson(JsonDocument&)`.
-3. 위임 메서드 내부에서 `s_stateMutex` 먼저 획득 (CONTRACT §5 준수).
+2. 외부(async_tcp)는 반드시 위임 경유: `CL_CT10_ControlManager::feedPIR(bool)`, `patchSimFromJson(JsonDocument&)`, `exportSimJson(JsonDocument&)`.
+3. 위임 메서드 내부에서 `CT10::s_stateMutex` 먼저 획득 (CONTRACT §5 준수).
 4. 직접 접근(`s_control->sim.*`, `s_control->motion->*`) → 코드 리뷰 즉시 반려.
 
 ### 4.3 POST/PATCH 공통 헬퍼 계약 (F-2, F-3)
@@ -246,9 +246,9 @@ startSession(type, trigger, payload) [T-async]
 ```
 
 **핵심 원칙**:
-- `s_stateMutex` (CT10) → `N10::s_mutex` 순서 고정 (역방향 금지).
+- `CT10::s_stateMutex` (CT10) → `N10::s_mutex` 순서 고정 (역방향 금지).
 - Session 위임 내부 호출은 모두 재귀 mutex → 데드락 없음.
-- `pauseSession`은 역순 아님: `s_stateMutex` → (백업) → `sim.stop` → (해제).
+- `CL_CT10_ControlManager::pauseSession`은 역순 아님: `CT10::s_stateMutex` → (백업) → `sim.stop` → (해제).
 
 ## 6. 비동기 위임/지연 패턴
 
@@ -260,7 +260,7 @@ startSession(type, trigger, payload) [T-async]
 | **Pending MotionSim (F-06)** | T-async `requestMotionSimApply()` | T-loop `tickLoop` 시작부 → `applyMotionSimConfigToSim` | `_pendingMotionSimApply` atomic |
 | **Pending Free (E-1)** | `reloadAll` 완료 | T-loop `processPendingFree()` | 3초 grace + 2슬롯 spinlock |
 | **Dirty Save** | REST 설정 변경 | T-async `saveDirtyConfigs()` | `s_dirtyflagSpinlock` |
-| **WS Broadcast** | `markDirty()` | T-loop `CT10_WS_tick()` | 채널별 file-static doc |
+| **WS Broadcast** | `CL_CT10_ControlManager::markDirty()` | T-loop `CT10_WS_tick()` | 채널별 file-static doc |
 | **WS Batch (D-1)** | 4채널 dirty | T-loop `consumeAllDirty()` | `std::atomic<bool>` lock-free (mutex 0회, 4플래그) |
 | **Wi-Fi Reconnect** | T-async 요청 | T-wf 전담 | `s_wifiRequestSem` (이미 대기 중이면 `EN_WF10_REQ_COALESCED` 반환, 태스크가 최신 스냅샷으로 1회 적용) |
 | **NVS Flush (F-04)** | 런타임 변경 | T-loop `N10::tick()` | 10초 게이트 |
@@ -302,7 +302,7 @@ startSession(type, trigger, payload) [T-async]
 
 ### 7.15 AI 제어 및 실시간 음성 안전 계약 (AI-1~AI-6)
 - **[AI-1] 위험 명령 격리 및 15종 원천 차단**: AI 도구 호출 이름이 차단 목록(`reboot`·`restart`·`reset`·`factoryReset`·`factory_reset`·`format`·`clearAll`·`erase`·`shutdown`·`fwUpdate`·`firmware_update`·`ota`·`fileUpload`·`upload`·`erase_nvs`, 대소문자 무시)에 있으면 `CT10_AI::isForbiddenAIFunction()`이 거부하고 `executeAIAction()`은 `error:forbidden`을 돌려준다([API §7.3](../specification/API_0204.md#73-위험-명령-차단)).
-- **[AI-2] Tool Calling 실행의 FSM 위임 원칙**: AI 액션(`start_preset`, `start_playlist`, `add_schedule` 등 14종)은 `CT10` 공개 제어 함수(`startOverridePreset`, `startSession`, CRUD 헬퍼 등)를 경유하며, `runCtx` FSM 상태나 하드웨어 PWM을 직통 조작하지 않는다.
+- **[AI-2] Tool Calling 실행의 FSM 위임 원칙**: AI 액션(`start_preset`, `start_playlist`, `add_schedule` 등 14종)은 `CT10` 공개 제어 함수(`startOverridePreset`, `CL_CT10_ControlManager::startSession`, CRUD 헬퍼 등)를 경유하며, `runCtx` FSM 상태나 하드웨어 PWM을 직통 조작하지 않는다.
 - **[AI-3] Live 일일 상한 및 403 차단**: 당일 누적 오디오 `audioSec`가 1,800초(`G_W10_LIVE_DAILY_CAP_SEC`) 이상이면 `POST /ai/live-token`이 `403`으로 신규 Live 토큰 발급을 차단하고, 1,500초부터 경고 단계다. 세션 1회 길이 제한은 서버에 없다.
 - **[AI-4] 일일 사용량 NVS 4키 영구 누적**: 클라이언트가 보고한 누적 오디오 초·턴 수·추정 비용(USD×1000)은 NVS 키(`ai_rst_dt`, `ai_a_s`, `ai_t_c`, `ai_cos`)에 기록되며 날짜가 바뀌면 리셋된다. 비용은 기록만 하며 비용 기준 차단은 없다.
 - **[AI-5] 오디오 인라인 Blob AudioWorklet 및 Barge-in Flush**: 마이크 캡처는 별도 파일 없이 인라인 Blob AudioWorklet(16kHz PCM16)으로 전송되며, Gemini 응답 음성(24kHz PCM16) 수신 중 사용자 발화(Interruption) 발생 시 오디오 버퍼 큐를 즉시 Flush하여 음성 겹침을 방지한다.
@@ -335,13 +335,13 @@ startSession(type, trigger, payload) [T-async]
 ### 7.20 Comfort 자동 모드 동시성 규약
 
 - **[COMFORT-1] AutoOff 래치 우선 억제 계약**: `tickAutoComfort`는 `runCtx.state == EN_CT10_STATE_AUTOOFF_STOPPED`이거나 `_autoOffLatched == true`인 경우 세션을 기동하지 않고 조기 리턴하여 AutoOff 전원 차단 안전을 최우선 보장한다.
-- **[COMFORT-2] 락 획득 순서 엄수 계약**: `setAutoComfort(bool)`는 `s_stateMutex`를 먼저 획득한 상태에서 `CL_N10_NvsManager::setAutoComfort()`(내부 `N10::s_mutex` 획득)를 호출하여 CONTRACT §5.1 순서(`s_stateMutex` → `N10::s_mutex`)를 엄격히 준수한다.
+- **[COMFORT-2] 락 획득 순서 엄수 계약**: `CL_CT10_ControlManager::setAutoComfort(bool)`는 `CT10::s_stateMutex`를 먼저 획득한 상태에서 `CL_N10_NvsManager::setAutoComfort()`(내부 `N10::s_mutex` 획득)를 호출하여 CONTRACT §5.1 순서(`CT10::s_stateMutex` → `N10::s_mutex`)를 엄격히 준수한다.
 - **[UI-10] Comfort 5상태 매트릭스 및 자동 배지 계약**: `autoComfortEnabled`에 의해 기동된 세션은 Now Playing Bar에 `[🌱 자동]` 배지를 상시 동기화 표출하며, 대시보드에서는 5상태(`is-waiting`, `is-running`, `is-user-priority`, `is-suspended`, `OFF`)를 명확히 가시화하고 AutoOff 래치 시 `[재개]` 액션을 제공한다.
 
 ### 7.21 하드웨어 백엔드 타이머 신뢰성 및 안전 계약 (TIMER-1~TIMER-3)
 
-- **[TIMER-1] 하드웨어 백엔드 타이머 신뢰성 계약**: 타이머 설정(`POST /api/v001/control/timer` 또는 AI `set_timer`) 시 백엔드 런타임 타이머(`_session.runtimeAutoOffMin`)에 동기 등록되어, 사용자가 브라우저를 닫거나 단말기 전원이 꺼진 오프라인 상태에서도 10ms 주기 메인 루프에서 기기 자체적으로 세션이 안전하게 정지(`stopSession()`)된다.
-- **[TIMER-2] Comfort 자동 모드 재기동 억제 계약**: 하드웨어 타이머 만료 시 백엔드는 세션 정지와 동시에 `setAutoComfort(false)`를 호출하여 자동 모드를 영구 해제함으로써, 5분 후 환경 평가로 인한 원치 않는 기기 재기동을 원천 차단한다.
+- **[TIMER-1] 하드웨어 백엔드 타이머 신뢰성 계약**: 타이머 설정(`POST /api/v001/control/timer` 또는 AI `set_timer`) 시 백엔드 런타임 타이머(`_session.runtimeAutoOffMin`)에 동기 등록되어, 사용자가 브라우저를 닫거나 단말기 전원이 꺼진 오프라인 상태에서도 10ms 주기 메인 루프에서 기기 자체적으로 세션이 안전하게 정지(`CL_CT10_ControlManager::stopSession()`)된다.
+- **[TIMER-2] Comfort 자동 모드 재기동 억제 계약**: 하드웨어 타이머 만료 시 백엔드는 세션 정지와 동시에 `CL_CT10_ControlManager::setAutoComfort(false)`를 호출하여 자동 모드를 영구 해제함으로써, 5분 후 환경 평가로 인한 원치 않는 기기 재기동을 원천 차단한다.
 - **[TIMER-3] 브라우저-백엔드 동기 실패 경고 계약**: 웹 클라이언트(`TimerManager`)에서 백엔드 타이머 등록 실패 시, 사일런트 무시를 금지하고 `SNW.ToastUtil.warn`을 통해 사용자에게 브라우저 종속 타이머 위험(창 닫힘 시 유실)을 명확히 고지해야 한다.
 
 ### 7.22 웹 UI/UX 인터랙션 고도화 및 컴포넌트 격리 계약 (UI-11~UI-13)
@@ -363,19 +363,19 @@ startSession(type, trigger, payload) [T-async]
 - **[PAUSE-STOP-7] `nextPauseReason` 전달**: `ST_CT10_Decision_t`에 `nextPauseReason` 필드 필수. `applyDecision()`에서 `onTriggerPause(p_d.nextPauseReason)` 호출. **`runCtx.pauseReason`을 Decision에서 명시 전달** (이전 값 유지 금지).
 - **[PAUSE-STOP-8] PIR 시작 유예**: `_session.startedAt > 0 && (now - _session.startedAt) < holdMs` 구간에서는 `pirPause` 부재(`absent`) 판정을 유예한다.
 - **[PAUSE-STOP-9] ENV_PAUSED 수동 재개 1시간 유예**: `POST /api/v001/session/resume` 시 `triggerRt.pauseBypassUntilMs = millis() + 3600000UL`, `pauseMask = 0` 설정. 유예 중 PAUSE 갱신은 스킵하되 STOP 조건(타이머/예약시각/STOP 임계)은 정상 감시한다.
-- **[RULE-LIVE-1] 가동 중 규칙 실시간 갱신**: `PATCH /api/v001/session/rule` → `updateActiveSessionRule()` (`s_stateMutex` 보호 하에 `C10_fromJson_TriggerRule` + `applyRuleToTriggerRt()`, `timerStartMs`/`pausedAccumMs` 보존). `exportStateJson_v02()`에 `_session.autoSwitchReason[64]`/`autoSwitchAtMs` 직렬화.
+- **[RULE-LIVE-1] 가동 중 규칙 실시간 갱신**: `PATCH /api/v001/session/rule` → `updateActiveSessionRule()` (`CT10::s_stateMutex` 보호 하에 `C10_fromJson_TriggerRule` + `applyRuleToTriggerRt()`, `timerStartMs`/`pausedAccumMs` 보존). `exportStateJson_v02()`에 `_session.autoSwitchReason[64]`/`autoSwitchAtMs` 직렬화.
 
 ### 7.24 AUTO_FULL / AUTO_SELECT 위임 계약
 
-- **[AUTO-1] trigger 강제 매핑**: `startSession(AUTO_FULL, ...)` 호출 시 `trigger`는 **반드시** `MANUAL_AUTO_FULL(4)`. 클라이언트가 임의 trigger 지정해도 W10 라우트에서 강제 덮어씀.
+- **[AUTO-1] trigger 강제 매핑**: `CL_CT10_ControlManager::startSession(AUTO_FULL, ...)` 호출 시 `trigger`는 **반드시** `MANUAL_AUTO_FULL(4)`. 클라이언트가 임의 trigger 지정해도 W10 라우트에서 강제 덮어씀.
 - **[AUTO-2] AUTO_SELECT base 고정**: `autoSelect.baseType`(PRESET/PLAYLIST)과 `basePresetCode`/`baseProfileId`는 세션 시작 시 확정. 세션 중 변경 불가 (다음 세션에 반영).
 - **[AUTO-3] AUTO_FULL 재평가 주기**: `tickAutoComfort()` 5분 주기 (`AUTO_COMFORT_INTERVAL_MS = 300000`). 환경 변화 시 프리셋 자동 전환 (S10 crossfade).
 - **[AUTO-4] AUTO 중 Pause/Stop 우선**: `checkTriggers()`가 AUTO 세션에도 동일 적용. ENV_PAUSED 진입 시 `tickAutoComfort` 재평가 스킵, STOP 진입 시 세션 종료.
 - **[AUTO-5] AUTO 세션의 스냅샷 rule**: `_session.rule`은 세션 시작 시 확정. AUTO_FULL 재평가 시에도 rule은 변경 안 함 (재평가는 프리셋/스타일만).
 - **[AUTO-6] rule 전역 기본값**: `payload.rule` 부재 시 `A20_resetTriggerRuleDefault()` 결과 사용 (모든 트리거 disabled). **사용자 명시 rule 없으면 자동 정지 미작동**.
-- **[RULE-COMFORT-1] 규칙 스마트 쾌적 평가 범위·주기**: `tickRuleComfort()`는 T-loop `tickLoop()`에서 `tickAutoComfort()` 직후 호출되며 `s_stateMutex` 보유 구간에서만 실행한다. 대상은 PRESET 세션·PLAYLIST/프로필 실행·스케줄 실행이고 `FIXED`·`AUTO_*`는 제외. 실효 주기 `max(intervalMin, 5)`분, 첫 평가는 실행 단위 시작·재개 후 1주기 뒤.
+- **[RULE-COMFORT-1] 규칙 스마트 쾌적 평가 범위·주기**: `tickRuleComfort()`는 T-loop `tickLoop()`에서 `tickAutoComfort()` 직후 호출되며 `CT10::s_stateMutex` 보유 구간에서만 실행한다. 대상은 PRESET 세션·PLAYLIST/프로필 실행·스케줄 실행이고 `FIXED`·`AUTO_*`는 제외. 실효 주기 `max(intervalMin, 5)`분, 첫 평가는 실행 단위 시작·재개 후 1주기 뒤.
 - **[RULE-COMFORT-2] 세그먼트 실행은 오버라이드 금지**: 프로필·스케줄 실행에서 `level 2` 개입은 `startOverridePreset()`을 호출하지 않고 `triggerRt.rcStyle` 치환 + `sim.applyResolvedWind()`로 반영한다. 오버라이드는 `decideRunSource()` 우선순위가 프로필·스케줄보다 높아 스텝 진행을 멈추기 때문이다. PRESET 세션만 `startOverridePreset(..., isUserManual=false)` 경로를 쓴다.
-- **[RULE-COMFORT-3] 사용자 수동 변경 감지 락 컨텍스트**: `markUserManualChange()`는 `startOverrideFixed()`·`applyManualResolved()`(T-async, `isUserManual=true`, 기존 `s_stateMutex` 보유 구간), `patchSimFromJson()`(T-async `POST /simulation`, 기존 `s_stateMutex` 보유 구간 — 요청 `presetCode`·`styleCode`를 현재 `sim` 값과 비교)와 `applyMotionSimConfigToSim()`(T-loop, `POST /motion` 설정 저장 지연 반영 — 직전에 반영한 설정값과 비교, 부팅·`reloadAll()` 시 비교 기준 초기화)에서 호출된다. 신규 락 없음.
+- **[RULE-COMFORT-3] 사용자 수동 변경 감지 락 컨텍스트**: `markUserManualChange()`는 `startOverrideFixed()`·`applyManualResolved()`(T-async, `isUserManual=true`, 기존 `CT10::s_stateMutex` 보유 구간), `patchSimFromJson()`(T-async `POST /simulation`, 기존 `CT10::s_stateMutex` 보유 구간 — 요청 `presetCode`·`styleCode`를 현재 `sim` 값과 비교)와 `applyMotionSimConfigToSim()`(T-loop, `POST /motion` 설정 저장 지연 반영 — 직전에 반영한 설정값과 비교, 부팅·`reloadAll()` 시 비교 기준 초기화)에서 호출된다. 신규 락 없음.
 - **[RULE-COMFORT-4] NVS 기록 빈도**: PRESET 세션의 `level 2` 개입은 `applyManualResolved()` → `CL_N10_NvsManager::setOverridePreset()`으로 개입마다 NVS에 기록한다. 개입은 추천 스타일이 바뀔 때만 최대 5분에 1회이며 `AUTO_SELECT`와 같은 수준이다. 세그먼트 실행 개입은 NVS에 기록하지 않는다.
 
 ### 7.25 웹 API 보안·안정화 계약

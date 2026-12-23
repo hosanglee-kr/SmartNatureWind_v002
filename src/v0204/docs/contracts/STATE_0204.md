@@ -58,7 +58,7 @@
 |---|---|---|---|---|
 | `runCtx` | T-loop (`CT10::tickLoop`) | T-async (`exportStateJson_v02`), T-loop | `CT10::s_stateMutex` (100ms) | FSM 상태/이유/홀드 |
 | `overrideState` | T-loop, T-async (`startOverride*`) | T-loop (`tickOverride`, `decideRunSource`) | `CT10::s_stateMutex` | 수동/오버라이드 |
-| `triggerRt` (`ST_CT10_TriggerRuntime_t`) | T-loop (`tickLoop`·`checkTriggers`), T-async (`applyRuleToTriggerRt`·`resumeSession`) | T-loop, T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | 규칙 타이머·offTime·Pause 누적 런타임. 실행 단위 교체 시 `triggerRt = {}` |
+| `triggerRt` (`ST_CT10_TriggerRuntime_t`) | T-loop (`tickLoop`·`checkTriggers`), T-async (`applyRuleToTriggerRt`·`CL_CT10_ControlManager::resumeSession`) | T-loop, T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | 규칙 타이머·offTime·Pause 누적 런타임. 실행 단위 교체 시 `triggerRt = {}` |
 | `scheduleSegRt` / `profileSegRt` | T-loop (`tickSegmentSequence`) | T-loop | `CT10::s_stateMutex` | 세그먼트 스텝/경과 |
 | `_persistOffTimeLastYday` | T-loop (`reloadAll` 리셋) | T-loop (`checkAutoOff`) | `CT10::s_stateMutex` | offTime 재트리거 방지 |
 | `_autoOffLatched` | T-loop (발동 시 `true`), T-async (`POST /api/v001/control/ack` 해제 시 `false`) | T-loop (`decideRunSource`) | `CT10::s_stateMutex` | 사용자 확인 전 재진입 차단 |
@@ -66,16 +66,16 @@
 | `s_pendingReload` | T-async (`requestReload` CAS) | T-loop (`consumePendingReload`), 모든 태스크 (`isReloadPending`) | `std::atomic<bool>` | **F-05, I-1** |
 | `s_lastReloadOk` | T-loop (`reloadAll`) | T-async, 모든 태스크 | `std::atomic<bool>` | **N-1** 성공/실패 |
 | `sim.*` | T-loop (`tickLoop`), T-loop (`patchSimFromJson` 경유) | T-async (`exportSimJson` 경유) | `S10::_recursiveMutex` (100ms) | **A-2** 위임 필수 |
-| `_pir`, `_state` (M10) | T-async (`notifyPIRDetected`), T-loop (`tick`) | T-loop (`isActive`, `toJson`) | `M10::s_stateMutex` (100ms) | **A-2** 위임 필수. **[C-3]** `isActive()` 판정은 `_state.pirActive` 단일 — `lastChange_ms` 재계산 금지 (2×hold 버그) |
-| `s_state` (N10) | T-loop (CT10 setter / `tick` flush) | T-async (`getState`, `toJson`) | `N10::s_mutex` (100ms) | NVS 런타임 |
+| `M10::_pir`, `M10::_state` | T-async (`notifyPIRDetected`), T-loop (`tick`) | T-loop (`isActive`, `M10::toJson()`) | `M10::s_stateMutex` (100ms) | **A-2** 위임 필수. **[C-3]** `isActive()` 판정은 `_state.pirActive` 단일 — `lastChange_ms` 재계산 금지 (2×hold 버그) |
+| `N10::s_state` | T-loop (CT10 setter / `tick` flush) | T-async (`N10::getState()`) | `N10::s_mutex` (100ms) | NVS 런타임 |
 | `s_dirty.runtime` (N10) | T-loop (setter 호출 시 `true`) | T-loop (`tick` flush 시 `false`) | `N10::s_mutex` | **F-04** 게이트 |
 | `s_staConnected` (WF10) | T-sys_evt (이벤트), T-wf (`startSTA`) | T-loop (LED), T-async | `std::atomic<bool>` (**D-4**) | Wi-Fi 연결 |
 | `s_timeValid`, `s_wifiUp` (TM10) | T-sys_evt, T-wf, T-loop (`tick`) | 모든 태스크 | `TM10::s_mutex` | **F-01** NTP |
 | `g_A20_config_root` | T-loop (`reloadAll` 스왑) | 모든 태스크 (`getRootSnapshot`) | `s_rootSwapMux` | LittleFS 루트 |
-| `_dirtyState/Metrics/Chart/Summary` (CT10) | T-loop/T-async (`markDirty`), T-loop (`consumeAllDirty` 소비) | T-loop (`CT10_WS_tick`) | `std::atomic<bool>` (lock-free, `tickLoop` 재귀 데드락 방지) | WS 채널 dirty |
+| `_dirtyState/Metrics/Chart/Summary` (CT10) | T-loop/T-async (`CL_CT10_ControlManager::markDirty`), T-loop (`consumeAllDirty` 소비) | T-loop (`CT10_WS_tick`) | `std::atomic<bool>` (lock-free, `tickLoop` 재귀 데드락 방지) | WS 채널 dirty |
 | `_session` | T-async (start/pause/resume/stop) | T-async (`exportStateJson_v02`), T-loop | `CT10::s_stateMutex` | **mirror 전용** — FSM 결정 미참여 (ADR-1) |
-| `_pausedExec` | T-async (`pauseSession`) | T-async (`resumeSession`) | `CT10::s_stateMutex` | Pause 시 실행 컨텍스트 백업 |
-| `_session.payload.playlist.profileName` | T-async (`startSession` PLAYLIST) | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | NowPlaying Bar 제목 |
+| `_pausedExec` | T-async (`CL_CT10_ControlManager::pauseSession`) | T-async (`CL_CT10_ControlManager::resumeSession`) | `CT10::s_stateMutex` | Pause 시 실행 컨텍스트 백업 |
+| `_session.payload.playlist.profileName` | T-async (`CL_CT10_ControlManager::startSession` PLAYLIST) | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | NowPlaying Bar 제목 |
 | `_session.payload.playlist.currentStepStartMs` | T-loop (startSession), T-async (pause/resume 시 시프트) | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | stepRemainSec 계산 기준점 |
 | `runCtx.state` | T-loop (`applyDecision`) | T-async (`exportStateJson_v02`), T-loop | `CT10::s_stateMutex` | FSM 실제 상태 (session과 별개) |
 | `s_aiUsage` (N10, `ST_N10_AIDailyUsage_t`) | T-async (`reportAIUsage`, `resetAICost`) | T-async (`getAIDailyUsage`) | `N10::s_mutex` | 당일 비용 누적 및 자정 자동 리셋 (NVS 4키 영구화) |
@@ -86,10 +86,10 @@
 | `runCtx.pauseReason` | T-loop (`applyDecision`) | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | **ENV_PAUSED 상태에서만 유효** |
 | `triggerRt.pauseMask` | T-loop (`checkTriggers`) | T-loop | `CT10::s_stateMutex` | **다중 Pause 비트마스크 (MOTION=1, TEMP=2, DI=4)** |
 | `_session.rule` | T-async (`initRuleFrom*`) | T-loop (`checkTriggers`), T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | **세션 스냅샷 (세션 중 불변)** |
-| `triggerRt.pauseBypassUntilMs` | T-async (`resumeSession`) | T-loop (`checkTriggers`) | `CT10::s_stateMutex` | **수동 재개 1시간 유예 만료 시각** |
+| `triggerRt.pauseBypassUntilMs` | T-async (`CL_CT10_ControlManager::resumeSession`) | T-loop (`checkTriggers`) | `CT10::s_stateMutex` | **수동 재개 1시간 유예 만료 시각** |
 | `_session.autoSwitchReason` | T-loop (`tickAutoComfort`, `tickRuleComfort`) | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | **AUTO 프리셋/스타일 전환 사유**, 규칙 스마트 쾌적 개입 시 `rule_comfort_style:<이전>-><추천>` |
-| `_session.trigger` | T-async (`startSession`), T-loop (`tickAutoComfort` 상시 감시 기동 → 3), T-async·T-loop (`markUserManualChange` → 1) | T-async (`exportStateJson_v02`, 모니터 이벤트), T-loop (`tickAutoComfort`, 예약 표시 계산) | `CT10::s_stateMutex` | **AUTO 세션(4·5) 중 사용자 프리셋·스타일 변경·오버라이드 시 1(MANUAL)로 전환, `type` 유지** — 이후 AUTO 재평가 생략 (CONTRACT `[PAUSE-STOP-6]`) |
-| `triggerRt.rc*` (`rcLastEvalMs`, `rcPaused`, `rcLastAction`, `rcStyle`, `rcRecStyle`) | T-loop (`tickRuleComfort`, `applySegmentOn` 읽기), T-async·T-loop (`applyRuleToTriggerRt` 초기화, `resumeSession` 평가 시각 재설정, `markUserManualChange` → `rcPaused`, `startSession` PRESET `ruleComfortPaused`) | T-async (`exportStateJson_v02` → `control.session.ruleComfort`), T-loop | `CT10::s_stateMutex` | **규칙 스마트 쾌적 런타임** — 실행 단위(PRESET 세션·프로필·스케줄 실행) 수명. `triggerRt` 초기화 시 함께 리셋 |
+| `_session.trigger` | T-async (`CL_CT10_ControlManager::startSession`), T-loop (`tickAutoComfort` 상시 감시 기동 → 3), T-async·T-loop (`markUserManualChange` → 1) | T-async (`exportStateJson_v02`, 모니터 이벤트), T-loop (`tickAutoComfort`, 예약 표시 계산) | `CT10::s_stateMutex` | **AUTO 세션(4·5) 중 사용자 프리셋·스타일 변경·오버라이드 시 1(MANUAL)로 전환, `type` 유지** — 이후 AUTO 재평가 생략 (CONTRACT `[PAUSE-STOP-6]`) |
+| `triggerRt.rc*` (`rcLastEvalMs`, `rcPaused`, `rcLastAction`, `rcStyle`, `rcRecStyle`) | T-loop (`tickRuleComfort`, `applySegmentOn` 읽기), T-async·T-loop (`applyRuleToTriggerRt` 초기화, `CL_CT10_ControlManager::resumeSession` 평가 시각 재설정, `markUserManualChange` → `rcPaused`, `CL_CT10_ControlManager::startSession` PRESET `ruleComfortPaused`) | T-async (`exportStateJson_v02` → `control.session.ruleComfort`), T-loop | `CT10::s_stateMutex` | **규칙 스마트 쾌적 런타임** — 실행 단위(PRESET 세션·프로필·스케줄 실행) 수명. `triggerRt` 초기화 시 함께 리셋 |
 | `s_uploadOwner` (W10) | T-async (`routeUpload`, `routeUpdate`, `onDisconnect`) | T-async (`routeUpload`, `routeUpdate`) | T-async 단일 태스크 | **업로드/OTA 단일 세션 점유 포인터 (`429` busy 및 비정상 종료 시 자동 해제)** |
 | `s_aiJob` (W10 `ST_W10_AiJobSlot_t`: `state`, `jobId`, `enqueuedMs`, `finishedMs`, `httpStatus`, 요청·응답 버퍼) | T-async (`POST /ai/gemini` 접수 → `RUNNING`, `GET ?jobId=` TTL 만료 → `IDLE`), T-ai (`gemini_worker` 처리 완료 → `DONE`/`ERROR`) | T-async (`GET ?jobId=` 폴링) | `W10::s_aiJobMutex` (100ms) | 단일 슬롯. 전이 규칙 [§5.1](#51-w10-ai-프록시-job-슬롯-상태머신) |
 
@@ -137,7 +137,7 @@
 | From | To | 조건 | 부수효과 | 이탈 |
 |---|---|---|---|---|
 | Any | OVERRIDE | 수동 API 호출 | 세그먼트 런타임 클리어, 팬 즉시 구동 | 시간 만료/명시 정지 |
-| Any | AUTOOFF_STOPPED | 타이머/offTime/offTemp | `sim.stop()`, `_autoOffLatched=true` | `ackEvent`/`setMode`/`startOverride` |
+| Any | AUTOOFF_STOPPED | 타이머/offTime/offTemp | `sim.stop()`, `_autoOffLatched=true` | `CL_CT10_ControlManager::ackEventState()`/`CL_CT10_ControlManager::setProfileMode()`/`startOverride*` |
 | 실행 문맥 | ENV_PAUSED | `checkTriggers()` PAUSE (재실 미감지·저온·저DI) | `sim.stop()`, `pauseReason`·`pauseMask` 설정 | `pauseMask == 0` 시 이전 실행 복귀 |
 | Any | TIME_INVALID | NTP 미동기 + 스케줄 진입 | `sim.stop()`, 3초 홀드 | `s_timeValid=true` |
 | Any | SCHEDULE_RUN | 활성 시간대 + 재실 | 세그먼트 시퀀스, PWM | 스케줄 종료/모션 차단 |
@@ -166,9 +166,9 @@
 
 #### 2.5.2 핵심 계약
 1. `decideRunSource()`는 **절대 `_session`을 참조하지 않음**.
-2. `_session`은 `startSession`에서 위임된 실행 컨텍스트(`runSource`/`overrideState`/`curProfileIndex`)의 "사용자 명시 세션 여부"만 미러링.
+2. `_session`은 `CL_CT10_ControlManager::startSession`에서 위임된 실행 컨텍스트(`runSource`/`overrideState`/`curProfileIndex`)의 "사용자 명시 세션 여부"만 미러링.
 3. `_session.trigger`: 1=MANUAL, 2=SCHEDULE, 3=AUTO_COMFORT (Comfort 자동 모드에 의한 세션 기동 식별), 4=MANUAL_AUTO_FULL, 5=MANUAL_AUTO_SELECT. AUTO 세션(4·5)은 사용자 프리셋·스타일 변경·오버라이드 시 1로 전환된다(§1).
-4. **하드웨어 타이머 만료**: `runtimeAutoOffMin` 경과 시 `runCtx.reason = EN_CT10_REASON_AUTOOFF_TIMER` (9) 설정 후 `stopSession()` 및 `setAutoComfort(false)`를 호출하여 Comfort 자동 모드를 영구 해제한다.
+4. **하드웨어 타이머 만료**: `runtimeAutoOffMin` 경과 시 `runCtx.reason = EN_CT10_REASON_AUTOOFF_TIMER` (9) 설정 후 `CL_CT10_ControlManager::stopSession()` 및 `CL_CT10_ControlManager::setAutoComfort(false)`를 호출하여 Comfort 자동 모드를 영구 해제한다.
 5. 따라서 **FSM이 IDLE이어도 `_session.state=PAUSED`일 수 있음** (pause 시 실행 상태 해제 → FSM IDLE, 하지만 _session은 PAUSED 유지).
 6. **resume 시**:
    - `_pausedExec.valid == true` → 실행 컨텍스트 복원 → 다음 tick에서 FSM이 OVERRIDE/PROFILE_RUN 진입
@@ -384,7 +384,7 @@ CT10_WS_tick (T-loop)
 
 **대상 코드**: `CL_CT10_ControlManager::pauseSession()` · `CL_CT10_ControlManager::resumeSession()` · `CL_CT10_ControlManager::stopSession()` · `060.store.js`
 
-#### 6.4.1 Pause (T-async, `s_stateMutex` 보유)
+#### 6.4.1 Pause (T-async, `CT10::s_stateMutex` 보유)
 ```text
 pauseSession()
   ├─ ① 검증: _session.type != NONE, _session.state == ACTIVE
@@ -398,7 +398,7 @@ pauseSession()
   └─ ⑥ Dirty: state/metrics
 ```
 
-#### 6.4.2 Resume (T-async, `s_stateMutex` 보유)
+#### 6.4.2 Resume (T-async, `CT10::s_stateMutex` 보유)
 ```text
 resumeSession()
   ├─ ① 검증: _session.state == PAUSED, _pausedExec.valid == true
@@ -412,7 +412,7 @@ resumeSession()
   └─ ⑥ Dirty: state
 ```
 
-#### 6.4.3 Stop (T-async, `s_stateMutex` 보유)
+#### 6.4.3 Stop (T-async, `CT10::s_stateMutex` 보유)
 ```text
 stopSession()
   ├─ ① 멱등 확인: 이미 모든 상태가 NONE/IDLE이면 return false (no-op)
@@ -436,7 +436,7 @@ stopSession()
 
 #### 6.4.4 FE 세션 상태 반영 순서 (`060.store.js` `StoreBridge`)
 
-- FE `SNW.Store.session`의 Writer는 `/ws/state` 수신 핸들러와 `StoreBridge.refreshNow()`(`GET /api/v001/state`) 두 경로다. 세션 제어 API(`startSession`/`pause`/`resume`/`stop`) 응답 후 `refreshNow()`가 호출된다.
+- FE `SNW.Store.session`의 Writer는 `/ws/state` 수신 핸들러와 `StoreBridge.refreshNow()`(`GET /api/v001/state`) 두 경로다. 세션 제어 API(`CL_CT10_ControlManager::startSession`/`pause`/`resume`/`stop`) 응답 후 `refreshNow()`가 호출된다.
 - **오래된 응답 폐기 규칙**: `refreshNow()`는 요청 시각(단조 시계)을 기록하고, 응답 도착 전에 `/ws/state` 메시지를 수신했다면 그 GET 응답을 Store에 반영하지 않는다. 요청 시점 스냅샷이 늦게 도착해 이후의 정지·전이 결과를 되돌리는 경합을 막는다(Mock 온라인 E2E O-2/O-5에서 실측: `GET` 요청 → `stop` → WS `COMPLETED` → `GET` 응답 `ACTIVE` 순으로 도착해 화면이 재생 중으로 남음).
 - **진행 중 재호출 규칙**: `refreshNow()`는 자체 진행 상태를 두고, 조회 중에 다시 호출되면 기존 요청에 합치지 않고 현재 조회가 끝난 뒤 **새 GET을 1회 더** 보낸다. `_fetch`의 GET dedupe로 조작 이전에 보낸 요청을 재사용하면 요청 시각 판정이 틀어져 오래된 응답이 반영되기 때문이다(CI 온라인 E2E O-2 재실측, 회귀 O-2c가 dedupe 상황을 재현).
 - WS 미연결(폴백 폴링) 상태에서는 WS 수신이 없으므로 `refreshNow()` 응답을 그대로 반영한다. 폐기된 응답 이후 상태는 다음 WS 푸시가 갱신한다.
@@ -449,7 +449,7 @@ stopSession()
 
 ### 7.1 래치 해제 경로
 
-`_autoOffLatched = false` 설정 위치 (모두 `s_stateMutex` 하):
+`_autoOffLatched = false` 설정 위치 (모두 `CT10::s_stateMutex` 하):
 1. `ackEventState()` — 사용자 ACK (`POST /api/v001/control/ack`, UI 모달 확인 버튼)
 2. `setProfileMode()` — 모드 변경 (`POST /api/v001/control/mode`)
 3. `startOverrideFixed()` / `applyManualResolved()` — 수동 개입
@@ -466,7 +466,7 @@ stopSession()
 
 | 상태 | hold | ACK 필수 | 해제 조건 |
 |---|---|---|---|
-| `AUTOOFF_STOPPED` | 3초 (`S_EVENT_HOLD_MS`) | 선택 | `ackEvent` / 사용자 재개 |
+| `AUTOOFF_STOPPED` | 3초 (`S_EVENT_HOLD_MS`) | 선택 | `CL_CT10_ControlManager::ackEventState()` / 사용자 재개 |
 | `TIME_INVALID` | 3초 | ❌ | NTP 회복 |
 | `ENV_PAUSED` | 없음 | ❌ | Pause 조건 모두 해소(자동 재개) |
 
@@ -496,7 +496,7 @@ pauseMask == 0 일 때만 ENV_PAUSED 해소 (완전 재개)
 |:---:|---|---|:---:|
 | 9 | `AUTOOFF_TIMER` | `timerArmed && 순수 가동 분 >= timerMinutes` (아래 식) | ✅ |
 | 10 | `AUTOOFF_TIME` | `offTime` 도달 (yday 1회) | ✅ |
-| 11 | `USER_STOP` | `stopSession()` 명시 호출 | ✅ |
+| 11 | `USER_STOP` | `CL_CT10_ControlManager::stopSession()` 명시 호출 | ✅ |
 | 12 | `TEMP_LOW_STOP` | `tempLow.mode==STOP && tempC < threshold` | ✅ |
 | 13 | `DI_LOW_STOP` | `diLow.mode==STOP && DI < threshold` | ✅ |
 

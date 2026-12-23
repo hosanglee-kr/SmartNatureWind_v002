@@ -147,3 +147,6 @@
 | `specification/SPEC_0204.md#5410-웹-api-보안안정화-사양-stage-1213-0204_014_19` | SPEC §5.4.10 | `specification/API_0204.md#11-인증` | 이동 | P3 |
 | `specification/SPEC_0204.md#6-코딩-및-품질-컨벤션` | SPEC §6 | `specification/SPEC_0204.md#6-명명-규칙` | 제목 정리 | P3 |
 | `specification/SPEC_0204.md#61-아키텍처-결정-기록-adr--v0204_011-확정` | SPEC §6.1 | `specification/ADR_0204.md#2-결정-목록` | 이동 | P3 |
+| `contracts/STATE_0204.md#641-pause-t-async-s_statemutex-보유` | STATE §6.4.1 | `contracts/STATE_0204.md#641-pause-t-async-ct10s_statemutex-보유` | 제목 정리(한정 표기) | P3 |
+| `contracts/STATE_0204.md#642-resume-t-async-s_statemutex-보유` | STATE §6.4.2 | `contracts/STATE_0204.md#642-resume-t-async-ct10s_statemutex-보유` | 제목 정리(한정 표기) | P3 |
+| `contracts/STATE_0204.md#643-stop-t-async-s_statemutex-보유` | STATE §6.4.3 | `contracts/STATE_0204.md#643-stop-t-async-ct10s_statemutex-보유` | 제목 정리(한정 표기) | P3 |

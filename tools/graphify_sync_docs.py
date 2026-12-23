@@ -28,6 +28,7 @@ import argparse
 import ast
 import json
 import os
+import posixpath
 import re
 import sys
 import time
@@ -612,9 +613,9 @@ def sync_doc_sections(docs: list[Path], nodes: list[dict], links: list[dict], re
                 if path:
                     if not path.endswith(".md"):
                         continue
-                    cand = [(ROOT / Path(rel).parent / path).resolve(), (ROOT / path).resolve()]
-                    trel = next((c.relative_to(ROOT).as_posix() for c in cand
-                                 if c.is_relative_to(ROOT) and c.relative_to(ROOT).as_posix() in doc_by_rel), "")
+                    # 문자열 정규화(파일 시스템 조회 없음 — resolve() 876회가 동기화 시간의 약 15%였음)
+                    cand = (posixpath.normpath(posixpath.join(posixpath.dirname(rel), path)), posixpath.normpath(path))
+                    trel = next((c for c in cand if not c.startswith("../") and c in doc_by_rel), "")
                     if not trel:
                         continue  # 수집 대상 밖 문서
                 if anchor:
@@ -1147,6 +1148,8 @@ def sync_usage_links(nodes: list[dict], links: list[dict], file_to_id: dict[str,
                     src = _innermost(bodies, starts, parent, m.start())
                     if src:
                         add(src, dst, "uses_enum", sf, line_of(m.start()))
+                continue
+            if "uses_field" not in kinds:  # T2 기본 제외(DEC-019-37-17) — 필드 탐색·가림 정규식 생략
                 continue
             src = _innermost(bodies, starts, parent, m.start())
             if not src:

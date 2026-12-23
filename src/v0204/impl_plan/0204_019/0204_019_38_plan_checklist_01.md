@@ -4,7 +4,7 @@
 |---|---|
 | 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_38_plan_checklist` / `_01` / R04 |
 | 최초 작성일 / 최종 수정일 | 2026-12-23 / 2026-12-23 |
-| 상태 | 🔄 진행 — STOP-2 승인(2026-12-23), P0 착수 |
+| 상태 | ⏸ P4 STOP-3 대기 — P0~P3 완료 |
 | Refs 키 | `0204_019_37` (커밋 trailer `Refs` 값) |
 | 근거 | [0204_019_37_prd_04.md](0204_019_37_prd_04.md) R11 (M 트랙 `prd_design` 겸용 — §3 REQ, §4.1 단계, §5 DS-01~DS-12, §6 영향도) |
 | 브랜치 | `chore/0204_019-graph-orphans` (`feat/0203_014`의 `d70b4c7`에서 분기) |
@@ -17,16 +17,16 @@
 
 ## §0. 진행 현황
 
-> **재개 정보** — STOP-1·STOP-3 확정(`DEC-019-37-01`~`16`), 원칙 1 승인, 문서 커밋 `a069ee8`·`3d6ce99`. **STOP-2 승인(2026-12-23)** — P0 착수.
+> **재개 정보** — STOP-1·STOP-3 확정(`DEC-019-37-01`~`16`), 원칙 1 승인, 문서 커밋 `a069ee8`·`3d6ce99`. **STOP-2 승인(2026-12-23)**. P0 완료(`912d2af`·`5dc86c2`) — 기준선 `metrics_base_037`·`queries_base_037`(`src/v0204/tools/.tmp/graph_check/`), S3 RAM 104,508 / Flash 1,546,084 B. P1 완료(`9f71489`·`f60feac`), P2 완료(`5edea8c`), P3 완료(`d2bbb57`·`999f379`), 기준선 `base_037_p1`~`p3`. `graphify-out/`은 P6까지 미커밋(E4). **P4 STOP-3 대기**: T2(클래스 필드 사용처)가 판정 질의 `rate limit 429 gemini`의 시작 노드를 바꿈 — 작업 중 코드는 `tools/graphify_sync_docs.py`에 미커밋 상태(T1·T2·T4 구현 완료).
 > 순서: 안전장치·지표 먼저(P0) → 도구로 그래프 구조 정리(P1·P2) → 소스 변경을 한 블록으로(P3, 빌드 1회) → 사용처 연결(P4, P3 빌드 대기 중 코딩 시작) → 보고서(P5) → 마감(P6, C3 빌드 대기 중 문서 갱신). 커밋 trailer `Phase`는 이 번호를 쓴다.
 
 | 단계 | 내용 | DS | 상태 | 커밋 |
 |---|---|---|:-:|---|
-| P0 | 고아 지표·`--stage37`·`det` 이름 비교 추가, FE 상수 파서 선행 보강, 기준선 저장 (`BUILD_S3` 기준선 백그라운드) | DS-03·DS-11 | ⏳ | `a069ee8`..`3d6ce99` (2건) |
-| P1 | ADR 개념 노드 → 허브, `static` 메서드 선언 ↔ 정의 (도구만) | DS-01·DS-04 | ⏳ | — |
-| P2 | 외부 타입 병합, 군집 이름 보정 — `BL-036` (도구만) | DS-02·DS-05 | ⏳ | — |
-| P3 | **소스 블록**: 익명 enum 22개 변환 + C++ 미사용 선언 5건 삭제(**원칙 1 승인 범위**) + JS 미사용 함수 3건 삭제 — 재컴파일·번들·E2E·그래프 재생성 각 1회 | DS-08·DS-09·DS-10 | ⏳ | — |
-| P4 | 사용처 연결 — 열거자 → 필드 → JS (도구만) | DS-07 | ⏳ | — |
+| P0 | 고아 지표·`--stage37`·`det` 이름 비교 추가, FE 상수 파서 선행 보강, 기준선 저장 (`BUILD_S3` 기준선 백그라운드) | DS-03·DS-11 | ✅ | `a069ee8`..`5dc86c2` (5건) |
+| P1 | ADR 개념 노드 → 허브, `static` 메서드 선언 ↔ 정의 (도구만) | DS-01·DS-04 | ✅ | `9f71489`..`f60feac` (2건) |
+| P2 | 외부 타입 병합, 군집 이름 보정 — `BL-036` (도구만) | DS-02·DS-05 | ✅ | `5edea8c` (1건) |
+| P3 | **소스 블록**: 익명 enum 22개 변환 + C++ 미사용 선언 5건 삭제(**원칙 1 승인 범위**) + JS 미사용 함수 3건 삭제 — 재컴파일·번들·E2E·그래프 재생성 각 1회 | DS-08·DS-09·DS-10 | ✅ | `d2bbb57`..`999f379` (2건) |
+| P4 | 사용처 연결 — 열거자 → 필드 → JS (도구만) | DS-07 | ⏸ | — |
 | P5 | 보고서 재생성 (`graphify_hook.py`) | DS-06 | ⏳ | — |
 | P6 | 안내 문서 갱신, 전체 게이트, 전후 수치, `BL-036` 해소, 레지스트리·백로그 (`BUILD_C3` 1회, 백그라운드) | DS-12 | ⏳ | — |
 
@@ -37,7 +37,7 @@
 | 게이트 ID | 명령 | 통과 기준 | 적용 시점 |
 |---|---|---|---|
 | `GRAPH_GATE` (묶음) | `python tools/graph_check.py metrics --stage P7 --stage37 <Pk> --compare <기준> && python tools/graph_check.py det && python tools/graph_check.py queries --compare base_037` | 세 명령 모두 exit 0 — 기존 `0204_019_26`·`30` 기준(`--stage P7`) 회귀 없음 + `CRITERIA_37` 해당 단계까지 PASS + 그래프·보고·군집 이름 표 결정성 + 판정 질의 3종 시작 노드 유지 (약 16초) | P0(기준선)·P1·P2·P3·P4·P5·P6 |
-| `BUILD_S3` | `pio run -e esp32-s3-zero -j 12` (`BypassSandbox: true`, 백그라운드) | exit 0, RAM/Flash와 `firmware.bin` 크기가 P0 기준선과 같음 | P0(기준선), P3 |
+| `BUILD_S3` | `pio run -e esp32-s3-zero -j 12` (`BypassSandbox: true`, 백그라운드, 로그는 스크래치 폴더) | exit 0, 빌드 로그의 RAM/Flash 사용 바이트가 P0 기준선과 같음(`.pio/` 열람 금지 규칙으로 `firmware.bin`은 직접 보지 않음) | P0(기준선), P3 |
 | `BUILD_C3` | `pio run -e esp32-c3-zero -j 12` (백그라운드) | exit 0 | P6 1회 |
 | `UNIT` | `python src/v0204/tools/test_unit/run_unit_0204.py` (12초) / 도구 단계는 `--only hdrchk` (2초) | 10/10 / exit 0 | 전체: P0·P3·P6, `hdrchk`: P1·P2·P4·P5 |
 | `STAGING` · `DIST_FRESH` | `python src/v0204/tools/pio_gzip_0204.py --no-zip` (3초) + `git diff --exit-code -- src/v0204/fe` | exit 0, 번들 예산 `strict`, `DIST_FRESH`는 재실행 후 diff 0 | P0(DS-11)·P3·P6 |
@@ -69,58 +69,58 @@
 
 ### P0 — 지표·안전장치·기준선 (DS-03·DS-11)
 - [x] 브랜치 `chore/0204_019-graph-orphans` 생성, prd `_04`·계획서 커밋(`a069ee8`·`3d6ce99`)
-- [ ] **STOP-2 승인**
-- [ ] `BUILD_S3` 기준선을 **백그라운드로 시작**(E1) — RAM/Flash·`firmware.bin` 크기 기록
-- [ ] `graph_check.py`: `m_orphans()`(분류 12종·`intended_leaf`·`review`), `m_community_names()`(`id_like`·`duplicated`·`generic`·`mismatch_main_file`)
-- [ ] `graph_check.py`: `--stage37`·`CRITERIA_37`, `--stage`와 동시 판정(E3), `--compare`에 `orphans` 증감표
-- [ ] `graph_check.py det`: 군집 이름 표(`community → community_name`) 비교 추가 — `_graph_key`가 이름을 무시하므로(영향도 §6.2)
-- [ ] DS-11: `pio_gzip_0204.py` 정규식이 두 형식 모두 읽게 하고, 파싱 실패 시 `[FAIL]`·`return 1`
-- [ ] DS-11 검증: `STAGING` 로그 "이미 최신 상태"·FSM/Reason 개수 기록, `DIST_FRESH` diff 0, 스크래치 헤더 사본으로 ⓐ `enum X_t : uint8_t` 형식에서 같은 값 ⓑ 맞지 않는 형식에서 `return 1` 확인(사본은 커밋하지 않음)
-- [ ] 머리 주석 갱신(`graph_check.py`·`pio_gzip_0204.py`)
-- [ ] 기준선 저장: `metrics --save base_037` · `queries --save base_037`
-- [ ] 기준선 확인: `orphans.code = 721`, 분류 합계 = 721, `community_names.id_like = 5`, 빈 라벨 0(REQ-02)
-- [ ] `UNIT` 전체 · `GRAPH_GATE`(`--stage37 P0`)
-- [ ] `BUILD_S3` 기준선 완료 확인
-- [ ] 커밋(E4): `chore(graph): 고아 지표·0204_019_37 판정 기준 추가` / `fix(tools): FE 상수 동기화가 C++ 형식 enum도 읽도록 보강` (`Phase: P0`)
+- [x] **STOP-2 승인**
+- [x] `BUILD_S3` 기준선을 **백그라운드로 시작**(E1) — RAM 104,508 B · Flash 1,546,084 B(증분 빌드 11초)
+- [x] `graph_check.py`: `m_orphans()`(분류 12종·`intended_leaf`·`review`), `m_community_names()`(`id_like`·`duplicated`·`generic`·`mismatch_main_file`)
+- [x] `graph_check.py`: `--stage37`·`CRITERIA_37`, `--stage`와 동시 판정(E3), `--compare`에 `orphans` 증감표
+- [x] `graph_check.py det`: 군집 이름 표(`community → community_name`) 비교 추가 — `_graph_key`가 이름을 무시하므로(영향도 §6.2)
+- [x] DS-11: `pio_gzip_0204.py` 정규식이 두 형식 모두 읽게 하고, 파싱 실패 시 `[FAIL]`·`return 1`
+- [x] DS-11 검증: `STAGING` 로그 "이미 최신 상태"·FSM/Reason 개수 기록, `DIST_FRESH` diff 0, 스크래치 헤더 사본으로 ⓐ `enum X_t : uint8_t` 형식에서 같은 값 ⓑ 맞지 않는 형식에서 `return 1` 확인(사본은 커밋하지 않음)
+- [x] 머리 주석 갱신(`graph_check.py`·`pio_gzip_0204.py`)
+- [x] 기준선 저장: `metrics --save base_037` · `queries --save base_037`
+- [x] 기준선 확인: `orphans.code = 721`(정의 = `file_type = code` — `_03` 수치 재현, 비문서 고아 `nonmd` 899는 분류 합계 검증용), 빈 라벨 0(REQ-02). 실측이 예상과 다른 값: `community_names.id_like` 9(예상 5), `duplicated` 6종(예상 14 — 문서 노드 제외 기준), `generic` 3, `mismatch_main_file` 48/141(백로그 37/138은 측정 시점·정의 차이), 외부 중복 라벨 14종
+- [x] `UNIT` 전체 · `GRAPH_GATE`(`--stage37 P0`)
+- [x] `BUILD_S3` 기준선 완료 확인
+- [x] 커밋(E4): `chore(graph): 고아 지표·0204_019_37 판정 기준 추가` / `fix(tools): FE 상수 동기화가 C++ 형식 enum도 읽도록 보강` (`Phase: P0`)
 
 ### P1 — ADR 개념 노드·`static` 메서드 연결 (DS-01·DS-04)
-- [ ] 스크래치 `base.json` 복사(E2)
-- [ ] `sync_adr_hubs()`: `file_type = concept`인 `ADR-n` 노드 ID를 허브 소스에 추가
-- [ ] `sync_cpp_defs()`: `existing` 경로에서 선언 → 기존 정의 노드 `implemented_in`, `rep["linked_existing"]`
-- [ ] 사본 루프로 `--stage37 P1` 통과 확인: `docref` 0, 허브 3, `method_decl` ≤ 모호 건수
-- [ ] `graphify_hook.py run` 1회 → `GRAPH_GATE`(`--stage37 P1`) · `UNIT --only hdrchk`
-- [ ] ADR 링크 집합이 바뀌므로 `metrics --save base_037_p1`(E8)
-- [ ] 커밋(E4): 도구만 (그래프 산출물은 P6에서 1회)
+- [x] 스크래치 `base.json` 복사(E2)
+- [x] `sync_adr_hubs()`: `file_type = concept`인 `ADR-n` 노드 ID를 허브 소스에 추가
+- [x] `sync_cpp_defs()`: `existing` 경로에서 선언 → 기존 정의 노드 `implemented_in`, `rep["linked_existing"]`
+- [x] 사본 루프로 `--stage37 P1` 통과 확인: `docref` 0, 허브 3, `.cpp` 정의 하나뿐인 선언 미연결 0(기준 교정 — 인라인·생성자 14·오버로드 3은 대상 아님)
+- [x] `graphify_hook.py run` 1회 → `GRAPH_GATE`(`--stage37 P1`) · `UNIT --only hdrchk`
+- [x] ADR 링크 집합이 바뀌므로 `metrics --save base_037_p1`(E8)
+- [x] 커밋(E4): 도구만 (그래프 산출물은 P6에서 1회)
 
 ### P2 — 외부 타입 병합·군집 이름 보정 (DS-02·DS-05, `BL-036`)
-- [ ] 스크래치 `base.json` 갱신 복사(E2)
-- [ ] `merge_external_types()`: 같은 `norm_label`의 소스 없는 노드 병합, 링크 재지정·중복 제거
-- [ ] `fix_community_names()`: ID형·범용 허브 → 주 파일명, 중복 이름 구분, `renamed` 보고
-- [ ] 사본 루프로 `--stage37 P2` 통과: `id_like`·`duplicated`·`generic` 0, 외부 중복 0
-- [ ] `mismatch_main_file` 변화 기록(기준 37/138)
-- [ ] `graphify_hook.py run` 1회 → `GRAPH_GATE`(`--stage37 P2`, `det` 군집 이름 표 동일 포함) · `UNIT --only hdrchk`
-- [ ] `metrics --save base_037_p2`(E8)
-- [ ] 커밋(E4): 도구만 (그래프 산출물은 P6에서 1회)
+- [x] 스크래치 `base.json` 갱신 복사(E2)
+- [x] `merge_external_types()`: 같은 `norm_label`의 소스 없는 노드 병합, 링크 재지정·중복 제거
+- [x] `fix_community_names()`: ID형·범용 허브 → 주 파일명, 중복 이름 구분, `renamed` 보고
+- [x] 사본 루프로 `--stage37 P2` 통과: `id_like`·`duplicated`·`generic` 0, 외부 중복 0
+- [x] `mismatch_main_file` 변화 기록(기준 37/138)
+- [x] `graphify_hook.py run` 1회 → `GRAPH_GATE`(`--stage37 P2`, `det` 군집 이름 표 동일 포함) · `UNIT --only hdrchk`
+- [x] `metrics --save base_037_p2`(E8)
+- [x] 커밋(E4): 도구만 (그래프 산출물은 P6에서 1회)
 
 ### P3 — 소스 블록 (DS-08·DS-09·DS-10, 원칙 1 승인 범위)
-- [ ] `.agents/state/backend-approval.json` 승인 마커 생성(`approve_backend.py`)
-- [ ] DS-08: 스크래치 폴더의 일회성 스크립트로 22개 변환(`WF10_WiFiMgr_0204.h:67` 클래스 내부 포함) → `git diff -- src/v0204/fw`에서 enum 여는 줄·닫는 줄 44줄만 바뀌었는지 확인
-- [ ] DS-09: 삭제 직전 `git grep -nw`로 5개 이름의 사용 0건 재확인 → `A20_Const_Sch_0204.h`(2) · `C10_Config_0204.h`(2) · `A40_Com_Utils_0204.h`(1) 삭제, 관련 주석 정리
-- [ ] **`BUILD_S3` 백그라운드 시작**(E1) → 대기 중 아래 FE 작업과 P4 코딩 진행
-- [ ] DS-10: 삭제 직전 3개 이름 재검색(HTML·JS, 번들 제외) → `999.app.js` `isUploading()` · `120.ui.chart.js` `_drawSeries()` · `040.api.js` `setControlMode()` 삭제
-- [ ] `STAGING` 1회(E5): FE 상수 "이미 최신 상태"(DS-11 실제 헤더 확인), FSM/Reason 개수 = P0, 번들·`fe/dist` 변경분은 DS-10 삭제분뿐
-- [ ] `E2E_SRC` · `E2E_DIST` 1회 · `UNIT` 전체
-- [ ] `BUILD_S3` 완료 확인: exit 0, RAM/Flash·`firmware.bin` 크기 = P0
-- [ ] `graphify_hook.py run` 1회 → `GRAPH_GATE`(`--stage37 P3`): 빈 라벨 보정 0, 파일 노드 L1
-- [ ] 승인 마커 해제
-- [ ] 커밋(E4, 성격별): `refactor(fw): 익명 enum을 이름 있는 enum으로 변환·미사용 선언 삭제` / `refactor(fe): 미사용 함수 3건 삭제`(원본 + 번들 + `fe/dist` 한 커밋, `DIST_FRESH`) — 그래프 산출물은 P6
-- [ ] `metrics --save base_037_p3`(E8)
+- [x] `.agents/state/backend-approval.json` 승인 마커 생성(`approve_backend.py`)
+- [x] DS-08: 스크래치 폴더의 일회성 스크립트로 22개 변환(8파일 44줄 ± 44줄, 다른 줄 0)(`WF10_WiFiMgr_0204.h:67` 클래스 내부 포함) → `git diff -- src/v0204/fw`에서 enum 여는 줄·닫는 줄 44줄만 바뀌었는지 확인
+- [x] DS-09: 삭제 직전 `git grep -nw`로 5개 이름의 사용 0건 재확인 → `A20_Const_Sch_0204.h`(2) · `C10_Config_0204.h`(2) · `A40_Com_Utils_0204.h`(1) 삭제, 관련 주석 정리
+- [x] **`BUILD_S3` 백그라운드 시작**(E1) → 대기 중 아래 FE 작업과 P4 코딩 진행
+- [x] DS-10: 삭제 직전 3개 이름 재검색(HTML·JS, 번들 제외) → `999.app.js` `isUploading()` · `120.ui.chart.js` `_drawSeries()` · `040.api.js` `setControlMode()` 삭제
+- [x] `STAGING` 1회(E5): FE 상수 "이미 최신 상태"(DS-11 실제 헤더 확인), FSM/Reason 개수 = P0, 번들·`fe/dist` 변경분은 DS-10 삭제분뿐
+- [x] `E2E_SRC` · `E2E_DIST` 1회 · `UNIT` 전체
+- [x] `BUILD_S3` 완료 확인: exit 0, RAM 104,508 B·Flash 1,546,084 B = P0(바이트 동일, 711초)
+- [x] `graphify_hook.py run` 1회 → `GRAPH_GATE`(`--stage37 P3`): 빈 라벨 보정 0, 파일 노드 L1
+- [x] 승인 마커 해제
+- [x] 커밋(E4, 성격별): `refactor(fw): 익명 enum을 이름 있는 enum으로 변환·미사용 선언 삭제` / `refactor(fe): 미사용 함수 3건 삭제`(원본 + 번들 + `fe/dist` 한 커밋, `DIST_FRESH`) — 그래프 산출물은 P6
+- [x] `metrics --save base_037_p3`(E8)
 
 ### P4 — 사용처 연결 (DS-07)
-- [ ] (P3 빌드 대기 중 착수 가능) `_body_index()`: 주석·문자열 마스킹, C++(`.cpp` 정의·헤더 인라인)·JS 본문 범위, 본문 → 노드 대응
-- [ ] T1 `uses_enum` → 사본 루프: 실행 시간, `--stage P7`의 경로 기준(T-178 → routeDiag, 시험 함수 경유), `queries`
-- [ ] T2 `uses_field` → 같은 확인(3초 초과 시 `.cpp`로 범위 축소, 경로 기준 실패·시작 노드 변경 시 중단하고 STOP-3)
-- [ ] T4 JS `calls` → 같은 확인
+- [x] (P3 빌드 대기 중 착수) `_body_index()`: 주석·문자열 마스킹, C++(`.cpp` 정의·헤더 인라인)·JS 본문 범위, 본문 → 노드 대응
+- [x] T1 `uses_enum` → 사본 루프: 실행 시간, `--stage P7`의 경로 기준(T-178 → routeDiag, 시험 함수 경유), `queries`
+- [ ] T2 `uses_field` → 같은 확인 — ⏸ **판정 질의 시작 노드 변경으로 중단, STOP-3 대기**(`DEC-019-37-17`, prd §8.10)
+- [x] T4 JS `calls` → 같은 확인
 - [ ] (P3 커밋 이후) `graphify_hook.py run` 1회 → `GRAPH_GATE`(`--stage37 P4`): `enum_member` ≤ 30, `class_field` ≤ 100 · `UNIT --only hdrchk`
 - [ ] `metrics --save base_037_p4`(E8)
 - [ ] 커밋(E4): 도구만 (그래프 산출물은 P6에서 1회)
@@ -153,6 +153,11 @@
 | 단계 | 게이트 | 결과 | 비고 |
 |---|---|---|---|
 | P0 | STOP-1·STOP-3 / 문서 | ✅ | `DEC-019-37-01`~`16` 확정, 원칙 1 승인, prd `_04` R11, 커밋 `a069ee8`·`3d6ce99` |
+| P0 | `GRAPH_GATE`(`--stage P7` 20/20 · `--stage37 P0` 2/2 · `det` 이름 표 포함 동일) · `UNIT` 10/10 · `HDRCHK` 오류 0 · `STAGING` diff 0 · `BUILD_S3` | ✅ | DS-11 사본 검증: C++ 형식 헤더 → 같은 값(`000.const.js` 무변경), 형식 불일치 → `return 1`. 커밋 `912d2af`·`5dc86c2` |
+| P1 | `GRAPH_GATE`(`--stage P7` 통과 · `--stage37 P1` 4/4 · `det` 동일 · 질의 5종 시작 노드 유지) · `HDRCHK` | ✅ | 코드 고아 721 → 667, `docref` 6 → 0, 메서드 선언 72 → 17(남은 = 인라인·생성자 14 + 오버로드 3), 머리 주석 +8(새 함수 docstring). 동기화 1.40~1.55초(첫 실행 2.98·3.16초는 캐시 영향). 판정 기준 교정 1건 |
+| P2 | `GRAPH_GATE`(`--stage P7` 통과 · `--stage37 P2` 6/6 · `det` 이름 표 동일 · 질의 5종 시작 노드 유지) · `HDRCHK` | ✅ | 외부 타입 94 → 14(고아 82 → 39), 군집 이름 ID형 9 → 0 · 중복 6 → 0 · 범용 3 → 0 · 주 파일 불일치 48 → 18(52개 이름 변경). 재실행 동일성 문제 1건(해석기 전 병합으로 해결, 문서 참조 +4) |
+| P3 | `BUILD_S3` · `STAGING`·`DIST_FRESH` · `E2E_SRC` 24/24 · `E2E_DIST` 28/28 · `UNIT` 10/10 · `GRAPH_GATE`(`--stage37 P3` 통과) · pre-commit i18n·민감 키 | ✅ | RAM/Flash 바이트 동일, FE 상수 "이미 최신 상태"(DS-11 실제 헤더 확인), 번들 변경 = 삭제분, 코드 고아 626 → 608. 빌드 중 동기화 시간 3초 초과(경합) → 빌드 후 재측정 통과 |
+| P4 | 사용처 연결 시험(사본) | ⏸ | T1+T2+T4: 코드 고아 608 → 299, 링크 +2,226, `rate limit 429 gemini` 시작 노드 변경 · T1+T4: 499, 질의 유지 · T1+`_`필드+T4: 459, 질의 유지. `_innermost` O(토큰×본문) → 부모 사슬 O(깊이)로 수정(12초 → 2~3.5초) |
 | P0 | 사전 실측 (도구 시간·현 기준) | ✅ | 재생성 10~25초, `metrics` 7초, `det` 3초, `queries` 6초, `UNIT` 12초(10/10), `STAGING` 3초(diff 0), 기존 `--stage P7` 통과 |
 
 ### 기준선 (`d70b4c7`, Phase 0 실측)
@@ -160,12 +165,16 @@
 | 지표 | 값 |
 |---|---:|
 | 노드 / 링크 | 3,670 / 10,744 |
-| 전체 고아 / 코드 고아 | 1,024 / 721 |
+| 전체 고아 / 비문서 고아(`nonmd`) / 코드 고아(`file_type = code`) | 1,024 / 899 / 721 |
+| 코드 고아 분류 (`code_by_category`) | 클래스 필드 193 · JS 메서드 109 · 구조체 필드 97 · 열거자 87 · 메서드 선언 72 · 외부 58 · 기타 54 · JS 생명주기 41 · 순서 enum 10 |
+| 의도된 잎 / 검토 대상 | 51 / 670 |
+| S3 RAM / Flash | 104,508 B / 1,546,084 B |
 | ADR `docref` 고아 / 허브 | 6 / 3 |
 | `static` 메서드 선언 고아 | 72 |
 | 열거자 고아 / 필드 고아 (그중 `CL_*` 사용처 연결 가능) | 97 / 290 (192) |
 | 소스 없는 노드 고아 (중복 라벨분) | 82 (45) |
-| 군집 이름 ID형 / 같은 이름 반복 | 5 / 14종 |
+| 군집 이름 ID형 / 같은 이름 반복 / 범용 허브 / 주 파일 불일치 | 9 / 6종 / 3 / 48 (157 군집 중 크기 5 이상 141) |
+| 소스 없는 노드 중복 라벨 | 14종 |
 | 동기화 실행 시간 | 1.48초 |
 
 ## §4. 인계 — `0204_019_90` 입력 메모

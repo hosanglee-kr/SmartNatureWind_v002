@@ -1,12 +1,17 @@
 /*
  * ------------------------------------------------------
- * 소스명 : WF10_WiFiMgr_0204.cpp
- * 모듈약어 : WF10
- * 모듈명 : Smart Nature Wind Wi-Fi Manager + NTP Sync (v0204)
+ * 소스명   : WF10_WiFiMgr_0204.cpp
+ * 모듈 약어 : WF10
+ * 모듈명   : Smart Nature Wind Wi-Fi Manager (Implementation)
  * ------------------------------------------------------
- * [Batch C-8] 백오프/재연결 매직넘버 상수화
- * [Batch D-4] s_staConnected atomic store/load
- *  - GOT_IP / DISCONNECTED / startSTA / getWifiStateJson / isStaConnected
+ * 기능 요약:
+ *  - attachWiFiEvents : STA 이벤트 등록, GOT_IP/DISCONNECTED 시 TM10 통지
+ *  - init · applyConfig : AP/STA/AP+STA 기동, startAP(고정 IP·DHCP 서버 옵션)·startSTA(WiFiMulti, 실패 시 AP 폴백)
+ *  - requestReconnect · _wifiTask(WF10_Reconnect) : 백오프 재연결 (G_WF10_* 상수)
+ *  - getWifiStateJson · scanNetworksToJson · isStaConnected(atomic) · getStaStatusString
+ * 관련 문서:
+ *  - STATE §4 · FLOW §5 · API §3 · CONTRACT §2.1
+ * 동시성: esp_event_loop(이벤트)·async_tcp·WF10_Reconnect 태스크, WF10::s_wifiMutex·WF10::s_wifiRequestSem 경유
  * ------------------------------------------------------
  */
 

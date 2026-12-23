@@ -1,30 +1,21 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : WF10_WiFiMgr_0204.h
- * 모듈약어 : WF10
- * 모듈명 : Smart Nature Wind Wi-Fi Manager + NTP Sync (v0204)
+ * 소스명   : WF10_WiFiMgr_0204.h
+ * 모듈 약어 : WF10
+ * 모듈명   : Smart Nature Wind Wi-Fi Manager (Interface)
  * ------------------------------------------------------
  * 기능 요약:
- * - Wi-Fi AP/STA/AP+STA 모드 자동 연결 및 폴백 지원
- * - STA 우선 연결 / 실패 시 Soft AP 백업 모드 전환
- * - Disconnect 이벤트 기반 자동 복구 (delay 제거 및 횟수 제한 적용)
- * - DHCP 재할당 지연 대응 및 SoftAP 고정 IP 설정
- * - WiFiMulti 기반 다중 네트워크 연결 및 재시도 로직
- * - DNS 서버 확인 및 NTP 시간 주기 동기화 (TM10 위임)
- * - SoftAP DHCP 서버 활성/비활성 제어 옵션
- * - Wi-Fi 상태 및 스캔 JSON 출력
- * - 공유 자원 보호를 위한 Mutex 적용
- *
- * [Batch C-7] 재연결/백오프 상수 (class static)
- *  - G_WF10_RECONNECT_MAX / BACKOFF_INIT_MS / BACKOFF_MUL /
- *    BACKOFF_MAX_MS / MULTI_RUN_TIMEOUT_MS
- *
- * [Batch D-4] s_staConnected atomic 전환
- *  - isStaConnected() 10ms mutex 대기 → lock-free atomic load
- *  - A00_run(LED) 100Hz 폴링 시 loopTask 지터 제거
+ *  - CL_WF10_WiFiManager : AP/STA/AP+STA 모드 기동, STA 실패 시 SoftAP 폴백
+ *  - Disconnect 이벤트 기반 재연결 요청(전용 태스크, 백오프·횟수 제한 상수 G_WF10_*)
+ *  - SoftAP 고정 IP·DHCP 서버 활성/비활성, Wi-Fi 상태·스캔 JSON
+ *  - isStaConnected : std::atomic s_staConnected lock-free 조회
+ * 관련 문서:
+ *  - STATE §4 · FLOW §5 · API §3 · CONTRACT §2.1
+ * 동시성: WF10::s_wifiMutex (재귀, Lazy-init), s_staConnected는 atomic
  * ------------------------------------------------------
  */
+
+#pragma once
 
 #include <Arduino.h>
 #include <ArduinoJson.h>

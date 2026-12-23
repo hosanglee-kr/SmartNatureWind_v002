@@ -107,10 +107,11 @@
 ### P5 (Pn) — 마감 (DS-12)
 - [x] `src/v0204/tools/README.md` 사용법(§6 지식 그래프, §5 stage8_4 대응 주석 정정)
 - [x] 그래프 재생성(`python tools/graphify_hook.py run` — DS-13 단일 경로)
-- [ ] 전체 게이트: `GRAPH_CHK`·`GRAPH_DET`·`GRAPH_Q --compare p0`·`GRAPH_UPD`·`GRAPH_RT`·`SYNC`·`UNIT`·`LINT`
+- [x] 전체 게이트: `GRAPH_CHK`·`GRAPH_DET`·`GRAPH_Q --compare p0`·`GRAPH_UPD`·`GRAPH_RT`·`SYNC`·`UNIT`·`LINT`
 - [x] `--json` 보고 → `0204_019_30` 기준선 인계: `src/v0204/tools/.tmp/graph_check/report_p5.json`(Git 제외 — 019_30 P0에서 재생성 가능: `python tools/graphify_sync_docs.py --graph <사본> --json …`), 백로그 `BL-039` 비고에 인계 4건 기록
 - [x] 백로그 `BL-034`·`BL-035`·`BL-037` 해소 이력 이동(재판정 결과 포함), 진행 현황 재집계(P1 0·P2 2·P3 4·DEC 3), `AUDIT` 경고 0
-- [ ] 커밋(작업 커밋 → `chore(graphify)` 별도), 태그 `done/0204_019_26`, `feat/0203_014` 병합 — 사용자 요청 시
+- [x] 커밋(작업 커밋 → `chore(graphify)` 별도 `e77e7b8`)
+- [ ] 태그 `done/0204_019_26`, `feat/0203_014` 병합 — 사용자 요청 시
 
 ---
 
@@ -157,6 +158,9 @@
 | P5 | 보고 `report_p5.json` | ✅ | 문서 17: 섹션 542, 코드 참조 없는 섹션 254, 연결 1,445, 모호 94, 미해석 2,498 → `0204_019_30` 기준선 |
 | P5 | 백로그 재판정 | ✅ | `BL-034` ③ `cname in rtxt` 0·① 0/542·② L250 표시 / `BL-035` ⑥ `--budget` 1·④ `explain "BL-034"` L22(PRD R09)·⑤ WARN 1 / `BL-037` 명령 `_build_file_node_map(nodes)` 1(≥2는 구현 가정 — 매핑 1회 생성·해석기 공유, 의도 충족)·지표 충족 |
 | P5 | 참고 | — | 보고 출력을 보려고 실제 그래프에 동기화 후 `git checkout`으로 되돌리다 커밋 전 재생성본까지 되돌림 → `graphify_hook.py run`으로 재생성(산출물 재현 가능, 영향 없음) |
+| P5 | `GRAPH_UPD` (커밋본 기준) | ✅ | `e77e7b8` 뒤: 임시 함수 → `update_graph.bat` 종료 0·`_gfy_probe_p5()` 반영·문서 섹션 542 → 원복·재실행 → `git status --short -- graphify-out/ tools/` 0줄 |
+| P5 | `GRAPH_RT` | ✅ | `feat/0203_014` 전환 → 훅 재생성(이전 도구) "커밋본과 동일 — 복원", 0줄 → 작업 브랜치 복귀 → 훅 재생성(새 도구) "커밋본과 동일 — 복원", 0줄 |
+| P5 | `LINT` | ✅ | `plan_sync.py --lint-range feat/0203_014..HEAD` 오류 0 |
 
 **대조·표본 기록**
 

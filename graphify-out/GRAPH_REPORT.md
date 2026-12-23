@@ -1,9 +1,9 @@
 # Graph Report - SmartNatureWind_v002  (2026-12-23)
 
 ## Corpus Check
-- 212 files · ~211,784 words
+- 212 files · ~211,838 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 19 file(s) not represented in the graph (top: (none) 10, .csv 2, .example 2)
+- Unclassified: 18 file(s) not represented in the graph (top: (none) 10, .csv 2, .example 2)
 
 ## Summary
 - 3064 nodes · 7025 edges · 158 communities (137 shown, 21 thin omitted)
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `14db5f1e`
+- Built from commit: `c820d4a4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -754,7 +754,7 @@ Nodes (8): CL_C10_ConfigManager::_loadCfgJsonFile() [def], CL_C10_ConfigManager:
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `` connect `src_v0204_fw_control_ct10_ctl_0204` to `CL_CT10_ControlManager`, `CT10_Ctl_Basic_0204.cpp`, `millis`, `CT10_Ctl_IOWS_0204.cpp`, `src_v0204_fw_core_d10_logger_0204`, `.markDirty`, `e2e_stage8_4.py`, `.getSessionSnapshot`, `src_v0204_fw_core_d10_logger_0204`, `ST_CT10_SessionContext_t`, `CT10_Monitor_0204.h`, `ST_CT10_PausedExec`, `CT10_Ctl_Ctl_0204.cpp`, `CL_CT10_ControlManager::exportStateJson_v02`, `A40_Com_Utils_0204.h`, `998.offline_0204.js`, `CT10_Ctl_Comfort_0204.cpp`, `W10_Web_Gemini_0204.cpp`, `000.const.js`?**
-  _High betweenness centrality (0.196) - this node is a cross-community bridge._
+  _High betweenness centrality (0.195) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `CL_CT10_ControlManager` (e.g. with `.routeChartHistory()` and `.routeControl()`) actually correct?**
   _`CL_CT10_ControlManager` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `ADR-0002`, `ADR-0005`, `ADR-0005` to the rest of the system?**

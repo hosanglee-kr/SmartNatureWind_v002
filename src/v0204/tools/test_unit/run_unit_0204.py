@@ -10,6 +10,9 @@ run_unit_0204.py — v0204 통합 단위·정적 게이트 러너 (0204_017 DS-0
   secrets   : test_unit/check_offline_secrets_0204.py
   budget    : lib/fe_budget_0204.check_bundle_budget()
   mock-reset: test_unit/check_mock_reset_0204.py (Mock API reset 무결성, 127.0.0.1 loopback 기동)
+  docfmt    : test_unit/check_doc_format_0204.py (계약·스펙·시험 문서 형식 — 완성 문서 목록, 0204_019_30)
+  catalog   : tools/test_catalog.py --check (TEST_PLAN T-항목 카탈로그 최신성 — 구간이 생긴 뒤부터, 0204_019_30)
+  hdrchk    : test_unit/check_src_header_0204.py (소스 머리 주석 표준 — 완성 파일 목록, 0204_019_30)
 
 [옵션]
   --only <a,b>        지정 단계만 실행
@@ -47,7 +50,7 @@ OUT_DIR = TOOLS_DIR / ".tmp" / "latest_unit"
 FE_SRC = V0204_DIR / "fe" / "src" / "html_v0204"
 FE_DIST = V0204_DIR / "fe" / "dist" / "html_v0204"
 
-STEPS: list[str] = ["i18n", "contracts", "js-src", "js-dist", "secrets", "budget", "mock-reset"]
+STEPS: list[str] = ["i18n", "contracts", "js-src", "js-dist", "secrets", "budget", "mock-reset", "docfmt", "catalog", "hdrchk"]
 
 
 def _py(script: Path, *args: str) -> list[str]:
@@ -62,6 +65,9 @@ COMMANDS: dict[str, list[str]] = {
                    "--work-dir", str(OUT_DIR / "js_dist")),
     "secrets": _py(UNIT_DIR / "check_offline_secrets_0204.py"),
     "mock-reset": _py(UNIT_DIR / "check_mock_reset_0204.py"),  # loopback Mock 기동 (네트워크 규칙 예외)
+    "docfmt": _py(UNIT_DIR / "check_doc_format_0204.py"),
+    "catalog": _py(REPO / "tools" / "test_catalog.py", "--check"),
+    "hdrchk": _py(UNIT_DIR / "check_src_header_0204.py"),
 }
 
 
@@ -105,9 +111,12 @@ CHANGED_RULES: list[tuple[str, set[str]]] = [
     ("src/v0204/fe/src/html_v0204/js/core/000.const.js", {"i18n", "js-src", "secrets", "contracts"}),
     ("src/v0204/fe/src/html_v0204/js/core/010.config.js", {"i18n", "js-src", "secrets", "contracts"}),
     ("src/v0204/fe/src/json/", {"secrets", "contracts", "mock-reset"}),
-    ("src/v0204/fe/src/html_v0204/", {"i18n", "js-src", "secrets"}),
+    ("src/v0204/fe/src/html_v0204/", {"i18n", "js-src", "secrets", "hdrchk"}),
     ("src/v0204/fe/dist/", {"js-dist", "budget", "secrets"}),
-    ("src/v0204/docs/contracts/", {"contracts"}),
+    ("src/v0204/docs/contracts/", {"contracts", "docfmt", "catalog"}),
+    ("src/v0204/docs/", {"docfmt", "catalog"}),
+    ("src/v0204/tools/test_device/", {"catalog"}),
+    ("src/v0204/tools/test_e2e/", {"catalog"}),
 ]
 FULL_RUN_PREFIXES = ("src/v0204/tools/",)
 
@@ -133,8 +142,8 @@ def map_changed(files: list[str]) -> tuple[set[str] | None, str]:
     for f in files:
         if f.startswith(FULL_RUN_PREFIXES):
             return None, f"도구 변경({f})"
-        if f.startswith("src/v0204/fw/") and f.endswith(".h"):
-            steps |= {"contracts"}
+        if f.startswith("src/v0204/fw/") and f.endswith((".h", ".cpp")):
+            steps |= {"hdrchk"} | ({"contracts"} if f.endswith(".h") else set())
             continue
         for prefix, mapped in CHANGED_RULES:
             if f == prefix or f.startswith(prefix):

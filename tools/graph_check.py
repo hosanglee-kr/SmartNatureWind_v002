@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""지식 그래프(graphify-out/graph.json) 점검 도구 — 0204_019_26 DS-11.
+"""지식 그래프(graphify-out/graph.json) 점검 도구 — 0204_019_26 DS-11, 0204_019_30 DS-10 §10.c.
 
 하위 명령
-  metrics  [--stage P1..P5] [--save NAME] [--compare NAME] [--simulate-missing FILE] [--json PATH]
-           현재 graph.json에서 지표를 계산한다. --stage는 계획서 GRAPH_CHK 단계별 기준으로 판정,
+  metrics  [--stage P1..P7] [--save NAME] [--compare NAME] [--simulate-missing FILE] [--json PATH]
+           현재 graph.json에서 지표를 계산한다. --stage는 0204_019_30 계획서 GRAPH_CHK 단계 기준으로 판정
+           (0204_019_26 기준은 모두 P1부터 회귀 기준으로 적용, 019_30 기준은 P1 idstab · P3 defines·ADR ·
+           P5 documented_in · P7 T-ID 정의 중복),
            --save/--compare는 FE<->BE 브리지·ADR 허브 링크 집합을 저장·비교한다.
   det      [--simulate-missing FILE]
            graph.json 사본 2개(원순서·역순)에 graphify_sync_docs.py를 실행해 결과가 같은지 확인한다.
@@ -116,7 +118,7 @@ def _sync_supports(opt: str) -> bool:
     return opt in SYNC_TOOL.read_text(encoding="utf-8")
 
 
-def run_sync(graph_path: Path, json_path: Path | None = None) -> tuple[int, str, float]:
+def run_sync(graph_path: Path, json_path: Path | None = None, extra_env: dict | None = None) -> tuple[int, str, float]:
     """graph_path 사본에 동기화 도구를 실행한다. (종료 코드, 출력, 소요 초)."""
     env_py = [sys.executable]
     if _sync_supports("--graph"):
@@ -132,7 +134,7 @@ def run_sync(graph_path: Path, json_path: Path | None = None) -> tuple[int, str,
         cmd = env_py + ["-c", code]
     t0 = time.perf_counter()
     cp = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                        env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
+                        env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8", **(extra_env or {})})
     return cp.returncode, (cp.stdout or "") + (cp.stderr or ""), time.perf_counter() - t0
 
 
@@ -343,6 +345,56 @@ def m_id_lookup(graph: Path = GRAPH_JSON) -> dict:
     return {"source": m.group(1) if m else None, "line": int(m.group(2)) if m else None}
 
 
+# ── 0204_019_30 DS-10 §10.c ────────────────────────────────────────────────
+def _sync_ids(path: Path) -> set[str]:
+    return {n["id"] for n in _load(path)["nodes"]
+            if n.get("_origin") == SYNC_ORIGIN and str(n.get("id", "")).startswith(("doc_", "item_"))}
+
+
+def m_idstab(graph_path: Path) -> dict:
+    """문서 맨 앞에 문단을 넣고 동기화해도 섹션·항목 노드 ID 집합이 같아야 한다."""
+    a, b = _out("idstab_a.json"), _out("idstab_b.json")
+    shutil.copyfile(graph_path, a)
+    shutil.copyfile(graph_path, b)
+    run_sync(a)
+    run_sync(b, extra_env={"GSD_IDSTAB": "1"})
+    x, y = _sync_ids(a), _sync_ids(b)
+    return {"ids": len(x), "changed": len(x ^ y)}
+
+
+def m_defines(g: dict) -> dict:
+    flagged = {n["id"] for n in g["nodes"] if n.get("has_target_code")}
+    with_def = {e["source"] for e in g["links"] if e.get("relation") == "defines"}
+    return {"target_code_sections": len(flagged), "with_defines": len(flagged & with_def)}
+
+
+def m_adr(g: dict) -> dict:
+    ids = {n["id"]: n for n in g["nodes"]}
+    adr_secs = {n["id"]: n for n in g["nodes"] if _is_section(n) and str(n.get("source_file", "")).endswith("ADR_0204.md")
+                and re.match(r"ADR-\d+", str(n.get("label", "")))}
+    hubs = [n["id"] for n in g["nodes"] if str(n.get("id", "")).startswith("hub_adr_")]
+    linked = {e["target"] for e in g["links"] if e["target"] in hubs and e["source"] in adr_secs}
+    return {"adr_sections": len(adr_secs), "hubs": len(hubs), "hubs_linked_from_adr_doc": len(linked)}
+
+
+def m_tid_dup() -> dict:
+    """T-ID가 둘 이상의 제목 절에서 정의되면 중복(정의 노드는 하나여야 함 — DS-10 §10.b)."""
+    cnt: Counter = Counter()
+    for p in _doc_targets():
+        if not (p.name.startswith("TEST_PLAN") or p.name.startswith("TEST_MANUAL")):
+            continue
+        fence = False
+        for ln in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if FENCE_RE.match(ln):
+                fence = not fence
+                continue
+            m = None if fence else re.match(r"^#{1,6}\s+\**T-(\d+)([a-z]|-[A-Z]+)?(?![\w-])", ln)
+            if m:
+                cnt[f"T-{m.group(1)}{m.group(2) or ''}"] += 1
+    dup = sorted(k for k, v in cnt.items() if v > 1)
+    return {"heading_tids": len(cnt), "duplicated": len(dup), "examples": dup[:10]}
+
+
 def compute_metrics(g: dict, graph_path: Path = GRAPH_JSON, sim_missing: str | None = None) -> dict:
     deg: Counter = Counter()
     out_ref: Counter = Counter()
@@ -352,7 +404,7 @@ def compute_metrics(g: dict, graph_path: Path = GRAPH_JSON, sim_missing: str | N
     docs = [n for n in g["nodes"] if _is_section(n)]
     ids = {n["id"]: n for n in g["nodes"]}
     code_ref = sum(1 for e in g["links"]
-                   if e.get("relation") == "references" and _is_doc_node(ids.get(e["source"], {}))
+                   if e.get("relation") in ("references", "defines") and _is_doc_node(ids.get(e["source"], {}))
                    and ids.get(e["target"], {}).get("_origin") != SYNC_ORIGIN)
     excluded = sum(1 for n in g["nodes"] if n.get("_origin") == SYNC_ORIGIN and n.get("source_file")
                    and any(fnmatch(n["source_file"], ex) for ex in DOC_EXCLUDES))
@@ -363,7 +415,11 @@ def compute_metrics(g: dict, graph_path: Path = GRAPH_JSON, sim_missing: str | N
 
     tmp = _out("metrics_graph.json")
     shutil.copyfile(graph_path, tmp)
-    rc, out, sec = run_sync(tmp)
+    rep_json = _out("metrics_sync_report.json")
+    rep_json.unlink(missing_ok=True)
+    rc, out, sec = run_sync(tmp, rep_json)
+    sync_rep = json.loads(rep_json.read_text(encoding="utf-8")) if rep_json.is_file() else {}
+    hdr = sync_rep.get("headers", {"refs": 0, "resolved": 0, "files_with_field": 0})
     sim = None
     if sim_missing:
         tmp2 = _out("metrics_graph_sim.json")
@@ -390,11 +446,18 @@ def compute_metrics(g: dict, graph_path: Path = GRAPH_JSON, sim_missing: str | N
         "update_cmd_left": m_update_cmd_left(),
         "path_probe": m_path_probe(graph_path),
         "id_lookup": m_id_lookup(graph_path),
+        "idstab": m_idstab(graph_path),
+        "defines": m_defines(g),
+        "documented_in": {"files_with_field": hdr.get("files_with_field", 0), "refs": hdr.get("refs", 0),
+                          "resolved": hdr.get("resolved", 0)},
+        "adr": m_adr(g),
+        "tid_dup": m_tid_dup(),
     }
 
 
-# GRAPH_CHK 단계별 기준(계획서 §1) — (설명, 적용 시작 단계, 판정 함수)
-STAGES = ["P0", "P1", "P2", "P3", "P4", "P5"]
+# GRAPH_CHK 단계별 기준(0204_019_30 계획서 §1) — (설명, 적용 시작 단계, 판정 함수).
+# 0204_019_26 기준(P1~P4로 적혀 있던 것)은 모두 완료된 회귀 기준이므로 P1부터 적용한다(judge에서 처리).
+STAGES = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]
 CRITERIA = [
     ("제외 경로 출처 노드 0", "P1", lambda m: m["excluded_origin_nodes"] == 0),
     ("상수 단어 경계 불일치 0(도구 매핑·그래프 연결)", "P1",
@@ -416,11 +479,22 @@ CRITERIA = [
     ("path T-178->routeDiag <= 3단계, 시험 함수 경유", "P4",
      lambda m: (m["path_probe"]["hops"] or 99) <= 3 and m["path_probe"]["via_test"]),
 ]
+CRITERIA_30 = [
+    ("[30] 섹션 ID 안정성(문서 앞 문단 추가 후 변경 0)", "P1", lambda m: m["idstab"]["changed"] == 0 and m["idstab"]["ids"] > 0),
+    ("[30] 대상 코드 줄이 있는 절 100% defines", "P3",
+     lambda m: m["defines"]["target_code_sections"] > 0 and m["defines"]["with_defines"] == m["defines"]["target_code_sections"]),
+    ("[30] ADR 문서 ADR 절 >= 10, 허브 전부 ADR 절과 연결", "P3",
+     lambda m: m["adr"]["adr_sections"] >= 10 and m["adr"]["hubs_linked_from_adr_doc"] == m["adr"]["hubs"]),
+    ("[30] 머리 주석 관련 문서 해석 100%", "P5",
+     lambda m: m["documented_in"]["refs"] > 0 and m["documented_in"]["resolved"] == m["documented_in"]["refs"]),
+    ("[30] T-ID 정의 중복 0", "P7", lambda m: m["tid_dup"]["duplicated"] == 0),
+]
 
 
 def judge(m: dict, stage: str) -> list[tuple[str, bool]]:
     upto = STAGES.index(stage)
-    return [(desc, bool(fn(m))) for desc, st, fn in CRITERIA if STAGES.index(st) <= upto]
+    base = [(desc, bool(fn(m))) for desc, _st, fn in CRITERIA] if upto >= 1 else []
+    return base + [(desc, bool(fn(m))) for desc, st, fn in CRITERIA_30 if STAGES.index(st) <= upto]
 
 
 # ── 하위 명령 ───────────────────────────────────────────────────────────────

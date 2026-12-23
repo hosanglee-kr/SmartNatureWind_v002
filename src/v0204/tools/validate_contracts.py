@@ -7,10 +7,12 @@ validate_contracts.py — SSOT 자동 대조 CI (Phase 3 신규)
   - 코드 리뷰 누락으로 인한 표류(주로 문서 outdate) 원천 차단
 
 [검증 항목]
-  1. SPEC §5.1.4.1 API 경로 ↔ W10_Web_Const_0204.h
-  2. SPEC §5.1.4.4 AI 상수 ↔ W10_Web_0204.h::W10_AI_Limits
+  1. API 명세(AI Live 엔드포인트) 경로 ↔ W10_Web_Const_0204.h
+  2. API 명세(AI 안전 가드레일) 상수 ↔ W10_Web_0204.h::W10_AI_Limits
+  ※ 1·2는 문서 절 번호가 아니라 표기(경로·상수명)로 찾는다. 읽을 문서는 API_DOC_CANDIDATES 중
+     있는 것 전부(재편 후 specification/API_0204.md, 재편 전 contracts/SPEC_0204.md — 0204_019_30 DS-14)
   3. C++ FSM 상태/이유명 ↔ offline 어댑터 (998.offline_0204.js)
-  4. SPEC §5.4.4 SPA 스키마 ↔ cfg_pages_0204.json
+  4. SPA 스키마 규칙(SPEC 설정 스키마 절) ↔ cfg_pages_0204.json
   ※ i18n ko/en 대칭성은 본 스크립트가 아닌 check_i18n.py --strict 가 독립 검사한다
      (pio_gzip_0204.py·run_unit_0204.py 가 각각 1회 호출)
 
@@ -69,16 +71,28 @@ def _read(p: Path) -> str:
 
 
 # ============================================================
-# 검증 1: SPEC §5.1.4.1 경로 ↔ W10_Web_Const_0204.h
+# 검증 1: API 명세 AI Live 경로 ↔ W10_Web_Const_0204.h
 # ============================================================
+API_DOC_CANDIDATES = (
+    "src/v0204/docs/specification/API_0204.md",
+    "src/v0204/docs/specification/SPEC_0204.md",
+    "src/v0204/docs/contracts/SPEC_0204.md",
+)
+
+
+def _api_docs(repo: Path) -> str:
+    """API 규격을 담은 문서 본문(후보 중 있는 것을 이어 붙임)."""
+    return "\n".join(_read(repo / rel) for rel in API_DOC_CANDIDATES if (repo / rel).is_file())
+
+
 def check_api_paths(repo: Path) -> list[str]:
-    spec = _read(repo / "src/v0204/docs/contracts/SPEC_0204.md")
+    spec = _api_docs(repo)
     hdr = _read(repo / "src/v0204/fw/web/W10_Web_Const_0204.h")
     js_cfg = _read(repo / "src/v0204/fe/src/html_v0204/js/core/010.config.js")
 
     violations = []
 
-    # SPEC §5.1.4.1의 `/api/v001/ai/live-*` 경로 추출
+    # API 명세의 `/api/v001/ai/live-*` 경로 추출
     spec_live_paths = set()
     for m in re.finditer(r"`(/api/v001/ai/live-[a-z-]+)`", spec):
         spec_live_paths.add(m.group(1))
@@ -89,7 +103,7 @@ def check_api_paths(repo: Path) -> list[str]:
         if short not in hdr and f'"{short}"' not in hdr:
             if "HTTP_API_AI_LIVE" not in hdr:
                 violations.append(
-                    f"SPEC §5.1.4.1 경로 {p} ↔ W10_Web_Const_0204.h 미정의"
+                    f"API 명세 경로 {p} ↔ W10_Web_Const_0204.h 미정의"
                 )
 
     # 프론트엔드 config.js의 aiLiveFunc/aiLiveCfg 등 경로 비교
@@ -103,17 +117,17 @@ def check_api_paths(repo: Path) -> list[str]:
                 # SPEC에 있는지 전체 확인
                 if js_path not in spec:
                     violations.append(
-                        f"프론트엔드 {name}={js_path}가 SPEC §5.1.4.1에 없음"
+                        f"프론트엔드 {name}={js_path}가 API 명세에 없음"
                     )
 
     return violations
 
 
 # ============================================================
-# 검증 2: SPEC §5.1.4.4 AI 상수 ↔ W10_Web_0204.h
+# 검증 2: API 명세 AI 상수 ↔ W10_Web_0204.h
 # ============================================================
 def check_ai_limits(repo: Path) -> list[str]:
-    spec = _read(repo / "src/v0204/docs/contracts/SPEC_0204.md")
+    spec = _api_docs(repo)
     hdr = _read(repo / "src/v0204/fw/web/W10_Web_0204.h")
 
     violations = []
@@ -146,7 +160,7 @@ def check_ai_limits(repo: Path) -> list[str]:
                     )
             else:
                 violations.append(
-                    f"{name}가 SPEC §5.1.4.4에 명시되지 않음 (헤더={actual})"
+                    f"{name}가 API 명세(AI 가드레일)에 명시되지 않음 (헤더={actual})"
                 )
 
     return violations
@@ -192,7 +206,7 @@ def check_fsm_names(repo: Path) -> list[str]:
 
 
 # ============================================================
-# 검증 4: SPEC §5.4.4 SPA 스키마 ↔ cfg_pages_0204.json
+# 검증 4: SPA 스키마 규칙 ↔ cfg_pages_0204.json
 # ============================================================
 def check_spa_schema(repo: Path) -> list[str]:
     pages_json_path = repo / "src/v0204/fe/src/json/cfg_pages_0204.json"
@@ -269,12 +283,12 @@ def main() -> int:
 
     all_violations: dict[str, list[str]] = {}
 
-    print("\n[1/4] SPEC §5.1.4.1 경로 ↔ W10_Web_Const_0204.h")
+    print("\n[1/4] API 명세 AI Live 경로 ↔ W10_Web_Const_0204.h")
     v1 = check_api_paths(repo)
     all_violations["API 경로"] = v1
     print(f"  → {len(v1)}건 위반")
 
-    print("\n[2/4] SPEC §5.1.4.4 AI 상수 ↔ W10_Web_0204.h")
+    print("\n[2/4] API 명세 AI 상수 ↔ W10_Web_0204.h")
     v2 = check_ai_limits(repo)
     all_violations["AI 상수"] = v2
     print(f"  → {len(v2)}건 위반")
@@ -284,7 +298,7 @@ def main() -> int:
     all_violations["FSM 명칭"] = v3
     print(f"  → {len(v3)}건 위반")
 
-    print("\n[4/4] SPEC §5.4.4 SPA 스키마 ↔ cfg_pages_0204.json")
+    print("\n[4/4] SPA 스키마 규칙 ↔ cfg_pages_0204.json")
     v4 = check_spa_schema(repo)
     all_violations["SPA 스키마"] = v4
     print(f"  → {len(v4)}건 위반")

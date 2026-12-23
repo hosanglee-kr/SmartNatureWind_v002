@@ -1054,7 +1054,7 @@ document.querySelector('#confirm-word').placeholder;
 ### T-91 [N-6] 모달 z-index 계층
 
 **구분**: 미구현  
-**대상 코드**: `_variables.css`
+**대상 코드**: `_variables.css` · `999.app.js`(모달 오버레이 `snw-modal-overlay`)
 
 **목적**: 모달 z-index(900) < 하단탭(1000) 문제 해결 검증.
 **검증 절차**:

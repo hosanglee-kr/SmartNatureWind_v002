@@ -367,7 +367,7 @@ T-114 ~ T-178의 구분·실행 위치·대상 코드 목록은 [TEST_PLAN §5 �
 ### T-144 NowPlaying 4px 겹침
 
 **구분**: 미구현  
-**대상 코드**: `_variables.css` · `_nowplaying.css`
+**대상 코드**: `_variables.css` · `_nowplaying.css` · `999a.nowplaying.js`
 
 **검증 방식**: 높이 60px 통일  
 **합격 판정**:
@@ -376,7 +376,7 @@ T-114 ~ T-178의 구분·실행 위치·대상 코드 목록은 [TEST_PLAN §5 �
 ### T-145 _components.css 모듈 가이드
 
 **구분**: 미구현  
-**대상 코드**: `_comp_ui.css`
+**대상 코드**: `_comp_ui.css` · `_comp_form.css` · `pio_gzip_0204.py`(CSS 청크 묶음)
 
 > **현행 차이**: _components.css는 없음 — _comp_ui.css(머리 주석 소스명 _components.css)·_comp_form.css로 분리 — 절차 갱신 `BL-045`
 
@@ -468,7 +468,7 @@ console.assert(!document.body.classList.contains('has-nowplaying'), 'has-nowplay
 ### T-150 [UI-6] 메인 콘텐츠 스크롤 하단 여백 연동 및 UI 가림 해소 검증
 
 **구분**: 미구현  
-**대상 코드**: `_layout.css` · `_variables.css`
+**대상 코드**: `_layout.css` · `_variables.css` · `999a.nowplaying.js`(`has-nowplaying` 클래스)
 
 > **현행 차이**: 현재 --snw-content-pb는 144px/192px(1024px 이상 96/140px) — 문서 기대값 80/128px와 불일치 — 절차 갱신 `BL-045`
 

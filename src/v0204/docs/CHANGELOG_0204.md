@@ -1,0 +1,34 @@
+# 계약 문서 변경 이력 (CHANGELOG_0204)
+
+| 항목 | 값 |
+|---|---|
+| 계층 | L0 색인·이력 |
+| 목적 | 스펙·계약·검증 문서 세트의 **유일한** 변경 이력. 새 행은 맨 위. 행은 `commit_contracts_0204.py --add-revision`으로 추가 |
+
+## 세트 버전 규칙
+
+- 형식 `CBD vMAJOR.MINOR`. 계약 변경 1건(커밋 묶음) = MINOR +1, 문서 체계 재편 = MAJOR +1. 표기 정정은 같은 버전(`--rev-ver same`)
+- 문서 본문에는 버전·날짜·도입 시점을 쓰지 않는다. 문서 메타 표의 `세트 버전`은 이 문서의 첫 행을 가리킨다
+- 이 파일이 커지면 연도별로 `history/CHANGELOG_<연도>.md`로 나눈다
+
+## 버전 전환표
+
+| 문서 | 마지막 문서별 버전 | 옛 개정 이력(보관) | 행 수 |
+|---|---|---|--:|
+| `SPEC_0204` | v2.36 | [history/REVISIONS_SPEC_0204.md](history/REVISIONS_SPEC_0204.md) | 41 |
+| `FLOW_0204` | v3.17 | [history/REVISIONS_FLOW_0204.md](history/REVISIONS_FLOW_0204.md) | 31 |
+| `CONTRACT_0204` | v3.19 | [history/REVISIONS_CONTRACT_0204.md](history/REVISIONS_CONTRACT_0204.md) | 32 |
+| `STATE_0204` | v3.20 | [history/REVISIONS_STATE_0204.md](history/REVISIONS_STATE_0204.md) | 30 |
+| `BUDGET_0204` | v3.21 | [history/REVISIONS_BUDGET_0204.md](history/REVISIONS_BUDGET_0204.md) | 35 |
+| `TEST_PLAN_0204` | v4.16 | [history/REVISIONS_TEST_PLAN_0204.md](history/REVISIONS_TEST_PLAN_0204.md) | 35 |
+| `TEST_PLAN_L1_L5_0204` | v1.2 | [history/REVISIONS_TEST_PLAN_L1_L5_0204.md](history/REVISIONS_TEST_PLAN_L1_L5_0204.md) | 3 |
+| `TEST_PLAN_L6_L8_0204` | v1.2 | [history/REVISIONS_TEST_PLAN_L6_L8_0204.md](history/REVISIONS_TEST_PLAN_L6_L8_0204.md) | 3 |
+| `TEST_PLAN_L9_L11_0204` | v1.10 | [history/REVISIONS_TEST_PLAN_L9_L11_0204.md](history/REVISIONS_TEST_PLAN_L9_L11_0204.md) | 11 |
+| `README_0204` | v2.20 | [history/REVISIONS_README_0204.md](history/REVISIONS_README_0204.md) | 24 |
+| `AGENT_OPERATIONS_0204` | v1.1 | [history/REVISIONS_AGENT_OPERATIONS_0204.md](history/REVISIONS_AGENT_OPERATIONS_0204.md) | 2 |
+
+## 이력
+
+| 날짜 | 세트 버전 | 대상 문서·절 | 요약 | 근거 |
+|---|---|---|---|---|
+| 2026-12-23 | CBD v5.0 | 전체 | 통합 변경 이력 도입 — 문서별 개정 이력 절을 `history/REVISIONS_*`로 옮기고 이 표로 일원화. 문서 체계 재편(계층별 폴더·표준 양식)은 같은 세트 버전 안에서 진행 | `0204_019_30` |

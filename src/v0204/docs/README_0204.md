@@ -60,7 +60,7 @@ src/v0204/
     └── W10_Web_* (비동기 웹서버 Core, 라우트 분할 소스, Routes_AILive, Gemini 프록시)
 ```
 
-> 💡 **C++ 소스 파일 상세 매핑 SSOT**: 각 모듈별 C++ 헤더/구현 파일 30여 종의 상세 목록 및 단일 책임 분할 명세는 **[SPEC_0204.md §3](SPEC_0204.md#3-모듈-구성-및-파일-매핑-v0204-접미사)**에 단일 정의되어 있습니다.
+> 💡 **C++ 소스 파일 상세 매핑 SSOT**: 각 모듈별 C++ 헤더/구현 파일 30여 종의 상세 목록 및 단일 책임 분할 명세는 **[SPEC_0204.md §3](specification/SPEC_0204.md#3-모듈-구성-및-파일-매핑-v0204-접미사)**에 단일 정의되어 있습니다.
 
 ---
 
@@ -81,21 +81,21 @@ src/v0204/
 
 ## 3. 감사 및 계약 마일스톤 요약 (Audit & Contract Milestones)
 
-> 💡 **감사 이력 및 해결 규약 SSOT**: 각 배치별 상세 감사 이슈(F-01~I-6, B-1~B-13, C-1~C-5, NEW-C1~U4, OVR-1~4, SYNC-1~3) 및 동시성 해결 코드는 **[CONTRACT_0204.md §7 (감사 이력 및 계약 해결 내역)](CONTRACT_0204.md#7-감사-이력-및-계약-해결-내역)**에 전량 단일 보관(SSOT)되어 있습니다.
+> 💡 **감사 이력 및 해결 규약 SSOT**: 각 배치별 상세 감사 이슈(F-01~I-6, B-1~B-13, C-1~C-5, NEW-C1~U4, OVR-1~4, SYNC-1~3) 및 동시성 해결 코드는 **[CONTRACT_0204.md §7 (감사 이력 및 계약 해결 내역)](contracts/CONTRACT_0204.md#7-감사-이력-및-계약-해결-내역)**에 전량 단일 보관(SSOT)되어 있습니다.
 
 | 배치 (Batch) | 식별 코드 | 핵심 해결 내용 및 계약 규약 | 상세 참조 |
 |---|---|---|:---:|
-| **초기 감사** | F-01 ~ I-6 | WF10 IP 누락, N10 flush 누락, async_tcp reload CAS 위임(F-05), JS 번들링/Gzip(I-6) | [CONTRACT §7.1](CONTRACT_0204.md#71-기존-10대-이슈-해결-내역-f-01--f-10) |
-| **N/G 시리즈** | N-1~N-4, G-1~G-3 | reload 상태 노출, 404 차단, Gzip 라우트 regex 파서, 번들 누락 fail-fast | [CONTRACT §7.2](CONTRACT_0204.md#72-ng-시리즈) |
-| **Batch A~F** | A-1~F-10 | FIXED self-heal 무한루프 차단, WS mutex 배치(4→1), 29개 소스 모듈 단일책임 분할(E-2) | [CONTRACT §7.3](CONTRACT_0204.md#73-batch-af-통합-신규-항목-a-1--f-10) |
-| **Batch G** | C-1~C-5, B-1~B-13, NEW | USB CDC 타임아웃, PIR holdSec 단일판정, NVS 단일 commit, async_tcp getRootSnapshot | [CONTRACT §7.4](CONTRACT_0204.md#74-batch-g-신규-감사-항목-27건) |
-| **Batch H** | UI-1~4, LOAD-1~3 | 모달 Header/Footer 고정, 세그먼트 2열 그리드, Undo 복원, 오프라인 어댑터 선행 로드 | [CONTRACT §7.6](CONTRACT_0204.md#76-batch-h-프론트엔드-오프라인-로딩-계약-load-1load-2) |
-| **Batch I** | OVR-1~4 | 바람 물리 0~100% 절대값 `override` 모델 도입, 3대 슬라이더 연동, 한/영 완전 다국어 | [CONTRACT §7.7](CONTRACT_0204.md#77-batch-i-바람-물리-파라미터-직접-지정-override-계약-ovr-1ovr-4) |
-| **0204_008** | OFFLINE, SYNC-1~3 | C++ Enum ➔ `000.const.js` 동기화, 오프라인 모듈 2분할, 대시보드 슬라이더 연동 | [CONTRACT §7.8~7.9](CONTRACT_0204.md#79-프론트엔드-백엔드-데이터-동기화-및-오프라인-모듈-분리-계약-sync-1sync-3) |
-| **0204_010** | STAGE-1~7 | 8스텝 작곡기, Session FSM(스마트 Resume), Wind Studio/Playlist, Comfort DI 추천, 20바 Canvas EQ, 64-event 타임라인 회고, 4단계 온보딩 | [SPEC §5.4](SPEC_0204.md#54-프론트엔드-자산-규격-v24-신규) |
-| **v0204_011** | **Phase 1~6** | **Session 위임 엔진 + Preview 파사드 + i18n 100% + 오프라인 정합**: ADR-1(위임 모델), ADR-2(steps[] 단일 규격), ADR-3(Schedule profileId 단일 참조), ADR-5(Preview 파사드), 46건 이슈 해결 | [CONTRACT §7.10](CONTRACT_0204.md#710-v0204_011--phase-16-감사-이력-46건) |
-| **0204_012** | **v0204_AUDIT** | **통합 감사 28대 이슈 전 항목 해소 (P0 5건, P1 10건, P2 13건)**: SPA 리셋 스키마 복구, AI CRUD 위임, getRootSnapshot 원자 캡처, TTS 한글 매핑, B-11 AP 폴백, 로그 런타임 적용, Strict aliasing 해소, T-loop WS 가드, profileId 검증, getLang() 통일, 오프라인 FSM 정합, EQ RAF 가드, 오프라인 브로드캐스트 방지, `validate_contracts.py` SSOT CI 신설 | [CONTRACT §7.11](CONTRACT_0204.md) |
-| **0204_012** | **Stage 9 (UI/UX)** | **웹 UI/UX 전면 레이아웃 표준화 및 인터랙션 고도화 (Phase 1~4 완료)**: 하단 뷰포트 레이아웃 스택 표준화(`--snw-fab-bottom: 76px➔124px`, `--snw-content-pb: 80px➔128px`), Z-index 계층 재정립(fab: 990, modal: 1100), 바람 스타일 탭 44px 모바일 터치 접근성 규격화, Now Playing Bar 상세 확장 모달(`showNowPlayingDetailsModal`), Studio 3대 물리 슬라이더 Override `[수동 튜닝됨]` 뱃지 및 `[기본값 원복]` 리셋 액션, 54 JS 번들(119.3 KB Gzip) 실측 유지 | [SPEC §5.4.2.1](SPEC_0204.md#5421-모바일-하단-뷰포트-레이아웃-스택-표준화-0204_012) |
+| **초기 감사** | F-01 ~ I-6 | WF10 IP 누락, N10 flush 누락, async_tcp reload CAS 위임(F-05), JS 번들링/Gzip(I-6) | [CONTRACT §7.1](contracts/CONTRACT_0204.md#71-기존-10대-이슈-해결-내역-f-01--f-10) |
+| **N/G 시리즈** | N-1~N-4, G-1~G-3 | reload 상태 노출, 404 차단, Gzip 라우트 regex 파서, 번들 누락 fail-fast | [CONTRACT §7.2](contracts/CONTRACT_0204.md#72-ng-시리즈) |
+| **Batch A~F** | A-1~F-10 | FIXED self-heal 무한루프 차단, WS mutex 배치(4→1), 29개 소스 모듈 단일책임 분할(E-2) | [CONTRACT §7.3](contracts/CONTRACT_0204.md#73-batch-af-통합-신규-항목-a-1--f-10) |
+| **Batch G** | C-1~C-5, B-1~B-13, NEW | USB CDC 타임아웃, PIR holdSec 단일판정, NVS 단일 commit, async_tcp getRootSnapshot | [CONTRACT §7.4](contracts/CONTRACT_0204.md#74-batch-g-신규-감사-항목-27건) |
+| **Batch H** | UI-1~4, LOAD-1~3 | 모달 Header/Footer 고정, 세그먼트 2열 그리드, Undo 복원, 오프라인 어댑터 선행 로드 | [CONTRACT §7.6](contracts/CONTRACT_0204.md#76-batch-h-프론트엔드-오프라인-로딩-계약-load-1load-2) |
+| **Batch I** | OVR-1~4 | 바람 물리 0~100% 절대값 `override` 모델 도입, 3대 슬라이더 연동, 한/영 완전 다국어 | [CONTRACT §7.7](contracts/CONTRACT_0204.md#77-batch-i-바람-물리-파라미터-직접-지정-override-계약-ovr-1ovr-4) |
+| **0204_008** | OFFLINE, SYNC-1~3 | C++ Enum ➔ `000.const.js` 동기화, 오프라인 모듈 2분할, 대시보드 슬라이더 연동 | [CONTRACT §7.8~7.9](contracts/CONTRACT_0204.md#79-프론트엔드-백엔드-데이터-동기화-및-오프라인-모듈-분리-계약-sync-1sync-3) |
+| **0204_010** | STAGE-1~7 | 8스텝 작곡기, Session FSM(스마트 Resume), Wind Studio/Playlist, Comfort DI 추천, 20바 Canvas EQ, 64-event 타임라인 회고, 4단계 온보딩 | [SPEC §5.4](specification/SPEC_0204.md#54-프론트엔드-자산-규격-v24-신규) |
+| **v0204_011** | **Phase 1~6** | **Session 위임 엔진 + Preview 파사드 + i18n 100% + 오프라인 정합**: ADR-1(위임 모델), ADR-2(steps[] 단일 규격), ADR-3(Schedule profileId 단일 참조), ADR-5(Preview 파사드), 46건 이슈 해결 | [CONTRACT §7.10](contracts/CONTRACT_0204.md#710-v0204_011--phase-16-감사-이력-46건) |
+| **0204_012** | **v0204_AUDIT** | **통합 감사 28대 이슈 전 항목 해소 (P0 5건, P1 10건, P2 13건)**: SPA 리셋 스키마 복구, AI CRUD 위임, getRootSnapshot 원자 캡처, TTS 한글 매핑, B-11 AP 폴백, 로그 런타임 적용, Strict aliasing 해소, T-loop WS 가드, profileId 검증, getLang() 통일, 오프라인 FSM 정합, EQ RAF 가드, 오프라인 브로드캐스트 방지, `validate_contracts.py` SSOT CI 신설 | [CONTRACT §7.11](contracts/CONTRACT_0204.md) |
+| **0204_012** | **Stage 9 (UI/UX)** | **웹 UI/UX 전면 레이아웃 표준화 및 인터랙션 고도화 (Phase 1~4 완료)**: 하단 뷰포트 레이아웃 스택 표준화(`--snw-fab-bottom: 76px➔124px`, `--snw-content-pb: 80px➔128px`), Z-index 계층 재정립(fab: 990, modal: 1100), 바람 스타일 탭 44px 모바일 터치 접근성 규격화, Now Playing Bar 상세 확장 모달(`showNowPlayingDetailsModal`), Studio 3대 물리 슬라이더 Override `[수동 튜닝됨]` 뱃지 및 `[기본값 원복]` 리셋 액션, 54 JS 번들(119.3 KB Gzip) 실측 유지 | [SPEC §5.4.2.1](specification/SPEC_0204.md#5421-모바일-하단-뷰포트-레이아웃-스택-표준화-0204_012) |
 
 ---
 

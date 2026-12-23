@@ -12,9 +12,9 @@
 
 | 레이어 | 분할 파일 | 범위 | 릴리스 게이트 |
 |---|---|---|---|
-| L1~L5 | [`TEST_PLAN_L1_L5_0204.md`](TEST_PLAN_L1_L5_0204.md) | T-1 ~ T-45 | [§6](#6-phase-7-릴리스-게이트) G-7.0, G-7.1 |
-| L6~L8 | [`TEST_PLAN_L6_L8_0204.md`](TEST_PLAN_L6_L8_0204.md) | T-46 ~ T-113 | [§6](#6-phase-7-릴리스-게이트) G-7.2~G-8.2 |
-| L9~L11 | [`TEST_PLAN_L9_L11_0204.md`](TEST_PLAN_L9_L11_0204.md) | T-114 ~ T-178 | [§6](#6-phase-7-릴리스-게이트) G-9.1~G-11.1 |
+| L1~L5 | [`TEST_PLAN_L1_L5_0204.md`](TEST_MANUAL_L1_L5_0204.md) | T-1 ~ T-45 | [§6](#6-phase-7-릴리스-게이트) G-7.0, G-7.1 |
+| L6~L8 | [`TEST_PLAN_L6_L8_0204.md`](TEST_MANUAL_L6_L8_0204.md) | T-46 ~ T-113 | [§6](#6-phase-7-릴리스-게이트) G-7.2~G-8.2 |
+| L9~L11 | [`TEST_PLAN_L9_L11_0204.md`](TEST_MANUAL_L9_L11_0204.md) | T-114 ~ T-178 | [§6](#6-phase-7-릴리스-게이트) G-9.1~G-11.1 |
 
 ---
 
@@ -33,9 +33,9 @@
 
 | 레이어 | 파일 | 범위 | 필수 |
 |---|---|---|---|
-| **L1~L5** | [`TEST_PLAN_L1_L5_0204.md`](TEST_PLAN_L1_L5_0204.md) | T-1 ~ T-45 | T-1, T-3, T-5, T-10, T-14, T-16, T-27, T-29~T-35 |
-| **L6~L8** | [`TEST_PLAN_L6_L8_0204.md`](TEST_PLAN_L6_L8_0204.md) | T-46 ~ T-113 | P0 5/5, P1 8/8, T-70~T-72, T-90~T-113 中 10건 |
-| **L9~L11** | [`TEST_PLAN_L9_L11_0204.md`](TEST_PLAN_L9_L11_0204.md) | T-114 ~ T-178 | Stage 8 7/7, AUDIT P0 5+P1 10, Stage 9 4/4, Stage 10 3/3, UI 1/1, Phase 2 L12(T-158~T-168), 규칙 스마트 쾌적(T-169~T-177), 진단·자원 계측(T-178) |
+| **L1~L5** | [`TEST_PLAN_L1_L5_0204.md`](TEST_MANUAL_L1_L5_0204.md) | T-1 ~ T-45 | T-1, T-3, T-5, T-10, T-14, T-16, T-27, T-29~T-35 |
+| **L6~L8** | [`TEST_PLAN_L6_L8_0204.md`](TEST_MANUAL_L6_L8_0204.md) | T-46 ~ T-113 | P0 5/5, P1 8/8, T-70~T-72, T-90~T-113 中 10건 |
+| **L9~L11** | [`TEST_PLAN_L9_L11_0204.md`](TEST_MANUAL_L9_L11_0204.md) | T-114 ~ T-178 | Stage 8 7/7, AUDIT P0 5+P1 10, Stage 9 4/4, Stage 10 3/3, UI 1/1, Phase 2 L12(T-158~T-168), 규칙 스마트 쾌적(T-169~T-177), 진단·자원 계측(T-178) |
 | (본 인덱스) | `TEST_PLAN_0204.md` | 개요/매트릭스/게이트 | — |
 
 **자동화**: `python src/v0204/tools/test_device/e2e_stage8_4.py <IP> [--suite base|015|all|stack]` (Stage 8 T-114~T-120 7건 · `015` TC-05~07 · `stack` T-178, 기기 API 키는 환경 변수 `SNW_API_KEY`)
@@ -263,7 +263,7 @@ node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs --dist
 | T-33 전원 토글 실패 | API 경로 오류 | `SNW.Api.overrideFixed` 확인 |
 | T-34 save/reload 순서 뒤바뀜 | `_onSave` 구현 오류 | Settings 페이지 확인 |
 | T-35 WS 재연결 폭주 | backoff 상한 30초 미적용 | `CFG.WS_RECONNECT.BACKOFF_MS` 확인 |
-| T-36 계약 문서 gate 실패 | 7문서 누락 / UI_TERMINOLOGY | 파일 저장 확인 |
+| T-36 계약 문서 gate 실패 | 필수 문서 누락 / CHANGELOG 행 누락(exit 3) | 파일 위치 확인 · `commit_contracts_0204.py --add-revision "요약" --targets … --refs …` |
 | T-40 하드코딩 발견 | `fetch('/api/` 직접 호출 | `SNW.Api` 경유로 교체 |
 | 404 `/html_v0204/*` | W10 경로 라우트 미확장 | `W10_registerGzipServe()` 수정 |
 | CSS/JS 404 | staging 경로 불일치 | `pio_gzip_0204.py` 재확인 |

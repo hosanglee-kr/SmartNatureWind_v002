@@ -25,18 +25,18 @@
 
 | 문서 | 언제 여는가 | **시작 섹션** | 링크 |
 |---|---|---|---|
-| SPEC_0204.md | 스키마/API/핀맵 변경 | §4, §5 | [SPEC §4](src/v0204/docs/contracts/SPEC_0204.md#4-설정-파일-스키마) · [§5](src/v0204/docs/contracts/SPEC_0204.md#5-통신-및-api-사양) |
+| SPEC_0204.md | 스키마/API/핀맵 변경 | §4, §5 | [SPEC §4](src/v0204/docs/specification/SPEC_0204.md#4-설정-파일-스키마) · [§5](src/v0204/docs/specification/SPEC_0204.md#5-통신-및-api-사양) |
 | CONTRACT_0204.md | 락/위임/태스크 경계 | §2, §5, §7.{해당 배치} | [§2](src/v0204/docs/contracts/CONTRACT_0204.md#2-뮤텍스스핀락세마포어-인벤토리) · [§5](src/v0204/docs/contracts/CONTRACT_0204.md#5-락-획득-순서-및-데드락-방지) · [§7](src/v0204/docs/contracts/CONTRACT_0204.md#7-감사-관측-및-이슈-추적표) |
 | STATE_0204.md | FSM/단일 Writer | §2, §6, §7 | [§2](src/v0204/docs/contracts/STATE_0204.md#2-ct10-메인-제어-상태머신-7-state-fsm) · [§6](src/v0204/docs/contracts/STATE_0204.md#6-위임-플래그-라이프사이클-f-05-f-06) · [§7](src/v0204/docs/contracts/STATE_0204.md#7-autooff-래치-및-이벤트-상태) |
 | FLOW_0204.md | 새 시퀀스/부팅 | §1, §2, §11~14 | [§1](src/v0204/docs/contracts/FLOW_0204.md#1-부팅-시퀀스-a00_init) · [§2](src/v0204/docs/contracts/FLOW_0204.md#2-메인-루프-파이프라인-a00_run) · [§13](src/v0204/docs/contracts/FLOW_0204.md#13-stage-8-ai-제어-및-gemini-live-실시간-음성-시퀀스) · [§14](src/v0204/docs/contracts/FLOW_0204.md#14-웹-uiux-동적-뷰포트-레이아웃-및-인터랙션-흐름-0204_012-신규) |
 | BUDGET_0204.md | WCET/RAM/Flash/번들 | §2, §3, §8.5, §10 | [§2](src/v0204/docs/contracts/BUDGET_0204.md#2-looptask-wcet-예산-a00_run) · [§8.5](src/v0204/docs/contracts/BUDGET_0204.md#85-예산-대비-실측-판정) · [§10](src/v0204/docs/contracts/BUDGET_0204.md#10-batch-af-예산-영향-요약) |
-| **TEST_PLAN_0204.md** | 레이어 개요/매트릭스/게이트 | §1, §4, §6 | [§1 링크](src/v0204/docs/contracts/TEST_PLAN_0204.md#1-분할-파일-링크) · [§4 매트릭스](src/v0204/docs/contracts/TEST_PLAN_0204.md#4-회귀-매트릭스-요약) |
-| **TEST_PLAN_L1_L5_0204.md** | T-1~T-45 실행 | §2~§6 | [L1_L5](src/v0204/docs/contracts/TEST_PLAN_L1_L5_0204.md) |
-| **TEST_PLAN_L6_L8_0204.md** | T-46~T-113 실행 | §3.1~§3.4 | [L6_L8](src/v0204/docs/contracts/TEST_PLAN_L6_L8_0204.md) |
-| **TEST_PLAN_L9_L11_0204.md** | T-114~T-178 실행 (Stage 8/9, Phase 2, 규칙 스마트 쾌적, 진단·자원) | §3.5~§3.10 | [L9_L11](src/v0204/docs/contracts/TEST_PLAN_L9_L11_0204.md) |
-| **AUDIT_LOG_0204.md** | **감사 이력** | §1~§11 | [AUDIT_LOG](src/v0204/docs/contracts/AUDIT_LOG_0204.md) |
+| **TEST_PLAN_0204.md** | 레이어 개요/매트릭스/게이트 | §1, §4, §6 | [§1 링크](src/v0204/docs/verification/TEST_PLAN_0204.md#1-분할-파일-링크) · [§4 매트릭스](src/v0204/docs/verification/TEST_PLAN_0204.md#4-회귀-매트릭스-요약) |
+| **TEST_PLAN_L1_L5_0204.md** | T-1~T-45 실행 | §2~§6 | [L1_L5](src/v0204/docs/verification/TEST_MANUAL_L1_L5_0204.md) |
+| **TEST_PLAN_L6_L8_0204.md** | T-46~T-113 실행 | §3.1~§3.4 | [L6_L8](src/v0204/docs/verification/TEST_MANUAL_L6_L8_0204.md) |
+| **TEST_PLAN_L9_L11_0204.md** | T-114~T-178 실행 (Stage 8/9, Phase 2, 규칙 스마트 쾌적, 진단·자원) | §3.5~§3.10 | [L9_L11](src/v0204/docs/verification/TEST_MANUAL_L9_L11_0204.md) |
+| **AUDIT_LOG_0204.md** | **감사 이력** | §1~§11 | [AUDIT_LOG](src/v0204/docs/history/AUDIT_LOG_0204.md) |
 | **AGENT_OPERATIONS_0204.md** | **운영 표준** | §1~§5 | [OPS](src/v0204/docs/contracts/AGENT_OPERATIONS_0204.md) |
-| README_0204.md | CBD 워크플로/커밋 도구 | §4, §5 | [README §4](src/v0204/docs/contracts/README_0204.md) |
+| README_0204.md | CBD 워크플로/커밋 도구 | §4, §5 | [README §4](src/v0204/docs/README_0204.md) |
 | **UserManual_0204_*.md** | **개발 시 참조하지 않음** (사용자 문서) | — | — |
 | **0204_Impl_method_R007.md** | **구현 작업 절차(Agent SOP) 프로젝트 적용본** — 신규 그룹 착수·문서 작성·마감·커밋 | §0, §3, §5.2, §7, §8, §P | [적용본](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md) · [§3 워크플로](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md#3-에이전트-실행-워크플로-4-phase-sop) · [§8 진행 관리](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md#8-진행-현황--백로그-관리) · [공통 원본](src/v0204/impl_plan/Impl_method/Impl_method_R007.md) |
 | **0204_impl_progress_01.md** | 전체 그룹 진행 현황 · 세션 재개 시작점 | §1, §2 | [진행 현황](src/v0204/impl_plan/0204_impl_progress_01.md) |

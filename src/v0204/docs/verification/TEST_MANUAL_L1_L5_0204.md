@@ -869,7 +869,8 @@ python3 src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 
 **합격 판정**:
 - [ ] exit 0
-- [ ] 7문서 존재
+- [ ] 필수 문서 존재 — README·CHANGELOG·SPEC·FLOW·STATE·CONTRACT·BUDGET·TEST_PLAN(`commit_contracts_0204.py` `REQUIRED_FILES_V4`)
+- [ ] 계약 문서 변경을 스테이징했을 때 `CHANGELOG_0204.md` 행이 함께 없으면 exit 3
 
 ---
 

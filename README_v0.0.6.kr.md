@@ -4,7 +4,7 @@
 
 # 🌿 Smart Nature Wind v0204 (스마트 자연풍 독립형 제어기)
 
-[![Firmware Version](https://img.shields.io/badge/Firmware-v0204%20(FW__2.0.4)-blue.svg)](src/v0204/docs/contracts/SPEC_0204.md)
+[![Firmware Version](https://img.shields.io/badge/Firmware-v0204%20(FW__2.0.4)-blue.svg)](src/v0204/docs/specification/SPEC_0204.md)
 [![Target MCU](https://img.shields.io/badge/MCU-ESP32--S3--N16R8-orange.svg)](src/v0204/docs/contracts/BUDGET_0204.md)
 [![PlatformIO](https://img.shields.io/badge/Framework-PlatformIO%20%7C%20C%2B%2B17-green.svg)](platformio.ini)
 [![Architecture](https://img.shields.io/badge/Arch-FreeRTOS%20CBD%20v2.16--v3.4-purple.svg)](src/v0204/docs/contracts/CONTRACT_0204.md)
@@ -33,13 +33,13 @@
   * 기기 설치, 배선, Wi-Fi(SoftAP/STA) 연결, 13대 웹 화면 조작법, 10대 프리셋 + 5대 스타일 상세 해설, 대시보드 3대 슬라이더 연동, Wind Studio 8스텝 작곡기, Session FSM & Now Playing Bar, Comfort DI 추천, Monitor 실시간/회고, **§13 Gemini AI 비서 & Live 실시간 음성(Aoede 보이스, Audio Orb, 웨이크워드, Barge-in, 12대 제어도구, 안심 가드레일, 전역 플로팅 마이크 FAB)**, 4단계 온보딩, 오프라인 시뮬레이션 데모 툴바, REST API/WebSocket 규격, 고장 진단 및 유지보수 가이드 수록.
 
 ### 2. 기술 사양 및 CBD 엔지니어링 계약서 (Engineering Contracts)
-* 📑 [**README_0204.md (계약 문서 세트 총괄 인덱스 v2.17)**](src/v0204/docs/contracts/README_0204.md) : CBD 계약 체계 총괄, Stage 8/9/9.1 마일스톤 및 실측 자원(RAM 100.5KB / Flash 1.36MB / LittleFS 149.8KB).
-* 📐 [**SPEC_0204.md (종합 기술 사양서 v2.16)**](src/v0204/docs/contracts/SPEC_0204.md) : 하드웨어 핀맵, 25kHz PWM 타이밍, REST/WebSocket 인터페이스, §5.1.4 Stage 8 AI 제어 & Gemini Live 8대 API 명세, 12대 안전도구 및 15종 위험명령 차단, ADR 1~10, Gzip Level 9 정적 에셋 파이프라인 (총 137.2 KB gz 번들) 및 오프라인 모듈 분리 규격, Stage 9 UI 레이아웃 표준화 & 2차 감사 19대 이슈 해결.
+* 📑 [**README_0204.md (계약 문서 세트 총괄 인덱스 v2.17)**](src/v0204/docs/README_0204.md) : CBD 계약 체계 총괄, Stage 8/9/9.1 마일스톤 및 실측 자원(RAM 100.5KB / Flash 1.36MB / LittleFS 149.8KB).
+* 📐 [**SPEC_0204.md (종합 기술 사양서 v2.16)**](src/v0204/docs/specification/SPEC_0204.md) : 하드웨어 핀맵, 25kHz PWM 타이밍, REST/WebSocket 인터페이스, §5.1.4 Stage 8 AI 제어 & Gemini Live 8대 API 명세, 12대 안전도구 및 15종 위험명령 차단, ADR 1~10, Gzip Level 9 정적 에셋 파이프라인 (총 137.2 KB gz 번들) 및 오프라인 모듈 분리 규격, Stage 9 UI 레이아웃 표준화 & 2차 감사 19대 이슈 해결.
 * 🤝 [**CONTRACT_0204.md (동시성 계약서 v3.4)**](src/v0204/docs/contracts/CONTRACT_0204.md) : FreeRTOS 5대 태스크 구조, 우선순위, Mutex 소유권 및 데드락 방지, §3.2 Session 위임 락 순서, §7.15 Stage 8 AI-1~AI-6 실시간 음성 안전 계약, §7.16 1차 감사 AUDIT-1~6, §7.17 UI-5~8 모바일 레이아웃 스택, §7.18 2차 감사 AUDIT2-1~5(Live 보안인가, 도구선언 단일위임, REST parts 객체 규격, 데스크톱 영구 사이드바 ADR-10).
 * 🔄 [**STATE_0204.md (상태 및 7-State + Session 3-State FSM 명세서 v3.1)**](src/v0204/docs/contracts/STATE_0204.md) : 상태 소유권 매트릭스(§1 `s_aiDailyUsage`/`s_promptCache`/`runtimeAutoOff` 확장), §2.5 Session FSM ↔ runCtx FSM 관계(ADR-1), §6.4 Pause/Resume/Stop 위임 라이프사이클, S10 물리 엔진 상태, §8 E-2 AI 분할 상태 소유권.
 * 🔀 [**FLOW_0204.md (실행 흐름도 및 시퀀스 다이어그램 v3.0)**](src/v0204/docs/contracts/FLOW_0204.md) : 부팅 시퀀스, HTTP/WS 처리 루프, §4.1 Session 위임 시퀀스, §13 Stage 8 AI 제어 & Gemini Live 양방향 음성 시퀀스(AudioWorklet 16k/24k, Barge-in, Tool Call 위임, NVS 일일 리셋), `pio_gzip_0204.py` 빌드 전처리/오프라인 부트스트랩 시퀀스.
 * ⏱️ [**BUDGET_0204.md (자원 및 WCET 예산 v2.9)**](src/v0204/docs/contracts/BUDGET_0204.md) : SRAM/PSRAM/Flash 메모리 버짓, 태스크별 WCET, §3 async_tcp AI 라우트 8종 WCET, §10.4 Stage 8 AI 자원 영향표, 프론트엔드 Gzip 예산 (137.2 KB / 1MB LittleFS, RAM 30.7%, Flash 20.8%).
-* 🧪 [**TEST_PLAN_0204.md (회귀 테스트 및 검증 계획서 v3.2)**](src/v0204/docs/contracts/TEST_PLAN_0204.md) : 단위/통합/스트레스 테스트 케이스(§3.5 T-114~T-120 Stage 8 AI 회귀 7건, §3.6 T-121~T-148 28대 감사 회귀, 총 67건 필수 게이트, `src/v0204/tools/test_device/e2e_stage8_4.py` 자동화 스크립트, §6 G-12.x 도구 게이트), §8 트러블슈팅 매트릭스. 빌드·검증 도구 카탈로그와 Runbook은 [`src/v0204/tools/README.md`](src/v0204/tools/README.md).
+* 🧪 [**TEST_PLAN_0204.md (회귀 테스트 및 검증 계획서 v3.2)**](src/v0204/docs/verification/TEST_PLAN_0204.md) : 단위/통합/스트레스 테스트 케이스(§3.5 T-114~T-120 Stage 8 AI 회귀 7건, §3.6 T-121~T-148 28대 감사 회귀, 총 67건 필수 게이트, `src/v0204/tools/test_device/e2e_stage8_4.py` 자동화 스크립트, §6 G-12.x 도구 게이트), §8 트러블슈팅 매트릭스. 빌드·검증 도구 카탈로그와 Runbook은 [`src/v0204/tools/README.md`](src/v0204/tools/README.md).
 
 ### 3. 개발 환경 및 AI 에이전트 협업 가이드 (Developer & Agent Setup)
 * 🤖 [**AGENTS.md (개발 환경 및 에이전트 협업 가이드)**](AGENTS.md)
@@ -279,7 +279,7 @@ Smart Nature Wind v0204은 Google Gemini Live API와 WebSocket을 결합한 실�
 +-------------------------------------------------------------+
 ```
 
-> 💡 핀 번호 변경 및 상세 전기적 인터페이스는 [사용자 매뉴얼 §3](src/v0204/docs/manual/UserManual_0204_002.md#3-기기-연결-및-웹-대시보드-접속-indexhtml) 및 [SPEC_0204.md §2](src/v0204/docs/contracts/SPEC_0204.md)를 참조하십시오.
+> 💡 핀 번호 변경 및 상세 전기적 인터페이스는 [사용자 매뉴얼 §3](src/v0204/docs/manual/UserManual_0204_002.md#3-기기-연결-및-웹-대시보드-접속-indexhtml) 및 [SPEC_0204.md §2](src/v0204/docs/specification/SPEC_0204.md)를 참조하십시오.
 
 ---
 
@@ -378,7 +378,7 @@ Smart Nature Wind v0204은 다양한 뷰포트 해상도에 최적화된 반응�
   - `POST /api/v001/ai/cost-reset` : NVS 일일 비용 강제 리셋 (관리자)
 * `/ws/state`, `/ws/chart`, `/ws/metrics`, `/ws/log`, `/ws/summary` : 실시간 5개 채널 WebSocket 스트리밍
 
-> 💡 웹 화면별 상세 기능은 [사용자 매뉴얼 §4](src/v0204/docs/manual/UserManual_0204_002.md#4-메인-대시보드-조작-가이드-dashboard), API 명세는 [SPEC_0204.md §5](src/v0204/docs/contracts/SPEC_0204.md)를 참조하십시오.
+> 💡 웹 화면별 상세 기능은 [사용자 매뉴얼 §4](src/v0204/docs/manual/UserManual_0204_002.md#4-메인-대시보드-조작-가이드-dashboard), API 명세는 [SPEC_0204.md §5](src/v0204/docs/specification/SPEC_0204.md)를 참조하십시오.
 
 ---
 

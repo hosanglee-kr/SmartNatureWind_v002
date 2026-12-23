@@ -1,13 +1,17 @@
 /*
  * ------------------------------------------------------
- * 소스명 : CT10_Ctl_Ctl_Seg_0204.cpp
- * 모듈약어 : CT10
- * 모듈명 : Smart Nature Wind 제어 Manager (Segment Execution)
+ * 소스명   : CT10_Ctl_Ctl_Seg_0204.cpp
+ * 모듈 약어 : CT10
+ * 모듈명   : Smart Nature Wind 제어 Manager (Segment Execution)
  * ------------------------------------------------------
- * [E-2.4] 이관: tickOverride/tickUserProfile/tickSchedule/
- *               tickSegmentSequence ×2/applySegmentOn ×2/applySegmentOff/
- *               updateRunCtx* ×3
- * [A-1]   반영: self-heal 조건에 mode==PRESET 추가 (FIXED 무한 재호출 차단)
+ * 기능 요약:
+ *  - tickOverride / tickUserProfile / tickSchedule : 실행 소스별 틱
+ *  - tickSegmentSequence(스케줄·프로필) : 세그먼트 on/off 순차 진행, PRESET 모드에서만 시뮬 self-heal
+ *  - applySegmentOn(스케줄·프로필) / applySegmentOff
+ *  - updateRunCtxOnSegmentOn_Schedule / _Profile / updateRunCtxOnSegmentOff : runCtx 스냅샷 갱신
+ * 관련 문서:
+ *  - STATE §2 · STATE §8 · FLOW §4.2 · SPEC §4.3
+ * 동시성: loopTask(tickLoop, CT10::s_stateMutex 보유)에서 실행
  * ------------------------------------------------------
  */
 

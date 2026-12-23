@@ -1,12 +1,16 @@
 /*
  * ------------------------------------------------------
- * 소스명 : CT10_Ctl_StMG_0204.cpp
- * 모듈약어 : CT10
- * 모듈명 : Smart Nature Wind 제어 통합 Manager (State Machine)
+ * 소스명   : CT10_Ctl_StMG_0204.cpp
+ * 모듈 약어 : CT10
+ * 모듈명   : Smart Nature Wind 제어 통합 Manager (State Machine)
  * ------------------------------------------------------
- * [Phase 2] checkTriggers() 기반 Pause/Stop 우선순위 재조정
- *  - MOTION_BLOCKED 분기 완전 제거 (checkTriggers로 이전)
- *  - applyDecision에서 nextPauseReason 반영
+ * 기능 요약:
+ *  - decideRunSource : 7상태 FSM 실행 소스 우선순위 결정 (Pause/Stop은 checkTriggers 결과 반영)
+ *  - applyDecision : 결정 적용, nextPauseReason 반영
+ *  - CT10_stateToString / CT10_reasonToString
+ * 관련 문서:
+ *  - STATE §2.2 · STATE §2.3 · STATE §7.4 · CONTRACT §7.23
+ * 동시성: loopTask(tickLoop, CT10::s_stateMutex 보유)에서 실행
  * ------------------------------------------------------
  */
 

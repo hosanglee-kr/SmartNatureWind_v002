@@ -1,28 +1,19 @@
 /*
  * ------------------------------------------------------
- * 소스명 : CT10_Ctl_IOWS_0204.cpp
- * 모듈약어 : CT10
- * 모듈명 : Smart Nature Wind 제어 통합 Manager (WS Scheduler + IO 통합)
+ * 소스명   : CT10_Ctl_IOWS_0204.cpp
+ * 모듈 약어 : CT10
+ * 모듈명   : Smart Nature Wind 제어 통합 Manager (WS Scheduler + JSON Export)
  * ------------------------------------------------------
  * 기능 요약:
- * - Dirty 기반 WS 브로드캐스트 스케줄러 (state/metrics/chart/summary)
- * - 전송 스로틀 + pending 플래그
- * - 정책 기반 우선순위 전송 (wsChConfig[].priority → order 산출)
- * - payload 크기 측정 → chart 대형이면 자동 강스로틀
- * - W10 cleanupClients 주기 호출
- * - CT10 제어 상태/요약/메트릭/차트 JSON Export
- *
- * [Batch D] 성능 최적화 (D-1)
- *  - consumeAllDirty() 신규: 4개 dirty 플래그를 mutex 1회로 배치 소비
- *  - CT10_WS_collectPending: consumeDirtyX() 4회 → consumeAllDirty() 1회
- *  - WS tick당 mutex 4회 → 1회 (loopTask 지터 감소)
- *
- * [Batch E] Dead Code 정리 (E-8)
- *  - commented toXxxJson() 블록 제거
- *
- * [Batch E-2.4] 파일 분할
- *  - CT10_Ctl_Ctl_* 구현은 별도 파일로 이관됨
- *  - 이 파일은 WS 스케줄러 + State/Metrics/Chart/Summary Export 전담
+ *  - CT10_WS_begin / CT10_WS_tick / CT10_WS_setBrokers : dirty 기반 WS 브로드캐스트 (state/metrics/chart/summary)
+ *  - 전송 스로틀 + pending 플래그, wsChConfig[].priority 기반 우선순위, chart 대형 payload 자동 강스로틀
+ *  - W10 cleanupClients 주기 호출
+ *  - markDirty / CT10_markDirtyFromSim / consumeDirty* / consumeAllDirty(락 1회 배치 소비)
+ *  - exportStateJson_v02 / exportChartJson / exportSummaryJson / exportMetricsJson, getMonitorSnapshot
+ *  - instance() 싱글턴, CT10::s_stateMutex 정의
+ * 관련 문서:
+ *  - API §9 · API §4.1 · API §6.2 · STATE §6.3 · BUDGET §2
+ * 동시성: WS 틱은 loopTask, Export는 async_tcp에서도 호출 — CT10::s_stateMutex 경유(state Export는 C10::s_rootSwapMux 스냅샷 선행)
  * ------------------------------------------------------
  */
 

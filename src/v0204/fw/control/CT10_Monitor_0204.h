@@ -1,18 +1,21 @@
-#pragma once
 /*
  * ------------------------------------------------------
- * 소스명 : CT10_Monitor_0204.h
- * 모듈약어 : MON (CT10 서브)
- * 모듈명 : Smart Nature Wind — 모니터링 이력 관리자 (Phase 1: Warm + Phase 2: Cold)
+ * 소스명   : CT10_Monitor_0204.h
+ * 모듈 약어 : MON (CT10 서브)
+ * 모듈명   : Smart Nature Wind 모니터링 이력 관리자 (Warm + Cold) 선언
  * ------------------------------------------------------
- * [Phase 1 범위]
- *  - PSRAM Warm buffer만 (1시간 1초 원본)
- * [Phase 2 범위]
- *  - Cold LittleFS 5파일 (7일/30일 보관, 1시간 배치 flush)
- *  - [MON-4] 5분 평균 집계 및 Pre-allocation
- *  - [MON-5] 지난 이벤트 통합 7일 조회 및 CSV 다운로드
+ * 기능 요약:
+ *  - Warm : PSRAM 링버퍼 5종(풍속·상태·설정·센서·시스템) 1초 원본 수집 (tick)
+ *  - Cold : LittleFS 5파일 1시간 배치 flush(flushCold), 5분 평균 집계·파일 사전 할당
+ *  - query* : 범위별 Wind/State/Config/Sensor/System 조회, queryPastEvents(지난 이벤트 7일)
+ *  - exportCsv : CSV 다운로드, pushSessionEvent / queryTimeline / querySessionSummary : 세션 타임라인
+ * 관련 문서:
+ *  - API §6 · CONTRACT §7.11 · CONTRACT §7.12 · FLOW §14.6
+ * 동시성: tick·flushCold는 loopTask, query*·exportCsv는 async_tcp — MON::s_monitorMutex 경유
  * ------------------------------------------------------
  */
+
+#pragma once
 
 #include <Arduino.h>
 #include <ArduinoJson.h>

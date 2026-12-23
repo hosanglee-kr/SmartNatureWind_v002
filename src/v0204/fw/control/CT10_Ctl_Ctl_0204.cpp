@@ -1,23 +1,19 @@
 /*
  * ------------------------------------------------------
- * 소스명 : CT10_Ctl_Ctl_0204.cpp
- * 모듈약어 : CT10
- * 모듈명 : Smart Nature Wind 제어 통합 Manager (Core)
+ * 소스명   : CT10_Ctl_Ctl_0204.cpp
+ * 모듈 약어 : CT10
+ * 모듈명   : Smart Nature Wind 제어 통합 Manager (Core·Session)
  * ------------------------------------------------------
- * [E-2.4] 파일 분할 (4분할)
- *  - 유지: singleton wrappers, begin, setMotion, reloadAll,
- *          applyMotionSimConfigToSim, tickLoop, A-2 위임 메서드 3종
- *  - 이관:
- *    · Seg: tickOverride/tickUserProfile/tickSchedule/tickSegmentSequence/
- *           applySegmentOn/Off/updateRunCtx* (CT10_Ctl_Ctl_Seg_0204.cpp)
- *    · Ovr: startOverrideFixed/Preset/applyManualResolved/stopOverride
- *           (CT10_Ctl_Ctl_Ovr_0204.cpp)
- *    · Mode: setProfileMode/startUserProfileByNo/stopUserProfile
- *           (CT10_Ctl_Ctl_Mode_0204.cpp)
- * ------------------------------------------------------
- * [주의]
- * - AutoOff 초기화/체크/Motion/TimeInvalid 등은 CT10_Ctl_Basic_0204.cpp 유지
- * - runCtx snapshot helpers는 Seg 파일 (applySegmentOn/Off에서만 사용)
+ * 기능 요약:
+ *  - 싱글턴 래퍼(begin/tick/setMode/applyManual…), begin(CL_P10_PWM&), setMotion, reloadAll
+ *  - tickLoop : 제어 틱 (트리거·FSM·세그먼트·쾌적·시뮬), applyMotionSimConfigToSim
+ *  - 위임 메서드 : feedPIR / patchSimFromJson / exportSimJson
+ *  - 세션 : startSession(3-way 위임)·start*Manual·pauseSession·resumeSession·stopSession·updateActiveSessionRule
+ *  - 세션 타이머 : setSessionAutoOff / clearSessionAutoOff / getSessionAutoOffRemainSec / getTimerDurationMin
+ *  - 세션 조회 : isSessionActive / isSessionPaused / getSessionSnapshot, updatePendingScheduleInfo
+ * 관련 문서:
+ *  - FLOW §2.1 · FLOW §4.1 · STATE §2.5 · CONTRACT §5.1 · FLOW §3 · API §4.3 · BUDGET §2
+ * 동시성: tickLoop는 loopTask, 세션·위임 API는 async_tcp에서도 호출 — 모두 CT10::s_stateMutex 경유, reloadAll은 C10::s_rootSwapMux 경유
  * ------------------------------------------------------
  */
 

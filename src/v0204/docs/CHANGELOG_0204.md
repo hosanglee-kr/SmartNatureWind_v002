@@ -31,6 +31,7 @@
 
 | 날짜 | 세트 버전 | 대상 문서·절 | 요약 | 근거 |
 |---|---|---|---|---|
+| 2026-12-23 | CBD v5.4 | CONTRACT §1·§2·§4·§5·§6·§7.15 | CONTRACT 코드 기준 현행화·이전 스펙 흡수 — §2 MON::s_monitorMutex 추가·s_aiUsage, §1 async_tcp 스택은 BUDGET §5, §4·§4.1 정적 서빙은 onNotFound 접두 검사(정규식 아님), §5 [2-C] reloadAll 로드는 CT10 뮤텍스 밖·[2-E] s_monitorMutex 순서, §5.1 initRuleFromProfile, §6 Wi-Fi 요청 합치기, §7.15 AI-1~AI-4(isForbiddenAIFunction·차단 15종 이름·도구 14종·일일 audioSec 1,800초 403·비용 기록만) | 0204_019_30 P3 REQ-09 |
 | 2026-12-23 | CBD v5.3 | CONTRACT 전체 | CONTRACT 형식 정리 — 표준 머리말·AI 빠른 참조·목차(§7.20~§7.25 포함), 제목·본문 시점 태그 제거(§5.1·§7.15~§7.25 앵커 변경, 번호 유지), §2.1 이전/이후를 현재형으로, 정의 절 대상 코드 줄. 단일 정의: §7.17·§7.22 화면 규격 본문을 SPEC §5.5·§5.7 링크와 규약 ID로 | 0204_019_30 P3 |
 | 2026-12-23 | CBD v5.3 | API 전체 | API 이전 스펙(APP-01) 흡수·코드 기준 현행화 — §2~§9 엔드포인트 목록 표(라우트 94개: 메서드·경로·핸들러·인증·정확 일치), 새 절 §1.6 공통 응답 헤더·§2.5~§2.7·§4.9~§4.11·§5.3·§5.4·§6.1·§6.2·§9.1. 현행화: live-function 경로, 펌웨어 버전 2.0.4, AI 응답 스키마 6종·도구 14종·차단 명령 15종, Live 한도(일일 audioSec 1,800초 403, 비용은 기록만), pauseReason 위치·triggerRt 필드, runtime 6필드, /menu 인증 없음, /json/* 미서빙, OTA 크기 검사 없음 | 0204_019_30 P3 REQ-09 |
 | 2026-12-23 | CBD v5.2 | STATE §1·§2.2·§2.3·§3·§4·§5·§6.4·§7·§8 | STATE 코드 기준 현행화·이전 스펙 흡수 — §2.2 전이 우선순위를 코드 순서 표로(AutoOff 래치 1순위, 실행 중 트리거 STOP·PAUSE가 OVERRIDE보다 먼저), §2.3·§7.3 MOTION_BLOCKED 행 → ENV_PAUSED, §1 autoOffRt → triggerRt·s_aiDailyUsage → s_aiUsage·s_dhtCache 행 추가, §6.4 백업 필드 triggerRt, §3 바람 위상 전이표, §4 Wi-Fi 모드·SoftAP 규칙, §5 NTP 서버 풀·동기 주기, §7.4 규칙 타이머 순수 가동 시간 식, §8 AI 도구 14종·Live 한도(v002 FN-01·02·04·05·APP-03) | 0204_019_30 P3 REQ-09 |

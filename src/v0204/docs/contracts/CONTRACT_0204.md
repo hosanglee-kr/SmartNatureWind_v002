@@ -57,7 +57,7 @@
 | 태스크 ID | 식별자 | 생성 주체 | 우선순위 | 스택 | 역할 |
 |---|---|---|---|---|---|
 | **T-loop** | `loopTask` | Arduino Core | 1 | 8,192 B | `A00_run()` 메인 주기 루프 |
-| **T-async** | `async_tcp` | ESPAsyncWebServer / AsyncTCP | 1 | 4,096 B | HTTP/WebSocket 이벤트 |
+| **T-async** | `async_tcp` | ESPAsyncWebServer / AsyncTCP | 1 | 라이브러리 설정값([BUDGET §5](BUDGET_0204.md#5-freertos-스택-예산)) | HTTP/WebSocket 이벤트 |
 | **T-wf** | `WF10_Reconnect` | `_ensureWifiTask` | 1 | 8,192 B | Wi-Fi 재연결 전담 (WDT 미등록) |
 | **T-dht** | `dht_task` | `_ct10_ensureDhtTask` | 1 | 3,072 B | DHT22 온·습도 주기 폴링 (Core 1 전용) |
 | **T-ai** | `gemini_worker` | `_w10_ensureAiWorker` | 1 | 10,240 B | Gemini REST 비동기 프록시 전담 (PSRAM Job 버퍼) |
@@ -79,12 +79,13 @@
 | `C10::s_dirtyflagSpinlock` | portMUX | 정적 | Critical | 8섹션 dirty 플래그 |
 | `C10::s_pendingFreeMux` | portMUX | 정적 | Critical | `s_pendingFree` 2-슬롯 큐 |
 | `M10::s_stateMutex` | Recursive Mutex | Lazy-init | 100 ms | `_pir`, `_state` |
-| `N10::s_mutex` | Recursive Mutex | Lazy-init | 100 ms | `s_state`, Flush 큐, AI 일일 사용량(`s_aiDailyUsage`) |
+| `N10::s_mutex` | Recursive Mutex | Lazy-init | 100 ms | `s_state`, Flush 큐, AI 일일 사용량(`s_aiUsage`) |
 | `WF10::s_wifiMutex` | Recursive Mutex | Lazy-init | 100 ms | Wi-Fi 상태, 재연결 태스크 생성 |
 | `TM10::s_mutex` | Recursive Mutex | Lazy-init | 100 ms | SNTP 상태, fallback 인덱스 |
 | `S10::_recursiveMutex` | Recursive Mutex | `S10::begin()` | 100 ms | 시뮬 파라미터, 120-샘플 링버퍼 |
 | `WF10::s_wifiRequestSem` | Binary Sem | `_ensureWifiTask` | Blocking | 재연결 요청 (T-async give → T-wf take) |
 | `CT10::s_dhtMux` | portMUX | 정적 | Critical | `s_dhtCache` (`temp`, `hum`) Core 1 워커 ↔ Reader 보호 |
+| `MON::s_monitorMutex` | Recursive Mutex | Lazy-init (`CL_MON_Monitor::begin()`) | 100 ms | Warm 링버퍼·Cold flush·세션 타임라인 |
 | `W10::s_aiJobMutex` | Mutex | Lazy-init | 100 ms | `ST_W10_AiJobSlot_t` (`state`, `jobId`, `finishedMs`, 버퍼 메타) 보호 |
 
 ### 2.1 `s_staConnected` lock-free (D-4)
@@ -150,7 +151,7 @@
 | `C10::saveDirtyConfigs()` | ❌ | ✅ | ❌ | ❌ | `/config/save` |
 | `C10::factoryResetFromDefault()` | ❌ | ✅ | ❌ | ❌ | **F-1** N10::resetRuntime 호출 |
 | `CT10::ackEventState()` | ❌ | ✅ | ❌ | ❌ | `/control/ack` s_stateMutex 경유 |
-| `W10::W10_registerGzipServe()` | ❌ | ✅ | ❌ | ❌ | **C-G-2** 정규식 `^/html_v0204/.+` |
+| `W10::W10_registerGzipServe()` | ❌ | ✅ | ❌ | ❌ | **C-G-2** `onNotFound`에서 `/html_v0204/` 접두 검사 |
 | `W10::_routeSystemPatchBody()` | ❌ | ✅ | ❌ | ❌ | **F-2** POST/PATCH 헬퍼 |
 | `W10::_routeWifiConfigPatchBody()` | ❌ | ✅ | ❌ | ❌ | **F-3** POST/PATCH 헬퍼 |
 | `W10::_routeMotionPatchBody()` | ❌ | ✅ | ❌ | ❌ | **[B-6]** POST/PATCH 헬퍼 + getRootSnapshot |
@@ -162,7 +163,7 @@
 ### 4.1 W10 정적 웹 에셋 서빙 계약
 
 1. **Gzip 우선**: `Accept-Encoding` gzip + `.gz` 존재 시만 `Content-Encoding: gzip`. 미지원 시 raw 폴백.
-2. **정규식 라우트**: `^/html_v0204/.+` (`W10_registerGzipServe`) 서빙. Long path도 `.gz` 우선.
+2. **접두 검사 서빙**: `onNotFound` 핸들러(`W10_registerGzipServe`)가 `/html_v0204/` 접두 GET을 서빙(정규식 라우트 없음, ROUTE-2). Long path도 `.gz` 우선.
 3. **단일 정적 서빙**: `PATH_STATIC_HTML` (`/html_v0204`) 단일 서빙 (레거시 경로 호환 없음).
 4. **MIME 자동 판별**: `W10_guessMime` 확장자별 MIME + UTF-8.
 5. **Root fallback 안전**: 메인 HTML(`index.html`) 부재 시 404 + 진단 메시지. `exists(x)` || `exists(x+".gz")`.
@@ -199,8 +200,9 @@
 [계층 1] CT10::s_stateMutex (최상위, T-loop/T-async)
    ├─► [2-A] S10::_recursiveMutex (tickLoop 시뮬)
    ├─► [2-B] C10::s_rootSwapMux (portMUX 스냅샷)
-   ├─► [2-C] C10::s_recursiveMutex (reloadAll 내부 로드)
-   └─► [2-D] N10::s_mutex (exportStateJson_v02 NVS 런타임 스냅샷 / initAutoOff)
+   ├─► [2-C] (중첩 없음) reloadAll()은 C10::loadAll(v_new)을 s_stateMutex 밖에서 먼저 하고, 획득 뒤에는 s_rootSwapMux만 잡는다
+   ├─► [2-D] N10::s_mutex (exportStateJson_v02 NVS 런타임 스냅샷 / 세션·오버라이드 NVS 기록)
+   └─► [2-E] MON::s_monitorMutex (세션 시작·일시정지·재개·정지 이벤트 pushSessionEvent)
 
 [독립 락 (상호 중첩 금지)]
 - C10::s_recursiveMutex (T-async)
@@ -228,7 +230,7 @@ startSession(type, trigger, payload) [T-async]
         │     └─► startUserProfileByNo(profileNo)  [재귀 mutex OK]
         │           ├─► N10::setRunMode() → N10::s_mutex (순차)
         │           ├─► N10::setLastUserProfile()
-        │           └─► initAutoOffFromUserProfile() (autoOffRt 갱신)
+        │           └─► initRuleFromProfile() (triggerRt 갱신)
         │
         ├─► Case PRESET
         │     └─► startOverridePreset(...)  [재귀 mutex OK]
@@ -260,7 +262,7 @@ startSession(type, trigger, payload) [T-async]
 | **Dirty Save** | REST 설정 변경 | T-async `saveDirtyConfigs()` | `s_dirtyflagSpinlock` |
 | **WS Broadcast** | `markDirty()` | T-loop `CT10_WS_tick()` | 채널별 file-static doc |
 | **WS Batch (D-1)** | 4채널 dirty | T-loop `consumeAllDirty()` | `std::atomic<bool>` lock-free (mutex 0회, 4플래그) |
-| **Wi-Fi Reconnect** | T-async 요청 | T-wf 전담 | `s_wifiRequestSem` |
+| **Wi-Fi Reconnect** | T-async 요청 | T-wf 전담 | `s_wifiRequestSem` (이미 대기 중이면 `EN_WF10_REQ_COALESCED` 반환, 태스크가 최신 스냅샷으로 1회 적용) |
 | **NVS Flush (F-04)** | 런타임 변경 | T-loop `N10::tick()` | 10초 게이트 |
 
 ---
@@ -299,10 +301,10 @@ startSession(type, trigger, payload) [T-async]
 - **[ROUTE-3] ArduinoJson v7 역직렬화 타입 안전성**: `containsKey` 비권장 API를 배제하고, `obj["field"].is<T>()`를 통한 타입 검사 및 `obj["field"].as<T>()` / `A40_ComFunc::Json_getNum` 헬퍼를 통해 누락 필드 및 타입 불일치 크래시를 원천 방지한다.
 
 ### 7.15 AI 제어 및 실시간 음성 안전 계약 (AI-1~AI-6)
-- **[AI-1] 위험 명령 격리 및 15종 원천 차단**: AI 자연어 도구 실행 시 재부팅(`reboot`), 와이파이 변경(`wifi_modify`), 공장 초기화(`factory_reset`), 파일시스템 포맷(`format_fs`), 직접 메모리 쓰기 등 15종 파괴 명령은 C++ `CT10_AI::isDangerousAction()`에서 100% 거부(400 Bad Request)된다.
-- **[AI-2] Tool Calling 실행의 FSM 위임 원칙**: AI 액션(`turn_on`, `start_preset`, `add_schedule` 등)은 `CT10` 공개 제어 함수(`startOverridePreset`, `addScheduleItem` 등)를 경유하며, `runCtx` FSM 상태나 하드웨어 PWM을 직통 조작하지 않는다.
-- **[AI-3] Live 세션 30분 상한 및 403 Forbidden 강제 차단**: Gemini Live 실시간 음성 연결은 세션당 최대 30분(1800초)으로 강제 제한되며, 상한 도달 시 클라이언트는 REST 모드로 자동 복귀하고 신규 Live 토큰 발급은 403 Forbidden으로 차단된다.
-- **[AI-4] 일일 비용 가드레일 및 NVS 4키 영구 누적**: 금일 누적 비용($0.50 초과 방지)과 세션 초는 NVS 키(`ai_rst_dt`, `ai_a_s`, `ai_t_c`, `ai_cos`)에 기록되며, 날짜 변경 시 자동 자정 리셋된다.
+- **[AI-1] 위험 명령 격리 및 15종 원천 차단**: AI 도구 호출 이름이 차단 목록(`reboot`·`restart`·`reset`·`factoryReset`·`factory_reset`·`format`·`clearAll`·`erase`·`shutdown`·`fwUpdate`·`firmware_update`·`ota`·`fileUpload`·`upload`·`erase_nvs`, 대소문자 무시)에 있으면 `CT10_AI::isForbiddenAIFunction()`이 거부하고 `executeAIAction()`은 `error:forbidden`을 돌려준다([API §7.3](../specification/API_0204.md#73-위험-명령-차단)).
+- **[AI-2] Tool Calling 실행의 FSM 위임 원칙**: AI 액션(`start_preset`, `start_playlist`, `add_schedule` 등 14종)은 `CT10` 공개 제어 함수(`startOverridePreset`, `startSession`, CRUD 헬퍼 등)를 경유하며, `runCtx` FSM 상태나 하드웨어 PWM을 직통 조작하지 않는다.
+- **[AI-3] Live 일일 상한 및 403 차단**: 당일 누적 오디오 `audioSec`가 1,800초(`G_W10_LIVE_DAILY_CAP_SEC`) 이상이면 `POST /ai/live-token`이 `403`으로 신규 Live 토큰 발급을 차단하고, 1,500초부터 경고 단계다. 세션 1회 길이 제한은 서버에 없다.
+- **[AI-4] 일일 사용량 NVS 4키 영구 누적**: 클라이언트가 보고한 누적 오디오 초·턴 수·추정 비용(USD×1000)은 NVS 키(`ai_rst_dt`, `ai_a_s`, `ai_t_c`, `ai_cos`)에 기록되며 날짜가 바뀌면 리셋된다. 비용은 기록만 하며 비용 기준 차단은 없다.
 - **[AI-5] 오디오 인라인 Blob AudioWorklet 및 Barge-in Flush**: 마이크 캡처는 별도 파일 없이 인라인 Blob AudioWorklet(16kHz PCM16)으로 전송되며, Gemini 응답 음성(24kHz PCM16) 수신 중 사용자 발화(Interruption) 발생 시 오디오 버퍼 큐를 즉시 Flush하여 음성 겹침을 방지한다.
 - **[AI-6] 프롬프트 캐싱 (30초 만료)을 통한 자원 보호**: 시스템 프롬프트 생성(`buildAIPromptStrict`)은 30초 파일 스코프 캐시를 유지하여 빈번한 AI 요청 중에도 I2C 센서 블로킹 및 힙 파편화를 0으로 억제한다.
 

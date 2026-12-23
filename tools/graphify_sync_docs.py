@@ -9,6 +9,8 @@
   - FE↔BE 상수/API/FSM 매핑 엣지, C++ 정의 노드, 시험 T-ID 연결, 소스 머리 주석 관련 문서 연결, ADR 허브 동기화
   - C++ 정의: graphify가 이미 만든 정의 노드(`CL_X::m()`, static 메서드 등)도 헤더 선언과 `implemented_in` 연결(오버로드 제외)
   - ADR 허브: 주석 참조 개념 노드(`ADR-000x`, docref)도 허브에 연결
+  - 외부 타입 병합: 소스 파일 없는 같은 라벨 노드(파일마다 생긴 JsonDocument 등)를 하나로 합침(해석기 생성 전)
+  - 군집 이름 보정(마지막 단계): ID형·범용 허브·주 파일과 다른 이름 → 주 파일명, 같은 이름은 대표 구성원으로 구분
   - header_doc_refs(): 머리 주석의 `관련 문서` 절 참조 추출(check_src_header_0204.py도 사용)
   - 빈 라벨 노드는 파일명으로 보정, `_origin == "local_md_sync"` 노드/링크를 지우고 다시 만들어 멱등
   - 종료 코드는 항상 0(그래프 파일이 없으면 SKIP, 연결 대상이 없으면 WARN 후 계속)
@@ -856,6 +858,115 @@ def sync_adr_hubs(nodes: list[dict], links: list[dict], file_to_id: dict[str, st
     return hubs, n_links
 
 
+# ── 외부 타입 병합·군집 이름 보정 (0204_019_37 DS-02·DS-05, BL-036) ─────────────
+GENERIC_HUBS = {".log()", "log()", "millis()", "millis", "argparse", "Json_copyStr()", "Json_copyStr"}
+
+
+def merge_external_types(nodes: list[dict], links: list[dict]) -> dict[str, int]:
+    """소스 파일 없는 같은 라벨의 외부 타입 노드(파일마다 따로 생긴 JsonDocument 등)를 하나로 합친다.
+
+    대표 = 같은 norm_label 묶음에서 id 사전순 첫 노드. 링크를 대표로 옮기고 (source, target, relation) 중복·자기 루프를 지운다.
+    """
+    def key(n: dict) -> str:
+        return str(n.get("norm_label") or n.get("label", "")).lower()
+
+    groups: dict[str, list[str]] = {}
+    for n in nodes:
+        if not n.get("source_file") and n.get("_origin") != SYNC_ORIGIN and n.get("file_type") == "code":
+            groups.setdefault(key(n), []).append(n["id"])
+    remap: dict[str, str] = {}
+    merged: dict[str, int] = {}
+    for k, ids in sorted(groups.items()):
+        if len(ids) < 2:
+            continue
+        rep_id = min(ids)
+        for i in ids:
+            if i != rep_id:
+                remap[i] = rep_id
+        merged[k] = len(ids)
+    if not remap:
+        return merged
+    nodes[:] = [n for n in nodes if n["id"] not in remap]
+    reps = set(remap.values())
+    seen: set[tuple[str, str, str]] = set()
+    out: list[dict] = []
+    for e in links:
+        s, t = remap.get(e["source"], e["source"]), remap.get(e["target"], e["target"])
+        if s == t and (e["source"] in remap or e["target"] in remap):
+            continue  # 합쳐진 두 노드 사이 링크 → 자기 루프 제거
+        if s in reps or t in reps:
+            k3 = (s, t, e.get("relation", ""))
+            if k3 in seen:
+                continue
+            seen.add(k3)
+        e["source"], e["target"] = s, t
+        out.append(e)
+    links[:] = out
+    return merged
+
+
+def fix_community_names(nodes: list[dict], links: list[dict]) -> dict[str, list[str]]:
+    """군집 이름 보정(군집 배정은 그대로). 마지막 단계에서 실행.
+
+    ⓐ ID형 이름 ⓑ 범용 허브 이름 ⓒ 이름 노드의 파일이 군집 주 파일과 다른 경우 → 주 파일명(구성원 source_file 최빈, 동수는 사전순)
+    ⓓ 같은 이름이 여러 군집이면 군집 ID 순으로 두 번째부터 ` · <대표 구성원>`(차수 최고·범용 허브 제외), 그래도 같으면 ` #<ID>`
+    """
+    deg: dict[str, int] = {}
+    for e in links:
+        deg[e["source"]] = deg.get(e["source"], 0) + 1
+        deg[e["target"]] = deg.get(e["target"], 0) + 1
+    node_ids = {n["id"] for n in nodes}
+    comms: dict[int, list[dict]] = {}
+    for n in nodes:
+        c = n.get("community")
+        if c is not None and not (n.get("_origin") == SYNC_ORIGIN and n.get("file_type") == "doc"):
+            comms.setdefault(c, []).append(n)
+
+    def top(counter: dict[str, int]) -> str:
+        return sorted(counter.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] if counter else ""
+
+    old_names: dict[int, str] = {}
+    new: dict[int, str] = {}
+    for c in sorted(comms):
+        ms = comms[c]
+        names: dict[str, int] = {}
+        files: dict[str, int] = {}
+        for m in ms:
+            names[str(m.get("community_name", ""))] = names.get(str(m.get("community_name", "")), 0) + 1
+            if m.get("source_file"):
+                f = Path(m["source_file"]).name
+                files[f] = files.get(f, 0) + 1
+        name, main = top(names), top(files)
+        old_names[c] = name
+        if main and name != main:
+            hit = [m for m in ms if m.get("label") == name]
+            id_like = name.startswith("src_v0204_") or name in node_ids
+            off_main = not hit or Path(str(hit[0].get("source_file", ""))).name != main
+            if id_like or name in GENERIC_HUBS or off_main:
+                name = main
+        new[c] = name
+    by_name: dict[str, list[int]] = {}
+    for c in sorted(new):
+        by_name.setdefault(new[c], []).append(c)
+    used = set(new.values())
+    for name, cs in sorted(by_name.items()):
+        for c in cs[1:]:
+            cand = sorted((m for m in comms[c] if str(m.get("label", "")) not in GENERIC_HUBS and m.get("label")),
+                          key=lambda m: (-deg.get(m["id"], 0), str(m.get("label", ""))))
+            alt = f"{name} · {cand[0]['label']}" if cand else name
+            if alt in used:
+                alt = f"{name} #{c}"
+            new[c] = alt
+            used.add(alt)
+    renamed: dict[str, list[str]] = {}
+    for c, ms in comms.items():
+        for m in ms:
+            m["community_name"] = new[c]
+        if old_names[c] != new[c]:
+            renamed[str(c)] = [old_names[c], new[c]]
+    return dict(sorted(renamed.items(), key=lambda kv: int(kv[0])))
+
+
 # ── 실행 ────────────────────────────────────────────────────────────────────
 def _api_base() -> str:
     p = W10_DIR / "W10_Web_Const_0204.h"
@@ -879,6 +990,8 @@ def run(graph_path: Path) -> dict:
             n["norm_label"] = _norm(fname)
             fixed_labels += 1
 
+    # 외부 타입 병합은 해석기(Resolver)·파일 맵 생성 전에 - 문서 참조가 병합된 노드 하나로 해석되도록(1회 실행 = 재실행 결과)
+    ext_merged = merge_external_types(nodes, links)
     docs = collect_docs(warn)
     ops = {_rel(d) for d in docs if any(fnmatch(_rel(d), pat) for pat in OPS_DOCS)}
     file_to_id = _build_file_node_map(nodes)
@@ -897,7 +1010,10 @@ def run(graph_path: Path) -> dict:
     hdr_rep = sync_header_docs(links, file_to_id, sec_num, warn, stats)
     stats["bridges"] = sync_fe_be_bridges(file_to_id, uri_to_route_files, links, warn)
     stats["adr_hubs"], stats["adr_links"] = sync_adr_hubs(nodes, links, file_to_id)
+    renamed = fix_community_names(nodes, links)  # 마지막: 모든 노드·링크가 정해진 뒤
+    stats["communities_renamed"] = len(renamed)
     stats["fixed_labels"] = fixed_labels
+    stats["ext_merged"] = sum(v - 1 for v in ext_merged.values())
 
     data["nodes"] = nodes
     data["links"] = links
@@ -917,6 +1033,8 @@ def run(graph_path: Path) -> dict:
             "tests": test_rep,
             "headers": hdr_rep,
             "target_code_sections": stats["target_code_sections"],
+            "ext_merged": ext_merged,
+            "communities_renamed": renamed,
             "warnings": [{"code": c, "msg": m} for c, m in warn.items],
         },
     }
@@ -961,6 +1079,7 @@ def main(argv: list[str] | None = None) -> int:
         f"(ref {s['ref']}/cites {s['cites']}/contains {s['contains']}/defines {s['defines']}) · documented_in {s['documented_in']}"
         f" · cppdef {s['cppdef']}(skip {s['cppdef_skip']}, existing+{s.get('cppdef_linked', 0)})"
         f" · tests {s['tests']} · bridges {s['bridges']} · ADR {s['adr_hubs']}({s['adr_links']})"
+        f" · ext-{s.get('ext_merged', 0)} · comm {s.get('communities_renamed', 0)}"
         f" · labels {s['fixed_labels']} · warn {len(rep['warnings'])} · t={r['seconds']:.2f}s"
     )
     if a.report or a.json:

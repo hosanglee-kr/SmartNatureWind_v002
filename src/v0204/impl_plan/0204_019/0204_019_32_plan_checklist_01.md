@@ -4,7 +4,7 @@
 |---|---|
 | 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_32_plan_checklist` / `_01` / R08 |
 | 최초 작성일 / 최종 수정일 | 2026-12-23 / 2026-12-23 |
-| 상태 | 🔄 진행 — STOP-2 승인(2026-12-23), P5 완료 |
+| 상태 | 🔄 진행 — STOP-2 승인(2026-12-23), P6 완료 |
 | Refs 키 | `0204_019_30` (커밋 trailer `Refs` 값) |
 | 근거 | [0204_019_30_prd_01.md](0204_019_30_prd_01.md) R10 · [0204_019_31_design_01.md](0204_019_31_design_01.md) R09 |
 | 브랜치 / 롤백 태그 | `docs/0204_019-docs-restructure`(분기점 `feat/0203_014` `4a4b766`) / `rollback/0204_019_30_p0_baseline` (`4a4b766`) |
@@ -16,7 +16,7 @@
 
 ## §0. 진행 현황
 
-> **재개 정보** — STOP-2 승인(2026-12-23). P0 완료(`56ad352`), P1 완료(`8417350`·`7118bca`), P2 완료(`9ccf577`~`21f7403`), P3 완료(`d8516c9`~`8517749`, 24커밋, 세트 버전 `CBD v5.6`), P4 완료(`08d5acb`~`7a32f7f`, 8커밋, `CBD v5.8`, 카탈로그 162행), P5 완료(`b4e6aff`~`fda0ee4`, 13커밋, 머리 주석 190개). 다음: P6 운영 규칙·문서 맵·스킬. **재편 기간 계약 문서 변경 동결 중**. 기준선 저장 위치 `src/v0204/tools/.tmp/docs_restructure/`(Git 제외). 재편 기간(P2~P3)에는 다른 작업의 계약 문서 수정을 동결한다(진행 현황에 표시).
+> **재개 정보** — STOP-2 승인(2026-12-23). P0 완료(`56ad352`), P1 완료(`8417350`·`7118bca`), P2 완료(`9ccf577`~`21f7403`), P3 완료(`d8516c9`~`8517749`, 24커밋, 세트 버전 `CBD v5.6`), P4 완료(`08d5acb`~`7a32f7f`, 8커밋, `CBD v5.8`, 카탈로그 162행), P5 완료(`b4e6aff`~`fda0ee4`, 13커밋, 머리 주석 190개), P6 완료(`f98db24`~`bdcfd96`, 5커밋, SOP 적용본 `0204-R007-r09`). 다음: P7 마감(전체 게이트·`BUILD_C3` 1회·그래프 재생성 커밋). **재편 기간 계약 문서 변경 동결 중**. 기준선 저장 위치 `src/v0204/tools/.tmp/docs_restructure/`(Git 제외). 재편 기간(P2~P3)에는 다른 작업의 계약 문서 수정을 동결한다(진행 현황에 표시).
 
 | 단계 | 내용 | 설계(DS) | 요구사항 | 상태 | 커밋 |
 |---|---|---|---|:-:|---|
@@ -26,7 +26,7 @@
 | P3 | **문서별 완성**(문서 하나씩 끝까지): 분리·통합 → 이전 스펙 흡수·현행화 → 단일 정의·항목 템플릿·표기·태그·`**대상 코드**:` | DS-01·02·03·04·07·12 | REQ-01·02·04·06·09, NFR-01 | ✅ | `d8516c9`~`8517749` (SPEC `ffa2590`·`4235b77`·`7461fc3` · API `a9d8053`·`cb3a2d2` · BUDGET `d6a3fdb`·`e1ceaee` · STATE `1749c72`·`a219cab`·`5517052` · CONTRACT `6040327`·`08ede5b` · FLOW `4c736b7`·`f725bc8`·`874c813` · README `ab5b46e`·`2742acc` · MOVE_MAP `4efdd84` · 통폐합 `4cf3f9a`) |
 | P4 | TEST_PLAN 카탈로그화: 판정 대조, 자동 항목 본문 삭제, `TEST_MANUAL` 3종 정리 | DS-11 | REQ-10, NFR-03 | ✅ | `08d5acb`(BL-044) · ① `a87f867` · ② `c1aa295` · ③ `d478553` · MOVE_MAP `680f2ab` · `7563733` · `7a32f7f` |
 | P5 | 소스 머리 주석: 초안 생성 스크립트 → 검토·현행화 → BE 8 · FE 2 · 도구 1 커밋 | DS-13 | REQ-14, NFR-06 | ✅ | BE `b4e6aff`·`bd5497c`·`f92a9ac`·`d5e3290`·`b853362`·`65de21e`·`3232372`·`3c1e894` · 도구 `ccb0026` · FE `afb2480`·`fda0ee4` · 도구 수정 `2301eeb`·HDRCHK 전체 |
-| P6 | 운영 규칙·문서 맵(라우팅 표)·스킬·SOP 적용본 | DS-14·17 | REQ-11 | ⏳ | |
+| P6 | 운영 규칙·문서 맵(라우팅 표)·스킬·SOP 적용본 | DS-14·17 | REQ-11 | ✅ | AGENTS `f98db24` · 규칙 `46ab307` · SOP r09 `649bbee` · 스킬 `e1edd06` · 도구 README `bdcfd96` |
 | P7 (Pn) | 마감: 전체 게이트(`BUILD_C3` 1회), 그래프 재생성·보고 비교, 분량 비교, 백로그·진행 현황 | DS-16 | REQ-13, NFR-04 | ⏳ | |
 
 ### §0.1 진행 방식 (R06 효율화)
@@ -146,12 +146,12 @@
 - [x] `hdrchk` 완성 목록 = 186, `GRAPH_CHK`(`documented_in` 해석 100%)
 
 ### P6 — 운영 규칙·문서 맵·스킬
-- [ ] `AGENTS.md` §2 라우팅 표(D-13·DS-17, MOVE_MAP 안내 한 줄)·§3 원칙 4·§4·§5(`AGENT_OPERATIONS` 흡수분)·§6, `DOCFMT` `D02` 통과 → `AGENT_OPERATIONS_0204.md` 삭제
-- [ ] (P3 인계) 규칙·스킬의 옛 표기 정정: `backend-cpp.md` `isDangerousAction` → `CT10_AI::isForbiddenAIFunction()`, `SPEC §5.1.4`·`CONTRACT §7.15~7.18` 등 옛 절 참조(→ `md_links.py where`), README 옛 §4·§5(워크플로·커밋 도구 설명)는 `history/MILESTONES_0204.md` 보관본을 바탕으로 새 절차로 재작성
-- [ ] `.agents/rules/contracts.md` 전면 개정, `backend-cpp.md`·`frontend-js.md`(SPEC §6 컨벤션 흡수)·`frontend-css.md`·`tools-pipeline.md`(머리 주석)
-- [ ] 스킬 `contract-update`(기여자 순서)·`regression-run`·`build-and-flash`·`bundle-frontend`(링크 경로), `src/v0204/tools/README.md`(새 도구·규칙 코드표), 새 검사의 CI 적용 안내(F-22)
-- [ ] SOP 적용본 `0204-R007-r09`(§0 `ssot`·`approval_required`·`track_override`, §5.2 `LINKS`, §P P-04 — F-17), `.agents/rules/impl_method.md`, `AGENTS.md` §7 인용 리비전
-- [ ] `sync-agent-configs.py` → `SYNC`, `LINKS`
+- [x] `AGENTS.md` §2 라우팅 표(D-13·DS-17, MOVE_MAP 안내 한 줄)·§3 원칙 4·§4·§5(`AGENT_OPERATIONS` 흡수분)·§6, `DOCFMT` `D02` 통과 → `AGENT_OPERATIONS_0204.md` 삭제
+- [x] (P3 인계) 규칙·스킬의 옛 표기 정정: `backend-cpp.md` `isDangerousAction` → `CT10_AI::isForbiddenAIFunction()`, `SPEC §5.1.4`·`CONTRACT §7.15~7.18` 등 옛 절 참조(→ `md_links.py where`), README 옛 §4·§5(워크플로·커밋 도구 설명)는 `history/MILESTONES_0204.md` 보관본을 바탕으로 새 절차로 재작성
+- [x] `.agents/rules/contracts.md` 전면 개정, `backend-cpp.md`·`frontend-js.md`(SPEC §6 컨벤션 흡수)·`frontend-css.md`·`tools-pipeline.md`(머리 주석)
+- [x] 스킬 `contract-update`(기여자 순서)·`regression-run`·`build-and-flash`·`bundle-frontend`(링크 경로), `src/v0204/tools/README.md`(새 도구·규칙 코드표), 새 검사의 CI 적용 안내(F-22)
+- [x] SOP 적용본 `0204-R007-r09`(§0 `ssot`·`approval_required`·`track_override`, §5.2 `LINKS`, §P P-04 — F-17), `.agents/rules/impl_method.md`, `AGENTS.md` §7 인용 리비전
+- [x] `sync-agent-configs.py` → `SYNC`, `LINKS`
 
 ### P7 (Pn) — 마감
 - [ ] 전체 게이트: `DOCFMT`·`HDRCHK`·`CATALOG`·`CONTRACTS`·`LINKS`·`GRAPH_DET`·`GRAPH_CHK`·`GRAPH_Q`·`UNIT`·`DIST_FRESH`·`E2E_DIST`·`SYNC`·`BUILD_C3`
@@ -231,6 +231,12 @@
 | P5 | `GRAPH_CHK --stage P5`(사본 `g_p5.json`, 재생성 그래프) | ✅ | 머리 주석 관련 문서 해석 440/440(파일 188) · defines 239/239. 커밋본 그래프에 현행 소스를 동기화하면 줄 이동으로 `[def]` 중복 → 모호 참조 급증하므로 재생성 사본으로 측정(`graphify-out`은 P7에 1회 커밋) |
 | P5 | SPEC 모듈 표 "역할" 열 | ✅ | P3에서 현행 코드 기준으로 작성 — 머리 주석 정정 항목(A20·A22·A23·WF10·AIAction·Monitor 등) 행 대조 불일치 0 |
 | P5 | 백로그 | ✅ `BL-046`~`BL-048` | 코드·본문 주석 의심(C++, 승인 필요) · FE·도구 정리 · SPEC §5.3 번호표 불일치. 에이전트 보고 중 D10 로그 버퍼·AI 프롬프트 캐시 무잠금은 기존 `BL-040` |
+| P6 | 커밋 구성 | ✅ 5커밋 | AGENTS.md(§2 라우팅 표·§3 원칙 4·§4·§5 세션 운영·§6) + `AGENT_OPERATIONS_0204.md` 흡수·삭제 · 경로 규칙 5종 + 링크 기준선 · SOP 적용본 r09 + `impl_method.md`·AGENTS §7 · 스킬 2종 · 도구 README |
+| P6 | `DOCFMT` `D02` | ✅ | README 문서 목록 ↔ AGENTS.md §2.2 일치(`AGENT_OPERATIONS` 삭제·`MOVE_MAP` 추가) |
+| P6 | `LINKS` | ✅ 기준선 밖 0 | `tools/md_links_baseline.json` 신설(재편 전부터 끊긴 링크 135건, 대부분 레거시 그룹 문서의 루트 상대 경로). 현재 끊긴 링크 153(기준선 파일 내) · 기준선 밖 0. SOP §5.2 `LINKS`에 `--baseline` 검사 추가 |
+| P6 | `SYNC`·`UNIT` | ✅ drift 0 / ✅ 10/10 | `.claude/` 미러 재생성 |
+| P6 | 스킬 점검 | ✅ | `contract-update` 전면 재작성(기여자 순서, 옛 README §4·§5 흡수), `regression-run` 카탈로그·TEST_MANUAL·§3 게이트로. `build-and-flash`·`bundle-frontend`는 참조 절(BUDGET §8.5.1)이 현행이라 변경 없음. docstring T-ID 규약을 P4 결정(부분 판정 = T-ID + `**보충 판정**`, 판정 없음 = T-ID 없음)으로 정정 |
+| P6 | 남은 표기 | 📝 | `commit_contracts_0204.py --help`의 `--add-revision`·`--rev-ver` 설명이 옛 "CBD 6문서 개정 이력" 문구 — 동작은 CHANGELOG 모드, 도움말만 낡음 → `BL-047` ⑦ |
 
 ---
 

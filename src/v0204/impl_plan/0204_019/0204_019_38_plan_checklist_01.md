@@ -2,11 +2,11 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_38_plan_checklist` / `_01` / R05 |
-| 최초 작성일 / 최종 수정일 | 2026-12-23 / 2026-12-23 |
-| 상태 | ✅ 구현 완료 (2026-12-23, P0~P6) — 태그 `done/0204_019_37` · `feat/0203_014` 병합 `a7a9e97` |
+| 문서 ID / 파일 리비전 / 리비전 ID | `0204_019_38_plan_checklist` / `_01` / R06 |
+| 최초 작성일 / 최종 수정일 | 2026-12-23 / 2026-12-24 |
+| 상태 | ✅ 구현 완료 (2026-12-23, P0~P6) — 태그 `done/0204_019_37` · `feat/0203_014` 병합 `a7a9e97` · SOP 마감 보정 R06 (2026-12-24) |
 | Refs 키 | `0204_019_37` (커밋 trailer `Refs` 값) |
-| 근거 | [0204_019_37_prd_04.md](0204_019_37_prd_04.md) R13 (M 트랙 `prd_design` 겸용 — §3 REQ, §4.1 단계, §5 DS-01~DS-12, §6 영향도) |
+| 근거 | [0204_019_37_prd_04.md](0204_019_37_prd_04.md) R14 (M 트랙 `prd_design` 겸용 — §3 REQ, §4.1 단계, §5 DS-01~DS-12, §6 영향도) |
 | 브랜치 | `chore/0204_019-graph-orphans` (`feat/0203_014`의 `d70b4c7`에서 분기) |
 | 원칙 1 승인 | 2026-12-23 — ① 헤더 8개 익명 enum 22개 선언부 변환(DS-08) ② 헤더 4개 미사용 타입·별칭 5건 삭제(DS-09). 그 밖의 `.h`·`.cpp` 수정 금지 |
 | 방법론 | [Agent SOP 적용본 `0204-R007-r09`](../Impl_method/0204_Impl_method_R007.md) |
@@ -17,7 +17,9 @@
 
 ## §0. 진행 현황
 
-> **재개 정보** — STOP-1·STOP-3 확정(`DEC-019-37-01`~`16`), 원칙 1 승인, 문서 커밋 `a069ee8`·`3d6ce99`. **STOP-2 승인(2026-12-23)**. P0 완료(`912d2af`·`5dc86c2`) — 기준선 `metrics_base_037`·`queries_base_037`(`src/v0204/tools/.tmp/graph_check/`), S3 RAM 104,508 / Flash 1,546,084 B. P1 완료(`9f71489`·`f60feac`), P2 완료(`5edea8c`), P3 완료(`d2bbb57`·`999f379`), 기준선 `base_037_p1`~`p3`. `graphify-out/`은 P6까지 미커밋(E4). **P4 STOP-3 확정**(`DEC-019-37-17` ① — T2 제외, 코드 고아 목표 ≤ 510, T2는 `BL-050`). P4 완료, 기준선 `base_037_p4`(코드 고아 501). P5 완료(`0d42344`) — 보고서를 동기화 후 그래프로 재생성. **P6 완료**(`1cf8cfc`·`a520c57` + 마감 문서·그래프 산출물 커밋) — 코드 고아 721 → 501, `BL-036` 해소. `BUILD_C3`는 **사용자 지시로 이번 제외**(2026-12-23, 시작 직후 중단 — 잔여 프로세스·`fe/dist` 변경 없음 확인). 태그 `done/0204_019_37`(`cb297c9`), `feat/0203_014` 병합 `a7a9e97`, 병합 후 `graphify_hook.py run` 재실행 — 그래프 커밋본과 동일(중복 외부 노드 재등장 없음), `--stage P7`·`--stage37 P6` 통과.
+> **재개 정보 (종료)** — **현재 단계**: 종료 (P0~P6 ✅, 2026-12-23 마감 · 2026-12-24 SOP 마감 보정 R06) · **다음 작업**: 없음 — 후속은 `BL-050`(클래스 필드 사용처 연결), `0204_019_90` 착수 시 §4 인계 메모 반영 · **마지막 검증 커밋**: `e83eb52` (§3 `Pn 최종`, 클린 트리) · **미해결 이슈/블로커**: `BUILD_C3` ⏸(사용자 지시로 이번 제외), `LINT` 오류 2건(그룹 착수 전 커밋 `fbf0172`·`d70b4c7`의 `Refs` 없음 — 처리 방안 결정 대기)
+>
+> **경과** — STOP-1·STOP-3 확정(`DEC-019-37-01`~`16`), 원칙 1 승인, 문서 커밋 `a069ee8`·`3d6ce99`. **STOP-2 승인(2026-12-23)**. P0 완료(`912d2af`·`5dc86c2`) — 기준선 `metrics_base_037`·`queries_base_037`(`src/v0204/tools/.tmp/graph_check/`), S3 RAM 104,508 / Flash 1,546,084 B. P1 완료(`9f71489`·`f60feac`), P2 완료(`5edea8c`), P3 완료(`d2bbb57`·`999f379`), 기준선 `base_037_p1`~`p3`. `graphify-out/`은 P6까지 미커밋(E4). **P4 STOP-3 확정**(`DEC-019-37-17` ① — T2 제외, 코드 고아 목표 ≤ 510, T2는 `BL-050`). P4 완료, 기준선 `base_037_p4`(코드 고아 501). P5 완료(`0d42344`) — 보고서를 동기화 후 그래프로 재생성. **P6 완료**(`1cf8cfc`·`a520c57` + 마감 문서·그래프 산출물 커밋) — 코드 고아 721 → 501, `BL-036` 해소. `BUILD_C3`는 **사용자 지시로 이번 제외**(2026-12-23, 시작 직후 중단 — 잔여 프로세스·`fe/dist` 변경 없음 확인). 태그 `done/0204_019_37`(`cb297c9`), `feat/0203_014` 병합 `a7a9e97`, 병합 후 `graphify_hook.py run` 재실행 — 그래프 커밋본과 동일(중복 외부 노드 재등장 없음), `--stage P7`·`--stage37 P6` 통과.
 > 순서: 안전장치·지표 먼저(P0) → 도구로 그래프 구조 정리(P1·P2) → 소스 변경을 한 블록으로(P3, 빌드 1회) → 사용처 연결(P4, P3 빌드 대기 중 코딩 시작) → 보고서(P5) → 마감(P6, C3 빌드 대기 중 문서 갱신). 커밋 trailer `Phase`는 이 번호를 쓴다.
 
 | 단계 | 내용 | DS | 상태 | 커밋 |
@@ -26,24 +28,29 @@
 | P1 | ADR 개념 노드 → 허브, `static` 메서드 선언 ↔ 정의 (도구만) | DS-01·DS-04 | ✅ | `9f71489`..`f60feac` (2건) |
 | P2 | 외부 타입 병합, 군집 이름 보정 — `BL-036` (도구만) | DS-02·DS-05 | ✅ | `5edea8c` (1건) |
 | P3 | **소스 블록**: 익명 enum 22개 변환 + C++ 미사용 선언 5건 삭제(**원칙 1 승인 범위**) + JS 미사용 함수 3건 삭제 — 재컴파일·번들·E2E·그래프 재생성 각 1회 | DS-08·DS-09·DS-10 | ✅ | `d2bbb57`..`999f379` (2건) |
-| P4 | 사용처 연결 — 열거자 → JS (도구만, 필드는 `DEC-019-37-17` ①로 제외) | DS-07 | ✅ | P4 커밋 (1건) |
-| P5 | 보고서 재생성 (`graphify_hook.py`) | DS-06 | ✅ | `0d42344` (1건) |
-| P6 | 안내 문서 갱신, 전체 게이트, 전후 수치, `BL-036` 해소, 레지스트리·백로그 (`BUILD_C3`는 사용자 지시로 이번 제외) | DS-12 | ✅ | `1cf8cfc`..마감 커밋 (4건) |
+| P4 | 사용처 연결 — 열거자 → JS (도구만, 필드는 `DEC-019-37-17` ①로 제외) | DS-07 | ✅ | `71116db`..`5e47f53` (3건) |
+| P5 | 보고서 재생성 (`graphify_hook.py`) | DS-06 | ✅ | `0d42344`..`ecbcf3d` (2건) |
+| P6 | 안내 문서 갱신, 전체 게이트, 전후 수치, `BL-036` 해소, 레지스트리·백로그 (`BUILD_C3`는 사용자 지시로 이번 제외) | DS-12 | ✅ | `1cf8cfc`..`468040e` (4건) |
+
+조회: `git log --reverse --format='%h %s' --grep='^Refs: 0204_019_37$'` (단계별: `--format='%h %(trailers:key=Phase,valueonly)'`) — 커밋 열은 `plan_sync --write`로 생성
 
 ---
 
 ## §1. 게이트
 
-| 게이트 ID | 명령 | 통과 기준 | 적용 시점 |
-|---|---|---|---|
-| `GRAPH_GATE` (묶음) | `python tools/graph_check.py metrics --stage P7 --stage37 <Pk> --compare <기준> && python tools/graph_check.py det && python tools/graph_check.py queries --compare base_037` | 세 명령 모두 exit 0 — 기존 `0204_019_26`·`30` 기준(`--stage P7`) 회귀 없음 + `CRITERIA_37` 해당 단계까지 PASS + 그래프·보고·군집 이름 표 결정성 + 판정 질의 3종 시작 노드 유지 (약 16초) | P0(기준선)·P1·P2·P3·P4·P5·P6 |
-| `BUILD_S3` | `pio run -e esp32-s3-zero -j 12` (`BypassSandbox: true`, 백그라운드, 로그는 스크래치 폴더) | exit 0, 빌드 로그의 RAM/Flash 사용 바이트가 P0 기준선과 같음(`.pio/` 열람 금지 규칙으로 `firmware.bin`은 직접 보지 않음) | P0(기준선), P3 |
-| `BUILD_C3` | `pio run -e esp32-c3-zero -j 12` (백그라운드) | exit 0 | P6 1회 |
-| `UNIT` | `python src/v0204/tools/test_unit/run_unit_0204.py` (12초) / 도구 단계는 `--only hdrchk` (2초) | 10/10 / exit 0 | 전체: P0·P3·P6, `hdrchk`: P1·P2·P4·P5 |
-| `STAGING` · `DIST_FRESH` | `python src/v0204/tools/pio_gzip_0204.py --no-zip` (3초) + `git diff --exit-code -- src/v0204/fe` | exit 0, 번들 예산 `strict`, `DIST_FRESH`는 재실행 후 diff 0 | P0(DS-11)·P3·P6 |
-| `E2E_SRC` · `E2E_DIST` | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--dist]` | exit 0, 콘솔 에러 0 | P3 1회 |
-| `LINKS` | `python src/v0204/tools/enhance_index_links_0204.py --verify` ; `python tools/md_links.py check --baseline tools/md_links_baseline.json` | 둘 다 exit 0 | P6 |
-| `SYNC` | `python tools/sync-agent-configs.py --check` | exit 0 | P6 (DS-12 `.agents/` 갱신 후) |
+| 게이트 ID | 명령 | 통과 기준 | 등급 | 적용 시점 | 예상 소요 |
+|---|---|---|:-:|---|---|
+| `GRAPH_GATE` (묶음) | `python tools/graph_check.py metrics --stage P7 --stage37 <Pk> --compare <기준> && python tools/graph_check.py det && python tools/graph_check.py queries --compare base_037` | 세 명령 모두 exit 0 — 기존 `0204_019_26`·`30` 기준(`--stage P7`) 회귀 없음 + `CRITERIA_37` 해당 단계까지 PASS + 그래프·보고·군집 이름 표 결정성 + 판정 질의 3종 시작 노드 유지 (약 16초) | quick | P0(기준선)·P1·P2·P3·P4·P5·P6 | 약 16초 |
+| `BUILD_S3` | `pio run -e esp32-s3-zero -j 12` (`BypassSandbox: true`, 백그라운드, 로그는 스크래치 폴더) | exit 0, 빌드 로그의 RAM/Flash 사용 바이트가 P0 기준선과 같음(`.pio/` 열람 금지 규칙으로 `firmware.bin`은 직접 보지 않음) | quick | P0(기준선), P3 | 약 12분 |
+| `BUILD_C3` | `pio run -e esp32-c3-zero -j 12` (백그라운드) | exit 0 | full | P6 1회 | 8~20분 |
+| `UNIT` | `python src/v0204/tools/test_unit/run_unit_0204.py` (12초) / 도구 단계는 `--only hdrchk` (2초) | 10/10 / exit 0 | quick / full(전체) | 전체: P0·P3·P6, `hdrchk`: P1·P2·P4·P5 | 12초 / 2초 |
+| `STAGING` · `DIST_FRESH` | `python src/v0204/tools/pio_gzip_0204.py --no-zip` (3초) + `git diff --exit-code -- src/v0204/fe` | exit 0, 번들 예산 `strict`, `DIST_FRESH`는 재실행 후 diff 0 | quick / full(`DIST_FRESH`) | P0(DS-11)·P3·P6 | 3초 |
+| `E2E_SRC` · `E2E_DIST` | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs [--dist]` | exit 0, 콘솔 에러 0 | quick / full(`E2E_DIST`) | P3 1회 | 약 1분 |
+| `LINKS` | `python src/v0204/tools/enhance_index_links_0204.py --verify` ; `python tools/md_links.py check --baseline tools/md_links_baseline.json` | 둘 다 exit 0 | full | P6 | 약 5초 |
+| `SYNC` | `python tools/sync-agent-configs.py --check` | exit 0 | full | P6 (DS-12 `.agents/` 갱신 후) | 1초 |
+| `CONTRACTS` | `python src/v0204/tools/commit_contracts_0204.py --dry-run --strict` | exit 0 | full | P6 (계약 문서 무변경 확인) | 2초 |
+| `LINT` | `python tools/plan_sync.py --lint-range main..HEAD` | 오류 0 (`trailer_since` 이후, 예외 목록 제외) | full | P6·병합 전 (적용본 P-09) | 2초 |
+| `E2E_ONLINE` · `DEVICE` | 적용본 §5.2 | — | full | 해당 없음 — 그래프 도구 작업, 실기·온라인 영향 없음(§3 `Pn 최종` 비고) | — |
 
 - 그래프 갱신은 `python tools/graphify_hook.py run`만 쓴다. `graphify update .` 단독 실행은 금지다.
 - 동기화 실행 시간은 3초 이하를 유지한다(현재 1.48초, 기존 P1 기준).
@@ -135,14 +142,14 @@
 - [x] 도구 커밋 1건은 훅을 켠 채 커밋하고, 훅 로그(`~/.cache/graphify-rebuild.log`)에서 백그라운드 실행의 보고서 단계 결과를 확인(E4 예외 1회) — `0d42344` 훅 로그 `report: 재생성 (동기화 후 그래프 기준)`
 
 ### P6 — 마감
-- [x] ~~**`BUILD_C3` 백그라운드 시작**(E1)~~ — **사용자 지시로 이번 제외**(2026-12-23, 시작 직후 중단)
+- ⏸ `BUILD_C3` 백그라운드 시작(E1) — **사용자 지시로 이번 제외**(2026-12-23, 시작 직후 중단 — 잔여 프로세스·`fe/dist` 변경 없음 확인). 체크 대상에서 제외(이연)
 - [x] DS-12: `src/v0204/tools/README.md` 그래프 절 · `.agents/rules/graphify.md` · `.agents/rules/tools-pipeline.md` · `update_graph.bat` 머리 주석 → `sync-agent-configs.py` → `SYNC`
 - [x] `GRAPH_GATE`(`--stage37 P6`): `orphans.code ≤ 510`(`DEC-019-37-17` ①), 전후 비교표를 §3에 기록
 - [x] `UNIT` 전체 · `LINKS` · `DIST_FRESH`(재실행 diff 0)
-- [x] ~~`BUILD_C3` 완료 확인~~ — 이번 제외(사용자 지시). 펌웨어 변경(P3)은 S3 빌드 RAM/Flash 바이트 동일로 확인
+- ⏸ `BUILD_C3` 완료 확인 — 이연(사용자 지시). 펌웨어 변경(P3)은 S3 빌드 RAM/Flash 바이트 동일로 확인
 - [x] 백로그: `BL-036` 해소 이력으로 이동(측정값 포함) · `BL-050`(T2) 미해소 유지 확인
 - [x] **`0204_019_90` 입력 메모(§4)**(사용한 양식·도구·검사 규칙·효율화 방식) — §4 뼈대의 "마감 시 기록" 칸을 실측으로 채움
-- [ ] 그래프 산출물 1회 커밋: `graphify_hook.py run` → `chore(graphify): 0204_019_37 마감 그래프 재생성` (`Refs: none`, E4)
+- [x] 그래프 산출물 1회 커밋: `graphify_hook.py run` → `chore(graphify): 0204_019_37 마감 그래프 재생성` (`Refs: none`, E4) — `cb297c9`
 - [x] 진행 현황 레지스트리 갱신(문서·코드 상태, 최종 확인일), prd `_04` 상태 ✅·개정 이력
 - [x] 태그 `done/0204_019_37` · `feat/0203_014` 병합 `a7a9e97`(사용자 요청 2026-12-23). 병합 후 `graphify_hook.py run` 재실행(합집합 병합 드라이버로 중복 외부 노드가 되살아날 수 있음 — 영향도 §6.2)
 
@@ -160,8 +167,51 @@
 | P4 | 사용처 연결 시험(사본) | ✅ | T1+T2+T4: 코드 고아 608 → 299, 링크 +2,226, `rate limit 429 gemini` 시작 노드 변경 · T1+T4: 499, 질의 유지 · T1+`_`필드+T4: 459, 질의 유지. `_innermost` O(토큰×본문) → 부모 사슬 O(깊이)로 수정(12초 → 2~3.5초) |
 | P4 | STOP-3(`DEC-019-37-17` ①) · `GRAPH_GATE`(`--stage P7` 통과 · `--stage37 P4` 8/8 · `det` 동일 · 질의 5종 시작 노드 유지) · `HDRCHK` | ✅ | 기본 `kinds = (uses_enum, calls)`: 코드 고아 608 → 501(열거자 87 → 14, JS 메서드 106 → 73), 링크 +1,004(`uses_enum` 585 · `calls` 419), 노드/링크 3,619 / 11,937. 사본 499와 차이 +2는 머리 주석·docstring 갱신분 |
 | P5 | `GRAPH_GATE`(`--stage P7` 통과 · `--stage37 P5` 통과 · `det` 동일 · 질의 5종 시작 노드 유지) · 2회 실행 동일 · 대체 경로 · `HDRCHK` | ✅ | 보고서 3,064 노드 / 7,025 엣지(동기화 전) → 3,625 / 11,777(노드 쌍 기준, 링크 11,952), God Node 빈 라벨·문서 절 0, 갱신 안내 교체. 엣지 판정 기준 교정 1건: graphify는 같은 노드 쌍의 링크를 하나로 셈(175건 차이) → `m_report`를 노드 쌍 기준으로 |
-| P6 | DS-12 · `SYNC` 0 drift · `GRAPH_GATE`(`--stage P7` 통과 · `--stage37 P6` 통과 · `det` 동일 · 질의 5종 시작 노드 유지) · `UNIT` 10/10 · `LINKS`(변경 파일 깨진 링크 0, 기존 레거시 153 불변) · `DIST_FRESH` diff 0 | ✅ | `BUILD_C3` 제외(사용자 지시). 동기화 시간 경계(3초 기준 5회 중 1회 초과) → 원인 프로파일: T2 비활성인데 필드 가림 정규식 1,223개 컴파일, 문서 링크 `Path.resolve()` 876회(Windows `_getfinalpathname` 0.3초) → 생략·문자열 정규화(그래프 동일) 후 6/6 통과 |
+| P6 | DS-12 · `SYNC` 0 drift · `GRAPH_GATE`(`--stage P7` 통과 · `--stage37 P6` 통과 · `det` 동일 · 질의 5종 시작 노드 유지) · `UNIT` 10/10 · `LINKS`(당시 `--baseline` 없이 실행해 153으로 기록 → 정식 명령은 기준선 밖 0, `Pn 최종` 참조) · `DIST_FRESH` diff 0 | ✅ | `BUILD_C3` 제외(사용자 지시). 동기화 시간 경계(3초 기준 5회 중 1회 초과) → 원인 프로파일: T2 비활성인데 필드 가림 정규식 1,223개 컴파일, 문서 링크 `Path.resolve()` 876회(Windows `_getfinalpathname` 0.3초) → 생략·문자열 정규화(그래프 동일) 후 6/6 통과 |
 | P0 | 사전 실측 (도구 시간·현 기준) | ✅ | 재생성 10~25초, `metrics` 7초, `det` 3초, `queries` 6초, `UNIT` 12초(10/10), `STAGING` 3초(diff 0), 기존 `--stage P7` 통과 |
+
+### Pn 최종 게이트 기록 (SOP §2.4 형식, 2026-12-24 마감 보정)
+
+> P6 게이트는 마감 커밋 전(작업 트리 변경 있음)에 실행했으므로, SOP §7.4에 따라 깨끗한 트리에서 다시 실행했다. 1차: `468040e`를 임시 worktree로 분리해 실행(본 작업 트리에 다른 작업의 미커밋 변경 7파일이 있었음). 2차(기록 기준): 그 변경이 `57edb06`·`d07cc0f`·`e83eb52`로 커밋된 뒤 `e83eb52`에서 실행.
+
+| 시점 | 게이트 ID | 실측 결과 | 실행 일시 | 커밋 해시 | 비고 |
+|---|---|---|---|---|---|
+| Pn 최종 | `GRAPH_GATE` | `--stage P7` 통과 · `--stage37 P6` 통과(코드 고아 501 ≤ 510) · `det` 그래프·보고 동일 · 질의 5종 시작 노드 유지 | 2026-12-24 10:16 | `e83eb52` | — |
+| Pn 최종 | `UNIT` | 10/10 PASS | 2026-12-24 10:16 | `e83eb52` | — |
+| Pn 최종 | `STAGING` · `DIST_FRESH` | OK, 예산 `strict` 통과, 재생성 diff 0 | 2026-12-24 10:16 | `e83eb52` | — |
+| Pn 최종 | `LINKS` | `enhance_index_links --verify` rc 0 · `md_links --baseline` 기준선 밖 0 (깨진 153 = 기준선 135 + 기준선 밖 0, 나머지는 SKIP 대상) | 2026-12-24 10:17 | `e83eb52` | P6 행의 153 기록 정정 |
+| Pn 최종 | `SYNC` | 0 drift | 2026-12-24 10:17 | `e83eb52` | — |
+| Pn 최종 | `CONTRACTS` | rc 0 | 2026-12-24 10:17 | `e83eb52` | 계약 문서 변경 없음(`git diff d70b4c7..HEAD -- src/v0204/docs` 0줄) |
+| Pn 최종 | `LINT` | **오류 2** — `fbf0172`·`d70b4c7` `Refs` 없음 | 2026-12-24 10:17 | `e83eb52` | 그룹 착수 전 `feat/0203_014`의 사용자 커밋(병합으로 `main..HEAD`에 포함). 처리 방안 결정 대기 |
+| Pn 최종 | `BUILD_S3` | 미실행(P3 이후 C++ 변경 없음 — `git diff 999f379..HEAD -- src/v0204/fw` 0줄). P3 실측 RAM/Flash = P0 바이트 동일 | — | `999f379` | P3 결과 유효 |
+| Pn 최종 | `BUILD_C3` | ⏸ 미실행 | — | — | 사용자 지시로 이번 제외(2026-12-23) |
+| Pn 최종 | `E2E_SRC` · `E2E_DIST` | 미실행(P3 이후 FE 변경 없음 — `git diff d2bbb57..HEAD -- src/v0204/fe` 0줄). P3 실측 24/24 · 28/28 | — | `d2bbb57` | P3 결과 유효 |
+| Pn 최종 | `E2E_ONLINE` · `DEVICE` | 해당 없음 | — | — | 그래프 도구·헤더 선언 형식 변경으로 실기·온라인 동작 영향 없음(빌드 바이트 동일) |
+
+### 추적 커버리지 (SOP Phase 4-2)
+
+| 요구사항 | DS | 게이트 | 수용 기준 실측 | 충족 |
+|---|---|---|---|:-:|
+| REQ-01 기준선 | DS-03 | `GRAPH_CHK` | `metrics_base_037`·`queries_base_037` 저장, prd §1.3 판정표 기재 | ✅ |
+| REQ-02 빈 라벨 | DS-03 | `GRAPH_CHK` | `empty_label` 0 | ✅ |
+| REQ-03 ADR 허브 | DS-01 | `GRAPH_CHK`·`GRAPH_DET` | `docref` 고아 6 → 0, 허브 3, ADR 링크 12 불변 | ✅ |
+| REQ-04 `BL-036`·군집 이름 | DS-02·DS-05 | `GRAPH_CHK`·`GRAPH_DET`·`GRAPH_Q` | 주 파일 불일치 48 → 17, 외부 타입 노드 94 → 14, ID형 9 → 0, 중복 6 → 0 (P0 실측 기준) | ✅ |
+| REQ-05 Enum 값 고정 | — | — | `DEC-019-37-02` ②(보류)로 미채택 | ➖ |
+| REQ-06 회귀 없음 | — | `UNIT`·`LINKS`·`GRAPH_Q` | 10/10, 기준선 밖 0, 질의 5종 유지 | ✅ |
+| REQ-07 보고서 재생성 | DS-06·DS-12 | `GRAPH_CHK` | 보고서 노드 = `graph.json`, 엣지 = 노드 쌍 수, 빈 라벨 0, 금지 명령 0, 2회 실행 동일 | ✅ |
+| REQ-08 고아 지표 | DS-03 | `GRAPH_CHK` | 분류 합계 = 코드·비문서 고아, 코드 고아 721 → 501 (≤ 510) | ✅ |
+| REQ-09 익명 enum 변환 | DS-08·DS-11 | `BUILD_S3`·`UNIT`·`GRAPH_CHK` (`BUILD_C3` ⏸) | RAM/Flash 바이트 동일, `000.const.js` 무변경, 빈 라벨 0·파일 노드 L1 | ✅ (C3 이연) |
+| REQ-10 `static` 메서드 연결 | DS-04 | `GRAPH_CHK`·`GRAPH_DET` | 정의 하나뿐인 선언 미연결 32 → 0 (메서드 선언 고아 72 → 17 — 인라인·생성자 14·오버로드 3은 연결 대상 아님) | ✅ |
+| REQ-11 사용처 연결 | DS-07·DS-12 | `GRAPH_CHK`·`GRAPH_DET`·`GRAPH_Q` | 열거자 고아 87 → 14, JS 메서드 109 → 73, 질의 유지 — 필드(ⓑ)는 `DEC-019-37-17` ①로 제외(`BL-050`) | ✅ |
+| REQ-12 C++ 미사용 선언 삭제 | DS-09 | `BUILD_S3`·`UNIT` (`BUILD_C3` ⏸) | 바이트 동일, 잔존 참조 0 | ✅ (C3 이연) |
+| REQ-13 JS 미사용 함수 삭제 | DS-10 | `STAGING`·`DIST_FRESH`·`E2E_*`·`UNIT` | 잔존 참조 0, E2E 24/24·28/28, diff 0 | ✅ |
+| NFR-01 안전성 | DS-08~10 | 리뷰 | `fw` diff = 승인 범위(변환 44줄·삭제 5건), `fe/src` = 3건 삭제 | ✅ |
+| NFR-02 갱신 경로 | DS-06·DS-12 | 리뷰 | `graphify_hook.py run`만 사용 | ✅ |
+| NFR-03 결정성 | 전 DS | `GRAPH_DET` | `det` 동일 | ✅ |
+| NFR-04 도구 규칙 | DS-01~07·11 | `UNIT`(`hdrchk`) | 머리 주석 갱신, 오류 0 | ✅ |
+| NFR-05 Phase 4 격리 | — | 리뷰 | Manager 클래스 시그니처·파일 구조 불변 | ✅ |
+
+- 미충족 0건. `BUILD_C3` 이연은 게이트 이연이며 REQ-09·12의 수용 기준(S3 바이트 동일)은 충족했다.
 
 ### 기준선 (`d70b4c7`, Phase 0 실측)
 
@@ -243,6 +293,12 @@
 | 헤더 수정 시 전체 재컴파일(S3 약 10분, C3 8~20분) — 계획 시간에 반영 | 실측 S3 711초. 빌드 중 CPU 경합으로 시간 기준 검사(동기화 ≤ 3초)가 실패 → **시간 기준 검사는 빌드와 겹치지 않게**(신규 E 후보) |
 | cp949 콘솔에서 그래프 라벨(이모지) 출력 중단 → `PYTHONIOENCODING=utf-8`(E-01 재확인) | 재확인(도구 하위 프로세스 환경에 지정) |
 | 전체 디렉터리 `grep`이 백업 폴더 때문에 2분 초과 → `git grep`(추적 파일만) | 재확인. 추가: ① Windows `Path.resolve()`는 호출마다 파일 시스템 조회(876회 0.3초) → 순수 경로 정규화 ② `.pio/` 읽기 금지 환경에서는 펌웨어 크기를 빌드 로그 RAM/Flash 바이트로 비교 ③ 3초 같은 짧은 시간 기준은 첫 실행 캐시 영향이 커서 반복 측정으로 판정 |
+| (마감 보정에서 발견 — SOP 이행) 마감 리비전 미상승 | SOP §1.5 "마감 전환은 리비전 필수"를 상태 전환으로 오인 → R06(plan)·R14(prd)로 보정. **일반화**: 마감 체크리스트에 "리비전 1회 상승"을 별도 항목으로 둔다 |
+| (마감 보정) §0 커밋 열 수기 기입 | `plan_sync --check` 3행 불일치 → `--write`로 생성. **일반화**: 마감 직전 `plan_sync --check`를 게이트에 포함 |
+| (마감 보정) `Pn 최종`을 미커밋 상태에서 실행 | 깨끗한 트리에서 재실행. 다른 작업의 미커밋 변경이 섞여 있으면 **HEAD를 임시 worktree로 분리해 게이트 실행**(신규 P 후보) — 단, 추적되지 않는 기준선(`.tmp/graph_check`)·미러(`.claude/`)는 복사하거나 본 트리 결과를 써야 함 |
+| (마감 보정) `LINKS`를 기준선 없이 실행 | 153을 실패처럼 기록 → 정식 명령(`--baseline`)은 기준선 밖 0. **일반화**: 게이트는 §1 정의 명령 그대로 실행 |
+| (마감 보정) 기록 전용 커밋 | `ecbcf3d`(P5 기록 분리 — §7.4 단계 마감 커밋 원자성 위반), `468040e`(태그·병합 해시만 기록 — §1.5·§7.2 "해시 기록 전용 커밋 금지" 위반). 되돌리지 않고 사례로 남김. **일반화**: 단계 기록은 그 단계 마지막 도구 커밋에 포함, 병합 해시는 다음 문서 변경 때 함께 기록 |
+| (마감 보정) P0 롤백 태그 누락 | `rollback/0204_019_37_p0_baseline`을 `d70b4c7`에 사후 생성. **일반화**: P0 체크리스트 첫 항목으로 고정 |
 
 ---
 
@@ -255,3 +311,4 @@
 | R03 | 2026-12-23 | 진행 효율 보완 | 도구·검사 시간 실측으로 병목(빌드)을 확정하고 §1.1 효율 규칙 E1~E8 신설: 빌드 백그라운드와 대기 중 다음 작업, 스크래치 사본 개발 루프, `GRAPH_GATE` 묶음(`--stage`·`--stage37` 동시), 커밋 시 훅 중복 방지(`GRAPHIFY_SKIP_HOOK=1`), 소스 변경 P3 한 블록(C++ + JS, 번들·E2E·재생성 1회), DS-11 P0 선행, 단계별 단위 검사 선택, 단계별 기준선 저장. 단계 P0~P7 → **P0~P6**(옛 P6 JS → P3, 옛 P7 → P6) |
 | R04 | 2026-12-23 | STOP-2 승인·마감 인계 추가 | STOP-2 승인 기록. E4를 적용본 P-06·`0204_019_90` K-15에 맞춰 "그래프 산출물 P6 1회 커밋"으로 바로잡음(단계별 `graphify-out` 커밋 제거). P6에 `0204_019_90` 입력 메모(§4)·산출물 1회 커밋 항목 추가, §4 인계 뼈대(K·도구·P·E) 신설 |
 | R05 | 2026-12-23 | STOP-3 확정 | `DEC-019-37-17` ① 반영 — P4 기준에서 `class_field` ≤ 100 삭제, P6 `orphans.code` ≤ 300 → ≤ 510, P4 단계 이름·T2 항목 정리, `BL-050` 인계 항목 추가 |
+| R06 | 2026-12-24 | 마감 전환·SOP 마감 보정 | SOP 점검으로 찾은 누락 보정: §0 재개 정보를 4항목·종료 표기로, 조회 명령 행, 커밋 열 `plan_sync --write`, §1 게이트 표에 등급·예상 소요 열과 `CONTRACTS`·`LINT`·`E2E_ONLINE`/`DEVICE` 행, P6 `BUILD_C3` 항목을 `⏸`로, 산출물 커밋 체크, §3 `Pn 최종` 게이트 기록(클린 트리 `e83eb52`)·추적 커버리지 표, P6 `LINKS` 기록 정정, §4.4에 SOP 이행 누락 사례 6건. P0 롤백 태그 사후 생성 |

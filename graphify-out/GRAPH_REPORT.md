@@ -1,19 +1,19 @@
-# Graph Report - SmartNatureWind_v002  (2026-12-23)
+# Graph Report - SmartNatureWind_v002  (2026-12-24)
 
-> 문서 동기화(`graphify_sync_docs.py`) 후 `graphify_hook.py`가 다시 만든 보고서다. `graph.html`은 동기화 전 산출물이라 수치가 다르다. 엣지 수는 같은 노드 쌍의 링크를 하나로 센 값이다(`graph.json` 링크 11951개).
+> 문서 동기화(`graphify_sync_docs.py`) 후 `graphify_hook.py`가 다시 만든 보고서다. `graph.html`은 동기화 전 산출물이라 수치가 다르다. 엣지 수는 같은 노드 쌍의 링크를 하나로 센 값이다(`graph.json` 링크 11953개).
 
 ## Corpus Check
-- 212 files · ~215,484 words
+- 212 files · ~215,521 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: (none) 10, .csv 2, .example 2)
 
 ## Summary
-- 3626 nodes · 11776 edges · 126 communities (109 shown, 17 thin omitted)
+- 3626 nodes · 11778 edges · 126 communities (109 shown, 17 thin omitted)
 - Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 1319 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a520c576`
+- Built from commit: `d07cc0f4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `python tools/graphify_hook.py run` after code or doc changes (re-sync docs; no API cost).
 

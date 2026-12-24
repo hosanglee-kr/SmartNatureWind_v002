@@ -119,7 +119,7 @@ void C10_fromJson_TriggerRule(const JsonObjectConst& p_js, ST_A20_TriggerRule_t&
             if (v_iv > 120u) v_iv = 120u;
             p_out.smartComfort.intervalMin = v_iv;
             uint8_t v_lvl                  = A40_ComFunc::Json_getNum<uint8_t>(v_sc, "level", 2);
-            if (v_lvl < 1u) v_lvl = 1u;
+            // level 0 = 없음(DEC-019-01 ③) — 0~3 허용
             if (v_lvl > 3u) v_lvl = 3u;
             p_out.smartComfort.level       = v_lvl;
         }

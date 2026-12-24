@@ -260,6 +260,9 @@ def git_head() -> str:
 
 
 def main() -> int:
+    # 파이프·리디렉션 시 Windows 기본 인코딩(cp949)으로 한글·기호 출력이 실패하지 않게 고정
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=str(DEFAULT_OUT), help="출력 JSON 경로")
     ap.add_argument("--summary", action="store_true", help="항목 수 요약 출력")

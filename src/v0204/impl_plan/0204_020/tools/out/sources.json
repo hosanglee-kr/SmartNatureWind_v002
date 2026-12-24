@@ -1,0 +1,4074 @@
+{
+ "meta": {
+  "base_commit": "2955cc5",
+  "tool": "tool_inv_extract_0204.py",
+  "note": "설정 JSON은 키 경로만 기록(값 없음)",
+  "counts": {
+   "routes": 25,
+   "nav": 11,
+   "bottom_tabs": 5,
+   "api_doc": 90,
+   "api_fw": 68,
+   "cfg": 228,
+   "nvs": 17,
+   "api_client": 76,
+   "ai_tools": 14,
+   "engine_enums": 50
+  }
+ },
+ "routes": [
+  {
+   "path": "/home",
+   "page": "Dashboard",
+   "tab": "control",
+   "level": "L1",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:27"
+  },
+  {
+   "path": "/home/control",
+   "page": "Dashboard",
+   "tab": "control",
+   "level": "L1",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:28"
+  },
+  {
+   "path": "/home/env",
+   "page": "Dashboard",
+   "tab": "env",
+   "level": "L1",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:29"
+  },
+  {
+   "path": "/home/preset",
+   "page": "Dashboard",
+   "tab": "preset",
+   "level": "L1",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:30"
+  },
+  {
+   "path": "/wind",
+   "page": "Automation",
+   "tab": "studio",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:33"
+  },
+  {
+   "path": "/wind/studio",
+   "page": "Automation",
+   "tab": "studio",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:34"
+  },
+  {
+   "path": "/wind/simulation",
+   "page": "Automation",
+   "tab": "simulation",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:35"
+  },
+  {
+   "path": "/wind/playlist",
+   "page": "Automation",
+   "tab": "playlist",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:36"
+  },
+  {
+   "path": "/wind/presets",
+   "page": "Windprofile",
+   "tab": "",
+   "level": "L3",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:37"
+  },
+  {
+   "path": "/automation",
+   "page": "Automation",
+   "tab": "schedule",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:40"
+  },
+  {
+   "path": "/automation/schedule",
+   "page": "Automation",
+   "tab": "schedule",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:41"
+  },
+  {
+   "path": "/automation/timer",
+   "page": "Automation",
+   "tab": "timer",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:42"
+  },
+  {
+   "path": "/automation/rules",
+   "page": "Automation",
+   "tab": "rules",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:43"
+  },
+  {
+   "path": "/ai",
+   "page": "AI",
+   "tab": "",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:46"
+  },
+  {
+   "path": "/monitor",
+   "page": "Monitor",
+   "tab": "",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:49"
+  },
+  {
+   "path": "/monitor/chart",
+   "page": "Chart",
+   "tab": "",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:50"
+  },
+  {
+   "path": "/monitor/sensors",
+   "page": "Sensors",
+   "tab": "",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:51"
+  },
+  {
+   "path": "/monitor/history",
+   "page": "Monitor",
+   "tab": "",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:52"
+  },
+  {
+   "path": "/monitor/logs",
+   "page": "Logs",
+   "tab": "",
+   "level": "L3",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:53"
+  },
+  {
+   "path": "/settings",
+   "page": "Settings",
+   "tab": "general",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:56"
+  },
+  {
+   "path": "/settings/general",
+   "page": "Settings",
+   "tab": "general",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:57"
+  },
+  {
+   "path": "/settings/network",
+   "page": "Network",
+   "tab": "network",
+   "level": "L3",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:58"
+  },
+  {
+   "path": "/settings/hardware",
+   "page": "Settings",
+   "tab": "hardware",
+   "level": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:59"
+  },
+  {
+   "path": "/settings/firmware",
+   "page": "Firmware",
+   "tab": "",
+   "level": "L4",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:60"
+  },
+  {
+   "path": "/settings/diagnostics",
+   "page": "Diagnostics",
+   "tab": "",
+   "level": "L4",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:61"
+  }
+ ],
+ "nav": [
+  {
+   "path": "/home",
+   "key": "nav.home",
+   "minLevel": "L1",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:69"
+  },
+  {
+   "path": "/wind",
+   "key": "nav.wind",
+   "minLevel": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:75"
+  },
+  {
+   "path": "/automation",
+   "key": "nav.automation",
+   "minLevel": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:76"
+  },
+  {
+   "path": "/ai",
+   "key": "nav.ai",
+   "minLevel": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:77"
+  },
+  {
+   "path": "/monitor",
+   "key": "nav.monitor",
+   "minLevel": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:78"
+  },
+  {
+   "path": "/monitor/chart",
+   "key": "nav.chart",
+   "minLevel": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:79"
+  },
+  {
+   "path": "/monitor/logs",
+   "key": "nav.logs",
+   "minLevel": "L3",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:80"
+  },
+  {
+   "path": "/settings",
+   "key": "nav.settings",
+   "minLevel": "L2",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:86"
+  },
+  {
+   "path": "/settings/network",
+   "key": "nav.network",
+   "minLevel": "L3",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:87"
+  },
+  {
+   "path": "/settings/firmware",
+   "key": "nav.firmware",
+   "minLevel": "L4",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:88"
+  },
+  {
+   "path": "/settings/diagnostics",
+   "key": "nav.diagnostics",
+   "minLevel": "L4",
+   "src": "src/v0204/fe/src/html_v0204/js/core/070.router.js:89"
+  }
+ ],
+ "bottom_tabs": [
+  {
+   "path": "/home",
+   "src": "src/v0204/fe/src/html_v0204/index.html:100"
+  },
+  {
+   "path": "/wind",
+   "src": "src/v0204/fe/src/html_v0204/index.html:104"
+  },
+  {
+   "path": "/automation",
+   "src": "src/v0204/fe/src/html_v0204/index.html:108"
+  },
+  {
+   "path": "/monitor",
+   "src": "src/v0204/fe/src/html_v0204/index.html:112"
+  },
+  {
+   "path": "/settings",
+   "src": "src/v0204/fe/src/html_v0204/index.html:116"
+  }
+ ],
+ "api_doc": [
+  {
+   "method": "GET",
+   "path": "/version",
+   "section": "2. System",
+   "src": "src/v0204/docs/specification/API_0204.md:213"
+  },
+  {
+   "method": "GET",
+   "path": "/system/firmware/check",
+   "section": "2. System",
+   "src": "src/v0204/docs/specification/API_0204.md:214"
+  },
+  {
+   "method": "GET",
+   "path": "/system",
+   "section": "2. System",
+   "src": "src/v0204/docs/specification/API_0204.md:215"
+  },
+  {
+   "method": "POST",
+   "path": "/system",
+   "section": "2. System",
+   "src": "src/v0204/docs/specification/API_0204.md:216"
+  },
+  {
+   "method": "PATCH",
+   "path": "/system",
+   "section": "2. System",
+   "src": "src/v0204/docs/specification/API_0204.md:216"
+  },
+  {
+   "method": "POST",
+   "path": "/control/reboot",
+   "section": "2. System",
+   "src": "src/v0204/docs/specification/API_0204.md:217"
+  },
+  {
+   "method": "POST",
+   "path": "/control/factoryReset",
+   "section": "2. System",
+   "src": "src/v0204/docs/specification/API_0204.md:218"
+  },
+  {
+   "method": "GET",
+   "path": "/diag",
+   "section": "2. System",
+   "src": "src/v0204/docs/specification/API_0204.md:219"
+  },
+  {
+   "method": "GET",
+   "path": "/metrics",
+   "section": "2. System",
+   "src": "src/v0204/docs/specification/API_0204.md:220"
+  },
+  {
+   "method": "GET",
+   "path": "/logs",
+   "section": "2. System",
+   "src": "src/v0204/docs/specification/API_0204.md:221"
+  },
+  {
+   "method": "GET",
+   "path": "/auth/test",
+   "section": "2. System",
+   "src": "src/v0204/docs/specification/API_0204.md:222"
+  },
+  {
+   "method": "POST",
+   "path": "/system/time/set",
+   "section": "2. System",
+   "src": "src/v0204/docs/specification/API_0204.md:223"
+  },
+  {
+   "method": "GET",
+   "path": "/menu",
+   "section": "2. System",
+   "src": "src/v0204/docs/specification/API_0204.md:224"
+  },
+  {
+   "method": "GET",
+   "path": "/wifi/scan",
+   "section": "3. Network",
+   "src": "src/v0204/docs/specification/API_0204.md:321"
+  },
+  {
+   "method": "GET",
+   "path": "/wifi/state",
+   "section": "3. Network",
+   "src": "src/v0204/docs/specification/API_0204.md:322"
+  },
+  {
+   "method": "GET",
+   "path": "/wifi/config",
+   "section": "3. Network",
+   "src": "src/v0204/docs/specification/API_0204.md:323"
+  },
+  {
+   "method": "POST",
+   "path": "/wifi/config",
+   "section": "3. Network",
+   "src": "src/v0204/docs/specification/API_0204.md:324"
+  },
+  {
+   "method": "PATCH",
+   "path": "/wifi/config",
+   "section": "3. Network",
+   "src": "src/v0204/docs/specification/API_0204.md:324"
+  },
+  {
+   "method": "GET",
+   "path": "/state",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:350"
+  },
+  {
+   "method": "POST",
+   "path": "/session/start",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:351"
+  },
+  {
+   "method": "POST",
+   "path": "/session/pause",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:352"
+  },
+  {
+   "method": "POST",
+   "path": "/session/resume",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:352"
+  },
+  {
+   "method": "POST",
+   "path": "/session/stop",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:352"
+  },
+  {
+   "method": "PATCH",
+   "path": "/session/rule",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:353"
+  },
+  {
+   "method": "GET",
+   "path": "/session/current",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:354"
+  },
+  {
+   "method": "POST",
+   "path": "/session/schedule-override",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:355"
+  },
+  {
+   "method": "POST",
+   "path": "/control/profile/select",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:356"
+  },
+  {
+   "method": "POST",
+   "path": "/control/profile/stop",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:356"
+  },
+  {
+   "method": "POST",
+   "path": "/control/override/fixed",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:357"
+  },
+  {
+   "method": "POST",
+   "path": "/control/override/preset",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:357"
+  },
+  {
+   "method": "POST",
+   "path": "/control/override/clear",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:357"
+  },
+  {
+   "method": "POST",
+   "path": "/control/ack",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:358"
+  },
+  {
+   "method": "GET",
+   "path": "/control/mode",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:359"
+  },
+  {
+   "method": "POST",
+   "path": "/control/mode",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:359"
+  },
+  {
+   "method": "GET",
+   "path": "/control/timer",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:360"
+  },
+  {
+   "method": "POST",
+   "path": "/control/timer",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:360"
+  },
+  {
+   "method": "DELETE",
+   "path": "/control/timer",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:360"
+  },
+  {
+   "method": "GET",
+   "path": "/simulation",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:361"
+  },
+  {
+   "method": "POST",
+   "path": "/simulation",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:361"
+  },
+  {
+   "method": "GET",
+   "path": "/sim/state",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:362"
+  },
+  {
+   "method": "GET",
+   "path": "/motion",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:363"
+  },
+  {
+   "method": "POST",
+   "path": "/motion",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:364"
+  },
+  {
+   "method": "PATCH",
+   "path": "/motion",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:364"
+  },
+  {
+   "method": "POST",
+   "path": "/motion/pir/feed",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:365"
+  },
+  {
+   "method": "GET",
+   "path": "/comfort",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:366"
+  },
+  {
+   "method": "GET",
+   "path": "/comfort/auto",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:367"
+  },
+  {
+   "method": "POST",
+   "path": "/comfort/auto",
+   "section": "4. State·Session·Control",
+   "src": "src/v0204/docs/specification/API_0204.md:367"
+  },
+  {
+   "method": "GET",
+   "path": "/config",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:600"
+  },
+  {
+   "method": "POST",
+   "path": "/config/save",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:601"
+  },
+  {
+   "method": "GET",
+   "path": "/config/dirty",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:602"
+  },
+  {
+   "method": "POST",
+   "path": "/config/init",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:603"
+  },
+  {
+   "method": "POST",
+   "path": "/reload",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:604"
+  },
+  {
+   "method": "GET",
+   "path": "/windDict",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:605"
+  },
+  {
+   "method": "GET",
+   "path": "/windProfile",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:606"
+  },
+  {
+   "method": "POST",
+   "path": "/windProfile",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:606"
+  },
+  {
+   "method": "PUT",
+   "path": "/windProfile/{id}",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:607"
+  },
+  {
+   "method": "DELETE",
+   "path": "/windProfile/{id}",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:607"
+  },
+  {
+   "method": "GET",
+   "path": "/schedules",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:608"
+  },
+  {
+   "method": "POST",
+   "path": "/schedules",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:608"
+  },
+  {
+   "method": "PUT",
+   "path": "/schedules/{id}",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:609"
+  },
+  {
+   "method": "DELETE",
+   "path": "/schedules/{id}",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:609"
+  },
+  {
+   "method": "GET",
+   "path": "/user_profiles",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:610"
+  },
+  {
+   "method": "POST",
+   "path": "/user_profiles",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:610"
+  },
+  {
+   "method": "PUT",
+   "path": "/user_profiles/{id}",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:611"
+  },
+  {
+   "method": "DELETE",
+   "path": "/user_profiles/{id}",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:611"
+  },
+  {
+   "method": "POST",
+   "path": "/user_profiles/patch",
+   "section": "5. Config·CRUD",
+   "src": "src/v0204/docs/specification/API_0204.md:612"
+  },
+  {
+   "method": "GET",
+   "path": "/monitor",
+   "section": "6. Monitor",
+   "src": "src/v0204/docs/specification/API_0204.md:675"
+  },
+  {
+   "method": "GET",
+   "path": "/monitor/events",
+   "section": "6. Monitor",
+   "src": "src/v0204/docs/specification/API_0204.md:676"
+  },
+  {
+   "method": "GET",
+   "path": "/monitor/export",
+   "section": "6. Monitor",
+   "src": "src/v0204/docs/specification/API_0204.md:677"
+  },
+  {
+   "method": "GET",
+   "path": "/monitor/timeline",
+   "section": "6. Monitor",
+   "src": "src/v0204/docs/specification/API_0204.md:678"
+  },
+  {
+   "method": "GET",
+   "path": "/monitor/session-summary",
+   "section": "6. Monitor",
+   "src": "src/v0204/docs/specification/API_0204.md:679"
+  },
+  {
+   "method": "GET",
+   "path": "/control/summary",
+   "section": "6. Monitor",
+   "src": "src/v0204/docs/specification/API_0204.md:680"
+  },
+  {
+   "method": "GET",
+   "path": "/sim/chart",
+   "section": "6. Monitor",
+   "src": "src/v0204/docs/specification/API_0204.md:681"
+  },
+  {
+   "method": "POST",
+   "path": "/ai/gemini",
+   "section": "7. AI",
+   "src": "src/v0204/docs/specification/API_0204.md:716"
+  },
+  {
+   "method": "GET",
+   "path": "/ai/gemini",
+   "section": "7. AI",
+   "src": "src/v0204/docs/specification/API_0204.md:717"
+  },
+  {
+   "method": "POST",
+   "path": "/ai/execute-action",
+   "section": "7. AI",
+   "src": "src/v0204/docs/specification/API_0204.md:718"
+  },
+  {
+   "method": "POST",
+   "path": "/ai/live-token",
+   "section": "7. AI",
+   "src": "src/v0204/docs/specification/API_0204.md:719"
+  },
+  {
+   "method": "POST",
+   "path": "/ai/live-function",
+   "section": "7. AI",
+   "src": "src/v0204/docs/specification/API_0204.md:720"
+  },
+  {
+   "method": "GET",
+   "path": "/ai/live-config",
+   "section": "7. AI",
+   "src": "src/v0204/docs/specification/API_0204.md:721"
+  },
+  {
+   "method": "GET",
+   "path": "/ai/cost-status",
+   "section": "7. AI",
+   "src": "src/v0204/docs/specification/API_0204.md:722"
+  },
+  {
+   "method": "POST",
+   "path": "/ai/usage",
+   "section": "7. AI",
+   "src": "src/v0204/docs/specification/API_0204.md:723"
+  },
+  {
+   "method": "POST",
+   "path": "/ai/cost-reset",
+   "section": "7. AI",
+   "src": "src/v0204/docs/specification/API_0204.md:724"
+  },
+  {
+   "method": "POST",
+   "path": "/fileUpload",
+   "section": "8. Upload·OTA·UI",
+   "src": "src/v0204/docs/specification/API_0204.md:812"
+  },
+  {
+   "method": "POST",
+   "path": "/fwUpdate",
+   "section": "8. Upload·OTA·UI",
+   "src": "src/v0204/docs/specification/API_0204.md:813"
+  },
+  {
+   "method": "GET",
+   "path": "/index.html",
+   "section": "8. Upload·OTA·UI",
+   "src": "src/v0204/docs/specification/API_0204.md:816"
+  },
+  {
+   "method": "WS",
+   "path": "/ws/state",
+   "section": "9. WebSocket",
+   "src": "src/v0204/docs/specification/API_0204.md:869"
+  },
+  {
+   "method": "WS",
+   "path": "/ws/metrics",
+   "section": "9. WebSocket",
+   "src": "src/v0204/docs/specification/API_0204.md:870"
+  },
+  {
+   "method": "WS",
+   "path": "/ws/chart",
+   "section": "9. WebSocket",
+   "src": "src/v0204/docs/specification/API_0204.md:871"
+  },
+  {
+   "method": "WS",
+   "path": "/ws/summary",
+   "section": "9. WebSocket",
+   "src": "src/v0204/docs/specification/API_0204.md:872"
+  },
+  {
+   "method": "WS",
+   "path": "/ws/log",
+   "section": "9. WebSocket",
+   "src": "src/v0204/docs/specification/API_0204.md:873"
+  }
+ ],
+ "api_fw": [
+  {
+   "name": "HTTP_API_VERSION",
+   "path": "/version",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:31"
+  },
+  {
+   "name": "HTTP_API_STATE",
+   "path": "/state",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:32"
+  },
+  {
+   "name": "HTTP_API_SYSTEM",
+   "path": "/system",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:33"
+  },
+  {
+   "name": "HTTP_API_WIFI_SCAN",
+   "path": "/wifi/scan",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:36"
+  },
+  {
+   "name": "HTTP_API_WIFI_STATE",
+   "path": "/wifi/state",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:37"
+  },
+  {
+   "name": "HTTP_API_WIFI_CONFIG",
+   "path": "/wifi/config",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:38"
+  },
+  {
+   "name": "HTTP_API_DIAG",
+   "path": "/diag",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:40"
+  },
+  {
+   "name": "HTTP_API_AUTH_TEST",
+   "path": "/auth/test",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:41"
+  },
+  {
+   "name": "HTTP_API_TIME_SET",
+   "path": "/system/time/set",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:43"
+  },
+  {
+   "name": "HTTP_API_FW_CHECK",
+   "path": "/system/firmware/check",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:44"
+  },
+  {
+   "name": "HTTP_API_MOTION",
+   "path": "/motion",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:49"
+  },
+  {
+   "name": "HTTP_API_SIMULATION",
+   "path": "/simulation",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:50"
+  },
+  {
+   "name": "HTTP_API_SIM_STATE",
+   "path": "/sim/state",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:51"
+  },
+  {
+   "name": "HTTP_API_CHART_HISTORY",
+   "path": "/sim/chart",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:52"
+  },
+  {
+   "name": "HTTP_API_MONITOR",
+   "path": "/monitor",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:53"
+  },
+  {
+   "name": "HTTP_API_MONITOR_EVENTS",
+   "path": "/monitor/events",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:54"
+  },
+  {
+   "name": "HTTP_API_MONITOR_EXPORT",
+   "path": "/monitor/export",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:55"
+  },
+  {
+   "name": "HTTP_API_MONITOR_TIMELINE",
+   "path": "/monitor/timeline",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:56"
+  },
+  {
+   "name": "HTTP_API_MONITOR_SESSION_SUMMARY",
+   "path": "/monitor/session-summary",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:57"
+  },
+  {
+   "name": "HTTP_API_CONTROL_SUMMARY",
+   "path": "/control/summary",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:58"
+  },
+  {
+   "name": "HTTP_API_CONFIG",
+   "path": "/config",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:63"
+  },
+  {
+   "name": "HTTP_API_CONFIG_SAVE",
+   "path": "/config/save",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:64"
+  },
+  {
+   "name": "HTTP_API_CONFIG_DIRTY",
+   "path": "/config/dirty",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:65"
+  },
+  {
+   "name": "HTTP_API_CONFIG_INIT",
+   "path": "/config/init",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:66"
+  },
+  {
+   "name": "HTTP_API_RELOAD",
+   "path": "/reload",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:67"
+  },
+  {
+   "name": "HTTP_API_WIND_PROFILE",
+   "path": "/windProfile",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:72"
+  },
+  {
+   "name": "HTTP_API_WIND_DICT",
+   "path": "/windDict",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:73"
+  },
+  {
+   "name": "HTTP_API_SCHEDULES",
+   "path": "/schedules",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:74"
+  },
+  {
+   "name": "HTTP_API_USER_PROFILES",
+   "path": "/user_profiles",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:75"
+  },
+  {
+   "name": "HTTP_API_USER_PROFILES_PATCH",
+   "path": "/user_profiles/patch",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:76"
+  },
+  {
+   "name": "HTTP_API_SESSION_START",
+   "path": "/session/start",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:81"
+  },
+  {
+   "name": "HTTP_API_SESSION_PAUSE",
+   "path": "/session/pause",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:82"
+  },
+  {
+   "name": "HTTP_API_SESSION_RESUME",
+   "path": "/session/resume",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:83"
+  },
+  {
+   "name": "HTTP_API_SESSION_STOP",
+   "path": "/session/stop",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:84"
+  },
+  {
+   "name": "HTTP_API_SESSION_RULE",
+   "path": "/session/rule",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:85"
+  },
+  {
+   "name": "HTTP_API_SESSION_CURRENT",
+   "path": "/session/current",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:86"
+  },
+  {
+   "name": "HTTP_API_SESSION_SCH_OVERRIDE",
+   "path": "/session/schedule-override",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:87"
+  },
+  {
+   "name": "HTTP_API_COMFORT",
+   "path": "/comfort",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:88"
+  },
+  {
+   "name": "HTTP_API_COMFORT_AUTO",
+   "path": "/comfort/auto",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:89"
+  },
+  {
+   "name": "HTTP_API_CTL_REBOOT",
+   "path": "/control/reboot",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:94"
+  },
+  {
+   "name": "HTTP_API_CTL_FACTORY",
+   "path": "/control/factoryReset",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:95"
+  },
+  {
+   "name": "HTTP_API_CTL_PROF_SEL",
+   "path": "/control/profile/select",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:96"
+  },
+  {
+   "name": "HTTP_API_CTL_PROF_STOP",
+   "path": "/control/profile/stop",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:97"
+  },
+  {
+   "name": "HTTP_API_CTL_OVR_FIXED",
+   "path": "/control/override/fixed",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:98"
+  },
+  {
+   "name": "HTTP_API_CTL_OVR_PRESET",
+   "path": "/control/override/preset",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:99"
+  },
+  {
+   "name": "HTTP_API_CTL_OVR_CLEAR",
+   "path": "/control/override/clear",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:100"
+  },
+  {
+   "name": "HTTP_API_CTL_ACK",
+   "path": "/control/ack",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:102"
+  },
+  {
+   "name": "HTTP_API_CTL_MODE",
+   "path": "/control/mode",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:104"
+  },
+  {
+   "name": "HTTP_API_CTL_TIMER",
+   "path": "/control/timer",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:105"
+  },
+  {
+   "name": "HTTP_API_GEMINI_PROXY",
+   "path": "/ai/gemini",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:108"
+  },
+  {
+   "name": "HTTP_API_GEMINI_EXECUTE",
+   "path": "/ai/execute-action",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:109"
+  },
+  {
+   "name": "HTTP_API_AI_LIVE_TOKEN",
+   "path": "/ai/live-token",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:110"
+  },
+  {
+   "name": "HTTP_API_AI_LIVE_FUNC",
+   "path": "/ai/live-function",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:111"
+  },
+  {
+   "name": "HTTP_API_AI_LIVE_CFG",
+   "path": "/ai/live-config",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:112"
+  },
+  {
+   "name": "HTTP_API_AI_COST_STATUS",
+   "path": "/ai/cost-status",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:113"
+  },
+  {
+   "name": "HTTP_API_AI_USAGE",
+   "path": "/ai/usage",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:114"
+  },
+  {
+   "name": "HTTP_API_AI_COST_RESET",
+   "path": "/ai/cost-reset",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:115"
+  },
+  {
+   "name": "HTTP_API_FEED_PIR",
+   "path": "/motion/pir/feed",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:120"
+  },
+  {
+   "name": "HTTP_API_METRICS",
+   "path": "/metrics",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:121"
+  },
+  {
+   "name": "HTTP_API_LOGS",
+   "path": "/logs",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:122"
+  },
+  {
+   "name": "HTTP_API_FILE_UPLOAD",
+   "path": "/fileUpload",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:127"
+  },
+  {
+   "name": "HTTP_API_FW_UPDATE",
+   "path": "/fwUpdate",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:128"
+  },
+  {
+   "name": "HTTP_API_MENU",
+   "path": "/menu",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:133"
+  },
+  {
+   "name": "WS_API_LOG",
+   "path": "/ws/log",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:138"
+  },
+  {
+   "name": "WS_API_STATE",
+   "path": "/ws/state",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:139"
+  },
+  {
+   "name": "WS_API_CHART",
+   "path": "/ws/chart",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:140"
+  },
+  {
+   "name": "WS_API_METRICS",
+   "path": "/ws/metrics",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:141"
+  },
+  {
+   "name": "WS_API_SUMMARY",
+   "path": "/ws/summary",
+   "src": "src/v0204/fw/web/W10_Web_Const_0204.h:142"
+  }
+ ],
+ "cfg": [
+  {
+   "file": "10_cfg_jsonFile.json",
+   "key": "configJsonFile",
+   "depth": 1
+  },
+  {
+   "file": "10_cfg_jsonFile.json",
+   "key": "configJsonFile.motion",
+   "depth": 2
+  },
+  {
+   "file": "10_cfg_jsonFile.json",
+   "key": "configJsonFile.nvsSpec",
+   "depth": 2
+  },
+  {
+   "file": "10_cfg_jsonFile.json",
+   "key": "configJsonFile.schedules",
+   "depth": 2
+  },
+  {
+   "file": "10_cfg_jsonFile.json",
+   "key": "configJsonFile.system",
+   "depth": 2
+  },
+  {
+   "file": "10_cfg_jsonFile.json",
+   "key": "configJsonFile.userProfiles",
+   "depth": 2
+  },
+  {
+   "file": "10_cfg_jsonFile.json",
+   "key": "configJsonFile.webPage",
+   "depth": 2
+  },
+  {
+   "file": "10_cfg_jsonFile.json",
+   "key": "configJsonFile.wifi",
+   "depth": 2
+  },
+  {
+   "file": "10_cfg_jsonFile.json",
+   "key": "configJsonFile.windDict",
+   "depth": 2
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion",
+   "depth": 1
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.jsonFile",
+   "depth": 2
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.pir",
+   "depth": 2
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.pir.enabled",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.pir.holdSec",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.sim",
+   "depth": 2
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.sim.fanLimit",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.sim.fanPowerEnabled",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.sim.gustFreq",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.sim.intensity",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.sim.minFan",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.sim.presetCode",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.sim.styleCode",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.sim.thermalRadius",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.sim.thermalStrength",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.sim.turbLenScale",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.sim.turbSigma",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.sim.variability",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.timing",
+   "depth": 2
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.timing.gustIntervalMs",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.timing.simIntervalMs",
+   "depth": 3
+  },
+  {
+   "file": "cfg_motion_0204.json",
+   "key": "motion.timing.thermalIntervalMs",
+   "depth": 3
+  },
+  {
+   "file": "cfg_nvsSpec_0204.json",
+   "key": "nvsSpec",
+   "depth": 1
+  },
+  {
+   "file": "cfg_nvsSpec_0204.json",
+   "key": "nvsSpec.entries",
+   "depth": 2
+  },
+  {
+   "file": "cfg_nvsSpec_0204.json",
+   "key": "nvsSpec.entries[].defaultValue",
+   "depth": 3
+  },
+  {
+   "file": "cfg_nvsSpec_0204.json",
+   "key": "nvsSpec.entries[].key",
+   "depth": 3
+  },
+  {
+   "file": "cfg_nvsSpec_0204.json",
+   "key": "nvsSpec.entries[].type",
+   "depth": 3
+  },
+  {
+   "file": "cfg_nvsSpec_0204.json",
+   "key": "nvsSpec.jsonFile",
+   "depth": 2
+  },
+  {
+   "file": "cfg_nvsSpec_0204.json",
+   "key": "nvsSpec.namespace",
+   "depth": 2
+  },
+  {
+   "file": "cfg_nvsSpec_0204.json",
+   "key": "nvsSpec.version",
+   "depth": 2
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "assets",
+   "depth": 1
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "pages",
+   "depth": 1
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "pages[].enable",
+   "depth": 2
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "pages[].isMain",
+   "depth": 2
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "pages[].label",
+   "depth": 2
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "pages[].order",
+   "depth": 2
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "pages[].pageAssets",
+   "depth": 2
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "pages[].pageAssets[].path",
+   "depth": 3
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "pages[].pageAssets[].uri",
+   "depth": 3
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "pages[].path",
+   "depth": 2
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "pages[].uri",
+   "depth": 2
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "reDirect",
+   "depth": 1
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "reDirect[].uriFrom",
+   "depth": 2
+  },
+  {
+   "file": "cfg_pages_0204.json",
+   "key": "reDirect[].uriTo",
+   "depth": 2
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "jsonFile",
+   "depth": 1
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules",
+   "depth": 1
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].enabled",
+   "depth": 2
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].name",
+   "depth": 2
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].period",
+   "depth": 2
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].period.days",
+   "depth": 3
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].period.enabled",
+   "depth": 3
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].period.endTime",
+   "depth": 3
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].period.startTime",
+   "depth": 3
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].profileId",
+   "depth": 2
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule",
+   "depth": 2
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.diLow",
+   "depth": 3
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.diLow.enabled",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.diLow.hysteresis",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.diLow.mode",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.diLow.threshold",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.offTime",
+   "depth": 3
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.offTime.enabled",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.offTime.time",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.pirPause",
+   "depth": 3
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.pirPause.enabled",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.pirPause.holdSec",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.smartComfort",
+   "depth": 3
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.smartComfort.enabled",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.smartComfort.intervalMin",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.smartComfort.level",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.tempLow",
+   "depth": 3
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.tempLow.enabled",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.tempLow.hysteresis",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.tempLow.mode",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.tempLow.threshold",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.timer",
+   "depth": 3
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.timer.enabled",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].rule.timer.minutes",
+   "depth": 4
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].ruleOverride",
+   "depth": 2
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].schId",
+   "depth": 2
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "schedules[].schNo",
+   "depth": 2
+  },
+  {
+   "file": "cfg_schedules_0204.json",
+   "key": "version",
+   "depth": 1
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw",
+   "depth": 1
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.fanConfig",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.fanConfig.comfortPercentMax",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.fanConfig.comfortPercentMin",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.fanConfig.hardPercentMax",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.fanConfig.startPercentMin",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.fanPwm",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.fanPwm.channel",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.fanPwm.freq",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.fanPwm.pin",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.fanPwm.res",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.led",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.led.defaultBrightness",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.led.numPixels",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.led.pin",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.pir",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.pir.debounceSec",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.pir.enabled",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.pir.holdSec",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.pir.pin",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.tempHum",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.tempHum.enabled",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.tempHum.intervalSec",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.tempHum.pin",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "hw.tempHum.type",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "meta",
+   "depth": 1
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "meta.deviceName",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "meta.lastUpdate",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "meta.version",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "security",
+   "depth": 1
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "security.apiKey",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "security.geminiApiKey",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system",
+   "depth": 1
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system.logging",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system.logging.level",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system.logging.maxEntries",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system.webSocket",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system.webSocket.wsChConfig",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system.webSocket.wsChConfig[].chIdx",
+   "depth": 4
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system.webSocket.wsChConfig[].chIntervalMs",
+   "depth": 4
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system.webSocket.wsChConfig[].chName",
+   "depth": 4
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system.webSocket.wsChConfig[].priority",
+   "depth": 4
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system.webSocket.wsEtcConfig",
+   "depth": 3
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system.webSocket.wsEtcConfig.chartLargeBytes",
+   "depth": 4
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system.webSocket.wsEtcConfig.chartThrottleMul",
+   "depth": 4
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "system.webSocket.wsEtcConfig.wsCleanupMs",
+   "depth": 4
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "timeCfg",
+   "depth": 1
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "timeCfg.ntpFallbackServers",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "timeCfg.ntpServer",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "timeCfg.syncIntervalMin",
+   "depth": 2
+  },
+  {
+   "file": "cfg_system_0204.json",
+   "key": "timeCfg.timezone",
+   "depth": 2
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles",
+   "depth": 1
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.jsonFile",
+   "depth": 2
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles",
+   "depth": 2
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].enabled",
+   "depth": 3
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].name",
+   "depth": 3
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].profileId",
+   "depth": 3
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].profileNo",
+   "depth": 3
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].repeatCount",
+   "depth": 3
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].repeatSegments",
+   "depth": 3
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule",
+   "depth": 3
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.diLow",
+   "depth": 4
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.diLow.enabled",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.diLow.hysteresis",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.diLow.mode",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.diLow.threshold",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.offTime",
+   "depth": 4
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.offTime.enabled",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.offTime.time",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.pirPause",
+   "depth": 4
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.pirPause.enabled",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.pirPause.holdSec",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.smartComfort",
+   "depth": 4
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.smartComfort.enabled",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.smartComfort.intervalMin",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.smartComfort.level",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.tempLow",
+   "depth": 4
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.tempLow.enabled",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.tempLow.hysteresis",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.tempLow.mode",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.tempLow.threshold",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.timer",
+   "depth": 4
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.timer.enabled",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].rule.timer.minutes",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].steps",
+   "depth": 3
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].steps[].durationMin",
+   "depth": 4
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].steps[].fixedSpeed",
+   "depth": 4
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].steps[].override",
+   "depth": 4
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].steps[].override.enabled",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].steps[].override.gustFrequency",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].steps[].override.windIntensity",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].steps[].override.windVariability",
+   "depth": 5
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].steps[].presetCode",
+   "depth": 4
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].steps[].stepNo",
+   "depth": 4
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].steps[].styleCode",
+   "depth": 4
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.profiles[].steps[].type",
+   "depth": 4
+  },
+  {
+   "file": "cfg_userProfile_0204.json",
+   "key": "userProfiles.version",
+   "depth": 2
+  },
+  {
+   "file": "cfg_wifi_0204.json",
+   "key": "wifi",
+   "depth": 1
+  },
+  {
+   "file": "cfg_wifi_0204.json",
+   "key": "wifi.ap",
+   "depth": 2
+  },
+  {
+   "file": "cfg_wifi_0204.json",
+   "key": "wifi.ap.pass",
+   "depth": 3
+  },
+  {
+   "file": "cfg_wifi_0204.json",
+   "key": "wifi.ap.ssid",
+   "depth": 3
+  },
+  {
+   "file": "cfg_wifi_0204.json",
+   "key": "wifi.sta",
+   "depth": 2
+  },
+  {
+   "file": "cfg_wifi_0204.json",
+   "key": "wifi.sta[].pass",
+   "depth": 3
+  },
+  {
+   "file": "cfg_wifi_0204.json",
+   "key": "wifi.sta[].ssid",
+   "depth": 3
+  },
+  {
+   "file": "cfg_wifi_0204.json",
+   "key": "wifi.wifiMode",
+   "depth": 2
+  },
+  {
+   "file": "cfg_wifi_0204.json",
+   "key": "wifi.wifiModeDesc",
+   "depth": 2
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict",
+   "depth": 1
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.jsonFile",
+   "depth": 2
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets",
+   "depth": 2
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].code",
+   "depth": 3
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors",
+   "depth": 3
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.baseMaxWind",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.baseMinWind",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.fanLimit",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.gustFrequency",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.gustProbBase",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.gustStrengthMax",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.minFan",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.thermalBubbleRadius",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.thermalBubbleStrength",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.thermalFreqBase",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.turbulenceIntensitySigma",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.turbulenceLengthScale",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.windIntensity",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].factors.windVariability",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].idx",
+   "depth": 3
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.presets[].name",
+   "depth": 3
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.styles",
+   "depth": 2
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.styles[].code",
+   "depth": 3
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.styles[].factors",
+   "depth": 3
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.styles[].factors.gustFactor",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.styles[].factors.intensityFactor",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.styles[].factors.thermalFactor",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.styles[].factors.variabilityFactor",
+   "depth": 4
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.styles[].idx",
+   "depth": 3
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.styles[].name",
+   "depth": 3
+  },
+  {
+   "file": "cfg_windDict_0204.json",
+   "key": "windDict.version",
+   "depth": 2
+  }
+ ],
+ "nvs": [
+  {
+   "const": "G_N10_KEY_RUN_MODE",
+   "key": "run_mode",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:76"
+  },
+  {
+   "const": "G_N10_KEY_RUN_SOURCE",
+   "key": "run_src",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:77"
+  },
+  {
+   "const": "G_N10_KEY_LAST_SCHEDULE",
+   "key": "sched_no",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:78"
+  },
+  {
+   "const": "G_N10_KEY_LAST_PROFILE",
+   "key": "uprofile_no",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:79"
+  },
+  {
+   "const": "G_N10_KEY_OVERRIDE_ENABLED",
+   "key": "ovr_en",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:80"
+  },
+  {
+   "const": "G_N10_KEY_OVERRIDE_MODE",
+   "key": "ovr_mode",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:81"
+  },
+  {
+   "const": "G_N10_KEY_OVERRIDE_FIXED",
+   "key": "ovr_fixed",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:82"
+  },
+  {
+   "const": "G_N10_KEY_OVERRIDE_PRESET",
+   "key": "ovr_preset",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:83"
+  },
+  {
+   "const": "G_N10_KEY_OVERRIDE_STYLE",
+   "key": "ovr_style",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:84"
+  },
+  {
+   "const": "G_N10_KEY_MANUAL_ACTIVE",
+   "key": "man_active",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:86"
+  },
+  {
+   "const": "G_N10_KEY_MANUAL_PROFILE",
+   "key": "man_prof",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:87"
+  },
+  {
+   "const": "G_N10_KEY_MANUAL_OVR_SCH",
+   "key": "man_ovr_sch",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:88"
+  },
+  {
+   "const": "G_N10_KEY_AUTO_COMFORT",
+   "key": "auto_comfort",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:89"
+  },
+  {
+   "const": "G_N10_KEY_AI_RESET_DATE",
+   "key": "ai_rst_dt",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:92"
+  },
+  {
+   "const": "G_N10_KEY_AI_AUDIO_SEC",
+   "key": "ai_a_s",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:93"
+  },
+  {
+   "const": "G_N10_KEY_AI_TURN_COUNT",
+   "key": "ai_t_c",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:94"
+  },
+  {
+   "const": "G_N10_KEY_AI_COST",
+   "key": "ai_cos",
+   "src": "src/v0204/fw/storage/N10_NvsManager_0204.h:95"
+  }
+ ],
+ "api_client": [
+  {
+   "method": "version",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:217",
+   "targets": [
+    {
+     "key": "version",
+     "path": "/version",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/240.page.settings.js",
+    "src/v0204/fe/src/html_v0204/js/app/260.page.firmware.js",
+    "src/v0204/fe/src/html_v0204/js/core/020.i18n.js"
+   ],
+   "use_count": 3,
+   "offline_only": false
+  },
+  {
+   "method": "diag",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:218",
+   "targets": [
+    {
+     "key": "diag",
+     "path": "/diag",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/240.page.settings.js",
+    "src/v0204/fe/src/html_v0204/js/app/250.page.diagnostics.js",
+    "src/v0204/fe/src/html_v0204/js/core/020.i18n.js"
+   ],
+   "use_count": 3,
+   "offline_only": false
+  },
+  {
+   "method": "getState",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:221",
+   "targets": [
+    {
+     "key": "state",
+     "path": "/state",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/240.page.settings.js",
+    "src/v0204/fe/src/html_v0204/js/app/250.page.diagnostics.js",
+    "src/v0204/fe/src/html_v0204/js/core/050.ws.js",
+    "src/v0204/fe/src/html_v0204/js/core/060.store.js",
+    "src/v0204/fe/src/html_v0204/js/core/100.ui.badge.js"
+   ],
+   "use_count": 5,
+   "offline_only": false
+  },
+  {
+   "method": "getMetrics",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:222",
+   "targets": [
+    {
+     "key": "metrics",
+     "path": "/metrics",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/250.page.diagnostics.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "getSummary",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:223",
+   "targets": [
+    {
+     "key": "controlSummary",
+     "path": "/control/summary",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": true
+  },
+  {
+   "method": "overrideFixed",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:226",
+   "targets": [
+    {
+     "key": "overrideFixed",
+     "path": "/control/override/fixed",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": true
+  },
+  {
+   "method": "overridePreset",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:232",
+   "targets": [
+    {
+     "key": "overridePreset",
+     "path": "/control/override/preset",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/245.page.simulation.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "overrideClear",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:235",
+   "targets": [
+    {
+     "key": "overrideClear",
+     "path": "/control/override/clear",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": true
+  },
+  {
+   "method": "ackEvent",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:238",
+   "targets": [
+    {
+     "key": "ack",
+     "path": "/control/ack",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "setMode",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:241",
+   "targets": [
+    {
+     "key": "controlMode",
+     "path": "/control/mode",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": false
+  },
+  {
+   "method": "getMode",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:244",
+   "targets": [
+    {
+     "key": "controlMode",
+     "path": "/control/mode",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": false
+  },
+  {
+   "method": "patchSim",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:249",
+   "targets": [
+    {
+     "key": "simulation",
+     "path": "/simulation",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js",
+    "src/v0204/fe/src/html_v0204/js/app/245.page.simulation.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "getSim",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:252",
+   "targets": [
+    {
+     "key": "simulation",
+     "path": "/simulation",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": true
+  },
+  {
+   "method": "getSimState",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:253",
+   "targets": [
+    {
+     "key": "simState",
+     "path": "/sim/state",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/210.page.chart.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "getChartHistory",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:254",
+   "targets": [
+    {
+     "key": "chartHistory",
+     "path": "/sim/chart",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js",
+    "src/v0204/fe/src/html_v0204/js/app/210.page.chart.js",
+    "src/v0204/fe/src/html_v0204/js/app/260.page.monitor.js"
+   ],
+   "use_count": 3,
+   "offline_only": false
+  },
+  {
+   "method": "getMonitor",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:255",
+   "targets": [
+    {
+     "key": "monitor",
+     "path": "/monitor",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/260.page.monitor.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "listWindProfiles",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:260",
+   "targets": [
+    {
+     "key": "windProfile",
+     "path": "/windProfile",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/245.page.simulation.js",
+    "src/v0204/fe/src/html_v0204/js/app/300.page.windprofile.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "getWindDict",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:261",
+   "targets": [
+    {
+     "key": "windDict",
+     "path": "/windDict",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/291.studio.js",
+    "src/v0204/fe/src/html_v0204/js/core/135.util.preview.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "getComfort",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:264",
+   "targets": [
+    {
+     "key": "comfort",
+     "path": "/comfort",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "setAutoComfort",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:267",
+   "targets": [
+    {
+     "key": "comfortAuto",
+     "path": "/comfort/auto",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js",
+    "src/v0204/fe/src/html_v0204/js/app/294.timer_panel.js",
+    "src/v0204/fe/src/html_v0204/js/core/150.ui.rule_editor.js"
+   ],
+   "use_count": 3,
+   "offline_only": false
+  },
+  {
+   "method": "getAutoComfortStatus",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:270",
+   "targets": [
+    {
+     "key": "comfortAuto",
+     "path": "/comfort/auto",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js",
+    "src/v0204/fe/src/html_v0204/js/app/294.timer_panel.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "setControlTimer",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:273",
+   "targets": [
+    {
+     "key": "controlTimer",
+     "path": "/control/timer",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/294.timer_panel.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "cancelControlTimer",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:276",
+   "targets": [
+    {
+     "key": "controlTimer",
+     "path": "/control/timer",
+     "method": "DELETE"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/294.timer_panel.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "getControlTimer",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:279",
+   "targets": [
+    {
+     "key": "controlTimer",
+     "path": "/control/timer",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": false
+  },
+  {
+   "method": "getMonitorTimeline",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:282",
+   "targets": [
+    {
+     "key": "monitorTimeline",
+     "path": "/monitor/timeline",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/260.page.monitor.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "getTimeline",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:286",
+   "targets": [],
+   "calls": [
+    "getMonitorTimeline"
+   ],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/260.page.monitor.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "getSessionSummary",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:289",
+   "targets": [
+    {
+     "key": "monitorSessionSummary",
+     "path": "/monitor/session-summary",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/260.page.monitor.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "addWindProfile",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:296",
+   "targets": [
+    {
+     "key": "windProfile",
+     "path": "/windProfile",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/300.page.windprofile.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "updateWindProfile",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:297",
+   "targets": [
+    {
+     "key": "windProfile",
+     "path": "/windProfile/{id}",
+     "method": "PUT"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/300.page.windprofile.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "deleteWindProfile",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:298",
+   "targets": [
+    {
+     "key": "windProfile",
+     "path": "/windProfile/{id}",
+     "method": "DELETE"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/300.page.windprofile.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "listSchedules",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:301",
+   "targets": [
+    {
+     "key": "schedules",
+     "path": "/schedules",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/292.playlist.js",
+    "src/v0204/fe/src/html_v0204/js/app/293.schedule_panel.js",
+    "src/v0204/fe/src/html_v0204/js/app/310.page.rules.js"
+   ],
+   "use_count": 3,
+   "offline_only": false
+  },
+  {
+   "method": "addSchedule",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:302",
+   "targets": [
+    {
+     "key": "schedules",
+     "path": "/schedules",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/293.schedule_panel.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "updateSchedule",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:303",
+   "targets": [
+    {
+     "key": "schedules",
+     "path": "/schedules/{id}",
+     "method": "PUT"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/293.schedule_panel.js",
+    "src/v0204/fe/src/html_v0204/js/app/310.page.rules.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "deleteSchedule",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:304",
+   "targets": [
+    {
+     "key": "schedules",
+     "path": "/schedules/{id}",
+     "method": "DELETE"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/293.schedule_panel.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "listProfiles",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:307",
+   "targets": [
+    {
+     "key": "userProfiles",
+     "path": "/user_profiles",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js",
+    "src/v0204/fe/src/html_v0204/js/app/291.studio.js",
+    "src/v0204/fe/src/html_v0204/js/app/292.playlist.js",
+    "src/v0204/fe/src/html_v0204/js/app/293.schedule_panel.js",
+    "src/v0204/fe/src/html_v0204/js/app/310.page.rules.js"
+   ],
+   "use_count": 5,
+   "offline_only": false
+  },
+  {
+   "method": "addProfile",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:308",
+   "targets": [
+    {
+     "key": "userProfiles",
+     "path": "/user_profiles",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/291.studio.js",
+    "src/v0204/fe/src/html_v0204/js/app/293.schedule_panel.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "updateProfile",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:309",
+   "targets": [
+    {
+     "key": "userProfiles",
+     "path": "/user_profiles/{id}",
+     "method": "PUT"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js",
+    "src/v0204/fe/src/html_v0204/js/app/291.studio.js",
+    "src/v0204/fe/src/html_v0204/js/app/292.playlist.js",
+    "src/v0204/fe/src/html_v0204/js/app/310.page.rules.js"
+   ],
+   "use_count": 4,
+   "offline_only": false
+  },
+  {
+   "method": "deleteProfile",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:310",
+   "targets": [
+    {
+     "key": "userProfiles",
+     "path": "/user_profiles/{id}",
+     "method": "DELETE"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/292.playlist.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "patchProfiles",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:311",
+   "targets": [
+    {
+     "key": "userProfilesPatch",
+     "path": "/user_profiles/patch",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": false
+  },
+  {
+   "method": "startSession",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:314",
+   "targets": [
+    {
+     "key": "sessionStart",
+     "path": "/session/start",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js",
+    "src/v0204/fe/src/html_v0204/js/app/290.page.ai.js",
+    "src/v0204/fe/src/html_v0204/js/app/998.overlay.onboarding.js",
+    "src/v0204/fe/src/html_v0204/js/app/999a.nowplaying.js"
+   ],
+   "use_count": 4,
+   "offline_only": false
+  },
+  {
+   "method": "startPlaylist",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:329",
+   "targets": [],
+   "calls": [
+    "startSession"
+   ],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js",
+    "src/v0204/fe/src/html_v0204/js/app/291.studio.js",
+    "src/v0204/fe/src/html_v0204/js/app/292.playlist.js"
+   ],
+   "use_count": 3,
+   "offline_only": false
+  },
+  {
+   "method": "startPreset",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:332",
+   "targets": [],
+   "calls": [
+    "startSession"
+   ],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js",
+    "src/v0204/fe/src/html_v0204/js/app/998.overlay.onboarding.js",
+    "src/v0204/fe/src/html_v0204/js/app/999a.nowplaying.js"
+   ],
+   "use_count": 3,
+   "offline_only": false
+  },
+  {
+   "method": "startFixed",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:335",
+   "targets": [],
+   "calls": [
+    "startSession"
+   ],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "patchSessionRule",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:338",
+   "targets": [
+    {
+     "key": "sessionRule",
+     "path": "/session/rule",
+     "method": "PATCH"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/core/150.ui.rule_editor.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "pauseSession",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:347",
+   "targets": [
+    {
+     "key": "sessionPause",
+     "path": "/session/pause",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js",
+    "src/v0204/fe/src/html_v0204/js/app/999a.nowplaying.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "resumeSession",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:353",
+   "targets": [
+    {
+     "key": "sessionResume",
+     "path": "/session/resume",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js",
+    "src/v0204/fe/src/html_v0204/js/app/999a.nowplaying.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "stopSession",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:359",
+   "targets": [
+    {
+     "key": "sessionStop",
+     "path": "/session/stop",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js",
+    "src/v0204/fe/src/html_v0204/js/app/290.page.ai.js",
+    "src/v0204/fe/src/html_v0204/js/app/294.timer_panel.js",
+    "src/v0204/fe/src/html_v0204/js/app/999a.nowplaying.js",
+    "src/v0204/fe/src/html_v0204/js/core/020.i18n.js",
+    "src/v0204/fe/src/html_v0204/js/core/147.ai.live.js"
+   ],
+   "use_count": 6,
+   "offline_only": false
+  },
+  {
+   "method": "getCurrentSession",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:365",
+   "targets": [
+    {
+     "key": "sessionCurrent",
+     "path": "/session/current",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": true
+  },
+  {
+   "method": "setScheduleOverride",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:368",
+   "targets": [
+    {
+     "key": "sessionSchOverride",
+     "path": "/session/schedule-override",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": true
+  },
+  {
+   "method": "getMotion",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:376",
+   "targets": [
+    {
+     "key": "motion",
+     "path": "/motion",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/245.page.simulation.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "patchMotion",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:377",
+   "targets": [
+    {
+     "key": "motion",
+     "path": "/motion",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/245.page.simulation.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "feedPir",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:378",
+   "targets": [
+    {
+     "key": "motionPirFeed",
+     "path": "/motion/pir/feed",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/225.page.sensors.js",
+    "src/v0204/fe/src/html_v0204/js/core/020.i18n.js",
+    "src/v0204/fe/src/html_v0204/js/core/033.util.template.js"
+   ],
+   "use_count": 3,
+   "offline_only": false
+  },
+  {
+   "method": "getSystem",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:381",
+   "targets": [
+    {
+     "key": "system",
+     "path": "/system",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/240.page.settings.js",
+    "src/v0204/fe/src/html_v0204/js/app/270.page.network.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "patchSystem",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:382",
+   "targets": [
+    {
+     "key": "system",
+     "path": "/system",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/240.page.settings.js",
+    "src/v0204/fe/src/html_v0204/js/app/270.page.network.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "saveConfig",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:383",
+   "targets": [
+    {
+     "key": "configSave",
+     "path": "/config/save",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/200.page.dashboard.js",
+    "src/v0204/fe/src/html_v0204/js/app/240.page.settings.js",
+    "src/v0204/fe/src/html_v0204/js/app/245.page.simulation.js",
+    "src/v0204/fe/src/html_v0204/js/app/250.page.diagnostics.js",
+    "src/v0204/fe/src/html_v0204/js/app/270.page.network.js",
+    "src/v0204/fe/src/html_v0204/js/app/292.playlist.js",
+    "src/v0204/fe/src/html_v0204/js/app/300.page.windprofile.js",
+    "src/v0204/fe/src/html_v0204/js/app/310.page.rules.js"
+   ],
+   "use_count": 8,
+   "offline_only": false
+  },
+  {
+   "method": "getConfigDirty",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:384",
+   "targets": [
+    {
+     "key": "configDirty",
+     "path": "/config/dirty",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/240.page.settings.js",
+    "src/v0204/fe/src/html_v0204/js/app/250.page.diagnostics.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "getConfigAll",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:385",
+   "targets": [
+    {
+     "key": "config",
+     "path": "/config",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/250.page.diagnostics.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "reload",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:387",
+   "targets": [
+    {
+     "key": "reload",
+     "path": "/reload",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/240.page.settings.js",
+    "src/v0204/fe/src/html_v0204/js/core/020.i18n.js",
+    "src/v0204/fe/src/html_v0204/js/core/030.util.level.js"
+   ],
+   "use_count": 3,
+   "offline_only": false
+  },
+  {
+   "method": "factoryReset",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:388",
+   "targets": [
+    {
+     "key": "configInit",
+     "path": "/config/init",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/240.page.settings.js",
+    "src/v0204/fe/src/html_v0204/js/core/020.i18n.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "getWifiState",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:391",
+   "targets": [
+    {
+     "key": "wifiState",
+     "path": "/wifi/state",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/240.page.settings.js",
+    "src/v0204/fe/src/html_v0204/js/app/270.page.network.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "getWifiConfig",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:392",
+   "targets": [
+    {
+     "key": "wifiConfig",
+     "path": "/wifi/config",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/270.page.network.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "patchWifi",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:393",
+   "targets": [
+    {
+     "key": "wifiConfig",
+     "path": "/wifi/config",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/270.page.network.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "scanWifi",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:394",
+   "targets": [
+    {
+     "key": "wifiScan",
+     "path": "/wifi/scan",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/270.page.network.js",
+    "src/v0204/fe/src/html_v0204/js/core/020.i18n.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "setTime",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:397",
+   "targets": [
+    {
+     "key": "timeSet",
+     "path": "/system/time/set",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": true
+  },
+  {
+   "method": "getLogs",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:400",
+   "targets": [
+    {
+     "key": "logs",
+     "path": "/logs",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/280.page.logs.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "checkFw",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:403",
+   "targets": [
+    {
+     "key": "firmwareCheck",
+     "path": "/system/firmware/check",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/260.page.firmware.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "uploadFirmware",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:404",
+   "targets": [
+    {
+     "key": "fwUpdate",
+     "path": "/fwUpdate",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": true
+  },
+  {
+   "method": "uploadFile",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:409",
+   "targets": [
+    {
+     "key": "fileUpload",
+     "path": "/fileUpload",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": true
+  },
+  {
+   "method": "gemini",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:416",
+   "targets": [
+    {
+     "key": "gemini",
+     "path": "/ai/gemini",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/290.page.ai.js",
+    "src/v0204/fe/src/html_v0204/js/app/999b.ai-sheet.js",
+    "src/v0204/fe/src/html_v0204/js/core/145.ai.client.js"
+   ],
+   "use_count": 3,
+   "offline_only": false
+  },
+  {
+   "method": "executeAiAction",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:431",
+   "targets": [
+    {
+     "key": "aiExecute",
+     "path": "/ai/execute-action",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/294.timer_panel.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "getAiLiveToken",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:434",
+   "targets": [
+    {
+     "key": "aiLiveToken",
+     "path": "/ai/live-token",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/core/147.ai.live.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "callAiLiveFunction",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:438",
+   "targets": [
+    {
+     "key": "aiLiveFunc",
+     "path": "/ai/live-function",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/core/147.ai.live.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "getAiLiveConfig",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:441",
+   "targets": [
+    {
+     "key": "aiLiveCfg",
+     "path": "/ai/live-config",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/core/147.ai.live.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "getAiCostStatus",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:444",
+   "targets": [
+    {
+     "key": "aiCostStatus",
+     "path": "/ai/cost-status",
+     "method": "GET"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/app/290.page.ai.js",
+    "src/v0204/fe/src/html_v0204/js/app/999b.ai-sheet.js"
+   ],
+   "use_count": 2,
+   "offline_only": false
+  },
+  {
+   "method": "reportAiUsage",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:448",
+   "targets": [
+    {
+     "key": "aiUsage",
+     "path": "/ai/usage",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [
+    "src/v0204/fe/src/html_v0204/js/core/147.ai.live.js"
+   ],
+   "use_count": 1,
+   "offline_only": false
+  },
+  {
+   "method": "resetAiCost",
+   "src": "src/v0204/fe/src/html_v0204/js/core/040.api.js:451",
+   "targets": [
+    {
+     "key": "aiCostReset",
+     "path": "/ai/cost-reset",
+     "method": "POST"
+    }
+   ],
+   "calls": [],
+   "used_by": [],
+   "use_count": 0,
+   "offline_only": true
+  }
+ ],
+ "ai_tools": [
+  {
+   "name": "start_playlist",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:385"
+  },
+  {
+   "name": "start_preset",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:396"
+  },
+  {
+   "name": "start_fixed",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:411"
+  },
+  {
+   "name": "pause_session",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:423"
+  },
+  {
+   "name": "resume_session",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:429"
+  },
+  {
+   "name": "stop_session",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:435"
+  },
+  {
+   "name": "set_timer",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:441"
+  },
+  {
+   "name": "get_status",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:453"
+  },
+  {
+   "name": "list_profiles",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:459"
+  },
+  {
+   "name": "add_profile",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:465"
+  },
+  {
+   "name": "release_manual_to_schedule",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:488"
+  },
+  {
+   "name": "add_schedule",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:494"
+  },
+  {
+   "name": "list_schedules",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:507"
+  },
+  {
+   "name": "control_auto_comfort",
+   "src": "src/v0204/fw/control/CT10_Ctl_AIAction_0204.cpp:513"
+  }
+ ],
+ "engine_enums": [
+  {
+   "enum": "EN_CT10_session_type_t",
+   "name": "EN_CT10_SESSION_NONE",
+   "value": 0,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:48"
+  },
+  {
+   "enum": "EN_CT10_session_type_t",
+   "name": "EN_CT10_SESSION_PLAYLIST",
+   "value": 1,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:49"
+  },
+  {
+   "enum": "EN_CT10_session_type_t",
+   "name": "EN_CT10_SESSION_PRESET",
+   "value": 2,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:50"
+  },
+  {
+   "enum": "EN_CT10_session_type_t",
+   "name": "EN_CT10_SESSION_FIXED",
+   "value": 3,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:51"
+  },
+  {
+   "enum": "EN_CT10_session_type_t",
+   "name": "EN_CT10_SESSION_AUTO_FULL",
+   "value": 4,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:52"
+  },
+  {
+   "enum": "EN_CT10_session_type_t",
+   "name": "EN_CT10_SESSION_AUTO_SELECT",
+   "value": 5,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:53"
+  },
+  {
+   "enum": "EN_CT10_trigger_t",
+   "name": "EN_CT10_TRIGGER_NONE",
+   "value": 0,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:57"
+  },
+  {
+   "enum": "EN_CT10_trigger_t",
+   "name": "EN_CT10_TRIGGER_MANUAL",
+   "value": 1,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:58"
+  },
+  {
+   "enum": "EN_CT10_trigger_t",
+   "name": "EN_CT10_TRIGGER_SCHEDULE",
+   "value": 2,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:59"
+  },
+  {
+   "enum": "EN_CT10_trigger_t",
+   "name": "EN_CT10_TRIGGER_AUTO_COMFORT",
+   "value": 3,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:60"
+  },
+  {
+   "enum": "EN_CT10_trigger_t",
+   "name": "EN_CT10_TRIGGER_MANUAL_AUTO_FULL",
+   "value": 4,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:61"
+  },
+  {
+   "enum": "EN_CT10_trigger_t",
+   "name": "EN_CT10_TRIGGER_MANUAL_AUTO_SELECT",
+   "value": 5,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:62"
+  },
+  {
+   "enum": "EN_SESSION_runtime_t",
+   "name": "EN_SESSION_ACTIVE",
+   "value": 0,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:66"
+  },
+  {
+   "enum": "EN_SESSION_runtime_t",
+   "name": "EN_SESSION_PAUSED",
+   "value": 1,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:67"
+  },
+  {
+   "enum": "EN_SESSION_runtime_t",
+   "name": "EN_SESSION_COMPLETED",
+   "value": 2,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:68"
+  },
+  {
+   "enum": "EN_CT10_run_source_t",
+   "name": "EN_CT10_RUN_NONE",
+   "value": 0,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:130"
+  },
+  {
+   "enum": "EN_CT10_run_source_t",
+   "name": "EN_CT10_RUN_SCHEDULE",
+   "value": 1,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:131"
+  },
+  {
+   "enum": "EN_CT10_run_source_t",
+   "name": "EN_CT10_RUN_USER_PROFILE",
+   "value": 2,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:132"
+  },
+  {
+   "enum": "EN_CT10_state_t",
+   "name": "EN_CT10_STATE_IDLE",
+   "value": 0,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:136"
+  },
+  {
+   "enum": "EN_CT10_state_t",
+   "name": "EN_CT10_STATE_OVERRIDE",
+   "value": 1,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:137"
+  },
+  {
+   "enum": "EN_CT10_state_t",
+   "name": "EN_CT10_STATE_PROFILE_RUN",
+   "value": 2,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:138"
+  },
+  {
+   "enum": "EN_CT10_state_t",
+   "name": "EN_CT10_STATE_SCHEDULE_RUN",
+   "value": 3,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:139"
+  },
+  {
+   "enum": "EN_CT10_state_t",
+   "name": "EN_CT10_STATE_AUTOOFF_STOPPED",
+   "value": 5,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:140"
+  },
+  {
+   "enum": "EN_CT10_state_t",
+   "name": "EN_CT10_STATE_TIME_INVALID",
+   "value": 6,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:141"
+  },
+  {
+   "enum": "EN_CT10_state_t",
+   "name": "EN_CT10_STATE_ENV_PAUSED",
+   "value": 7,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:142"
+  },
+  {
+   "enum": "EN_CT10_pause_t",
+   "name": "EN_CT10_PAUSE_NONE",
+   "value": 0,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:146"
+  },
+  {
+   "enum": "EN_CT10_pause_t",
+   "name": "EN_CT10_PAUSE_MOTION",
+   "value": 1,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:147"
+  },
+  {
+   "enum": "EN_CT10_pause_t",
+   "name": "EN_CT10_PAUSE_TEMP_LOW",
+   "value": 2,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:148"
+  },
+  {
+   "enum": "EN_CT10_pause_t",
+   "name": "EN_CT10_PAUSE_DI_LOW",
+   "value": 3,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:149"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_NONE",
+   "value": 0,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:153"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_OVERRIDE_ACTIVE",
+   "value": 1,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:154"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_PROFILE_MODE",
+   "value": 2,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:155"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_USER_PROFILE_ACTIVE",
+   "value": 3,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:156"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_SCHEDULE_ACTIVE",
+   "value": 4,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:157"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_NO_ACTIVE_SCHEDULE",
+   "value": 5,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:158"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_NO_SCHEDULES",
+   "value": 6,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:159"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_TIME_NOT_VALID",
+   "value": 7,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:160"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_MOTION_NO_PRESENCE",
+   "value": 8,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:161"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_AUTOOFF_TIMER",
+   "value": 9,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:162"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_AUTOOFF_TIME",
+   "value": 10,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:163"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_USER_STOP",
+   "value": 11,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:164"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_TEMP_LOW_STOP",
+   "value": 12,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:165"
+  },
+  {
+   "enum": "EN_CT10_reason_t",
+   "name": "EN_CT10_REASON_DI_LOW_STOP",
+   "value": 13,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:166"
+  },
+  {
+   "enum": "EN_CT10_rc_unit_t",
+   "name": "EN_CT10_RC_UNIT_NONE",
+   "value": 0,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:257"
+  },
+  {
+   "enum": "EN_CT10_rc_unit_t",
+   "name": "EN_CT10_RC_UNIT_PRESET",
+   "value": 1,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:258"
+  },
+  {
+   "enum": "EN_CT10_rc_unit_t",
+   "name": "EN_CT10_RC_UNIT_PROFILE",
+   "value": 2,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:259"
+  },
+  {
+   "enum": "EN_CT10_rc_unit_t",
+   "name": "EN_CT10_RC_UNIT_SCHEDULE",
+   "value": 3,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:260"
+  },
+  {
+   "enum": "EN_CT10_rc_action_t",
+   "name": "EN_CT10_RC_ACTION_NONE",
+   "value": 0,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:264"
+  },
+  {
+   "enum": "EN_CT10_rc_action_t",
+   "name": "EN_CT10_RC_ACTION_ADJUSTED",
+   "value": 1,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:265"
+  },
+  {
+   "enum": "EN_CT10_rc_action_t",
+   "name": "EN_CT10_RC_ACTION_HINT",
+   "value": 2,
+   "src": "src/v0204/fw/control/CT10_Ctl_0204.h:266"
+  }
+ ],
+ "i18n": {
+  "file": "src/v0204/fe/src/html_v0204/js/core/020.i18n.js",
+  "key_like_entries": 613
+ }
+}

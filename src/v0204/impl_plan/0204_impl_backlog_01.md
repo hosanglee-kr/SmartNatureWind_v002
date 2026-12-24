@@ -8,7 +8,7 @@
 | SOP / 진행 현황 | [Agent SOP 적용본 §8](Impl_method/0204_Impl_method_R007.md#8-진행-현황--백로그-관리) / [0204_impl_progress_01.md](0204_impl_progress_01.md) |
 
 > 잔여·결정 항목의 **유일한 원천**. 해소 항목은 삭제하지 않고 §4로 이동한다. 규칙은 SOP §8.3을 따른다.
-> **다음 ID**: `BL-051` / `DEC-04`  (ID 대역: `BL-00x` 기능·정합성 · `BL-01x` 문서 위생 · `BL-02x` 후속 백로그 그룹 이관분)
+> **다음 ID**: `BL-052` / `DEC-04`  (ID 대역: `BL-00x` 기능·정합성 · `BL-01x` 문서 위생 · `BL-02x` 후속 백로그 그룹 이관분)
 
 ---
 
@@ -23,6 +23,7 @@
 | `BL-045` | 019 | P3 | TEST_MANUAL 절차 현행화 — 절차·기대값이 현재 코드와 어긋난 34항목(`> **현행 차이**` 표시): 로그 문구 부재(T-2·T-3·T-5), grep 옛 경로(T-7·T-8·T-15·T-37~T-40·T-57·T-58), 기대값(T-16 `FW_Ver_2.0.0`, T-21, T-141, T-150 `--snw-content-pb`), 분할 수(T-22·T-24), 라우트·i18n 키·UI 재편(T-30~T-33, T-47, T-70~T-72, T-95, T-151, T-152), 제거·이동 심볼(T-140·T-145·T-148), 문구(T-147), 재현 수단(T-65) | `grep -c "^> \*\*현행 차이" src/v0204/docs/verification/TEST_MANUAL_*.md` → 합계 0 (P4 시점 34) | 불필요(문서) | 📝 | `0204_019_30` P4 대상 코드 대조 — `BL-038` 시험 코드 전환 시 함께 처리 가능 |
 | `BL-049` | 019 | P3 | 문서 분량 목표(NFR-04) 미달 — L1~L3 본문을 P0 12종과 같은 범위로 비교하면 447.9KB → 396.4KB(−11.5%, 목표 ≤ 336KB). API·ADR 분리분 60.4KB(이전 스펙 v001·v002 흡수 포함)를 더하면 456.8KB. 큰 몫: TEST_PLAN §5 자동 생성 카탈로그 35.9KB(162행), TEST_MANUAL 141항목 `구분`·`대상 코드` 줄. `DOCFMT` 크기 경고 15건(40KB 초과 5종 — SPEC 46.8·API 53.3·FLOW 45.2·TEST_PLAN 56.9·TEST_MANUAL_L6_L8 49.1KB, `##` 12KB 초과 10절). 후보: 카탈로그 열 축약 또는 별도 파일, API §4·SPEC §4 분할, CONTRACT §7 감사 관측표 정리, `BL-038` 전환 시 TEST_MANUAL 절 삭제 | `python src/v0204/tools/test_unit/check_doc_format_0204.py` 경고 수 · L1~L3 합계 KB | 불필요(문서) | 📝 | `0204_019_30` P7. 목표 재설정 여부는 사용자 판단(`DEC-05` ② 크기 경고 관리 방침) |
 | `BL-050` | 019 | P3 | 지식 그래프 클래스 필드 사용처 연결(`uses_field`, `0204_019_37` T2) — 구현은 `tools/graphify_sync_docs.py` `sync_usage_links(kinds=...)`에 있으나, 켜면 판정 질의 `rate limit 429 gemini` 시작 노드가 `fanLimitPct`로 바뀌어 기본 제외(`DEC-019-37-17` ①). 질의 순위에 영향 없이 넣을 방법(graphify 질의 점수의 `INFERRED` 처리 확인 등) 필요 — [0204_019_37_prd_04.md §8.10](0204_019/0204_019_37_prd_04.md) | `graph_check.py queries --compare base_037` 시작 노드 유지 + 클래스 필드 고아 감소 | 불필요(도구) | ⏸ | 2026-12-23 등록. 켜면 코드 고아 약 −200 |
+| `BL-051` | 019 | P3 | 커밋 trailer 누락 재발 방지 훅 — `commit-msg` 훅(SOP §7.5 선택 항목, 현재 미설치)으로 그룹 브랜치(`branch_pattern`) 커밋의 `Refs`·`Phase` 누락을 경고 또는 차단하고, `prepare-commit-msg`로 브랜치명에서 `Refs` 줄을 자동으로 채움. 설치는 `graphify_hook.py install`처럼 도구 명령으로. GitHub 웹 편집은 막지 못하므로 PR CI(`LINT`)가 계속 담당 — 계기: `0204_019_37` 마감 `LINT` 오류 2건(`fbf0172`·`d70b4c7`, 예외 목록 등록) | `.git/hooks/commit-msg` 설치 확인 + `Refs` 없는 시험 메시지로 훅 실행 시 경고 1건 | 불필요(도구) | ⏳ | 2026-12-24 등록 |
 ---
 
 ## 2. 결정 대기

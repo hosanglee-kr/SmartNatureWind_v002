@@ -74,7 +74,7 @@ C++ 소스(`.h`, `.cpp`) 수정이 필요하면 **목적·기능변화를 먼저
 ### 원칙 2 — Graph-First
 1. `graphify query "<질문>"` / `path` / `explain`으로 **파일:라인 확정**
 2. 확정된 최소 라인 범위만 `Read`
-3. 작업 후 `python tools/graphify_hook.py run` (또는 `cmd /c update_graph.bat`) — 코드 재생성(`--force`)과 문서 동기화를 한 번에 수행. `graphify update .` 단독 실행은 노드 감소로 덮어쓰기를 거부하므로 쓰지 않는다
+3. 작업 후 `python tools/graphify_hook.py run` (또는 `cmd /c update_graph.bat`) — 수행 단계는 `.agents/rules/graphify.md`. `graphify update .` 단독 실행은 덮어쓰기를 거부하므로 쓰지 않는다
 
 무차별 `grep_search`/`view_file` 금지.
 

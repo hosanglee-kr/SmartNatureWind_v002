@@ -306,6 +306,7 @@ class CL_CT10_ControlManager {
     static bool pauseSession();
     static bool resumeSession();
     static bool stopSession();
+    static bool releaseToSchedule(); // 수동 운전 종료 + 예약 쉼 해제 + manualOvrSchedule false → 지금 예약을 곧바로 실행
     static bool updateActiveSessionRule(const JsonDocument& p_ruleDoc);
 
     // [Stage 8 신규] AI set_timer 연동 런타임 AutoOff 제어
@@ -526,6 +527,16 @@ class CL_CT10_ControlManager {
     // [B-2] AutoOff 래치
     bool _autoOffLatched = false;
 
+    // 예약 쉼(STATE §2 판정 9단계): 활성 예약 구간 안에서 운전이 끝나면 그 예약은 이번 구간 끝까지 재시작하지 않는다.
+    // RAM 전용(재부팅 시 해제), s_stateMutex 안에서만 읽고 쓴다.
+    // 만료는 millis() 기준 — SNTP 재동기화로 벽시계가 보정돼도 쉼이 일찍 풀리지 않게 한다.
+    struct ST_CT10_ScheduleHold_t {
+        bool     active;
+        uint8_t  schId;
+        uint32_t untilMs;
+    };
+    ST_CT10_ScheduleHold_t _schHold = {false, 0, 0};
+
   private:
     uint32_t calcOverrideRemainSec() const;
 
@@ -566,6 +577,10 @@ class CL_CT10_ControlManager {
     void onTriggerPause(EN_CT10_pause_t p_pause);
 
     int findActiveScheduleIndex(const ST_A20_SchedulesRoot_t& p_cfg, bool p_allowOverlap = true);
+
+    // 예약 쉼: 지금 활성 예약이 있으면 그 schId와 이번 구간 끝 시각을 기록 / 쉼 대상인지 판정(끝 시각이 지나면 해제)
+    void armScheduleHold();
+    bool isScheduleHeld(uint8_t p_schId);
 
     bool shouldHoldEventState() const;
 

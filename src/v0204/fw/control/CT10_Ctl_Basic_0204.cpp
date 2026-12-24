@@ -9,6 +9,7 @@
  *  - 규칙 초기화 : initRuleFromProfile / initRuleFromSchedule / initRuleFromPayload, applyRuleToTriggerRt
  *  - checkTriggers : pauseMask 기반 Pause(모션·온도·DI)/Stop(타이머·offTime) 판정, evalLowPauseHysteresis
  *  - onTriggerStop / onTriggerPause / isPauseResumed, 이벤트 상태 ackEventState / shouldHoldEventState
+ *  - 예약 쉼 armScheduleHold / isScheduleHeld (STATE §2 판정 9단계)
  *  - findActiveScheduleIndex, findPresetNameByCode / findStyleNameByCode, calcOverrideRemainSec
  * 관련 문서:
  *  - SPEC §4.2 · STATE §7 · CONTRACT §7.23 · CONTRACT §2
@@ -321,6 +322,7 @@ void CL_CT10_ControlManager::onTriggerStop(EN_CT10_reason_t p_reason) {
     scheduleSegRt.index = -1;
     profileSegRt.index  = -1;
     useProfileMode      = false; // 프로필 모드 해제 — 확인 뒤 예약 판정이 다시 이루어지게(STATE §2 F-5)
+    armScheduleHold();           // 예약 구간 안의 규칙 정지 → 확인 뒤에도 그 구간 끝까지 쉼
 
     // 세션 미러 종료: 정지 표시·확인 절차는 그대로 두고, 끝난 운전이 '실행 중'으로 남지 않게 한다(ADR-1 표시 전용)
     if (_session.type != EN_CT10_SESSION_NONE) {
@@ -420,6 +422,60 @@ float CL_CT10_ControlManager::getCurrentHumidityMock() {
     float v_h = s_dhtCache.hum;
     portEXIT_CRITICAL(&s_dhtMux);
     return v_h;
+}
+
+// --------------------------------------------------
+// 예약 쉼 (STATE §2 판정 9단계) — s_stateMutex 보유 컨텍스트에서 호출
+// --------------------------------------------------
+void CL_CT10_ControlManager::armScheduleHold() {
+    if (!CL_TM10_TimeManager::isTimeValid()) return;
+
+    ST_A20_ConfigRoot_t v_snap;
+    CL_C10_ConfigManager::getRootSnapshot(v_snap);
+    if (!v_snap.schedules) return;
+
+    const ST_A20_SchedulesRoot_t& v_cfg = *v_snap.schedules;
+    int                           v_idx = findActiveScheduleIndex(v_cfg, true); // 판정과 같은 겹침 규칙
+    if (v_idx < 0) return;
+
+    struct tm v_tm;
+    memset(&v_tm, 0, sizeof(v_tm));
+    if (!CL_TM10_TimeManager::getLocalTime(v_tm)) return;
+
+    const ST_A20_ScheduleItem_t& v_s     = v_cfg.items[v_idx];
+    const uint16_t               v_start = A40_parseHHMMtoMin_24h(v_s.period.startTime);
+    const uint16_t               v_end   = A40_parseHHMMtoMin_24h(v_s.period.endTime);
+    const uint16_t               v_cur   = (uint16_t)v_tm.tm_hour * 60U + (uint16_t)v_tm.tm_min;
+
+    // 이번 구간의 남은 분: 같은 날 구간 / 자정 넘김 구간 / 시작=종료(하루 종일 → 오늘 자정)
+    uint32_t v_remainMin;
+    if (v_start == v_end) {
+        v_remainMin = 1440U - v_cur;
+    } else if (v_start < v_end) {
+        v_remainMin = (v_end > v_cur) ? (uint32_t)(v_end - v_cur) : 0U;
+    } else {
+        v_remainMin = (v_cur >= v_start) ? (1440U - v_cur + v_end) : (uint32_t)(v_end - v_cur);
+    }
+
+    _schHold.active     = true;
+    _schHold.schId      = v_s.schId;
+    const uint32_t v_remainSec = (v_remainMin * 60U > (uint32_t)v_tm.tm_sec) ? (v_remainMin * 60U - (uint32_t)v_tm.tm_sec) : 0U;
+    _schHold.untilMs = (uint32_t)millis() + v_remainSec * 1000U;
+
+    CL_D10_Logger::log(EN_L10_LOG_INFO,
+                       "[CT10] Schedule hold armed (schId=%u, %lu min left)",
+                       (unsigned)v_s.schId,
+                       (unsigned long)v_remainMin);
+}
+
+bool CL_CT10_ControlManager::isScheduleHeld(uint8_t p_schId) {
+    if (!_schHold.active) return false;
+    if ((int32_t)((uint32_t)millis() - _schHold.untilMs) >= 0) {
+        CL_D10_Logger::log(EN_L10_LOG_INFO, "[CT10] Schedule hold expired (schId=%u)", (unsigned)_schHold.schId);
+        memset(&_schHold, 0, sizeof(_schHold));
+        return false;
+    }
+    return _schHold.schId == p_schId;
 }
 
 // --------------------------------------------------

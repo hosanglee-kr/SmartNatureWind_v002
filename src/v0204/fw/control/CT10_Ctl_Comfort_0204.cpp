@@ -7,7 +7,7 @@
  * 기능 요약:
  *  - getDiscomfortIndex : 일본 기상청 표준 DI(불쾌지수) 실시간 산출, getComfortLevel 4단계 판정
  *  - getRecommendedPresetCode / StyleCode / ProfileId : 쾌적도 기반 추천
- *  - Comfort 자동 모드 : setAutoComfort / isAutoComfortEnabled / getAutoComfortRemainSec / tickAutoComfort(5분 주기)
+ *  - Comfort 자동 모드 : setAutoComfort / isAutoComfortEnabled / getAutoComfortRemainSec / tickAutoComfort(5분 주기, 예약 쉼 중 기동 안 함)
  *  - 규칙 스마트 쾌적 : tickRuleComfort / applyRuleComfortStyle / getRuleComfortUnit·PeriodMs·Segment
  *  - markUserManualChange : 사용자 수동 변경 시 실행 단위 종료까지 일시 중지
  * 관련 문서:
@@ -256,6 +256,7 @@ void CL_CT10_ControlManager::tickAutoComfort() {
     if (!s_autoComfortEnabled) return;
     if (self.isSessionActive()) return;
     if (self.runCtx.state == EN_CT10_STATE_AUTOOFF_STOPPED || self._autoOffLatched) return;
+    if (self.isScheduleHeld(self._schHold.schId)) return; // 예약 쉼 중에는 기동하지 않는다(STATE §2 판정 9단계)
 
     const char* recPreset = getRecommendedPresetCode();
     if (recPreset && strlen(recPreset) > 0) {

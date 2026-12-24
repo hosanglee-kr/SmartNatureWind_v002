@@ -6,11 +6,11 @@
 | 최초 작성일 / 최종 수정일 | 2026-12-24 / 2026-12-24 |
 | 상태 | 🔄 진행 — P0 |
 | Refs 키 | `0204_020_20` (커밋 trailer `Refs` 값) |
-| 근거 | [prd_design `_20`](0204_020_20_prd_design_01.md) R02 — STOP-1·STOP-2 승인(사용자, 2026-12-24 "승인, 여기까지 커밋하고 P0 진행") |
+| 근거 | [prd_design `_20`](0204_020_20_prd_design_01.md) R02 — STOP-1·STOP-2 승인(사용자, 2026-12-24 "승인, 여기까지 커밋하고 P0 진행") · R03 P0 시험 반영 · R04 범위 추가 W4(사용자 요청 "범위 밖 결함 1건도 포함") |
 | 트랙 | M — prd_design `_20` + 본 문서(`x1` 비움) |
 | 브랜치 | `fix/0204_020-defect-prefix` — `docs/0204_020-redesign-model` 끝(단위 `20` 승인 커밋)에서 분기. 롤백 태그 `rollback/0204_020_20_p0_baseline`. 마감 시 `docs/0204_020-redesign-model`로 병합 |
 | 원칙 1 승인 | ✅ 사용자 2026-12-24 — C++ 11개 파일(`_20` §6). 편집 전 `python tools/approve_backend.py --purpose … --files …`로 마커를 만들고, 마감 시 `--revoke` |
-| 실기 | 시험 기기 `192.168.123.110` · 기기 REST 키는 환경 변수 `SNW_API_KEY` |
+| 실기 | 시험 기기 ESP32-S3 `192.168.123.107`(USB `COM5`, MAC `B4:3A:45:AD:F9:64` — DHCP로 이전 `.110`에서 바뀜, ARP로 확인) · 기기 REST 키 미설정(개방)이라 `SNW_API_KEY` 불필요 · 시험은 기본 예약이 없는 시간대(07~08시·12~19시)에 실행 |
 | 방법론 | [Agent SOP 적용본 `0204-R007-r10`](../Impl_method/0204_Impl_method_R007.md) |
 
 범례: 📝 작성 중 · 📌 확정 · ⏳ 착수 대기 · 🔄 진행 · ✅ 완료 · ⏸ 이연
@@ -19,14 +19,14 @@
 
 ## §0. 진행 현황
 
-> **재개 정보** — **현재 단계**: P0 진행 — 브랜치·롤백 태그, 기준선 측정, 시험 묶음 `--suite 020` 작성, 현재 펌웨어에서 결함 재현 · **다음 작업**: P0 체크리스트(§3) 순서대로 · **마지막 검증 커밋**: 단위 `20` 승인 커밋 · **미해결 이슈/블로커**: 없음
+> **재개 정보** — **현재 단계**: P0 완료(기준선·시험 `--suite 020` T-179~T-185·결함 재현·영향도 조사) — 결정 `DEC-020-20-04`·`05` B 확정 · **다음 작업**: P0 커밋 → P1(승인 마커 → DS-01·DS-02) · **마지막 검증 커밋**: `222f6d4` · **미해결 이슈/블로커**: 없음
 
 | 단계 | 내용 | 설계 | 상태 | 커밋 |
 |---|---|---|:-:|---|
 | P0 | 브랜치·롤백 태그, 기준선(빌드 RAM·Flash, 기존 회귀), 시험 작성 → 현재 펌웨어에서 T-179~T-184 실패 재현 | DS-06 | 🔄 | — |
 | P1 | 시퀀서(꺼짐 0분 진행·휴식 단계·완료·단계 미러) · 프로필 모드 해제 | DS-01·DS-02 | ⏳ | — |
 | P2 | 예약 쉼·예약으로 돌아가기 (펌웨어) | DS-07 | ⏳ | — |
-| P3 | 프로필 상한 10 · 프리셋 순번 0·기본 프리셋 삭제 거절 (펌웨어) | DS-03·DS-05 | ⏳ | — |
+| P3 | 프로필 상한 10 · 프리셋 순번 0·기본 프리셋 삭제 거절 · 추가 응답 `id` (펌웨어) | DS-03·DS-05·DS-08 | ⏳ | — |
 | P4 | 화면: 홈 습도·불쾌지수, Wi-Fi 시간 설정, 프리셋 추가 상한, 충돌 안내 창, 오프라인 목업 + 번들 | DS-04·DS-05·DS-07 | ⏳ | — |
 | P5 | 계약 문서(SPEC·STATE·API·TEST_PLAN 카탈로그·CHANGELOG), 전체 게이트, C3 빌드 1회, 실기 최종, 마감 | — | ⏳ | — |
 
@@ -45,8 +45,9 @@
 | DS-07 예약 쉼·돌아가기 | REQ-10·11 | `CT10_Ctl_0204.h` · `Basic` · `Ctl` · `StMG` · `Comfort` · `AIAction` · `W10_Web_Routes_Session_0204.cpp` / `999a.nowplaying.js` · `998.offline_0204.js` | P2·P4 |
 | DS-03 프로필 상한 | REQ-06 | `A20_Const_Const_0204.h` | P3 |
 | DS-05 프리셋 라우트·화면 | REQ-09 | `W10_Web_Routes_CRUD_0204.cpp` / `300.page.windprofile.js` · `020.i18n.js` | P3·P4 |
+| DS-08 추가 응답 `id`(W4, R04 범위 추가) | REQ-12 | `W10_Web_Routes_CRUD_0204.cpp` | P3 |
 | DS-04 화면 필드 | REQ-07·08 | `200.page.dashboard.js` · `270.page.network.js` | P4 |
-| DS-06 시험 | 전부 | `tools/test_device/e2e_phase2.py`(`--suite 020`, T-179~T-184) · `tools/test_e2e/e2e_ui_browser_check_0204.cjs` | P0·P4 |
+| DS-06 시험 | 전부 | `tools/test_device/e2e_phase2.py`(`--suite 020`, T-179~T-185) · `tools/test_e2e/e2e_ui_browser_check_0204.cjs` | P0·P4 |
 
 ---
 
@@ -70,18 +71,21 @@
 ### P0 — 기준선·시험 작성·결함 재현
 - [x] STOP-1·STOP-2 승인, C++ 11개 파일 수정 승인 (사용자, 2026-12-24)
 - [x] 본 문서 작성
-- [ ] 브랜치 `fix/0204_020-defect-prefix` 생성, 롤백 태그 `rollback/0204_020_20_p0_baseline`
-- [ ] `BUILD_S3` 기준선 — RAM·Flash 사용량 기록
-- [ ] `UNIT` 기준선
-- [ ] 실기 확인 — 기기 응답, 펌웨어가 기준선 코드와 같은지(다르면 기준선 펌웨어 업로드)
-- [ ] `e2e_phase2.py --suite 020` 작성 — T-179~T-184, 시험마다 임시 프로필·예약을 만들고 끝나면 지움, docstring 첫 줄 `T-n: 제목`
-- [ ] 현재 펌웨어에서 실행 → T-179~T-184 실패 재현 기록(실패 지점이 결함 원인과 맞는지)
-- [ ] 기존 회귀 기준선 — `e2e_phase2.py --suite base` (가능하면 `e2e_stage8_4.py`)
+- [x] 브랜치 `fix/0204_020-defect-prefix` 생성, 롤백 태그 `rollback/0204_020_20_p0_baseline`
+- [x] `BUILD_S3` 기준선 — RAM 104,508 B(31.9%) · Flash 1,546,084 B(81.3%)
+- [x] `UNIT` 기준선 — 10/10 PASS
+- [x] 실기 확인 — 기기 펌웨어를 확인할 수 없어 기준선 펌웨어를 USB로 업로드(`--target upload`, 펌웨어만 — LittleFS 설정 유지). `FW_Ver_2.0.4`, SNTP 동기, 프로필 6개(상한)·예약 3개(기본)
+- [x] `e2e_phase2.py --suite 020` 작성 — T-179~T-184, 시험마다 임시 프로필·예약을 만들고 끝나면 지움, docstring 첫 줄 `T-n: 제목`. `--only T-ID,…` 선택 실행 추가. 상한 도달 시 마지막 프로필 임시 차용·준비 실패 시 자체 복원
+- [x] 범위 추가 W4(추가 응답 `id`) — 사용자 요청 2026-12-24, prd_design R04, 시험 T-185 추가
+- [x] 현재 펌웨어에서 실행 → T-179~T-185 실패 재현 기록 — 결함 원인과 일치(§4 실행 기록). 시험 뒤 기기 원상 확인(임시 예약 삭제·프로필 6 복원·자동 쾌적 꺼짐)
+- [x] 기존 회귀 기준선 — `e2e_phase2.py --suite base` 9/10(T-158a는 PIR 재실 감지 중이라 환경 요인 FAIL). `e2e_stage8_4.py`는 P5 최종에서
+- [x] P1 전 영향도 조사(사용자 요청) → prd_design R05 §5.1(13항목), 결정 `DEC-020-20-04`·`05` 요청
+- [x] 결정 `DEC-020-20-04` B · `05` B (사용자 2026-12-24) → P1 착수
 
 ### P1 — DS-01·DS-02
 - [ ] 승인 마커 생성(`approve_backend.py`)
-- [ ] DS-01: 꺼짐 0분 진행(공용 도우미), 자가 복구에서 휴식 단계 제외, 수동 프로그램 완료 시 `stopSession()`, 단계 미러 갱신
-- [ ] DS-02: `stopSession()`·`onTriggerStop()`·`stopUserProfile()`에서 `useProfileMode = false`
+- [ ] DS-01: 꺼짐 0분 진행(공용 도우미), 자가 복구에서 휴식 단계 제외, 수동 프로그램 완료 시 `stopSession()`, 단계 미러 갱신 + 단계 전환 모니터 기록(`DEC-05` B)
+- [ ] DS-02: `stopSession()`·`onTriggerStop()`·`stopUserProfile()`에서 `useProfileMode = false` + 규칙 정지 때 세션 미러 종료(`DEC-04` B, 공용 도우미)
 - [ ] `BUILD_S3`·`UNIT`·`DEVICE`(T-179·T-180)
 
 ### P2 — DS-07 펌웨어
@@ -93,7 +97,8 @@
 ### P3 — DS-03·DS-05 펌웨어
 - [ ] `MAX_USER_PROFILES` 6 → 10, `MAX_PROFILES` 맞춤
 - [ ] `_crudExtractTailId` 최솟값 인자, 프리셋 수정·삭제만 0 허용, 기본 프리셋 삭제 409
-- [ ] `BUILD_S3`(RAM 실측)·`DEVICE`(T-183·T-184)
+- [ ] DS-08: 추가 라우트 3개 성공 조건 `>= 0`, 응답 `id` = 실제 ID
+- [ ] `BUILD_S3`(RAM 실측)·`DEVICE`(T-183·T-184·T-185)
 
 ### P4 — 화면 + 번들
 - [ ] DS-04: 홈 습도(`humidity`)·불쾌지수(`/comfort` `di`), Wi-Fi 화면 최상위 `timeCfg`
@@ -116,6 +121,12 @@
 
 | 단계 | 게이트 | 결과 | 일시 | 기준 커밋 | 비고 |
 |---|---|---|---|---|---|
+| P0 | `BUILD_S3` | ✅ RAM 104,508 B(31.9%) · Flash 1,546,084 B(81.3%) | 2026-12-24 | `222f6d4` | 기준선 |
+| P0 | `UNIT` | ✅ 10/10 PASS | 2026-12-24 | `222f6d4` | 기준선 |
+| P0 | 업로드 | ✅ 기준선 펌웨어 `COM5` 업로드(해시 검증) | 2026-12-24 | `222f6d4` | 펌웨어만, LittleFS 유지 |
+| P0 | `DEVICE` 재현 `--suite 020` | ❌(의도) PASS 3 · FAIL 13 — T-184a 순번 0 수정 400·T-184c 기본 프리셋 삭제 400(W1) · T-183a 6개에서 막힘(B12) · T-179a 1분 뒤 `profileRt`=(0, 꺼짐) 고착·출력 0·상태 PROFILE_RUN(B1) · T-180 완료 안 됨(B1·B15) · T-182b 확인 뒤 IDLE·이유 PROFILE_MODE·`profileMode` true(B3), 세션 미러 PLAYLIST 잔존(B9) · T-182c·d 돌아가기 무효(B3·B16) · T-181a IDLE·PROFILE_MODE(B3) · T-181b 정지 직후 자동 쾌적 프리셋 기동(B5) · T-181c 다음 예약 미실행(B3·B5). PASS: T-184b·T-183b·T-182a | 2026-12-24 | `222f6d4` + 시험 미커밋 | 로그 `tools/.tmp/0204_020_20_p0_suite020_baseline.log`. 첫 실행은 시험 코드 인코딩 오류로 중단 → 수정·프로필 6 복원 후 재실행 |
+| P0 | `DEVICE` 재현 T-185 | ❌(의도) T-185a 응답 `id` 3 ≠ `schId` 4(W4) · T-185b 상한으로 추가 400 | 2026-12-24 | 동일 | — |
+| P0 | `DEVICE` 기준선 `--suite base` | 9/10 — T-158a FAIL(PIR `motionActive` true 지속, 재실 감지 중이라 무재실 일시정지 불가 — 환경 요인) | 2026-12-24 | 동일 | 0204_019 최종 10/10 |
 
 ---
 

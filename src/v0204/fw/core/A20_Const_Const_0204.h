@@ -140,11 +140,11 @@ constexpr uint8_t MAX_STA_NETWORKS = 5;
 // 배열 개수 제한
 constexpr uint8_t  MAX_SCHEDULES             = 8;
 constexpr uint8_t  MAX_SEGMENTS_PER_SCHEDULE = 8;
-constexpr uint8_t  MAX_USER_PROFILES         = 6;
+constexpr uint8_t  MAX_USER_PROFILES         = 10; // 기본 프로필 8개 + 사용자 2 (DEC-020-20-01 B)
 constexpr uint8_t  MAX_SEGMENTS_PER_PROFILE  = 8;
 // [v0204 신규 Step 모델 상수]
 constexpr uint8_t  MAX_STEPS_PER_PROFILE     = 8;
-constexpr uint8_t  MAX_PROFILES              = 6;
+constexpr uint8_t  MAX_PROFILES              = 10; // 미사용 — MAX_USER_PROFILES와 같게 유지(정리는 단위 60)
 constexpr uint16_t MIN_STEP_DURATION_MIN     = 1;
 constexpr uint16_t MAX_STEP_DURATION_MIN     = 1440;
 

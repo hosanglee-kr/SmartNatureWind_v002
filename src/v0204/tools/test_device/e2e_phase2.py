@@ -7,11 +7,14 @@
   - --suite base : T-158(PIR ENV_PAUSED·재개), T-163~T-168(AUTO_FULL·AUTO_SELECT 프리셋/플레이리스트·수동 전환·PIR 유예·세션 규칙 PATCH)
   - --suite 019  : T-169~T-177(규칙 스마트 쾌적 레벨·수동 일시정지·주기 하한·비활성 대상·재시작 유지·AUTO_SELECT 수동 전환) —
     5분 평가 주기를 4회 기다리므로 약 30분
+  - --suite 020  : T-179~T-185(프로필 단계 진행·휴식 단계·완료 처리·예약 쉼·예약으로 돌아가기·프로필 상한·프리셋 순번 0·추가 응답 id) —
+    약 15분. 임시 프로필·예약을 만들고 지우며, 기본 예약과 겹치지 않는 시간대에 실행해야 한다
+  - --only T-179,T-180 : 묶음 안에서 지정한 T-ID만 실행
   - 기기 API 키는 환경 변수 SNW_API_KEY로 전달(값은 출력하지 않음)
 관련 문서:
-  - TEST_PLAN §1.3 · STATE §7.4 · FLOW §7.2
+  - TEST_PLAN §1.3 · STATE §7.4 · FLOW §7.2 · 0204_020_20 prd_design §4.8
 사용:
-  python src/v0204/tools/test_device/e2e_phase2.py <DEVICE_IP> [--suite base|019|all] [--period-wait SEC]
+  python src/v0204/tools/test_device/e2e_phase2.py <DEVICE_IP> [--suite base|019|020|all] [--only T-ID,…] [--period-wait SEC]
 """
 import argparse
 import os
@@ -24,9 +27,13 @@ import urllib.error
 
 _ap = argparse.ArgumentParser(description='Phase 2 / 0204_019 device regression')
 _ap.add_argument('host', nargs='?', default='192.168.4.1')
-_ap.add_argument('--suite', choices=['base', '019', 'all'], default='base')
+_ap.add_argument('--suite', choices=['base', '019', '020', 'all'], default='base')
 _ap.add_argument('--period-wait', type=int, default=320, help='규칙 평가 1주기 대기(초), 기본 320 = 5분 + 여유')
+_ap.add_argument('--only', default='', help='묶음 안에서 실행할 T-ID 목록(쉼표 구분, 예: T-179,T-180)')
 ARGS = _ap.parse_args()
+# 파이프·리디렉션 시 Windows 기본 인코딩(cp949)으로 한글·기호 출력이 실패하지 않게 고정
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 IP = ARGS.host
 BASE = f'http://{IP}/api/v001'
@@ -410,6 +417,367 @@ def test_t177_intensity_not_manual():
     req('POST', '/session/stop', {})
 
 
+# =========================================================
+# [0204_020_20] 결함 선행 수정 — 단계 진행·완료·예약 쉼·돌아가기·프로필 상한·프리셋 순번 (T-179 ~ T-184)
+#  - 임시 프로필·예약을 만들고 끝나면 지운다. 프로필 추가가 막히면(상한) 마지막 프로필을 잠시 빌리고 되돌린다
+#  - 임시 예약은 기본 예약과 겹치면 추가가 거절된다(요일별 겹침 검증) → 기본 예약이 없는 시간대에 실행
+# =========================================================
+_RULE_OFF = {
+    'timer': {'enabled': False, 'minutes': 0}, 'offTime': {'enabled': False, 'time': ''},
+    'tempLow': {'enabled': False}, 'diLow': {'enabled': False},
+    'pirPause': {'enabled': False}, 'smartComfort': {'enabled': False},
+}
+_T020_NO = 9100  # 임시 프로필·예약 번호(profileNo·schNo) 시작값
+_ST_IDLE, _ST_PROFILE_RUN, _ST_SCHEDULE_RUN, _ST_AUTOOFF = 0, 2, 3, 5
+_RS_USER_PROFILE = 2
+_RC_AUTOOFF_TIMER, _RC_USER_STOP = 9, 11
+
+
+def _req_code(method, path, body=None):
+    """HTTP 오류 응답도 (상태 코드, 본문)으로 돌려준다."""
+    try:
+        return req(method, path, body)
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode('utf-8', 'replace')
+        try:
+            return e.code, (json.loads(raw) if raw else {})
+        except ValueError:
+            return e.code, {'raw': raw[:120]}
+
+
+def _profiles():
+    _, d = req('GET', '/user_profiles')
+    return (d.get('userProfiles') or {}).get('profiles') or []
+
+
+def _schedules():
+    _, d = req('GET', '/schedules')
+    return d.get('schedules') or []
+
+
+def _hhmm(m):
+    m %= 1440
+    return f'{m // 60:02d}:{m % 60:02d}'
+
+
+def _now_min():
+    t = get_state().get('control', {}).get('time') or {}
+    if not t.get('valid'):
+        raise RuntimeError('기기 시각 미동기(NTP) — 예약 시험 불가')
+    return t['hour'] * 60 + t['min']
+
+
+def _sum020(st):
+    """판정 근거 요약: 상태·이유·운전 원천·프로필 모드·예약·세션 미러·시퀀서·출력."""
+    c = st.get('control', {})
+    s = c.get('session', {})
+    prt = (c.get('segment') or {}).get('profileRt') or {}
+    sim = st.get('sim') or {}
+    return {'state': c.get('stateCode'), 'reason': c.get('reasonCode'), 'runSource': c.get('runSource'),
+            'profileMode': c.get('profileMode'), 'schId': (c.get('schedule') or {}).get('schId'),
+            'sess': (s.get('type'), s.get('currentStep'), s.get('stepRemainSec')),
+            'profileRt': (prt.get('index'), prt.get('onPhase'), prt.get('loopCount')),
+            'sim': (sim.get('active'), sim.get('pwmDuty'))}
+
+
+def _wait_until(pred, timeout, step=3):
+    """pred(state)가 참이 될 때까지 기다린다 → (성공 여부, 마지막 state)."""
+    end = time.time() + timeout
+    st = get_state()
+    while True:
+        if pred(st):
+            return True, st
+        if time.time() >= end:
+            return False, st
+        time.sleep(step)
+        st = get_state()
+
+
+def _sched_running(st, sid):
+    c = st.get('control', {})
+    return c.get('stateCode') == _ST_SCHEDULE_RUN and (c.get('schedule') or {}).get('schId') == sid
+
+
+def _reset_after():
+    """시험 뒤 정리: 세션 정지, 정지 래치 확인, 프로필 모드 해제(현행 펌웨어의 B3 잔존 상태 복구)."""
+    _req_code('POST', '/session/stop', {})
+    _req_code('POST', '/control/ack', {})
+    _req_code('POST', '/control/mode', {'profileMode': False})
+    time.sleep(1)
+
+
+class _TempProfile:
+    """임시 프로필. 추가가 거절되면(상한) 마지막 프로필을 잠시 빌리고, 끝나면 원래 내용으로 되돌린다."""
+
+    def __init__(self, no, name, steps, rule=None):
+        self.body = {'profileNo': no, 'name': name, 'enabled': True, 'repeatSegments': False, 'repeatCount': 0,
+                     'steps': steps, 'rule': rule or _RULE_OFF}
+        self.pid = None
+        self.borrowed = None
+
+    def __enter__(self):
+        # 준비 도중 오류가 나도 바꾼 것을 되돌린다(with 문은 __enter__가 실패하면 __exit__를 부르지 않음)
+        try:
+            code, _ = _req_code('POST', '/user_profiles', self.body)
+            if code == 201:
+                self.pid = -1  # 조회 실패 시 정리 대상 표시
+                self.pid = next(p['profileId'] for p in _profiles() if p.get('profileNo') == self.body['profileNo'])
+                return self.pid
+            last = _profiles()[-1]
+            body = dict(self.body, profileNo=last['profileNo'])
+            self.borrowed = last
+            self.pid = last['profileId']
+            code2, d2 = _req_code('PUT', f"/user_profiles/{last['profileId']}", body)
+            if code2 != 200:
+                self.borrowed = None
+                self.pid = None
+                raise RuntimeError(f'임시 프로필 준비 실패: 추가 HTTP {code}, 차용 HTTP {code2} {d2}')
+            print(f"[NOTE] 프로필 추가 거절(HTTP {code}) - 프로필 {self.pid} '{last.get('name')}' 임시 차용")
+            return self.pid
+        except Exception:
+            self.__exit__(None, None, None)
+            raise
+
+    def __exit__(self, *exc):
+        _req_code('POST', '/session/stop', {})
+        if self.borrowed is not None:
+            code, _ = _req_code('PUT', f'/user_profiles/{self.pid}', self.borrowed)
+            if code != 200:
+                print(f'[WARN] 차용 프로필 {self.pid} 복원 실패 HTTP {code} - 수동 확인 필요')
+        elif self.pid is not None:
+            for p in _profiles():
+                if p.get('profileNo') == self.body['profileNo']:
+                    _req_code('DELETE', f"/user_profiles/{p['profileId']}")
+        return False
+
+
+class _TempSchedule:
+    """임시 예약(매일, start~end 분). 끝나면 지운다."""
+
+    def __init__(self, no, start_min, end_min, profile_id):
+        self.body = {'schNo': no, 'name': f'T020-{no}', 'enabled': True, 'profileId': profile_id,
+                     'period': {'days': [1] * 7, 'startTime': _hhmm(start_min), 'endTime': _hhmm(end_min)},
+                     'rule': _RULE_OFF}
+        self.sid = None
+
+    def __enter__(self):
+        code, d = _req_code('POST', '/schedules', self.body)
+        if code != 201:
+            raise RuntimeError(f"임시 예약 추가 실패 HTTP {code} {d} - {self.body['period']['startTime']}~"
+                               f"{self.body['period']['endTime']}이 기본 예약과 겹칠 수 있음(기본 예약이 없는 시간대에 실행)")
+        try:
+            self.sid = next(s['schId'] for s in _schedules() if s.get('schNo') == self.body['schNo'])
+            return self.sid
+        except Exception:
+            self.__exit__(None, None, None)
+            raise
+
+    def __exit__(self, *exc):
+        for s in _schedules():
+            if s.get('schNo') == self.body['schNo']:
+                _req_code('DELETE', f"/schedules/{s['schId']}")
+        return False
+
+
+_STEP_LONG = [{'stepNo': 10, 'durationMin': 30, 'type': 'PRESET', 'presetCode': 'OCEAN', 'styleCode': 'BALANCE'}]
+
+
+def test_t179_step_progress():
+    """T-179: 프로필 단계 진행·휴식 단계·단계 표시 — 1분 PRESET → REST → FIXED
+    대상: CL_CT10_ControlManager::tickSegmentSequence, CL_CT10_ControlManager::tickUserProfile
+    """
+    steps = [{'stepNo': 10, 'durationMin': 1, 'type': 'PRESET', 'presetCode': 'OCEAN', 'styleCode': 'BALANCE'},
+             {'stepNo': 20, 'durationMin': 1, 'type': 'REST'},
+             {'stepNo': 30, 'durationMin': 1, 'type': 'FIXED', 'fixedSpeed': 40}]
+    try:
+        with _TempProfile(_T020_NO + 1, 'T179', steps) as pid:
+            req('POST', '/session/start', {'type': 'PLAYLIST', 'payload': {'profileId': pid, 'rule': _RULE_OFF}})
+            idx = lambda st: ((st.get('control', {}).get('segment') or {}).get('profileRt') or {}).get('index')
+            ok2, st2 = _wait_until(lambda st: idx(st) == 1, 100)
+            check('T-179a 1단계 → 2단계(휴식) 진행', ok2, _sum020(st2))
+            if not ok2:
+                check('T-179b 휴식 단계 출력 0·표시 2단계', False, '선행 실패(T-179a)')
+                check('T-179c 휴식 단계 종료 → 3단계', False, '선행 실패(T-179a)')
+                return
+            time.sleep(5)
+            st2 = get_state()
+            s2 = st2.get('control', {}).get('session', {})
+            check('T-179b 휴식 단계 출력 0·표시 2단계',
+                  (st2.get('sim') or {}).get('active') is False and s2.get('currentStep') == 2
+                  and 0 < (s2.get('stepRemainSec') or 0) <= 60, _sum020(st2))
+            ok3, st3 = _wait_until(lambda st: idx(st) == 2, 100)
+            s3 = st3.get('control', {}).get('session', {})
+            check('T-179c 휴식 단계 종료 → 3단계(고정 세기)·표시 3단계',
+                  ok3 and s3.get('currentStep') == 3, _sum020(st3))
+    finally:
+        _reset_after()
+
+
+def test_t180_profile_complete():
+    """T-180: 반복 없는 프로필 완료 → 세션 종료·IDLE
+    대상: CL_CT10_ControlManager::tickUserProfile, CL_CT10_ControlManager::stopSession
+    """
+    steps = [{'stepNo': 10, 'durationMin': 1, 'type': 'PRESET', 'presetCode': 'OCEAN', 'styleCode': 'BALANCE'}]
+    try:
+        with _TempProfile(_T020_NO + 2, 'T180', steps) as pid:
+            req('POST', '/session/start', {'type': 'PLAYLIST', 'payload': {'profileId': pid, 'rule': _RULE_OFF}})
+            ok, st = _wait_until(lambda st: st.get('control', {}).get('session', {}).get('type') == 0, 110)
+            c = st.get('control', {})
+            check('T-180 완료 후 세션 종료·운전 원천 해제·IDLE',
+                  ok and c.get('runSource') != _RS_USER_PROFILE and c.get('profileMode') is False
+                  and c.get('stateCode') in (_ST_IDLE, _ST_SCHEDULE_RUN), _sum020(st))
+    finally:
+        _reset_after()
+
+
+def test_t181_schedule_hold():
+    """T-181: 예약 구간 안 플레이리스트 정지 → 그 구간 쉼(자동 쾌적도 켜지지 않음) → 다음 예약 실행
+    대상: CL_CT10_ControlManager::decideRunSource, CL_CT10_ControlManager::stopSession, CL_CT10_ControlManager::tickAutoComfort
+    """
+    _, ac0 = req('GET', '/comfort/auto')
+    ac_orig = bool(ac0.get('autoComfort'))
+    now = _now_min()
+    t0 = time.time()
+    s1 = (now - 1, now + 3)          # 지금을 포함하는 구간 S1
+    s2 = (now + 4, now + 6)          # S1이 끝나고 1분 뒤 시작하는 구간 S2
+    try:
+        with _TempProfile(_T020_NO + 3, 'T181', _STEP_LONG) as pid, \
+                _TempSchedule(_T020_NO + 3, s1[0], s1[1], pid) as sid1, \
+                _TempSchedule(_T020_NO + 4, s2[0], s2[1], pid) as sid2:
+            req('POST', '/session/start', {'type': 'PLAYLIST', 'payload': {'profileId': pid, 'rule': _RULE_OFF}})
+            time.sleep(3)
+            req('POST', '/session/stop', {})
+            time.sleep(4)
+            st = get_state()
+            c = st.get('control', {})
+            check('T-181a 구간 안 정지 → 쉼(IDLE·USER_STOP)',
+                  c.get('stateCode') == _ST_IDLE and c.get('reasonCode') == _RC_USER_STOP, _sum020(st))
+            # 자동 쾌적: 켜는 순간 평가 타이머가 0이 되어 곧바로 평가한다(Comfort setAutoComfort)
+            _req_code('POST', '/comfort/auto', {'enabled': False})
+            _, a = req('POST', '/comfort/auto', {'enabled': True})
+            watch_end = time.time() + int(a.get('remainSec') or 0) + 20
+            bad = None
+            while time.time() < watch_end:
+                st = get_state()
+                c = st.get('control', {})
+                if c.get('session', {}).get('type') != 0 or _sched_running(st, sid1):
+                    bad = _sum020(st)
+                    break
+                time.sleep(3)
+            check('T-181b 쉼 동안 예약·자동 쾌적 미기동', bad is None, bad)
+            _req_code('POST', '/comfort/auto', {'enabled': ac_orig})
+            wait = (s2[0] - now) * 60 + 90 - (time.time() - t0)
+            ok, st = _wait_until(lambda st: _sched_running(st, sid2), max(wait, 10), 5)
+            check('T-181c 다음 예약(S2) 실행', ok, _sum020(st))
+    finally:
+        _req_code('POST', '/comfort/auto', {'enabled': ac_orig})
+        _reset_after()
+
+
+def test_t182_release_to_schedule():
+    """T-182: 규칙 타이머 정지 + 확인 → 쉼 → '예약으로 돌아가기' 즉시 재개, 플레이리스트 실행 중 돌아가기
+    대상: CL_CT10_ControlManager::onTriggerStop, CL_CT10_ControlManager::releaseToSchedule, CL_CT10_ControlManager::ackEventState
+    """
+    now = _now_min()
+    rule = dict(_RULE_OFF, timer={'enabled': True, 'minutes': 1})
+    try:
+        with _TempProfile(_T020_NO + 5, 'T182', _STEP_LONG) as pid, \
+                _TempSchedule(_T020_NO + 5, now - 1, now + 6, pid) as sid:
+            req('POST', '/session/start', {'type': 'PLAYLIST', 'payload': {'profileId': pid, 'rule': rule}})
+            ok, st = _wait_until(lambda st: st.get('control', {}).get('stateCode') == _ST_AUTOOFF, 100)
+            check('T-182a 규칙 타이머 정지(AUTOOFF_STOPPED·AUTOOFF_TIMER)',
+                  ok and st.get('control', {}).get('reasonCode') == _RC_AUTOOFF_TIMER, _sum020(st))
+            req('POST', '/control/ack', {})
+            time.sleep(4)
+            st = get_state()
+            c = st.get('control', {})
+            check('T-182b 확인 후 쉼(IDLE·USER_STOP)',
+                  c.get('stateCode') == _ST_IDLE and c.get('reasonCode') == _RC_USER_STOP, _sum020(st))
+            req('POST', '/session/schedule-override', {'override': False})
+            ok, st = _wait_until(lambda st: _sched_running(st, sid), 15, 2)
+            check('T-182c 예약으로 돌아가기 → 예약 즉시 실행', ok, _sum020(st))
+            req('POST', '/session/start', {'type': 'PLAYLIST', 'payload': {'profileId': pid, 'rule': _RULE_OFF}})
+            time.sleep(3)
+            req('POST', '/session/schedule-override', {'override': False})
+            ok, st = _wait_until(lambda st: st.get('control', {}).get('session', {}).get('type') == 0
+                                 and _sched_running(st, sid), 15, 2)
+            check('T-182d 플레이리스트 중 돌아가기 → 세션 종료·예약 실행', ok, _sum020(st))
+    finally:
+        _reset_after()
+
+
+def test_t183_profile_cap():
+    """T-183: 프로필 상한까지 추가·초과 거절
+    대상: CL_C10_ConfigManager::addUserProfilesFromJson
+    """
+    cap = 10
+    before = len(_profiles())
+    created = []
+    code = None
+    try:
+        for i in range(cap + 1):
+            no = _T020_NO + 20 + i
+            body = {'profileNo': no, 'name': f'T183-{i}', 'enabled': False, 'repeatSegments': False, 'repeatCount': 0,
+                    'steps': [{'stepNo': 10, 'durationMin': 1, 'type': 'PRESET', 'presetCode': 'OCEAN'}],
+                    'rule': _RULE_OFF}
+            code, _ = _req_code('POST', '/user_profiles', body)
+            if code != 201:
+                break
+            created.append(no)
+        total = len(_profiles())
+        check('T-183a 상한 10까지 추가', total == cap, {'before': before, 'created': len(created), 'total': total})
+        check('T-183b 상한 초과 추가 거절(400)', code == 400, {'lastCode': code})
+    finally:
+        for p in _profiles():
+            if p.get('profileNo') in created:
+                _req_code('DELETE', f"/user_profiles/{p['profileId']}")
+
+
+def test_t185_create_id():
+    """T-185: 예약·프로필 추가 응답 id = 새 항목의 실제 ID(schId·profileId)
+    대상: CL_W10_WebAPI::routeSchedules, CL_W10_WebAPI::routeUserProfiles
+    """
+    now = _now_min()
+    sch = {'schNo': _T020_NO + 40, 'name': 'T185', 'enabled': False, 'profileId': 1,
+           'period': {'days': [1] * 7, 'startTime': _hhmm(now + 10), 'endTime': _hhmm(now + 11)}, 'rule': _RULE_OFF}
+    prof = {'profileNo': _T020_NO + 40, 'name': 'T185', 'enabled': False, 'repeatSegments': False, 'repeatCount': 0,
+            'steps': [{'stepNo': 10, 'durationMin': 1, 'type': 'PRESET', 'presetCode': 'OCEAN'}], 'rule': _RULE_OFF}
+    try:
+        code_s, d_s = _req_code('POST', '/schedules', sch)
+        sid = next((s['schId'] for s in _schedules() if s.get('schNo') == sch['schNo']), None)
+        check('T-185a 예약 추가 응답 id = schId', code_s == 201 and sid is not None and d_s.get('id') == sid,
+              {'code': code_s, 'id': d_s.get('id'), 'schId': sid})
+        code_p, d_p = _req_code('POST', '/user_profiles', prof)
+        pid = next((p['profileId'] for p in _profiles() if p.get('profileNo') == prof['profileNo']), None)
+        check('T-185b 프로필 추가 응답 id = profileId', code_p == 201 and pid is not None and d_p.get('id') == pid,
+              {'code': code_p, 'id': d_p.get('id'), 'profileId': pid})
+    finally:
+        for s in _schedules():
+            if s.get('schNo') == sch['schNo']:
+                _req_code('DELETE', f"/schedules/{s['schId']}")
+        for p in _profiles():
+            if p.get('profileNo') == prof['profileNo']:
+                _req_code('DELETE', f"/user_profiles/{p['profileId']}")
+
+
+def test_t184_preset_index0():
+    """T-184: 프리셋 순번 0 수정 200, 예약 순번 0 거절 유지, 기본 프리셋 삭제 거절
+    대상: CL_W10_WebAPI::routeWindProfileID, CL_W10_WebAPI::routeSchedulesID
+    """
+    _, wd = req('GET', '/windProfile')
+    p0 = ((wd.get('windDict') or {}).get('presets') or [{}])[0]
+    body = {k: v for k, v in p0.items() if k != 'idx'}
+    code_put, _ = _req_code('PUT', '/windProfile/0', body)     # 같은 값으로 수정 — 내용 변화 없음
+    check('T-184a 프리셋 순번 0 수정 200', code_put == 200, {'code': code_put, 'preset': p0.get('code')})
+    code_sch, _ = _req_code('PUT', '/schedules/0', {'enabled': True})
+    check('T-184b 예약 순번 0 거절 유지(400)', code_sch == 400, {'code': code_sch})
+    code_del, _ = _req_code('DELETE', '/windProfile/0')
+    check('T-184c 기본 프리셋(OCEAN) 삭제 거절(409)', code_del == 409, {'code': code_del, 'preset': p0.get('code')})
+    if code_del == 200:  # 잘못 지워졌으면 복원(끝에 다시 추가)
+        code_re, _ = _req_code('POST', '/windProfile', body)
+        print(f"[WARN] 기본 프리셋 삭제됨 → 재추가 HTTP {code_re} (순번이 바뀜, 수동 확인 필요)")
+
+
 def main():
     print(f'=== Phase 2 E2E Regression ({IP}, suite={ARGS.suite}) ===')
     base = [
@@ -433,7 +801,20 @@ def main():
         test_t174_playlist_level2,
         test_t176_auto_select_manual,
     ]
-    tests = base if ARGS.suite == 'base' else (suite019 if ARGS.suite == '019' else base + suite019)
+    suite020 = [
+        test_t184_preset_index0,
+        test_t183_profile_cap,
+        test_t185_create_id,
+        test_t179_step_progress,
+        test_t180_profile_complete,
+        test_t182_release_to_schedule,
+        test_t181_schedule_hold,
+    ]
+    suites = {'base': base, '019': suite019, '020': suite020, 'all': base + suite019 + suite020}
+    tests = suites[ARGS.suite]
+    if ARGS.only:
+        want = {t.strip().upper() for t in ARGS.only.split(',') if t.strip()}
+        tests = [fn for fn in tests if (fn.__doc__ or '').split(':', 1)[0].strip().upper() in want]
     for fn in tests:
         try:
             fn()

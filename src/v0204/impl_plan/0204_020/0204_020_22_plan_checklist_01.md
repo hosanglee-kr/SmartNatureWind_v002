@@ -19,16 +19,16 @@
 
 ## §0. 진행 현황
 
-> **재개 정보** — **현재 단계**: P1 완료(DS-01·DS-02 + 범위 추가 F1 설정 저장 보호 DS-09, 실기 통과) · **다음 작업**: P1 커밋(요청 시) → P2(DS-07 예약 쉼·돌아가기) · **마지막 검증 커밋**: `7177e1c` · **미해결 이슈/블로커**: 없음(LittleFS 근본 부족은 `BL-052`)
+> **재개 정보** — **현재 단계**: ✅ 단위 `20` 마감(2026-12-24, 태그 `done/0204_020_20`) · **다음 작업**: 단위 `10` P2 이후(목표 모델) 또는 단위 `30` 착수 전 `BL-052`(LittleFS 공간) 결정 · **마지막 검증 커밋**: 마감 커밋 · **미해결 이슈/블로커**: 없음(잔여는 백로그 `BL-052`~`BL-057`)
 
 | 단계 | 내용 | 설계 | 상태 | 커밋 |
 |---|---|---|:-:|---|
 | P0 | 브랜치·롤백 태그, 기준선(빌드 RAM·Flash, 기존 회귀), 시험 작성 → 현재 펌웨어에서 T-179~T-184 실패 재현 | DS-06 | ✅ | — |
 | P1 | 시퀀서(꺼짐 0분 진행·휴식 단계·완료·단계 미러) · 프로필 모드 해제 · 설정 저장 보호(F1, R06 범위 추가) | DS-01·DS-02·DS-09 | ✅ | — |
-| P2 | 예약 쉼·예약으로 돌아가기 (펌웨어) | DS-07 | ⏳ | — |
-| P3 | 프로필 상한 10 · 프리셋 순번 0·기본 프리셋 삭제 거절 · 추가 응답 `id` (펌웨어) | DS-03·DS-05·DS-08 | ⏳ | — |
-| P4 | 화면: 홈 습도·불쾌지수, Wi-Fi 시간 설정, 프리셋 추가 상한, 충돌 안내 창, 오프라인 목업 + 번들 | DS-04·DS-05·DS-07 | ⏳ | — |
-| P5 | 계약 문서(SPEC·STATE·API·TEST_PLAN 카탈로그·CHANGELOG), 전체 게이트, C3 빌드 1회, 실기 최종, 마감 | — | ⏳ | — |
+| P2 | 예약 쉼·예약으로 돌아가기 (펌웨어) | DS-07 | ✅ | — |
+| P3 | 프로필 상한 10 · 프리셋 순번 0·기본 프리셋 삭제 거절 · 추가 응답 `id` (펌웨어) | DS-03·DS-05·DS-08 | ✅ | — |
+| P4 | 화면: 홈 습도·불쾌지수, Wi-Fi 시간 설정, 프리셋 추가 상한, 충돌 안내 창, 오프라인 목업 + 번들 | DS-04·DS-05·DS-07 | ✅ | — |
+| P5 | 계약 문서(SPEC·STATE·API·TEST_PLAN 카탈로그·CHANGELOG), 전체 게이트, C3 빌드 1회, 실기 최종, 마감 | — | ✅ | — |
 
 조회: `git log --reverse --format='%h %s' --grep='^Refs: 0204_020_20$'` — 커밋 열은 `plan_sync --write`로 생성
 
@@ -96,31 +96,35 @@
 - [x] `BUILD_S3`·`UNIT`·`E2E_DIST`·`DEVICE`(T-179·T-180, 저장 3회, 재부팅 유지) — §4. 시험 기기 FS 다시 올림(배포 기본값)
 
 ### P2 — DS-07 펌웨어
-- [ ] `_schHold` 멤버·`armScheduleHold()`·구간 끝 계산·`releaseToSchedule()`
-- [ ] 판정 9단계 쉼 조건, IDLE 자동 쾌적 쉼 조건
-- [ ] AI `release_manual_to_schedule`·`POST /session/schedule-override` `false` → `releaseToSchedule()`
-- [ ] `BUILD_S3`·`UNIT`·`DEVICE`(T-181·T-182)
+- [x] `_schHold` 멤버·`armScheduleHold()`·구간 끝 계산·`releaseToSchedule()` (`stopSession()` 정지 확인 뒤·`onTriggerStop()`에서 쉼 걸기)
+- [x] 판정 9단계 쉼 조건, IDLE 자동 쾌적 쉼 조건
+- [x] AI `release_manual_to_schedule`·`POST /session/schedule-override` `false` → `releaseToSchedule()`
+- [x] `BUILD_S3`·`UNIT`·`DEVICE`(T-182 4/4, T-181 1차 1/3 → 재실행 3/3) — §4
+- [x] 계약 문서 STATE §2(판정 9단계·예약 쉼)·§7.4.2(`USER_STOP`), API §4.9·AI 도구 표 (CHANGELOG는 P5 커밋 때)
+- [x] **효율 개선(사용자 결정 2026-12-24)**: P2·P3 펌웨어를 한 번 빌드·업로드·시험, 빌드는 `--target upload` 1회, 문서 검사·그래프 갱신은 커밋 직전 1회, 시험 대기 중 문서·화면 작업 병행
 
 ### P3 — DS-03·DS-05 펌웨어
-- [ ] `MAX_USER_PROFILES` 6 → 10, `MAX_PROFILES` 맞춤
-- [ ] `_crudExtractTailId` 최솟값 인자, 프리셋 수정·삭제만 0 허용, 기본 프리셋 삭제 409
-- [ ] DS-08: 추가 라우트 3개 성공 조건 `>= 0`, 응답 `id` = 실제 ID
-- [ ] `BUILD_S3`(RAM 실측)·`DEVICE`(T-183·T-184·T-185)
+- [x] `MAX_USER_PROFILES` 6 → 10, `MAX_PROFILES` 맞춤 (SPEC §4 상수 표)
+- [x] `_crudExtractTailId` 최솟값 인자, 프리셋 수정·삭제만 0 허용, 기본 프리셋 삭제 409 (API §5.4)
+- [x] DS-08: 추가 라우트 3개 성공 조건 `>= 0`, 응답 `id` = 실제 ID (API §5.4)
+- [x] `BUILD_S3`(RAM 실측)·`DEVICE`(T-183·T-184·T-185 7/7) — P2와 한 사이클
+- [x] 백로그 `BL-054`~`BL-057` 등록(범위 밖 관찰·B6·단위 `60` 정리), CHANGELOG 1행(CBD v5.12)
 
 ### P4 — 화면 + 번들
-- [ ] DS-04: 홈 습도(`humidity`)·불쾌지수(`/comfort` `di`), Wi-Fi 화면 최상위 `timeCfg`
-- [ ] DS-05: 프리셋 10개면 '추가' 끄고 안내(i18n 키), 기본 프리셋 삭제 버튼 숨김
-- [ ] DS-07: 충돌 안내 창 '⏹ 수동 정지 · 예약 실행', 오프라인 목업 `setScheduleOverride(false)` 세션 정지
-- [ ] 화면 점검 확인 항목 ①·②(③은 목업 지원 시)
-- [ ] `pio_gzip_0204.py`(원칙 3)·`STAGING`·`E2E_SRC`·`UNIT`
+- [x] DS-04: 홈 습도(`humidity`)·불쾌지수(`/comfort` `di`), Wi-Fi 화면 최상위 `timeCfg`
+- [x] DS-05: 프리셋 10개면 '추가' 끄고 안내(i18n 키 `windprofile.limitReached`), 기본 프리셋 삭제 버튼 숨김, 목업 기본 프리셋 삭제 409
+- [x] DS-07: 충돌 안내 창 '⏹ 수동 정지 · 예약 실행', 오프라인 목업 `setScheduleOverride(false)` 세션 정지
+- [x] 화면 점검 확인 항목 ①·② 추가(`e2e_ui_browser_check_0204.cjs`: 습도·불쾌지수 "--" 아님, Wi-Fi NTP = 응답 `timeCfg` — 기본값과 다른 값 주입·L3 미만이면 L4로 올렸다 원복). ③(충돌 안내 창)은 목업에서 '활성 예약 + 수동 재생' 상태를 만들 수 없어 실기 T-182(`schedule-override false`)로 대신 확인
+- [x] `pio_gzip_0204.py`(원칙 3)·`STAGING`·`E2E_SRC` 26/26·`E2E_DIST` 30/30·`UNIT` 10/10 — 번들 `_total_fe_gz` 136,033 B(92.1%)
+- [x] 발견·수정: 오프라인 모드에서 대시보드 첫 `/comfort` 조회가 실패하면 10초 제한 때문에 다시 조회하지 않아 불쾌지수가 계속 "--" → 실패 시 제한 해제(`_contextFetchMs = 0`), 요약 갱신을 `_renderContext` 앞으로
 
 ### P5 — 계약 문서·전체 게이트·마감
-- [ ] 계약 문서(원칙 4): STATE §2 F-5·판정 표 9단계·§7.4.2 `USER_STOP`·세션 미러 표, SPEC §4.3 진행 규칙·§4 상수 표, API §4.9·§5.4·AI 도구 표, TEST_PLAN §5 카탈로그(`test_catalog.py --write`), CHANGELOG 1행
-- [ ] `CONTRACTS`·`LINKS`·`E2E_DIST`·`DIST_FRESH`·`SYNC`·`LINT`
-- [ ] `BUILD_C3` 1회
-- [ ] `DEVICE` 최종: `e2e_phase2.py --suite all` + `e2e_stage8_4.py`
-- [ ] 백로그: 범위 밖 관찰 2건(`_20` §7) 등록, B16 해소 기록
-- [ ] 승인 마커 해제(`--revoke`), 그래프 갱신, 진행 현황·`_20` 상태, `done/0204_020_20` 태그
+- [x] 계약 문서(원칙 4): STATE §2 F-5·판정 표 9단계·§7.4.2 `USER_STOP`·세션 미러 표, SPEC §4.3 진행 규칙·§4 상수 표, API §4.9·§5.4·AI 도구 표, TEST_PLAN §5 카탈로그(`test_catalog.py --write`), CHANGELOG 1행
+- [x] `CONTRACTS`·`LINKS`·`E2E_DIST`·`DIST_FRESH` 통과 (`SYNC`·`LINT`는 `.agents/` 변경 없음·커밋 trailer로 커밋 때 확인) — 추가 반영(사용자 확인 "문서들에는 반영했어?"): STATE §1 소유권(`_schHold`·단계 미러)·§2.4 해제 시점·§6.4.3 Stop, SPEC §4.6 진행 규칙, CONTRACT §7.21 [TIMER-4]·API §4.8, README 앵커, CHANGELOG CBD v5.14
+- [x] `BUILD_C3` 1회(최종 소스 증분 포함)
+- [x] `DEVICE` 최종: `e2e_phase2.py --suite all` 36/38 → 실패 2건(T-158 시험 보정·T-173 기존 결함 수정) 해소, `e2e_stage8_4.py` 7/7
+- [x] 백로그: 범위 밖 관찰 `BL-054`·`055` + B6 `BL-056`·단위 60 `BL-057` 등록, 카탈로그 `_15` §6.3 해소 표시(B1·B2·B3·B12·B15·B16·U1·U2·W1)
+- [x] 승인 마커 해제(`--revoke`), 그래프 갱신, 진행 현황·`_20` 상태, `done/0204_020_20` 태그
 
 ---
 
@@ -142,6 +146,21 @@
 | P1 | F1 `UNIT`·`E2E_DIST`·비밀키 | ✅ 10/10 · UI 28/28(`--dist`, 압축 JSON 로드) · `check_offline_secrets` 0건(`uploadfs` 뒤 복원 포함) | 2026-12-24 | 동일 | 배포 JSON 9종 26,752 → 15,139 B, 빈 폴더 2개 제거 |
 | P1 | F1 `DEVICE` | ✅ FS 부팅 직후 245,760 B(이전 249,856) · 프로필 PUT 3회 `saveDirtyConfigs saved=1/1` · 이름 변경 → 재부팅 → 유지 확인 → 기본값 원복. 남은 경고 `bak→bak.old rename failed`(여유 4블록, 백업 한 세대) → `BL-052` | 2026-12-24 | 동일 | 예약 3개·프로필 6개 기본값 |
 | P0 | `DEVICE` 기준선 `--suite base` | 9/10 — T-158a FAIL(PIR `motionActive` true 지속, 재실 감지 중이라 무재실 일시정지 불가 — 환경 요인) | 2026-12-24 | 동일 | 0204_019 최종 10/10 |
+| P2 | `BUILD_S3` | ✅ RAM 104,524 B(+16) · Flash 1,546,964 B(+736) · `UNIT` 10/10 | 2026-12-24 | `ae65f11` + P2 미커밋 | 헤더 변경으로 14개 파일 재컴파일 |
+| P2 | `DEVICE` T-182 | ✅ 4/4 — 규칙 타이머 정지·확인 뒤 IDLE·`USER_STOP`, 돌아가기 즉시 예약 실행, 플레이리스트 중 돌아가기 → 세션 종료·예약 실행 | 2026-12-24 | 동일 | 로그 `tools/.tmp/0204_020_20_p2_device.log` |
+| P2 | `DEVICE` T-181 | ⚠ 1차 1/3(업로드 직후): 쉼 중 자동 쾌적이 PRESET 세션 기동·다음 예약 미실행 → 재실행 3/3 ✅(시리얼: `Schedule hold armed (schId=4, 2 min left)` → 자동 쾌적 ON에도 기동 없음 → `hold expired` → 다음 예약 실행). 1차 실패 원인 미확정 — P5 전체 회귀에서 재확인 | 2026-12-24 | 동일 | 로그 `tools/.tmp/0204_020_20_p2_t181_serial.log` |
+| P2·P3 | `BUILD_S3`(한 사이클) | ✅ RAM 104,524 B(+0, 프로필 배열은 힙) · Flash 1,547,336 B(+372) · 업로드 완료 | 2026-12-24 | P2·P3 미커밋 | `tools/.tmp/0204_020_20_p23_upload.log` |
+| P4 | `E2E_SRC`·`E2E_DIST`·`UNIT` | ✅ 26/26 · 30/30 · 10/10 (점검 2건 추가) | 2026-12-24 | P4 미커밋 | 1차 원본 모드 불쾌지수 실패 → 대시보드 재조회 보정 후 통과 |
+| P3 | `DEVICE` T-183·T-184·T-185 | ✅ 7/7 — 프로필 상한 10까지 추가·초과 400, 프리셋 순번 0 수정 200·예약 순번 0 거절 400·기본 프리셋 삭제 409, 추가 응답 id = schId·profileId | 2026-12-24 | P2·P3 미커밋 | 로그 `tools/.tmp/0204_020_20_p23_device.log` |
+| P2 | `DEVICE` T-181(다른 시험 뒤) | ❌ 1/3 재발 — 쉼 중 PRESET 세션(자동 쾌적) 기동, 다음 예약 미실행. 단독 실행은 통과, 다른 시험 뒤 실행에서 2회 재현 → T-185+T-181 시리얼 로그로 원인 조사 중 | 2026-12-24 | 동일 | 동일 로그 |
+| P2 | T-181 원인 조사 | T-185+T-181 시리얼 재현은 5/5 통과(간헐). 쉼을 지우는 경로는 `releaseToSchedule()`(시험 미호출)과 만료뿐 → 실패 상태 `runSource=SCHEDULE`(구간 중 예약 재개)는 만료가 일찍 온 경우와 일치. 만료를 벽시계(`time()`)로 계산해 SNTP 재동기화(60분 주기) 보정에 취약 → **만료를 `millis()` 기준으로 변경**(헤더·Basic). 확정 증거는 없음 — 전체 회귀에서 재확인 | 2026-12-24 | P2·P3 미커밋 | 로그 `tools/.tmp/0204_020_20_p23_t181_serial.log` |
+| P5 | `BUILD_C3` | ✅ RAM 95,532 B(29.2%) · Flash 1,651,855 B(86.9%) — 최종 소스(쉼 만료 `millis()`·T-173 포함) 증분 빌드 | 2026-12-24 | P2~P4 미커밋 | `tools/.tmp/0204_020_20_c3_build2.log` |
+| P5 | `BUILD_S3`(최종) | ✅ RAM 104,524 B(기준선 104,508 B 대비 +16) · Flash 1,547,308 B(기준선 1,546,084 B 대비 +1,224) — NFR-02(RAM ≤ +4 KB, Flash ≤ +2 KB) 충족 | 2026-12-24 | P2~P4 미커밋 | — |
+| P5 | `DEVICE` `e2e_phase2 --suite all` | ⚠ 36/38 — **020 묶음 전부 통과(T-181 포함, 다른 시험 뒤 실행)**. 실패 2건: T-158a(PIR `motionActive` 고착, P0 기준선과 같은 환경 요인) · T-173(규칙 level 0이 활성으로 나옴 — `C10_Config_UzProf_Util_0204.cpp:121-123`가 level을 1~3으로 고정해 0이 1이 됨. `0204_019_34` `f68efa5`(2026-12-23)에서 들어온 기존 결함, 단독 재실행 3회 모두 같음, 이번 단위 변경 파일 아님) | 2026-12-24 | 동일 | 로그 `tools/.tmp/0204_020_20_p5_phase2_all.log` |
+| P5 | `DEVICE` `e2e_stage8_4` | ✅ 7/7 (AI `release_manual_to_schedule` 포함) | 2026-12-24 | 동일 | 로그 `tools/.tmp/0204_020_20_p5_stage8_4.log` |
+| P5 | T-173·T-158 검토(사용자 결정 A·검토 요청) | T-173: level 하한 제거(C++ 1개 파일, 승인 마커 13개) → 재업로드·확인 진행 중. T-158: 원인은 `pirPause.holdSec` 하한 10초(`f68efa5`) vs 시험 5초 — **P0 기록의 "PIR 고착 환경 요인" 판단 정정**(실측 `motionActive=false`, 10초째 ENV_PAUSED). 시험 10초·12초 대기로 보정 → 2/2 ✅, SPEC §4.2 범위 명시 + CHANGELOG(CBD v5.13) | 2026-12-24 | P2~P5 미커밋 | prd_design R07 |
+| P5 | T-173 수정 `BUILD_S3`·`DEVICE` | ✅ RAM 104,524 B · Flash 1,547,300 B · T-158a·b·T-172·T-173 4/4 → `--suite all` 실패 2건 해소(전체 38/38 상당) | 2026-12-24 | P2~P5 미커밋 | — |
+| P5 | R07 영향도 분석(사용자 요청) | ✅ prd_design §5.2 — 파서 호출처 6곳·엔진·화면·저장 데이터(변환 불필요, 기존 "끔" 저장분은 1로 남음 → `BL-057` 안내)·`/state`·목업·시험·계약 문서 | 2026-12-24 | 동일 | — |
 
 ---
 

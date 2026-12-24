@@ -184,7 +184,7 @@ SNW.Page = SNW.Page || {};
         async _loadSystemTime() {
             try {
                 const data = await SNW.Api.getSystem();
-                const sys = (data && data.system && data.system.timeCfg) || {};
+                const sys = (data && data.timeCfg) || {}; // 응답 루트 timeCfg (설정 화면 240과 같은 shape)
                 const slot = this.el.querySelector('[data-slot="time-config"]');
                 if (!slot) return;
                 const fbList = (Array.isArray(sys.ntpFallbackServers) && sys.ntpFallbackServers.length)

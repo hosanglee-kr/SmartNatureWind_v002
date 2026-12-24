@@ -747,8 +747,12 @@ SNW.Page = SNW.Page || {};
             const ctl = (SNW.Store && SNW.Store.get().control) || {};
             const sen = ctl.sensor || {};
             const temp = (sen.tempC != null) ? `${Number(sen.tempC).toFixed(1)}°C` : '--';
-            const hum = (sen.humPct != null) ? `${Math.round(sen.humPct)}%` : '--';
-            const di = (sen.di != null) ? Number(sen.di).toFixed(1) : '--';
+            // /state control.sensor 필드는 humidity(옛 이름 humPct 호환), 불쾌지수는 /comfort 응답(di)을 쓴다
+            const humVal = (sen.humidity != null) ? sen.humidity : sen.humPct;
+            const hum = (humVal != null) ? `${Math.round(humVal)}%` : '--';
+            const ctxDi = this._contextCache ? this._contextCache.di : null;
+            const diVal = (sen.di != null) ? sen.di : ctxDi;
+            const di = (diVal != null) ? Number(diVal).toFixed(1) : '--';
             const pirStr = sen.motionActive ? '🟢 재실 감지됨' : '⚪ 미감지';
             slot.innerHTML = `
                 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;font-size:13px;">
@@ -996,9 +1000,11 @@ SNW.Page = SNW.Page || {};
                 if (SNW.Api && typeof SNW.Api.getComfort === 'function') {
                     const ctx = await SNW.Api.getComfort();
                     this._contextCache = ctx;
+                    this._renderSensorsSummary(); // 불쾌지수(di) 반영 — _renderContext 예외와 무관하게 먼저
                     this._renderContext(ctx);
                 }
             } catch (e) {
+                this._contextFetchMs = 0; // 실패하면 다음 control 갱신 때 곧바로 다시 조회(10초 제한 해제)
                 if (SNW.LogUtil) SNW.LogUtil.warn('[Dashboard] comfort fetch failed', e);
             }
         }

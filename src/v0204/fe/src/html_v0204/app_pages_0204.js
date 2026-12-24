@@ -1,5 +1,5 @@
 
-/* ---- 200.page.dashboard.js (79784 bytes) ---- */
+/* ---- 200.page.dashboard.js (80375 bytes) ---- */
 // =========================================================
 // 소스명   : 200.page.dashboard.js
 // 레이어   : Layer 4 (페이지 로직)
@@ -749,8 +749,12 @@ SNW.Page = SNW.Page || {};
             const ctl = (SNW.Store && SNW.Store.get().control) || {};
             const sen = ctl.sensor || {};
             const temp = (sen.tempC != null) ? `${Number(sen.tempC).toFixed(1)}°C` : '--';
-            const hum = (sen.humPct != null) ? `${Math.round(sen.humPct)}%` : '--';
-            const di = (sen.di != null) ? Number(sen.di).toFixed(1) : '--';
+            // /state control.sensor 필드는 humidity(옛 이름 humPct 호환), 불쾌지수는 /comfort 응답(di)을 쓴다
+            const humVal = (sen.humidity != null) ? sen.humidity : sen.humPct;
+            const hum = (humVal != null) ? `${Math.round(humVal)}%` : '--';
+            const ctxDi = this._contextCache ? this._contextCache.di : null;
+            const diVal = (sen.di != null) ? sen.di : ctxDi;
+            const di = (diVal != null) ? Number(diVal).toFixed(1) : '--';
             const pirStr = sen.motionActive ? '🟢 재실 감지됨' : '⚪ 미감지';
             slot.innerHTML = `
                 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;font-size:13px;">
@@ -998,9 +1002,11 @@ SNW.Page = SNW.Page || {};
                 if (SNW.Api && typeof SNW.Api.getComfort === 'function') {
                     const ctx = await SNW.Api.getComfort();
                     this._contextCache = ctx;
+                    this._renderSensorsSummary(); // 불쾌지수(di) 반영 — _renderContext 예외와 무관하게 먼저
                     this._renderContext(ctx);
                 }
             } catch (e) {
+                this._contextFetchMs = 0; // 실패하면 다음 control 갱신 때 곧바로 다시 조회(10초 제한 해제)
                 if (SNW.LogUtil) SNW.LogUtil.warn('[Dashboard] comfort fetch failed', e);
             }
         }
@@ -3828,7 +3834,7 @@ SNW.Page = SNW.Page || {};
 })(window.SNW);
 
 
-/* ---- 270.page.network.js (21808 bytes) ---- */
+/* ---- 270.page.network.js (21847 bytes) ---- */
 // =========================================================
 // 소스명   : 270.page.network.js
 // 레이어   : Layer 4 (페이지 로직)
@@ -4015,7 +4021,7 @@ SNW.Page = SNW.Page || {};
         async _loadSystemTime() {
             try {
                 const data = await SNW.Api.getSystem();
-                const sys = (data && data.system && data.system.timeCfg) || {};
+                const sys = (data && data.timeCfg) || {}; // 응답 루트 timeCfg (설정 화면 240과 같은 shape)
                 const slot = this.el.querySelector('[data-slot="time-config"]');
                 if (!slot) return;
                 const fbList = (Array.isArray(sys.ntpFallbackServers) && sys.ntpFallbackServers.length)
@@ -6860,7 +6866,7 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 300.page.windprofile.js (11398 bytes) ---- */
+/* ---- 300.page.windprofile.js (12033 bytes) ---- */
 // =========================================================
 // 소스명   : 300.page.windprofile.js
 // 레이어   : Layer 4 (페이지 로직)
@@ -6907,12 +6913,16 @@ SNW.Page = SNW.Page || {};
             const listSlot = this.el.querySelector('[data-slot="list"]');
             if (!listSlot) return;
             const t = (k, fb) => SNW.I18n ? SNW.I18n.t(k) : fb;
-            listSlot.innerHTML = `<div class="snw-toolbar"><button type="button" class="snw-btn snw-btn-primary" data-action="add-preset">${t('windprofile.add', '프리셋 추가')}</button></div>`;
+            // 프리셋 상한 10(펌웨어 EN_A20_WINDPRESET_COUNT) — 꽉 차면 '추가'를 끄고 이유를 보여 준다
+            const MAX_PRESETS = 10;
+            const full = this._presets.length >= MAX_PRESETS;
+            listSlot.innerHTML = `<div class="snw-toolbar"><button type="button" class="snw-btn snw-btn-primary" data-action="add-preset"${full ? ' disabled' : ''}>${t('windprofile.add', '프리셋 추가')}</button>${full ? `<span class="snw-hint" style="margin-left:8px;font-size:12px;color:var(--snw-text-dim);">${t('windprofile.limitReached', '최대 10개까지 둘 수 있습니다')}</span>` : ''}</div>`;
             const wrap = document.createElement('div');
             wrap.className = 'snw-profile-list';
             
             this._presets.forEach((p, idx) => {
                 const f = p.factors || {};
+                const isDefault = String(p.code || '').toUpperCase() === 'OCEAN'; // 기본 프리셋은 삭제 불가(펌웨어 409), 수정은 허용
                 const displayName = (SNW.I18n && SNW.I18n.hasKey('preset.' + p.code)) ? SNW.I18n.t('preset.' + p.code) : p.name;
                 wrap.appendChild(SNW.DomUtil.html`
                     <div class="snw-profile-item">
@@ -6920,7 +6930,7 @@ SNW.Page = SNW.Page || {};
                             <span class="snw-profile-no">#${idx}</span>
                             <span class="snw-profile-name">${displayName} (${p.code})</span>
                             <button class="snw-btn-icon" data-action="edit-preset" data-id="${idx}">✏️</button>
-                            <button class="snw-btn-icon" data-action="del-preset" data-id="${idx}">🗑</button>
+                            <button class="snw-btn-icon" data-action="del-preset" data-id="${idx}" style="${isDefault ? 'display:none' : ''}">🗑</button>
                         </div>
                         <div class="snw-schedule-meta" style="font-size:11px;color:var(--snw-text-dim);flex-wrap:wrap;display:flex;gap:8px;margin-top:4px;">
                             <span>${t('windprofile.intensity', '강도')}: ${f.windIntensity ?? '-'}%</span>
@@ -7849,7 +7859,7 @@ window.SNW = window.SNW || {};
 })(window.SNW);
 
 
-/* ---- 999a.nowplaying.js (36177 bytes) ---- */
+/* ---- 999a.nowplaying.js (36811 bytes) ---- */
 // =========================================================
 // 소스명   : 999a.nowplaying.js
 // 레이어   : Layer 3 (애플리케이션 전역 컴포넌트)
@@ -8601,9 +8611,17 @@ window.SNW = window.SNW || {};
                 </p>
             </div>`;
 
+        // 예약이 지금 활성이면 '예약으로 돌아가기'(수동 종료 + 예약 쉼 해제 → 예약 즉시 실행),
+        // 아직 오지 않았으면 수동 정지만(활성 구간이 없어 쉼이 걸리지 않으므로 예약은 정시에 돈다)
+        const activeNow = !(ps.remainMin > 0);
         SNW.UI.modal('⏰ 스케줄 충돌 안내', content,
             async () => {
                 try {
+                    if (activeNow) {
+                        await SNW.Api.setScheduleOverride(false);
+                        if (SNW.ToastUtil) SNW.ToastUtil.success('수동 재생 종료 · 예약 실행');
+                        return true;
+                    }
                     await SNW.Api.stopSession();
                     if (SNW.ToastUtil) SNW.ToastUtil.success('수동 재생 종료 · 다음 스케줄 대기');
                     return true;
@@ -8614,7 +8632,7 @@ window.SNW = window.SNW || {};
             },
             null,
             {
-                okLabel: '⏹ 수동 정지',
+                okLabel: activeNow ? '⏹ 수동 정지 · 예약 실행' : '⏹ 수동 정지',
                 cancelLabel: '계속 수동 유지',
                 width: '400px'
             }

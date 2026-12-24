@@ -6,7 +6,7 @@
  * ------------------------------------------------------
  * 기능 요약:
  *  - A40_IO::Load_File2JsonDoc_V21 : LittleFS JSON 로드, 실패 시 .bak → .bak.old 순차 복구 후 메인 파일로 복원
- *  - A40_IO::Save_JsonDoc2File_V21 : .tmp 직렬화 후 rename 원자 저장, 2중 백업(.bak / .bak.old)
+ *  - A40_IO::Save_JsonDoc2File_V21 : 압축 JSON .tmp 직렬화·크기 검증(예상=기록=디스크) 후 rename 원자 저장, 2중 백업(.bak / .bak.old), 공간 부족 시 백업 양보
  *  - A40_parseHHMMtoMin_24h : "HH:MM" → 분(0~1440, 공백 트림, 비정상 0)
  * 관련 문서:
  *  - SPEC §4.6
@@ -184,7 +184,34 @@ bool Save_JsonDoc2File_V21(const char* p_path, const JsonDocument& p_doc, bool p
     if (!_buildPathWithSuffix(v_bakPath, sizeof(v_bakPath), p_path, ".bak", v_caller)) return false;
     if (!_buildPathWithSuffix(v_tmpPath, sizeof(v_tmpPath), p_path, ".tmp", v_caller)) return false;
 
+    char v_bakOldPath[A20_Const::LEN_PATH + 12];
+    bool v_haveBakOld = _buildPathWithSuffix(v_bakOldPath, sizeof(v_bakOldPath), p_path, ".bak.old", v_caller);
+
     if (LittleFS.exists(v_tmpPath)) LittleFS.remove(v_tmpPath);
+
+    // 저장 형식: 항상 압축 JSON (LittleFS 256 KB 공간 절약 — pretty 대비 약 1/2).
+    // p_pretty는 호출부 호환용으로만 남기고 사용하지 않는다.
+    (void)p_pretty;
+    const size_t v_expect = measureJson(p_doc);
+
+    // 공간 부족 시 백업 양보: .tmp(블록 올림) + 여유 2블록이 없으면 이 파일의 .bak.old → .bak 순으로 지운다.
+    // 본 파일은 아래 쓰기 검증을 통과하기 전까지 건드리지 않는다.
+    if (p_useBackup) {
+        const size_t v_blk  = 4096;
+        const size_t v_need = ((v_expect + v_blk - 1) / v_blk + 2) * v_blk;
+        auto         v_free = []() -> size_t {
+            const size_t v_t = LittleFS.totalBytes(), v_u = LittleFS.usedBytes();
+            return (v_t > v_u) ? (v_t - v_u) : 0;
+        };
+        if (v_free() < v_need && v_haveBakOld && LittleFS.exists(v_bakOldPath)) {
+            LittleFS.remove(v_bakOldPath);
+            CL_D10_Logger::log(EN_L10_LOG_WARN, "[A40][%s] low space: removed %s", v_caller, v_bakOldPath);
+        }
+        if (v_free() < v_need && LittleFS.exists(v_bakPath)) {
+            LittleFS.remove(v_bakPath);
+            CL_D10_Logger::log(EN_L10_LOG_WARN, "[A40][%s] low space: removed %s", v_caller, v_bakPath);
+        }
+    }
 
     File v_file = LittleFS.open(v_tmpPath, "w");
     if (!v_file) {
@@ -192,17 +219,32 @@ bool Save_JsonDoc2File_V21(const char* p_path, const JsonDocument& p_doc, bool p
         return false;
     }
 
-    size_t v_bytes = p_pretty ? serializeJsonPretty(p_doc, v_file) : serializeJson(p_doc, v_file);
+    // 쓰기 검증: 예상 크기 = 직렬화 반환 크기 = 닫은 뒤 파일 크기가 모두 같아야 본 파일을 교체한다.
+    // (FS 공간 부족 시 부분 쓰기된 .tmp가 본 파일을 덮어써 설정이 비워지는 것을 막는다)
+    size_t v_bytes = serializeJson(p_doc, v_file);
     v_file.close();
 
-    if (v_bytes == 0) {
-        CL_D10_Logger::log(EN_L10_LOG_ERROR, "[A40][%s] write failed: %s", v_caller, v_tmpPath);
+    size_t v_onDisk = 0;
+    if (v_bytes > 0 && v_bytes == v_expect) {
+        File v_chk = LittleFS.open(v_tmpPath, "r");
+        if (v_chk) {
+            v_onDisk = v_chk.size();
+            v_chk.close();
+        }
+    }
+
+    if (v_expect == 0 || v_bytes != v_expect || v_onDisk != v_expect) {
+        CL_D10_Logger::log(EN_L10_LOG_ERROR,
+                           "[A40][%s] write verify failed: %s (expect=%u written=%u disk=%u free=%u)",
+                           v_caller,
+                           v_tmpPath,
+                           (unsigned)v_expect,
+                           (unsigned)v_bytes,
+                           (unsigned)v_onDisk,
+                           (unsigned)(LittleFS.totalBytes() - LittleFS.usedBytes()));
         LittleFS.remove(v_tmpPath);
         return false;
     }
-
-    char v_bakOldPath[A20_Const::LEN_PATH + 12];
-    bool v_haveBakOld = _buildPathWithSuffix(v_bakOldPath, sizeof(v_bakOldPath), p_path, ".bak.old", v_caller);
 
     if (LittleFS.exists(p_path)) {
         if (p_useBackup) {

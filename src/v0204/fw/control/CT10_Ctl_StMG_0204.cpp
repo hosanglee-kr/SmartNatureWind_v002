@@ -5,7 +5,7 @@
  * 모듈명   : Smart Nature Wind 제어 통합 Manager (State Machine)
  * ------------------------------------------------------
  * 기능 요약:
- *  - decideRunSource : 7상태 FSM 실행 소스 우선순위 결정 (Pause/Stop은 checkTriggers 결과 반영)
+ *  - decideRunSource : 7상태 FSM 실행 소스 우선순위 결정 (Pause/Stop은 checkTriggers 결과 반영, 예약 쉼 대상은 IDLE·USER_STOP)
  *  - applyDecision : 결정 적용, nextPauseReason 반영
  *  - CT10_stateToString / CT10_reasonToString
  * 관련 문서:
@@ -64,7 +64,7 @@ const char* CT10_reasonToString(EN_CT10_reason_t p_r) {
 //  [5] useProfileMode + profile  → PROFILE_RUN (미선택 시 IDLE)
 //  [6] UserProfile               → PROFILE_RUN
 //  [7] TIME_INVALID              → TIME_INVALID
-//  [8] Schedule 매칭             → SCHEDULE_RUN
+//  [8] Schedule 매칭             → SCHEDULE_RUN (예약 쉼 대상이면 IDLE·USER_STOP)
 //  [9] IDLE
 // ═══════════════════════════════════════════════════════════
 ST_CT10_Decision_t CL_CT10_ControlManager::decideRunSource() {
@@ -174,6 +174,14 @@ ST_CT10_Decision_t CL_CT10_ControlManager::decideRunSource() {
     {
         ST_A20_SchedulesRoot_t& v_cfg = *g_A20_config_root.schedules;
         int v_activeIdx = findActiveScheduleIndex(v_cfg, true);
+        if (v_activeIdx >= 0 && isScheduleHeld(v_cfg.items[v_activeIdx].schId)) {
+            // 예약 쉼: 이 예약의 이번 구간 안에서 운전이 끝났다 → 구간 끝까지 IDLE·USER_STOP
+            v_d.nextState     = EN_CT10_STATE_IDLE;
+            v_d.reason        = EN_CT10_REASON_USER_STOP;
+            v_d.nextRunSource = EN_CT10_RUN_NONE;
+            v_d.wantSimStop   = true;
+            return v_d;
+        }
         if (v_activeIdx >= 0) {
             v_d.nextState         = EN_CT10_STATE_SCHEDULE_RUN;
             v_d.reason            = EN_CT10_REASON_SCHEDULE_ACTIVE;

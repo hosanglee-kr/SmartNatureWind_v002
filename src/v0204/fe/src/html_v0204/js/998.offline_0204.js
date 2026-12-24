@@ -566,6 +566,8 @@ window.SNW = window.SNW || {};
 
         A.getCurrentSession = async () => (runtime.control.session || { active: false, type: 0 });
         A.setScheduleOverride = async (override) => {
+            // 펌웨어와 같게: false = 예약으로 돌아가기(수동 운전 종료), true = 표시 플래그만
+            if (!override) await A.stopSession();
             runtime.control.manualOverrideSchedule = !!override;
             return { ok: true, override: !!override };
         };
@@ -987,6 +989,10 @@ window.SNW = window.SNW || {};
             return { result: 'created', id: list.length - 1 };
         };
         A.deleteWindProfile = async (id) => {
+            const presets0 = (cache.windDict && cache.windDict.windDict && cache.windDict.windDict.presets) || [];
+            if (presets0[id] && String(presets0[id].code || '').toUpperCase() === 'OCEAN') {
+                throw new SNW.Api.ApiError(409); // 기본 프리셋 삭제 불가 — 펌웨어와 같게
+            }
             if (cache.windDict && cache.windDict.windDict && cache.windDict.windDict.presets) {
                 cache.windDict.windDict.presets = cache.windDict.windDict.presets.filter((p, i) => i !== id);
                 persistCache('windDict');

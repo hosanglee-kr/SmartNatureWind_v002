@@ -6,7 +6,8 @@
  * ------------------------------------------------------
  * 기능 요약:
  *  - routeWindProfile       : GET/POST   /api/v001/windProfile
- *  - routeWindProfileID     : PUT/DELETE /api/v001/windProfile/{id}
+ *  - routeWindProfileID     : PUT/DELETE /api/v001/windProfile/{id} ({id}=0부터 세는 순번, 기본 프리셋 삭제 409)
+ *  - POST 추가 응답 id : 예약 schId · 프로필 profileId · 프리셋 순번 (성공 조건 순번 >= 0)
  *  - routeSchedules         : GET/POST   /api/v001/schedules
  *  - routeSchedulesID       : PUT/DELETE /api/v001/schedules/{id}
  *  - routeUserProfiles      : GET/POST   /api/v001/user_profiles
@@ -25,11 +26,12 @@
 //  - ESPAsyncWebServer 기본 매처(BackwardCompatible)는 /:id 미지원
 //  - 베이스 경로(/api/v001/{resource}) prefix 매칭 + URL tail 숫자 ID 추출
 // ======================================================
-static bool _crudExtractTailId(AsyncWebServerRequest* p_request, const char* p_prefix, int& r_id) {
+// p_minId: 허용 최솟값 — 예약·프로필은 ID(1부터), 프리셋은 0부터 세는 순번(0)
+static bool _crudExtractTailId(AsyncWebServerRequest* p_request, const char* p_prefix, int& r_id, int p_minId = 1) {
     if (!p_request || !p_prefix) return false;
     if (p_request->hasParam("id")) {
         r_id = p_request->getParam("id")->value().toInt();
-        return r_id > 0;
+        return r_id >= p_minId;
     }
     const String& v_url  = p_request->url();
     const size_t  v_plen = strlen(p_prefix);
@@ -40,7 +42,7 @@ static bool _crudExtractTailId(AsyncWebServerRequest* p_request, const char* p_p
         if (!isDigit((unsigned char)v_tail.charAt(i))) return false;
     }
     r_id = v_tail.toInt();
-    return r_id > 0;
+    return r_id >= p_minId;
 }
 
 // ======================================================
@@ -120,12 +122,12 @@ void CL_W10_WebAPI::routeWindProfile() {
                      JsonDocument v_doc;
                      if (!_crudAccumJson(p_request, p_data, p_len, p_index, p_total, v_doc)) return;
 
-                     int v_new_id = CL_C10_ConfigManager::addWindProfileFromJson(v_doc);
+                     int v_new_idx = CL_C10_ConfigManager::addWindProfileFromJson(v_doc); // 순번(0~) 또는 음수 오류
 
                      JsonDocument v_res;
-                     if (v_new_id > 0) {
+                     if (v_new_idx >= 0) {
                          v_res["result"] = "created";
-                         v_res["id"]     = v_new_id;
+                         v_res["id"]     = v_new_idx; // 프리셋은 순번이 곧 /windProfile/{id}
 
                          CL_C10_ConfigManager::saveDirtyConfigs();
                          sendJson(p_request, v_res, 201);
@@ -150,7 +152,7 @@ void CL_W10_WebAPI::routeWindProfileID() {
                      if (!_crudAccumJson(p_request, p_data, p_len, p_index, p_total, v_doc)) return;
 
                      int v_id = 0;
-                     if (!_crudExtractTailId(p_request, W10_Const::HTTP_API_WIND_PROFILE, v_id)) {
+                     if (!_crudExtractTailId(p_request, W10_Const::HTTP_API_WIND_PROFILE, v_id, 0)) {
                          p_request->send(400, "application/json", "{\"error\":\"missing id\"}");
                          return;
                      }
@@ -169,9 +171,19 @@ void CL_W10_WebAPI::routeWindProfileID() {
     s_server->on(W10_Const::HTTP_API_WIND_PROFILE, HTTP_DELETE, [](AsyncWebServerRequest* p_request) {
         if (!requireApiKey(p_request)) return;
         int v_id = 0;
-        if (!_crudExtractTailId(p_request, W10_Const::HTTP_API_WIND_PROFILE, v_id)) {
+        if (!_crudExtractTailId(p_request, W10_Const::HTTP_API_WIND_PROFILE, v_id, 0)) {
             p_request->send(400, "application/json", "{\"error\":\"missing id\"}");
             return;
+        }
+        // 기본 프리셋(OCEAN)은 삭제 불가 — 수정만 허용 (DEC-020-20-03 B)
+        {
+            ST_A20_ConfigRoot_t v_snap;
+            CL_C10_ConfigManager::getRootSnapshot(v_snap);
+            if (v_snap.windDict && v_id < (int)v_snap.windDict->presetCount &&
+                strcasecmp(v_snap.windDict->presets[v_id].code, A20_Const::DEFAULT_PRESET_CODE) == 0) {
+                p_request->send(409, "application/json", "{\"deleted\":false,\"error\":\"default preset cannot be deleted\"}");
+                return;
+            }
         }
         bool v_deleted = CL_C10_ConfigManager::deleteWindProfile((uint16_t)v_id);
 
@@ -210,12 +222,16 @@ void CL_W10_WebAPI::routeSchedules() {
                      JsonDocument v_doc;
                      if (!_crudAccumJson(p_request, p_data, p_len, p_index, p_total, v_doc)) return;
 
-                     int v_new_id = CL_C10_ConfigManager::addScheduleFromJson(v_doc);
+                     int v_new_idx = CL_C10_ConfigManager::addScheduleFromJson(v_doc); // 순번(0~) 또는 음수 오류
 
                      JsonDocument v_res;
-                     if (v_new_id > 0) {
+                     if (v_new_idx >= 0) {
+                         ST_A20_ConfigRoot_t v_snap;
+                         CL_C10_ConfigManager::getRootSnapshot(v_snap);
                          v_res["result"] = "created";
-                         v_res["id"]     = v_new_id;
+                         v_res["id"]     = (v_snap.schedules && v_new_idx < (int)v_snap.schedules->count)
+                                               ? (int)v_snap.schedules->items[v_new_idx].schId
+                                               : v_new_idx;
                          CL_C10_ConfigManager::saveDirtyConfigs();
                          sendJson(p_request, v_res, 201);
                      } else {
@@ -299,12 +315,16 @@ void CL_W10_WebAPI::routeUserProfiles() {
                      JsonDocument v_doc;
                      if (!_crudAccumJson(p_request, p_data, p_len, p_index, p_total, v_doc)) return;
 
-                     int v_new_id = CL_C10_ConfigManager::addUserProfilesFromJson(v_doc);
+                     int v_new_idx = CL_C10_ConfigManager::addUserProfilesFromJson(v_doc); // 순번(0~) 또는 음수 오류
 
                      JsonDocument v_res;
-                     if (v_new_id > 0) {
+                     if (v_new_idx >= 0) {
+                         ST_A20_ConfigRoot_t v_snap;
+                         CL_C10_ConfigManager::getRootSnapshot(v_snap);
                          v_res["result"] = "created";
-                         v_res["id"]     = v_new_id;
+                         v_res["id"]     = (v_snap.userProfiles && v_new_idx < (int)v_snap.userProfiles->count)
+                                               ? (int)v_snap.userProfiles->items[v_new_idx].profileId
+                                               : v_new_idx;
                          CL_C10_ConfigManager::saveDirtyConfigs();
                          sendJson(p_request, v_res, 201);
                      } else {

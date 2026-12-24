@@ -430,7 +430,7 @@ window.SNW = window.SNW || {};
 
 
 
-/* ---- 020.i18n.js (87279 bytes) ---- */
+/* ---- 020.i18n.js (87430 bytes) ---- */
 // =========================================================
 // 소스명   : 020.i18n.js
 // 레이어   : Layer 0 (기반)
@@ -971,6 +971,7 @@ window.SNW = window.SNW || {};
             // =====================================================
             'windprofile.title': '바람 프리셋 관리',
             'windprofile.add': '프리셋 추가',
+            'windprofile.limitReached': '최대 10개까지 둘 수 있습니다',
             'windprofile.code': '코드 (영문)',
             'windprofile.intensity': '강도',
             'windprofile.variability': '변동성',
@@ -1744,6 +1745,7 @@ window.SNW = window.SNW || {};
             // Windprofile
             'windprofile.title': 'Wind Preset Manager',
             'windprofile.add': 'Add Preset',
+            'windprofile.limitReached': 'Up to 10 presets allowed',
             'windprofile.code': 'Code (English)',
             'windprofile.intensity': 'Intensity',
             'windprofile.variability': 'Variability',

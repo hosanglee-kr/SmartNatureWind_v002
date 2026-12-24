@@ -8,7 +8,7 @@
  *  - CT10_AI::isForbiddenAIFunction : 위험 명령 15종(reboot·factoryReset·ota 등) 대소문자 무시 최우선 차단
  *  - CT10_AI::executeAIAction : Gemini 도구 14종 실행 디스패치 (제어 11 + 조회 3)
  *  - add_profile : 자연어 설명으로 플레이리스트 프로필 생성 (executeAddProfile)
- *  - release_manual_to_schedule : 수동 오버라이드 해제 후 스케줄 복귀
+ *  - release_manual_to_schedule : releaseToSchedule() — 수동 운전(프리셋·고정·플레이리스트) 종료·예약 쉼 해제 후 스케줄 복귀
  *  - CT10_AI::appendAIFunctionDeclarations : Function Declarations 스키마 등록
  *  - 설정은 스냅샷 API로만 읽는다 (g_A20_config_root 직접 역참조 금지)
  * 관련 문서:
@@ -278,9 +278,8 @@ String executeAIAction(const char* p_fn, JsonObjectConst p_args) {
 
     // 11. 스케줄 복귀 (S7: 수동 해제 ➔ 스케줄 무중단 전환)
     if (strcmp(p_fn, "release_manual_to_schedule") == 0) {
-        CL_N10_NvsManager::setManualOvrSchedule(false);
-        CL_CT10_ControlManager::clearManual();
-        return "ok";
+        // 프리셋·고정·플레이리스트 모두 종료 + 예약 쉼 해제 → 지금 예약을 곧바로 실행
+        return CL_CT10_ControlManager::releaseToSchedule() ? "ok" : "busy";
     }
 
     // 12. 스케줄 추가

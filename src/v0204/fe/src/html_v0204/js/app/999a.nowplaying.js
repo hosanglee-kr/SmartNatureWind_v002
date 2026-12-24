@@ -749,9 +749,17 @@ window.SNW = window.SNW || {};
                 </p>
             </div>`;
 
+        // 예약이 지금 활성이면 '예약으로 돌아가기'(수동 종료 + 예약 쉼 해제 → 예약 즉시 실행),
+        // 아직 오지 않았으면 수동 정지만(활성 구간이 없어 쉼이 걸리지 않으므로 예약은 정시에 돈다)
+        const activeNow = !(ps.remainMin > 0);
         SNW.UI.modal('⏰ 스케줄 충돌 안내', content,
             async () => {
                 try {
+                    if (activeNow) {
+                        await SNW.Api.setScheduleOverride(false);
+                        if (SNW.ToastUtil) SNW.ToastUtil.success('수동 재생 종료 · 예약 실행');
+                        return true;
+                    }
                     await SNW.Api.stopSession();
                     if (SNW.ToastUtil) SNW.ToastUtil.success('수동 재생 종료 · 다음 스케줄 대기');
                     return true;
@@ -762,7 +770,7 @@ window.SNW = window.SNW || {};
             },
             null,
             {
-                okLabel: '⏹ 수동 정지',
+                okLabel: activeNow ? '⏹ 수동 정지 · 예약 실행' : '⏹ 수동 정지',
                 cancelLabel: '계속 수동 유지',
                 width: '400px'
             }

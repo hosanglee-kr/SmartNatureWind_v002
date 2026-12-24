@@ -15,7 +15,7 @@
     node/esbuild 미가용·변환 오류 시 청크 단위 concat 원문 폴백 + WARN(--strict-minify/V0204_STRICT_MINIFY=1이면 exit 1)
   - [3/6] HTML 셸: index.html, 번들 참조에 ?v=<번들 5종 SHA-256 10자리>
   - gzip은 전 경로 _write_gz_deterministic()(mtime=0, 파일명 공백) — 같은 입력이면 dist 바이트 동일, .gz는 fe/dist/에만 생성
-  - [4/6] 기타 자산 복사(오프라인 2종 제외) / [5/6] JSON 복사 fe/src/json → fe/dist/json
+  - [4/6] 기타 자산 복사(오프라인 2종 제외) / [5/6] JSON 압축 복사 fe/src/json → fe/dist/json(공백 제거), 끝나면 fe/dist 빈 폴더 제거
   - [5.5] 번들 예산: lib/fe_budget_0204.py(warn|strict, 우선순위 CLI > ENV V0204_BUDGET_MODE > tool_config > warn)
   - [6/6] 오프라인 zip: fe/dist/ 전체 압축(최신 ZIP_KEEP개 보존, geminiApiKey·Wi-Fi pass 마스킹)
   - 비밀값: buildfs/uploadfs(SCons)에서만 .env의 Gemini 키·Wi-Fi 비밀번호를 스테이징 사본에 주입, 빌드 후 복원
@@ -565,8 +565,25 @@ def process_other_assets(src_dir: Path, dst_dir: Path) -> int:
 
 
 # ============================================================
-# [5/6] JSON 원본 복사
+# [5/6] JSON 압축 복사 (LittleFS 256 KB 절약: 들여쓰기 제거, 키 순서 유지)
 # ============================================================
+def _write_json_compact(dst: Path, data) -> None:
+    """배포본 JSON 쓰기 단일 경로 — 압축(공백 없음)·UTF-8·끝 줄바꿈 없음. 같은 입력이면 같은 바이트."""
+    dst.write_bytes(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+
+def _remove_empty_dirs(root: Path) -> int:
+    """배포본 아래 빈 폴더 제거(LittleFS는 폴더마다 메타데이터 블록 2개를 쓴다). 제거 개수 반환."""
+    n = 0
+    if not root.is_dir():
+        return 0
+    for d in sorted((x for x in root.rglob("*") if x.is_dir()), key=lambda x: len(x.parts), reverse=True):
+        if not any(d.iterdir()):
+            d.rmdir()
+            n += 1
+    return n
+
+
 def copy_json_assets(project_root: Path) -> int:
     src_dir = project_root / "src" / "v0204" / "fe/src" / JSON_SRC_SUBDIR
     dst_dir = project_root / "src" / "v0204" / "fe/dist" / JSON_DST_SUBDIR
@@ -583,13 +600,13 @@ def copy_json_assets(project_root: Path) -> int:
     total = 0
     for f in sorted(src_dir.glob("*.json")):
         dst = dst_dir / f.name
-        shutil.copy2(f, dst)
-        sz = f.stat().st_size
+        _write_json_compact(dst, json.loads(f.read_text(encoding="utf-8")))
+        sz = dst.stat().st_size
         total += sz
-        _log(f"  [JSON] {f.name:<36} {sz:>7,} B", tag="json")
+        _log(f"  [JSON] {f.name:<36} {f.stat().st_size:>7,} B -> {sz:>7,} B", tag="json")
         count += 1
 
-    _log(f"  JSON 총 {count} 파일, {total:,} B 복사 완료", tag="json")
+    _log(f"  JSON 총 {count} 파일, {total:,} B 압축 복사 완료", tag="json")
 
     # [5.5] 로컬 src/v0204/.env/.gemini_key에서 Gemini API Key 읽어 스테이징 cfg_system_0204.json의 키 값만 교체
     src_key    = project_root / "src" / "v0204" / ".env" / ".gemini_key"
@@ -612,7 +629,7 @@ def copy_json_assets(project_root: Path) -> int:
             sys_data = json.loads(staged_sys.read_text(encoding="utf-8"))
             sec = sys_data.setdefault("security", {})
             sec["geminiApiKey"] = api_key
-            staged_sys.write_text(json.dumps(sys_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            _write_json_compact(staged_sys, sys_data)
             _log("  [ENV] Gemini API key injected into staged cfg_system_0204.json for LittleFS", tag="json")
 
     # [5.6] 로컬 src/v0204/.env/.wifi_secrets.json 의 Wi-Fi 비밀번호를 스테이징 cfg_wifi_0204.json 에만 주입 (0204_017 D-13)
@@ -647,7 +664,7 @@ def _inject_wifi_secrets(project_root: Path, dst_dir: Path) -> None:
         if isinstance(net, dict) and net.get("ssid") in sta_map and sta_map[net["ssid"]]:
             net["pass"] = sta_map[net["ssid"]]
             n_sta += 1
-    staged.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _write_json_compact(staged, data)
     _log(f"  [ENV] Wi-Fi 비밀번호 주입: AP {n_ap}건, STA {n_sta}건 (staged cfg_wifi_0204.json, 값 비표시)", tag="json")
 
 
@@ -884,6 +901,10 @@ def run_staging(
             rc = step()
             if rc != 0:
                 break
+        if rc == 0:
+            n_rm = _remove_empty_dirs(project_root / "src" / "v0204" / "fe" / "dist")
+            if n_rm:
+                _log(f"  빈 폴더 {n_rm}개 제거 (fe/dist)", tag="assets")
 
     if make_zip and rc == 0:
         rc |= build_offline_zip(project_root, include_gz=include_gz)
@@ -933,7 +954,7 @@ if is_scons:
                 src_sys = _proj / "src" / "v0204" / "fe/src" / JSON_SRC_SUBDIR / _name
                 dst_sys = _proj / "src" / "v0204" / "fe/dist" / JSON_DST_SUBDIR / _name
                 if src_sys.is_file() and dst_sys.is_file():
-                    shutil.copy2(src_sys, dst_sys)
+                    _write_json_compact(dst_sys, json.loads(src_sys.read_text(encoding="utf-8")))
                     _log(f"  [ENV] Restored staged {_name} to clean state", tag="json")
 
         env.AddPostAction("buildfs", _restore_staged_sys)   # type: ignore

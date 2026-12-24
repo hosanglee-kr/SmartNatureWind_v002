@@ -8,7 +8,7 @@
  *  - 싱글턴 래퍼(begin/tick/setMode/applyManual…), begin(CL_P10_PWM&), setMotion, reloadAll
  *  - tickLoop : 제어 틱 (트리거·FSM·세그먼트·쾌적·시뮬), applyMotionSimConfigToSim
  *  - 위임 메서드 : feedPIR / patchSimFromJson / exportSimJson
- *  - 세션 : startSession(3-way 위임)·start*Manual·pauseSession·resumeSession·stopSession·updateActiveSessionRule
+ *  - 세션 : startSession(3-way 위임)·start*Manual·pauseSession·resumeSession·stopSession(예약 쉼 걸기)·releaseToSchedule·updateActiveSessionRule
  *  - 세션 타이머 : setSessionAutoOff / clearSessionAutoOff / getSessionAutoOffRemainSec / getTimerDurationMin
  *  - 세션 조회 : isSessionActive / isSessionPaused / getSessionSnapshot, updatePendingScheduleInfo
  * 관련 문서:
@@ -917,6 +917,9 @@ bool CL_CT10_ControlManager::stopSession() {
         return false;
     }
 
+    // ⓪ 예약 쉼: 활성 예약 구간 안에서 멈추면 그 예약은 이번 구간 끝까지 재시작하지 않는다(STATE §2 판정 9단계)
+    self.armScheduleHold();
+
     // ① 물리 정지
     self.sim.stop();
     if (self.pwm) self.pwm->setDutyPercent(0.0f);
@@ -928,6 +931,7 @@ bool CL_CT10_ControlManager::stopSession() {
     // ③ 실행 상태 전체 리셋
     memset(&self.overrideState, 0, sizeof(self.overrideState));
     self.runSource       = EN_CT10_RUN_NONE;
+    self.useProfileMode  = false; // 프로필 모드 해제 — 정지 뒤 예약 판정이 다시 이루어지게(STATE §2 F-5)
     self.curProfileIndex = -1;
     memset(&self.profileSegRt, 0, sizeof(self.profileSegRt));
     self.profileSegRt.index = -1;
@@ -961,6 +965,26 @@ bool CL_CT10_ControlManager::stopSession() {
     CL_MON_Monitor::pushSessionEvent(EN_MON_EVENT_SESSION_END, "세션 종료", (uint8_t)v_oldType, (uint8_t)v_oldTrg, 0, 0, v_oldProfNo, 0);
 
     CL_D10_Logger::log(EN_L10_LOG_INFO, "[CT10] stopSession()");
+    return true;
+}
+
+// --------------------------------------------------
+// releaseToSchedule — 예약으로 돌아가기 (화면 '수동 정지 · 예약 실행', AI release_manual_to_schedule)
+//  - 수동 운전 종료(stopSession) → 예약 쉼 해제 → manualOvrSchedule false. 다음 판정에서 지금 예약이 곧바로 돈다
+// --------------------------------------------------
+bool CL_CT10_ControlManager::releaseToSchedule() {
+    auto&                       self = instance();
+    CL_A40_MutexGuard_Semaphore v_guard(s_stateMutex, G_A40_MUTEX_TIMEOUT_100, __func__);
+    if (!v_guard.isAcquired()) return false;
+
+    stopSession(); // 재귀 mutex — 정지할 것이 없으면 no-op
+
+    memset(&self._schHold, 0, sizeof(self._schHold));
+    if (CL_N10_NvsManager::isManualOvrSchedule()) CL_N10_NvsManager::setManualOvrSchedule(false);
+
+    self.markDirty("state");
+    self.markDirty("summary");
+    CL_D10_Logger::log(EN_L10_LOG_INFO, "[CT10] releaseToSchedule(): hold cleared");
     return true;
 }
 

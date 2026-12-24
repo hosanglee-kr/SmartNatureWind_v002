@@ -9,7 +9,7 @@
  *  -                POST  /api/v001/session/pause · /resume · /stop
  *  -                PATCH /api/v001/session/rule
  *  -                GET   /api/v001/session/current
- *  -                POST  /api/v001/session/schedule-override
+ *  -                POST  /api/v001/session/schedule-override (false → releaseToSchedule, true → 표시 플래그만)
  *  - CL_CT10_ControlManager 세션 생명주기 인터페이스 연동(세션 유형·트리거 문자열 파싱)
  * 관련 문서:
  *  - API §4.2 · API §4.3 · API §4.9 · FLOW §4.1 · CONTRACT §5.1
@@ -277,7 +277,11 @@ void CL_W10_WebAPI::routeSession() {
                      if (!_sessAccumJson(p_request, p_data, p_len, p_index, p_total, v_in)) return;
 
                      bool v_override = v_in["override"] | false;
-                     CL_N10_NvsManager::setManualOvrSchedule(v_override);
+                     if (v_override) {
+                         CL_N10_NvsManager::setManualOvrSchedule(true); // 표시 플래그만
+                     } else {
+                         CL_CT10_ControlManager::releaseToSchedule(); // 수동 운전 종료 + 예약 쉼 해제
+                     }
 
                      JsonDocument v_out;
                      v_out["ok"]       = true;

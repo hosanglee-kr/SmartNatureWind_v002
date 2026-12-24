@@ -44,12 +44,16 @@ SNW.Page = SNW.Page || {};
             const listSlot = this.el.querySelector('[data-slot="list"]');
             if (!listSlot) return;
             const t = (k, fb) => SNW.I18n ? SNW.I18n.t(k) : fb;
-            listSlot.innerHTML = `<div class="snw-toolbar"><button type="button" class="snw-btn snw-btn-primary" data-action="add-preset">${t('windprofile.add', '프리셋 추가')}</button></div>`;
+            // 프리셋 상한 10(펌웨어 EN_A20_WINDPRESET_COUNT) — 꽉 차면 '추가'를 끄고 이유를 보여 준다
+            const MAX_PRESETS = 10;
+            const full = this._presets.length >= MAX_PRESETS;
+            listSlot.innerHTML = `<div class="snw-toolbar"><button type="button" class="snw-btn snw-btn-primary" data-action="add-preset"${full ? ' disabled' : ''}>${t('windprofile.add', '프리셋 추가')}</button>${full ? `<span class="snw-hint" style="margin-left:8px;font-size:12px;color:var(--snw-text-dim);">${t('windprofile.limitReached', '최대 10개까지 둘 수 있습니다')}</span>` : ''}</div>`;
             const wrap = document.createElement('div');
             wrap.className = 'snw-profile-list';
             
             this._presets.forEach((p, idx) => {
                 const f = p.factors || {};
+                const isDefault = String(p.code || '').toUpperCase() === 'OCEAN'; // 기본 프리셋은 삭제 불가(펌웨어 409), 수정은 허용
                 const displayName = (SNW.I18n && SNW.I18n.hasKey('preset.' + p.code)) ? SNW.I18n.t('preset.' + p.code) : p.name;
                 wrap.appendChild(SNW.DomUtil.html`
                     <div class="snw-profile-item">
@@ -57,7 +61,7 @@ SNW.Page = SNW.Page || {};
                             <span class="snw-profile-no">#${idx}</span>
                             <span class="snw-profile-name">${displayName} (${p.code})</span>
                             <button class="snw-btn-icon" data-action="edit-preset" data-id="${idx}">✏️</button>
-                            <button class="snw-btn-icon" data-action="del-preset" data-id="${idx}">🗑</button>
+                            <button class="snw-btn-icon" data-action="del-preset" data-id="${idx}" style="${isDefault ? 'display:none' : ''}">🗑</button>
                         </div>
                         <div class="snw-schedule-meta" style="font-size:11px;color:var(--snw-text-dim);flex-wrap:wrap;display:flex;gap:8px;margin-top:4px;">
                             <span>${t('windprofile.intensity', '강도')}: ${f.windIntensity ?? '-'}%</span>

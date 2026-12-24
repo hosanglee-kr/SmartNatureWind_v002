@@ -77,6 +77,8 @@
 | `_pausedExec` | T-async (`CL_CT10_ControlManager::pauseSession`) | T-async (`CL_CT10_ControlManager::resumeSession`) | `CT10::s_stateMutex` | Pause 시 실행 컨텍스트 백업 |
 | `_session.payload.playlist.profileName` | T-async (`CL_CT10_ControlManager::startSession` PLAYLIST) | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | NowPlaying Bar 제목 |
 | `_session.payload.playlist.currentStepStartMs` | T-loop (startSession), T-async (pause/resume 시 시프트) | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | stepRemainSec 계산 기준점 |
+| `_session.payload.playlist.currentStepIdx`·`loopCount`·`currentStepStartMs`·`currentStepDurationMs` (단계 미러) | T-async (startSession), **T-loop (`tickUserProfile` 단계 전환 — PLAYLIST·AUTO_SELECT)** | T-async (`exportStateJson_v02`) | `CT10::s_stateMutex` | 표시 전용(ADR-1). 단계가 바뀌면 갱신 + 모니터 `STEP_CHANGE` 기록 |
+| `_schHold` (`active`·`schId`·`untilMs`) | T-async·T-loop (`armScheduleHold` — `stopSession`·`onTriggerStop` 경유), T-async (`releaseToSchedule` 해제), T-loop (`isScheduleHeld` 만료 해제) | T-loop (`decideRunSource` 9단계, `tickAutoComfort`) | `CT10::s_stateMutex` | 예약 쉼, RAM 전용(재부팅 시 해제). 만료는 `millis()` 기준(SNTP 보정 무관) |
 | `runCtx.state` | T-loop (`applyDecision`) | T-async (`exportStateJson_v02`), T-loop | `CT10::s_stateMutex` | FSM 실제 상태 (session과 별개) |
 | `s_aiUsage` (N10, `ST_N10_AIDailyUsage_t`) | T-async (`reportAIUsage`, `resetAICost`) | T-async (`getAIDailyUsage`) | `N10::s_mutex` | 당일 비용 누적 및 자정 자동 리셋 (NVS 4키 영구화) |
 | `s_dhtCache` (`CT10_Ctl_Basic_0204.cpp` 파일 범위: `temp`·`hum`·`lastReadMs`) | T-dht (`_ct10_readDhtOnce`) | T-loop·T-async (`getCurrentTemperatureMock`·`getCurrentHumidityMock`) | `s_dhtMux` (portMUX) | 초기값 24.0 °C / 55 % |
@@ -127,8 +129,10 @@
 | 6 | `useProfileMode` + 미선택 (F-5) | IDLE | `PROFILE_MODE` | 예 |
 | 7 | `runSource=USER_PROFILE` + 프로필 선택됨 | PROFILE_RUN | `USER_PROFILE_ACTIVE` | 아니오 |
 | 8 | `!TM10::isTimeValid()` | TIME_INVALID | `TIME_NOT_VALID` | 예 |
-| 9 | 스케줄 없음 / 활성 스케줄 있음 | IDLE / SCHEDULE_RUN | `NO_SCHEDULES` / `SCHEDULE_ACTIVE` | — |
+| 9 | 스케줄 없음 / 활성 스케줄이 예약 쉼 대상(`_schHold`) / 활성 스케줄 있음 | IDLE / IDLE / SCHEDULE_RUN | `NO_SCHEDULES` / `USER_STOP` / `SCHEDULE_ACTIVE` | — / 예 / — |
 | 10 | 그 밖 | IDLE | `NO_ACTIVE_SCHEDULE` | — |
+
+**예약 쉼(`_schHold`, RAM 전용)**: 활성 예약 구간 안에서 운전이 끝나면(`stopSession()` — 사용자·AI 정지, 끄기 타이머 만료, 수동 프로그램 완료, 세션 교체 / `onTriggerStop()` — 규칙 정지) 그때 활성인 예약의 `schId`와 이번 구간 끝 시각을 기록한다. 그 예약은 구간 끝까지 9단계에서 IDLE·`USER_STOP`이고, IDLE 자동 쾌적도 기동하지 않는다. 다른 예약·다음 구간은 정상 실행. 끝 시각이 지나면 판정 때 풀리고, `releaseToSchedule()`(화면 `schedule-override` `false`·AI `release_manual_to_schedule`)과 재부팅으로도 풀린다.
 
 ### 2.3 상태 전이표
 
@@ -150,6 +154,7 @@
 
 - `useProfileMode=true`이고 프로필이 선택되지 않았으면(`curProfileIndex<0`) 스케줄로 넘어가지 않고 IDLE을 반환한다(F-5).
 - **근거**: 사용자가 profile 모드를 선택했다면 schedule 실행은 UX 위반
+- **해제 시점**: `useProfileMode`는 `stopSession()`·`onTriggerStop()`(규칙 정지)·`stopUserProfile()`에서 `false`로 되돌린다. 정지 뒤에는 9단계(예약) 판정이 다시 이루어지며, 활성 예약 구간 안이면 예약 쉼(§2 판정 표 9단계)이 적용된다
 
 ---
 
@@ -416,15 +421,19 @@ resumeSession()
 ```text
 stopSession()
   ├─ ① 멱등 확인: 이미 모든 상태가 NONE/IDLE이면 return false (no-op)
+  ├─ ①' 예약 쉼 걸기: armScheduleHold() — 활성 예약 구간 안이면 그 schId를 구간 끝까지 쉼(§2 판정 표 9단계)
   ├─ ② 물리 정지: sim.stop() + pwm 0%
   ├─ ③ 위임 경로 정리 (재귀 mutex):
   │     ├─ overrideState.active → stopOverride()
   │     └─ runSource == USER_PROFILE → stopUserProfile()
-  ├─ ④ 실행 상태 전체 리셋
+  ├─ ④ 실행 상태 전체 리셋 (useProfileMode = false 포함, §2.4)
   ├─ ⑤ 세션 리셋: _session = 0, _session.type = NONE
   ├─ ⑥ NVS 해제: setManualSession(0, false) + setManualOvrSchedule(false)
   └─ ⑦ Monitor 로그 + Dirty: state/metrics/summary
 ```
+
+- **호출 경로**: 사용자·AI 정지, 끄기 타이머 만료(`tickLoop`), 수동 프로그램 완료(`tickUserProfile` — 반복까지 끝나면), 세션 교체(`startSession` ①), `releaseToSchedule()`(정지 뒤 쉼 해제).
+- **규칙 정지**(`onTriggerStop`, AUTOOFF_STOPPED)는 이 경로를 쓰지 않지만 같은 정리를 한다: `useProfileMode=false`, 예약 쉼 걸기, 세션 미러 종료(`SESSION_END` "규칙 정지"). 정지 표시·확인 절차는 그대로.
 
 **Safe Resume 정책 (S-2)**:
 
@@ -496,7 +505,7 @@ pauseMask == 0 일 때만 ENV_PAUSED 해소 (완전 재개)
 |:---:|---|---|:---:|
 | 9 | `AUTOOFF_TIMER` | `timerArmed && 순수 가동 분 >= timerMinutes` (아래 식) | ✅ |
 | 10 | `AUTOOFF_TIME` | `offTime` 도달 (yday 1회) | ✅ |
-| 11 | `USER_STOP` | `CL_CT10_ControlManager::stopSession()` 명시 호출 | ✅ |
+| 11 | `USER_STOP` | 예약 쉼 — 활성 예약이 쉼 대상이라 IDLE(판정 9단계). 상태는 IDLE이며 AUTOOFF 래치가 아니다 | — (확인 불필요) |
 | 12 | `TEMP_LOW_STOP` | `tempLow.mode==STOP && tempC < threshold` | ✅ |
 | 13 | `DI_LOW_STOP` | `diLow.mode==STOP && DI < threshold` | ✅ |
 

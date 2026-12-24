@@ -44,7 +44,7 @@
    - [7.17 웹 UI/UX 레이아웃 및 인터랙션 계약 (UI-5~UI-8)](#717-웹-uiux-레이아웃-및-인터랙션-계약-ui-5ui-8)
    - [7.18 2차 통합 감사 이슈 해결 규약 (AUDIT2-1~AUDIT2-5)](#718-2차-통합-감사-이슈-해결-규약-audit2-1audit2-5)
    - [7.20 Comfort 자동 모드 동시성 규약](#720-comfort-자동-모드-동시성-규약)
-   - [7.21 하드웨어 백엔드 타이머 신뢰성 및 안전 계약 (TIMER-1~TIMER-3)](#721-하드웨어-백엔드-타이머-신뢰성-및-안전-계약-timer-1timer-3)
+   - [7.21 하드웨어 백엔드 타이머 신뢰성 및 안전 계약 (TIMER-1~TIMER-4)](#721-하드웨어-백엔드-타이머-신뢰성-및-안전-계약-timer-1timer-4)
    - [7.22 웹 UI/UX 인터랙션 고도화 및 컴포넌트 격리 계약 (UI-11~UI-13)](#722-웹-uiux-인터랙션-고도화-및-컴포넌트-격리-계약-ui-11ui-13)
    - [7.23 Pause/Stop 이원화 결정 규칙](#723-pausestop-이원화-결정-규칙)
    - [7.24 AUTO_FULL / AUTO_SELECT 위임 계약](#724-auto_full--auto_select-위임-계약)
@@ -342,11 +342,12 @@ startSession(type, trigger, payload) [T-async]
 - **[COMFORT-2] 락 획득 순서 엄수 계약**: `CL_CT10_ControlManager::setAutoComfort(bool)`는 `CT10::s_stateMutex`를 먼저 획득한 상태에서 `CL_N10_NvsManager::setAutoComfort()`(내부 `N10::s_mutex` 획득)를 호출하여 CONTRACT §5.1 순서(`CT10::s_stateMutex` → `N10::s_mutex`)를 엄격히 준수한다.
 - **[UI-10] Comfort 5상태 매트릭스 및 자동 배지 계약**: `autoComfortEnabled`에 의해 기동된 세션은 Now Playing Bar에 `[🌱 자동]` 배지를 상시 동기화 표출하며, 대시보드에서는 5상태(`is-waiting`, `is-running`, `is-user-priority`, `is-suspended`, `OFF`)를 명확히 가시화하고 AutoOff 래치 시 `[재개]` 액션을 제공한다.
 
-### 7.21 하드웨어 백엔드 타이머 신뢰성 및 안전 계약 (TIMER-1~TIMER-3)
+### 7.21 하드웨어 백엔드 타이머 신뢰성 및 안전 계약 (TIMER-1~TIMER-4)
 
 - **[TIMER-1] 하드웨어 백엔드 타이머 신뢰성 계약**: 타이머 설정(`POST /api/v001/control/timer` 또는 AI `set_timer`) 시 백엔드 런타임 타이머(`_session.runtimeAutoOffMin`)에 동기 등록되어, 사용자가 브라우저를 닫거나 단말기 전원이 꺼진 오프라인 상태에서도 10ms 주기 메인 루프에서 기기 자체적으로 세션이 안전하게 정지(`CL_CT10_ControlManager::stopSession()`)된다.
 - **[TIMER-2] Comfort 자동 모드 재기동 억제 계약**: 하드웨어 타이머 만료 시 백엔드는 세션 정지와 동시에 `CL_CT10_ControlManager::setAutoComfort(false)`를 호출하여 자동 모드를 영구 해제함으로써, 5분 후 환경 평가로 인한 원치 않는 기기 재기동을 원천 차단한다.
 - **[TIMER-3] 브라우저-백엔드 동기 실패 경고 계약**: 웹 클라이언트(`TimerManager`)에서 백엔드 타이머 등록 실패 시, 사일런트 무시를 금지하고 `SNW.ToastUtil.warn`을 통해 사용자에게 브라우저 종속 타이머 위험(창 닫힘 시 유실)을 명확히 고지해야 한다.
+- **[TIMER-4] 만료 시 예약 쉼**: 타이머 만료의 `stopSession()`은 활성 예약 구간 안이면 그 예약을 구간 끝까지 쉬게 한다(STATE §2 판정 표 9단계). 만료 직후 같은 예약이 다시 켜지지 않는다.
 
 ### 7.22 웹 UI/UX 인터랙션 고도화 및 컴포넌트 격리 계약 (UI-11~UI-13)
 

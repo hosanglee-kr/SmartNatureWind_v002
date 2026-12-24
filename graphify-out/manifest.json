@@ -48,9 +48,9 @@
     "semantic_hash": "d90081cea648438a8289e8bedd870543"
   },
   "AGENTS.md": {
-    "mtime": 1798073709.5389497,
-    "seen": 1798074923.2971303,
-    "ast_hash": "1f7b0081ceb36b43135a55881101a200",
+    "mtime": 1798075666.7021468,
+    "seen": 1798075726.991371,
+    "ast_hash": "8f32a11e3a0f6ec44ebcd34f14c3b9f9",
     "semantic_hash": ""
   },
   "tools/approve_backend.py": {
@@ -1236,9 +1236,9 @@
     "semantic_hash": ""
   },
   "tools/trailer_lint_allow.txt": {
-    "mtime": 1797954115.2532742,
-    "seen": 1797954597.5484889,
-    "ast_hash": "8cfed042e8ec06ea57a4805ebff24d2b",
+    "mtime": 1798075687.7956164,
+    "seen": 1798075726.991371,
+    "ast_hash": "5930f05f9aa1c77e4dab8eec6cefa6bf",
     "semantic_hash": ""
   },
   "tools/graphify_hook.py": {

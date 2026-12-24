@@ -6,7 +6,7 @@
   - sources.json(원천 목록)과 카탈로그(0204_020_15_inventory_01.md)를 대조해 빠진 항목을 보고한다
     · 라우트·사이드바·하단 탭 → UF 행 / API 경로·메서드·화면 클라이언트 메서드·AI 도구 → AP 행
     · 설정 JSON 키·NVS 키 → CF 행 / 제어 엔진 열거자 → ER 행
-  - --task: 모든 UF·ER·CF·AP 행의 `사용자 과업` 열(끝에서 두 번째)이 채워졌는지 검사(P2 이후)
+  - --task: 모든 UF·ER·CF·AP 행의 `사용자 과업` 열(끝에서 두 번째)이 채워졌고 과업 코드(J1~J8·S1~S3·D·X)인지 검사(P2 이후)
   - --trace: 모든 행의 `목표 대응` 열(마지막)이 채워졌는지 검사(P5 이후)
   - ID 중복도 검사한다. 오류가 있을 때만 exit 1
 관련 문서:
@@ -45,6 +45,9 @@ def parse_rows(md: str):
 
 def has_token(text: str, token: str) -> bool:
     return re.search(r"(?<![\w/.-])" + re.escape(token) + r"(?![\w-])", text) is not None
+
+
+TASK_CODES = {"J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "S1", "S2", "S3", "D", "X"}  # prd §2.2
 
 
 def main() -> int:
@@ -149,6 +152,11 @@ def main() -> int:
             for rid, cells, no, _ in rows[p]:
                 if len(cells) < 3 or not cells[col] or cells[col] in ("—", "-"):
                     errs.append(f"{TAG} ERROR {code} {rid} {inv_path.name}:{no} — {label} 열이 비어 있음 — 값을 채운다")
+                elif code == "C09":
+                    bad = [t for t in cells[col].split("·") if t.strip() not in TASK_CODES]
+                    if bad:
+                        errs.append(f"{TAG} ERROR C11 {rid} {inv_path.name}:{no} — 알 수 없는 과업 코드 {bad} — "
+                                    f"J1~J8·S1~S3·D·X 중에서 쓴다(prd §2.2)")
 
     for e in errs:
         print(e)

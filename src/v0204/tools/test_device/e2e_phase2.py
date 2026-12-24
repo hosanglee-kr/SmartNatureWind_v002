@@ -80,10 +80,10 @@ def test_t158_pir_pause_resume():
         'type': 'PRESET',
         'payload': {
             'presetCode': 'OCEAN',
-            'rule': {'pirPause': {'enabled': True, 'holdSec': 5}}
+            'rule': {'pirPause': {'enabled': True, 'holdSec': 10}}  # 펌웨어 하한 10초(SPEC §4.2 pirPause.holdSec)
         }
     })
-    time.sleep(6)
+    time.sleep(12)
     st = get_state()
     ctrl = st.get('control', {})
     # pauseReason 은 control.session 하위로 노출(API §4.2) — 기존 control.pauseReason 참조 정정

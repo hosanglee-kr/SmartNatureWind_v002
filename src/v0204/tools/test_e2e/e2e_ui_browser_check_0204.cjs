@@ -264,6 +264,21 @@ async function runE2EUIInspection() {
         const hasAutoComfortBox = await deskPage.locator('[data-slot="auto-comfort-box"]').isVisible();
         record('[환경] 탭 전환 및 Comfort 자동모드 토글 박스 표시', isEnvVisible && hasAutoComfortBox);
 
+        // 1-4b) [0204_020 REQ-07] 홈 상태 칸 습도(/state humidity)·불쾌지수(/comfort di)가 "--"가 아님
+        // /comfort 조회(대시보드 _refreshContext, 10초 주기)가 끝날 때까지 최대 12초 기다린다(첫 조회를 놓친 경우 다음 주기까지)
+        await deskPage.waitForFunction(() => {
+            const el = document.querySelector('[data-slot="sensors-summary"]');
+            return el && /DI\):\s*\d/.test(el.innerText);
+        }, null, { timeout: 12000 }).catch(() => {});
+        const senText = (await deskPage.locator('[data-slot="sensors-summary"]').innerText().catch(() => '')) || '';
+        const humOk = /습도:\s*\d+%/.test(senText);
+        const diOk = /DI\):\s*\d+(\.\d)?/.test(senText);
+        const diDiag = (humOk && diOk) ? '' : await deskPage.evaluate(async () => {
+            try { const c = await SNW.Api.getComfort(); return ` getComfort.di=${c && c.di} offline=${!!window.SNW_OFFLINE}`; }
+            catch (e) { return ` getComfort 오류=${e && (e.status || e.message)}`; }
+        });
+        record('[환경] 습도·불쾌지수 표시 ("--" 아님)', humOk && diOk, senText.replace(/\s+/g, ' ').slice(0, 120) + diDiag);
+
         // 1-5) [🌿 프리셋] 탭 전환 및 10대 자연풍 프리셋 그리드 지연 렌더링
         await deskPage.click('[data-dash-tab="preset"]');
         await deskPage.waitForTimeout(400);
@@ -277,6 +292,31 @@ async function runE2EUIInspection() {
         const isAiPage = deskPage.url().includes('#/ai');
         const isSidebarStillThere = await deskPage.locator('#snw-sidebar').isVisible();
         record('페이지 이동 후에도 데스크톱 사이드바 유지 (영구 고정)', isAiPage && isSidebarStillThere);
+
+        // 1-6b) [0204_020 REQ-08] Wi-Fi 화면 NTP 입력란이 응답 루트 timeCfg 값을 보여 줌 (기본값과 다른 값으로 확인)
+        await deskPage.evaluate(() => {
+            const orig = SNW.Api.getSystem.bind(SNW.Api);
+            SNW.Api.getSystem = async (...a) => {
+                const d = await orig(...a);
+                return Object.assign({}, d, { timeCfg: Object.assign({}, (d && d.timeCfg) || {}, { ntpServer: 'e2e.ntp.example' }) });
+            };
+            // 배포본 모드는 기본 레벨이 L3 미만일 수 있다 → 이 점검에서만 L4로 올리고 새로고침 없이 이동
+            window.__e2ePrevLevel = SNW.LevelUtil ? SNW.LevelUtil.current() : null;
+            if (SNW.LevelUtil && !SNW.LevelUtil.atLeast('L3')) SNW.LevelUtil.set('L4', { reload: false });
+            location.hash = '#/settings/network';
+        });
+        await deskPage.waitForSelector('#ntp-server', { timeout: 5000 }).catch(() => {});
+        const ntpVal = await deskPage.locator('#ntp-server').inputValue().catch(() => '');
+        const ntpDiag = ntpVal ? '' : await deskPage.evaluate(() => {
+            const slot = document.querySelector('[data-slot="time-config"]');
+            return ` hash=${location.hash} slot=${slot ? (slot.innerHTML.trim().slice(0, 60) || '(빈 칸)') : '없음'}`;
+        });
+        record('Wi-Fi 화면 NTP 서버 = 응답 timeCfg 값', ntpVal === 'e2e.ntp.example', (ntpVal || '(없음)') + ntpDiag);
+        await deskPage.evaluate(() => {
+            if (SNW.LevelUtil && window.__e2ePrevLevel && SNW.LevelUtil.current() !== window.__e2ePrevLevel) {
+                SNW.LevelUtil.set(window.__e2ePrevLevel, { reload: false });
+            }
+        });
 
         // 복귀 및 스크린샷 (Fresh Start #/home)
         await deskPage.click('#snw-sidebar a[href="#/home"]');

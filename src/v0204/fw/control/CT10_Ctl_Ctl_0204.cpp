@@ -928,6 +928,7 @@ bool CL_CT10_ControlManager::stopSession() {
     // ③ 실행 상태 전체 리셋
     memset(&self.overrideState, 0, sizeof(self.overrideState));
     self.runSource       = EN_CT10_RUN_NONE;
+    self.useProfileMode  = false; // 프로필 모드 해제 — 정지 뒤 예약 판정이 다시 이루어지게(STATE §2 F-5)
     self.curProfileIndex = -1;
     memset(&self.profileSegRt, 0, sizeof(self.profileSegRt));
     self.profileSegRt.index = -1;

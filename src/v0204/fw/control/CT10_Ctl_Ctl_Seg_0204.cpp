@@ -6,7 +6,9 @@
  * ------------------------------------------------------
  * 기능 요약:
  *  - tickOverride / tickUserProfile / tickSchedule : 실행 소스별 틱
- *  - tickSegmentSequence(스케줄·프로필) : 세그먼트 on/off 순차 진행, PRESET 모드에서만 시뮬 self-heal
+ *  - tickUserProfile : 수동 프로필 틱, 반복까지 끝나면 stopSession, 세션 미러 단계 동기화·단계 전환 모니터 기록
+ *  - tickSegmentSequence(스케줄·프로필) : 세그먼트 on/off 순차 진행(꺼짐 0분이면 곧바로 다음 단계),
+ *    PRESET 모드에서만 시뮬 self-heal(REST 단계 제외)
  *  - applySegmentOn(스케줄·프로필) / applySegmentOff
  *  - updateRunCtxOnSegmentOn_Schedule / _Profile / updateRunCtxOnSegmentOff : runCtx 스냅샷 갱신
  * 관련 문서:
@@ -18,6 +20,7 @@
 #include "CT10_Ctl_0204.h"
 
 #include "A40_Com_Utils_0204.h"
+#include "CT10_Monitor_0204.h"
 
 // --------------------------------------------------
 // runCtx snapshot helper (이 파일 전용)
@@ -85,12 +88,43 @@ bool CL_CT10_ControlManager::tickUserProfile() {
     ST_A20_UserProfileItem_t& v_profile = v_cfg.items[(uint8_t)curProfileIndex];
     if (!v_profile.enabled || v_profile.segCount == 0) return false;
 
-    return tickSegmentSequence(
+    bool v_ret = tickSegmentSequence(
         v_profile.repeatSegments,
         v_profile.repeatCount,
         v_profile.segments,
         v_profile.segCount,
         profileSegRt);
+
+    // 반복까지 끝난 수동 프로그램: 세션 정상 종료(사용자 정지와 같은 정리, 예약 구간이면 예약 쉼)
+    //  - 재귀 mutex 보유 컨텍스트라 stopSession() 호출 안전(런타임 타이머 만료와 같은 방식)
+    if (profileSegRt.index >= (int)v_profile.segCount) {
+        CL_D10_Logger::log(EN_L10_LOG_INFO, "[CT10] UserProfile completed (no=%u) -> stopSession",
+                           (unsigned)v_profile.profileNo);
+        stopSession();
+        return false;
+    }
+
+    // 세션 미러 단계 동기화(ADR-1 표시 전용, 판정 미참여) + 단계 전환 모니터 기록
+    if ((_session.type == EN_CT10_SESSION_PLAYLIST || _session.type == EN_CT10_SESSION_AUTO_SELECT) &&
+        profileSegRt.index >= 0) {
+        auto& v_pl = _session.payload.playlist;
+        if (v_pl.currentStepIdx != (uint8_t)profileSegRt.index || v_pl.loopCount != profileSegRt.loopCount) {
+            v_pl.currentStepIdx        = (uint8_t)profileSegRt.index;
+            v_pl.loopCount             = profileSegRt.loopCount;
+            v_pl.currentStepStartMs    = profileSegRt.phaseStartMs;
+            v_pl.currentStepDurationMs = (uint32_t)v_profile.segments[(uint8_t)profileSegRt.index].durationMin * 60000UL;
+            markDirty("state");
+            CL_MON_Monitor::pushSessionEvent(EN_MON_EVENT_STEP_CHANGE,
+                                             "단계 전환",
+                                             (uint8_t)_session.type,
+                                             (uint8_t)_session.trigger,
+                                             v_pl.currentStepIdx,
+                                             v_pl.totalSteps,
+                                             v_pl.profileNo,
+                                             0);
+        }
+    }
+    return v_ret;
 }
 
 // --------------------------------------------------
@@ -239,8 +273,9 @@ bool CL_CT10_ControlManager::tickSegmentSequence(bool p_repeat,
 
     ST_A20_UserProfileSegment_t& v_seg = p_segs[(uint8_t)p_rt.index];
 
-    // [A-1] self-heal: PRESET 모드 전용
-    if (p_rt.onPhase && !sim.active && v_seg.mode == EN_A20_SEG_MODE_PRESET) {
+    // [A-1] self-heal: PRESET 모드 전용. REST 단계는 켜질 때 출력을 끄므로 제외(재적용 반복 방지)
+    if (p_rt.onPhase && !sim.active && v_seg.mode == EN_A20_SEG_MODE_PRESET &&
+        v_seg.type != EN_A20_STEP_TYPE_REST) {
         applySegmentOn(v_seg);
         return true;
     }
@@ -248,23 +283,21 @@ bool CL_CT10_ControlManager::tickSegmentSequence(bool p_repeat,
     uint32_t v_onMs  = (uint32_t)v_seg.onMinutes  * 60000UL;
     uint32_t v_offMs = (uint32_t)v_seg.offMinutes * 60000UL;
 
-    if (p_rt.onPhase && v_onMs > 0 && (v_nowMs - p_rt.phaseStartMs) >= v_onMs) {
-        p_rt.onPhase      = false;
-        p_rt.phaseStartMs = v_nowMs;
-        applySegmentOff();
-    } else if (!p_rt.onPhase && v_offMs > 0 && (v_nowMs - p_rt.phaseStartMs) >= v_offMs) {
+    // 다음 단계로: 순번 증가 → 끝이면 반복·종료 판단 → 다음 단계 켜짐 적용
+    //  - 끝(반복 소진)이면 index == p_count로 남는다(tickUserProfile이 완료로 판단)
+    auto v_advance = [&]() {
         p_rt.index++;
 
         if ((uint8_t)p_rt.index >= p_count) {
             if (!p_repeat) {
                 sim.stop();
-                return true;
+                return;
             }
 
             if (p_repeatCount > 0) {
                 if (p_rt.loopCount + 1 >= p_repeatCount) {
                     sim.stop();
-                    return true;
+                    return;
                 }
                 p_rt.loopCount++;
             }
@@ -274,6 +307,19 @@ bool CL_CT10_ControlManager::tickSegmentSequence(bool p_repeat,
         p_rt.onPhase      = true;
         p_rt.phaseStartMs = v_nowMs;
         applySegmentOn(p_segs[(uint8_t)p_rt.index]);
+    };
+
+    if (p_rt.onPhase && v_onMs > 0 && (v_nowMs - p_rt.phaseStartMs) >= v_onMs) {
+        if (v_offMs == 0) {
+            // 꺼짐 0분(프로필 스텝 기본): 출력을 끄지 않고 곧바로 다음 단계
+            v_advance();
+        } else {
+            p_rt.onPhase      = false;
+            p_rt.phaseStartMs = v_nowMs;
+            applySegmentOff();
+        }
+    } else if (!p_rt.onPhase && v_offMs > 0 && (v_nowMs - p_rt.phaseStartMs) >= v_offMs) {
+        v_advance();
     }
     return true;
 }

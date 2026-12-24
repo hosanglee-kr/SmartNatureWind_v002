@@ -103,6 +103,7 @@ void CL_CT10_ControlManager::stopUserProfile() {
     if (runSource != EN_CT10_RUN_USER_PROFILE) return;
 
     runSource          = EN_CT10_RUN_NONE;
+    useProfileMode     = false; // 프로필 모드 해제(옛 정지 경로도 같은 규칙)
     curProfileIndex    = -1;
     profileSegRt.index = -1;
 

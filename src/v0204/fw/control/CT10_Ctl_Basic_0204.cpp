@@ -20,6 +20,7 @@
 
 #include "A40_Com_Utils_0204.h"
 #include "N10_NvsManager_0204.h"
+#include "CT10_Monitor_0204.h"
 
 #include <DHT.h>
 
@@ -319,6 +320,21 @@ void CL_CT10_ControlManager::onTriggerStop(EN_CT10_reason_t p_reason) {
     curProfileIndex     = -1;
     scheduleSegRt.index = -1;
     profileSegRt.index  = -1;
+    useProfileMode      = false; // 프로필 모드 해제 — 확인 뒤 예약 판정이 다시 이루어지게(STATE §2 F-5)
+
+    // 세션 미러 종료: 정지 표시·확인 절차는 그대로 두고, 끝난 운전이 '실행 중'으로 남지 않게 한다(ADR-1 표시 전용)
+    if (_session.type != EN_CT10_SESSION_NONE) {
+        EN_CT10_session_type_t v_oldType   = _session.type;
+        EN_CT10_trigger_t      v_oldTrg    = _session.trigger;
+        uint16_t               v_oldProfNo = _session.payload.playlist.profileNo;
+
+        memset(&_session, 0, sizeof(_session));
+        _session.type      = EN_CT10_SESSION_NONE;
+        _session.state     = EN_SESSION_COMPLETED;
+        _pausedExec.valid  = false;
+        CL_N10_NvsManager::setManualSession(0, false);
+        CL_MON_Monitor::pushSessionEvent(EN_MON_EVENT_SESSION_END, "규칙 정지", (uint8_t)v_oldType, (uint8_t)v_oldTrg, 0, 0, v_oldProfNo, 0);
+    }
 
     uint32_t v_now           = (uint32_t)millis();
     runCtx.state             = EN_CT10_STATE_AUTOOFF_STOPPED;

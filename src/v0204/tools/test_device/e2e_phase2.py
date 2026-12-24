@@ -591,6 +591,7 @@ def test_t179_step_progress():
              {'stepNo': 30, 'durationMin': 1, 'type': 'FIXED', 'fixedSpeed': 40}]
     try:
         with _TempProfile(_T020_NO + 1, 'T179', steps) as pid:
+            t_from = int((get_state().get('control', {}).get('system') or {}).get('epochNowMs', 0) // 1000)
             req('POST', '/session/start', {'type': 'PLAYLIST', 'payload': {'profileId': pid, 'rule': _RULE_OFF}})
             idx = lambda st: ((st.get('control', {}).get('segment') or {}).get('profileRt') or {}).get('index')
             ok2, st2 = _wait_until(lambda st: idx(st) == 1, 100)
@@ -609,6 +610,9 @@ def test_t179_step_progress():
             s3 = st3.get('control', {}).get('session', {})
             check('T-179c 휴식 단계 종료 → 3단계(고정 세기)·표시 3단계',
                   ok3 and s3.get('currentStep') == 3, _sum020(st3))
+            t_to = int((st3.get('control', {}).get('system') or {}).get('epochNowMs', 0) // 1000) + 1
+            _, summ = _req_code('GET', f'/monitor/session-summary?from={t_from}&to={t_to}')
+            check('T-179d 단계 전환 모니터 기록(stepChanges ≥ 2)', (summ.get('stepChanges') or 0) >= 2, summ)
     finally:
         _reset_after()
 

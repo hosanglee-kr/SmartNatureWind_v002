@@ -82,13 +82,17 @@ def audit(run_checks, ci):
     ps, bs = sections(prog), sections(back)
     warn = []
 
-    # --- 레지스트리 (진행 현황 §2)
-    reg = table_rows(ps.get("2", ""), "| [`")
-    reg_groups = {re.search(r"`([^`]+)`", r[0]).group(1): r for r in reg}
+    # --- 레지스트리 (진행 현황 §2, (그룹, 작업 단위) 다중 행 지원)
+    s2 = ps.get("2", "")
+    headers = table_rows(s2, "| 그룹 ")
+    bl_col = headers[0].index("BL/DEC") if headers and "BL/DEC" in headers[0] else 7
+    reg = table_rows(s2, "| [`")
+    reg_rows = [(re.search(r"`([^`]+)`", r[0]).group(1), r) for r in reg]
+    reg_groups = {g for g, _ in reg_rows}
     dirs = sorted(p.name for p in IMPL.iterdir() if p.is_dir() and re.match(r"^\d{4}_\d{3}$", p.name))
     missing = [d for d in dirs if d not in reg_groups]
-    extra = [g for g in reg_groups if g not in dirs]
-    print(f"[1] 그룹: 폴더 {len(dirs)} · 레지스트리 {len(reg_groups)}")
+    extra = sorted(g for g in reg_groups if g not in dirs)
+    print(f"[1] 그룹: 폴더 {len(dirs)} · 레지스트리 {len(reg_groups)} (행 {len(reg_rows)})")
     for d in missing:
         warn.append(f"레지스트리 누락 그룹: {d}")
     for g in extra:
@@ -109,15 +113,15 @@ def audit(run_checks, ci):
     if dash != agg and not ci:
         warn.append(f"대시보드 미해소 집계 불일치: {dash} ≠ {agg}")
 
-    # --- ID 참조 (레지스트리 BL/DEC 열 = 8번째 칸)
-    for g, r in reg_groups.items():
-        col = r[7] if len(r) > 7 else ""
+    # --- ID 참조 (레지스트리 BL/DEC 열 — 헤더 기반 자동 탐색)
+    for g, r in reg_rows:
+        col = r[bl_col] if len(r) > bl_col else ""
         live = re.sub(r"\([^)]*\)", "", col)  # 괄호 안(이력 설명)은 제외
         for i in ID_RE.findall(live):
             if i in open_bl or i in open_dec:
                 continue
             warn.append(f"{g}: 레지스트리 참조 {i} — 백로그 미해소에 없음{' (해소 이력에 있음)' if i in resolved else ''}")
-    referenced = set(ID_RE.findall(ps.get("2", "")))
+    referenced = set(ID_RE.findall(s2))
     for i in list(open_bl) + list(open_dec):
         if i not in referenced and not ci:
             print(f"    참고: 미해소 {i}는 레지스트리에서 참조되지 않음 (그룹 '—' 항목일 수 있음)")

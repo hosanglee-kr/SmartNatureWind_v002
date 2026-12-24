@@ -6,7 +6,7 @@ description: "구현 계획 문서(impl_plan) 작성·수정 시 Agent SOP 적�
 
 # 구현 계획 문서 규칙 (Agent SOP)
 
-기준: [Agent SOP 적용본 `0204-R007-r09`](../../src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md) (바인딩 §0 · 게이트 §5.2 · 프로젝트 전용 규칙 §P) · 요약: `AGENTS.md` §7 · [공통 원본 `R007-r09`](../../src/v0204/impl_plan/Impl_method/Impl_method_R007.md)
+기준: [Agent SOP 적용본 `0204-R007-r10`](../../src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md) (바인딩 §0 · 게이트 §5.2 · 프로젝트 전용 규칙 §P) · 요약: `AGENTS.md` §7 · [공통 원본 `R007-r10`](../../src/v0204/impl_plan/Impl_method/Impl_method_R007.md)
 
 ## 1. 신규 그룹
 - 그룹 번호는 [진행 현황](../../src/v0204/impl_plan/0204_impl_progress_01.md) 레지스트리 기준 다음 번호를 제안하고, 등록 시 레지스트리에 `📝` 행을 추가한다.

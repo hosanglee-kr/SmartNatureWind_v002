@@ -481,6 +481,13 @@ git push origin v0204-release-<YYYY-MM-DD>
 | T-176 | AUTO_SELECT 중 /simulation 스타일 변경 → trigger 1, type 5 유지, 스타일 유지 | 자동 | `e2e_phase2.py::test_t176_auto_select_manual` | `CL_CT10_ControlManager::markUserManualChange()` · `CL_CT10_ControlManager::tickAutoComfort()` | — |
 | T-177 | AUTO_FULL 중 세기만 변경 → trigger 4 유지 | 자동 | `e2e_phase2.py::test_t177_intensity_not_manual` | `CL_CT10_ControlManager::patchSimFromJson()` · `CL_CT10_ControlManager::markUserManualChange()` | — |
 | T-178 | 부하 전후 /diag stack_hwm (async_tcp 최소 여유) 판정 | 자동 | `e2e_stage8_4.py::test_stack_hwm` | `CL_W10_WebAPI::routeDiag()` | — |
+| T-179 | 프로필 단계 진행·휴식 단계·단계 표시 — 1분 PRESET → REST → FIXED | 자동 | `e2e_phase2.py::test_t179_step_progress` | `CL_CT10_ControlManager::tickSegmentSequence()` · `CL_CT10_ControlManager::tickUserProfile()` | — |
+| T-180 | 반복 없는 프로필 완료 → 세션 종료·IDLE | 자동 | `e2e_phase2.py::test_t180_profile_complete` | `CL_CT10_ControlManager::tickUserProfile()` · `CL_CT10_ControlManager::stopSession()` | — |
+| T-181 | 예약 구간 안 플레이리스트 정지 → 그 구간 쉼(자동 쾌적도 켜지지 않음) → 다음 예약 실행 | 자동 | `e2e_phase2.py::test_t181_schedule_hold` | `CL_CT10_ControlManager::decideRunSource()` · `CL_CT10_ControlManager::stopSession()` · `CL_CT10_ControlManager::tickAutoComfort()` | — |
+| T-182 | 규칙 타이머 정지 + 확인 → 쉼 → '예약으로 돌아가기' 즉시 재개, 플레이리스트 실행 중 돌아가기 | 자동 | `e2e_phase2.py::test_t182_release_to_schedule` | `CL_CT10_ControlManager::onTriggerStop()` · `CL_CT10_ControlManager::releaseToSchedule()` · `CL_CT10_ControlManager::ackEventState()` | — |
+| T-183 | 프로필 상한까지 추가·초과 거절 | 자동 | `e2e_phase2.py::test_t183_profile_cap` | `CL_C10_ConfigManager::addUserProfilesFromJson()` | — |
+| T-184 | 프리셋 순번 0 수정 200, 예약 순번 0 거절 유지, 기본 프리셋 삭제 거절 | 자동 | `e2e_phase2.py::test_t184_preset_index0` | `CL_W10_WebAPI::routeWindProfileID()` · `CL_W10_WebAPI::routeSchedulesID()` | — |
+| T-185 | 예약·프로필 추가 응답 id = 새 항목의 실제 ID(schId·profileId) | 자동 | `e2e_phase2.py::test_t185_create_id` | `CL_W10_WebAPI::routeSchedules()` · `CL_W10_WebAPI::routeUserProfiles()` | — |
 <!-- CATALOG:END -->
 
 ---

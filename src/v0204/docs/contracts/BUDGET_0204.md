@@ -221,7 +221,7 @@ F-05(reload 위임)·F-06(motion sim 위임)·D-1(WS mutex 배치) 적용 상태
 | `index.html.gz` | 2,496 B | 2,482 B | 2,731 B | 90.9% | ✅ |
 | **FE 합계 gzip** | **182,379 B (178.1 KB)** | **134,567 B (131.4 KB)** *(산정 기준 134,340 B)* | **147,774 B (144.3 KB)** | 91.1% | ✅ (strict) |
 
-> **장기 목표 대비 (Minify 후 전 항목 충족)**: JS gz 119,847 B(117.0 KB) < 125 KB ✅ · CSS gz 12,238 B(12.0 KB) < 20 KB ✅ · HTML gz 2,482 B(2.4 KB) < 3 KB ✅ · 합계 131.4 KB < 150 KB ✅. 결정적 gzip(mtime=0)과 내용 해시 캐시 버스팅(`?v=<SHA-256 10자리>`)으로 동일 입력 재스테이징 시 dist 바이트가 동일하다. `fe/dist/json/*.json` 9종(비압축, **25,386 B**)은 판정 대상 외(정보 표기).
+> **장기 목표 대비 (Minify 후 전 항목 충족)**: JS gz 119,847 B(117.0 KB) < 125 KB ✅ · CSS gz 12,238 B(12.0 KB) < 20 KB ✅ · HTML gz 2,482 B(2.4 KB) < 3 KB ✅ · 합계 131.4 KB < 150 KB ✅. 결정적 gzip(mtime=0)과 내용 해시 캐시 버스팅(`?v=<SHA-256 10자리>`)으로 동일 입력 재스테이징 시 dist 바이트가 동일하다. `fe/dist/json/*.json` 9종(gzip 아님, 공백 제거 압축 JSON **15,139 B**)은 판정 대상 외(정보 표기).
 
 ### 8.7 갱신 주기
 
@@ -248,7 +248,7 @@ F-05(reload 위임)·F-06(motion sim 위임)·D-1(WS mutex 배치) 적용 상태
 | **S3 Flash (`firmware.bin`)** | 1,583,296 B (83.3%) *(ELF 1,539,272 B / 81.0%)* | 1,900,544 B (`app0`) | 317,248 B (16.7%) | ✅ OTA 2슬롯 확보 |
 | **C3 RAM** | 95,236 B (29.1%) | 327,680 B | 232,444 B (70.9%) | ✅ BUDGET §6 >100KB 충족 |
 | **C3 Flash (`firmware.bin`)** | 1,742,432 B (91.7%) *(ELF 1,643,219 B / 86.5%)* | 1,900,544 B (`app0`) | 158,112 B (8.3%) | ✅ OTA 2슬롯 확보 |
-| **LittleFS payload (`fe/dist`)** | 159,953 B (61.0%, `gz` 134,567 + `json` 25,386) | 262,144 B (`spiffs`) | 102,191 B (39.0%, 메타데이터 제외) | ✅ `littlefs.bin` 256 KB 수납 |
+| **LittleFS payload (`fe/dist`)** | 150,931 B (57.6%, `gz` 135,792 + `json` 15,139) | 262,144 B (`spiffs`) | 111,213 B (42.4%, 메타데이터 제외) | ⚠ `littlefs.bin` 256 KB 수납. 단 실기 사용량(4 KB 블록·폴더 메타데이터 포함)은 부팅 직후 **245,760 B(60/64블록)** — 설정 저장(`.tmp`+`.bak`)에 남는 블록이 4개뿐이라 백업이 한 세대로 줄어든다. 근본 대책 `BL-052` |
 | **.bss 증가 (D-5)** | +4.8 KB (`s_snapshot`) | - | - | heap 회피, RAM 여유 흡수 |
 | **규칙 스마트 쾌적 증가분** | S3 RAM **+160 B** (104,380 B / 31.9%), S3 Flash ELF **+3,348 B** (1,542,620 B / 81.2%) — `triggerRt.rc*`(2×`MAX_CODE_LEN`+6 B), 비교 기준 버퍼 2×`MAX_CODE_LEN`, 신규 함수 7개. FE 번들 `_total_fe_gz` 135,611 / 147,774 B (91.8%, strict PASS). `/state` `control.session.ruleComfort` 약 150 B 증가 | - | - | ✅ 여유 내 |
 

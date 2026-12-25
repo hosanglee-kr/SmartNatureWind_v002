@@ -1,0 +1,99 @@
+/*
+ * ------------------------------------------------------
+ * 소스명   : _player.css
+ * 레이어   : CSS (번들 common_pages_0204.css)
+ * 모듈명   : Playlist (재생 목록)
+ * ------------------------------------------------------
+ * 기능 요약:
+ *  - .snw-playlist: Wind Studio 프로필 목록·항목(이름·메타·참조·스파크라인·액션)
+ * 관련 문서:
+ *  - SPEC §5.7 · FLOW §14.5
+ * 참고:
+ *  - .snw-playlist-grid(홈 대시보드 빠른 재생 타일)는 _dashboard.css에 있다
+ * ------------------------------------------------------
+ */
+
+.snw-playlist {
+    display: flex;
+    flex-direction: column;
+    gap: var(--snw-spacing, 12px);
+}
+
+.snw-playlist__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--snw-text-dim, #8b949e);
+}
+
+.snw-playlist__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--snw-spacing, 12px);
+}
+
+.snw-playlist-item {
+    background: var(--snw-surface, #1a2028);
+    border: 1px solid var(--snw-border, #2f3844);
+    border-radius: var(--snw-radius-lg, 12px);
+    padding: var(--snw-spacing, 12px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--snw-spacing, 12px);
+    transition: border-color var(--snw-transition-fast, 0.1s ease);
+}
+.snw-playlist-item:hover {
+    border-color: var(--snw-border-hi, #4a5563);
+}
+
+.snw-playlist-item__main {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.snw-playlist-item__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+.snw-playlist-item__name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--snw-text, #e6edf3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1;
+}
+.snw-playlist-item__meta {
+    font-size: 12px;
+    color: var(--snw-text-dim, #8b949e);
+    flex-shrink: 0;
+}
+
+.snw-playlist-item__sparkline {
+    height: 48px;
+    background: var(--snw-bg-2, #0a0f14);
+    border-radius: var(--snw-radius-sm, 4px);
+    overflow: hidden;
+    padding: 4px;
+}
+
+.snw-playlist-item__refs {
+    font-size: 12px;
+    color: var(--snw-text-dim, #8b949e);
+}
+.snw-playlist-item__noref {
+    color: var(--snw-text-faint, #6e7a87);
+    font-style: italic;
+}
+
+.snw-playlist-item__actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}

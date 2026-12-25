@@ -1,9 +1,11 @@
+---
+name: bundle
+description: 프론트엔드 번들 + Gzip — `bundle-frontend` 스킬 절차 실행
+---
+
 # 프론트엔드 번들 + Gzip
 
-## 단계
-1. FE 소스 수정 (`data_v0203_src/html_v0203/`)
-2. `python src/v0203/tools_0203/check_i18n.py --strict` (선택, pio_gzip 내부에서 자동)
-3. `python src/v0203/tools_0203/pio_gzip_0203.py`
-4. `pio run -e esp32-s3-n16r8 -j 12 --target uploadfs`
+`bundle-frontend` 스킬(`.agents/skills/bundle-frontend/SKILL.md`)의 절차를 그대로 따른다.
 
-## 검증
+- FE 소스(`src/v0204/fe/src/html_v0204/`) 수정 후 실행한다. 번들 산출물 직접 편집 금지(AGENTS.md 원칙 3).
+- 절차 본문은 스킬에만 둔다 (0204_017: 워크플로↔스킬 중복 제거).

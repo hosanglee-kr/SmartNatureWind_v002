@@ -1,0 +1,42 @@
+/*
+ * ------------------------------------------------------
+ * 소스명   : _profiles.css
+ * 레이어   : CSS (번들 common_pages_0204.css)
+ * 모듈명   : Profiles·WindProfile 페이지
+ * ------------------------------------------------------
+ * 기능 요약:
+ *  - 프로필 목록, 활성 프로필 카드 강조
+ * 관련 문서:
+ *  - SPEC §4.8
+ * ------------------------------------------------------
+ */
+
+.snw-profile-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--snw-spacing);
+    margin-top: var(--snw-spacing);
+}
+
+.snw-profile-item.is-active {
+    border-left: 3px solid var(--snw-primary);
+    background: rgba(74, 158, 255, 0.05);
+}
+
+.snw-profile-item.is-active .snw-profile-name {
+    color: var(--snw-primary);
+    font-weight: 600;
+}
+
+.snw-profile-item.is-active .snw-profile-no {
+    color: var(--snw-primary);
+}
+
+/* =====================================================
+ * [0204_019 BL-047] _comp_form.css에서 이관 — 프로필 선택기
+ * ===================================================== */
+.snw-profile-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}

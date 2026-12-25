@@ -1,0 +1,23 @@
+{
+  "pages": [
+    {
+      "uri": "/index.html",
+      "path": "/html_v0203/index.html",
+      "label": "Smart Nature Wind",
+      "enable": true,
+      "isMain": true,
+      "order": 10,
+      "pageAssets": [
+        { "uri": "/common_base_0203.css",  "path": "/html_v0203/common_base_0203.css"  },
+        { "uri": "/common_pages_0203.css", "path": "/html_v0203/common_pages_0203.css" },
+        { "uri": "/app_core_0203.js",      "path": "/html_v0203/app_core_0203.js"      },
+        { "uri": "/app_ui_0203.js",        "path": "/html_v0203/app_ui_0203.js"        },
+        { "uri": "/app_pages_0203.js",     "path": "/html_v0203/app_pages_0203.js"     }
+      ]
+    }
+  ],
+  "reDirect": [
+    { "uriFrom": "/", "uriTo": "/index.html" }
+  ],
+  "assets": []
+}

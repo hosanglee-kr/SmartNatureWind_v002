@@ -1,0 +1,7 @@
+{
+  "_meta": {
+    "purpose": "check_mock_reset_0204.py — reset 전후 Deep Equal 비교 전에 제거할 휘발 필드 (fnmatch 패턴, 키 이름 기준·대소문자 구분)",
+    "source": "0204_017 DS-08 §2.8.2"
+  },
+  "patterns": ["uptime*", "*Ts", "*ts", "*Ms", "*ms", "heap*", "rssi", "epoch*", "*Epoch*", "lastUpdate*", "now*"]
+}

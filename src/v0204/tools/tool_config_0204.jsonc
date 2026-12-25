@@ -1,0 +1,32 @@
+{
+  // SmartNatureWind v0204 도구 공통 설정 (0204_017 DS-05)
+  // 우선순위: CLI > ENV(V0204_*) > 본 파일 > 코드 기본값
+  // 로더: lib/tool_common_0204.py, lib/tool_common_0204.cjs
+  "paths": {
+    "fe_src_html": "src/v0204/fe/src/html_v0204",
+    "fe_src_json": "src/v0204/fe/src/json",
+    "fe_dist_html": "src/v0204/fe/dist/html_v0204",
+    "fe_dist_json": "src/v0204/fe/dist/json",
+    "tmp_root": "src/v0204/tools/.tmp"          // ENV V0204_TMP_DIR
+  },
+  "ports": {
+    "e2e_static": 0,      // 0 = OS 빈 포트 자동 할당 (ENV V0204_PORT)
+    "mock_api": 0,        // 0 = OS 빈 포트 자동 할당 (ENV V0204_MOCK_PORT)
+    "fallback_base": 8899 // OS 할당 실패 시 이 포트부터 +1 재시도
+  },
+  "timeouts_ms": {
+    "nav": 15000,
+    "action": 5000,
+    "server_ready": 10000
+  },
+  "e2e": {
+    "headless": true      // ENV V0204_HEADLESS (0/false = 브라우저 표시)
+  },
+  "budget": {
+    "mode": "strict",     // warn | strict (ENV V0204_BUDGET_MODE). P4 strict 전환(Minify 폴백 실행은 warn 강등)
+    "limits_bytes": {}    // 비우면 lib/fe_budget_0204.DEFAULT_LIMITS_BYTES 사용 (SSOT: BUDGET_0204.md §8.5.1)
+  },
+  "tmp": {
+    "keep_runs": 10       // kind별 run_* 보존 개수 (초과분은 오래된 순 삭제)
+  }
+}

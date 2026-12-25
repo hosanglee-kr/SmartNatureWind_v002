@@ -18,8 +18,8 @@
 #   4. 파일시스템 로그 연속성:
 #      - buildfs 실행 로그를 pio-build.log에 append(tee -a)하여 파일시스템 실패 원인 누락을 차단함.
 #   5. 계약 문서 검증:
-#      - build 전 계약 문서 무결성 gate(commit_contracts_0203.py)를 수행하여 계약 위반 머지를 차단함.
-#      - commit_contracts_0203.py를 --dry-run/--strict로 실행.
+#      - build 전 계약 문서 무결성 gate(commit_contracts_0204.py)를 수행하여 계약 위반 머지를 차단함.
+#      - commit_contracts_0204.py를 --dry-run/--strict로 실행.
 #      - 실패 시 build job을 needs 의존으로 자동 스킵하여 조기 실패 유도.
 #   6. 빌드 재현성 (PlatformIO Core 버전 고정):
 #      - PlatformIO Core 6.2.0은 tool-scons 4.41101.0(SCons 4.11.1)을 강제하여
@@ -48,8 +48,15 @@ on:
       - 'lib/**'
       - 'include/**'
       - 'src/**'
-      - '.github/workflows/*.yml'
+      - '.github/workflows/ci_1_build_009.yml'
       - '!**/*.md'
+      - '!graphify-out/**'
+      - '!src_backup/**'
+      - '!src/v0204/docs/**'
+      - '!src/v0204/impl_plan/**'
+      - '!src/v0204/tools/test_unit/**'
+      - '!src/v0204/tools/test_e2e/**'
+      - '!src/v0204/tools/test_device/**'
       - '!src/**/data_*/**'
       - '!src/**/*_backup/**'
 
@@ -127,12 +134,14 @@ jobs:
         shell: bash
         run: |
           set -e
-          echo "=== [1/1] commit_contracts_0203 (dry-run, strict) ==="
-          python3 src/v0203/tools_0203/commit_contracts_0203.py --dry-run --strict
+          echo "=== [1/1] commit_contracts_0204 (dry-run, strict) ==="
+          python3 src/v0204/tools/commit_contracts_0204.py --dry-run --strict
           echo "=== [OK] 계약 문서 검증 통과 ==="
 
       # ---------------------------------------------------------------
       # PlatformIO 빌드 타깃 환경 동적 파싱
+      # - PR CI 는 platformio.ini default_envs(현행 esp32-s3-zero)만 빌드한다.
+      # - C3 포함 전 env 빌드는 릴리스 워크플로(release_v2.yml)가 담당 (0204_017 후속 결정)
       # ---------------------------------------------------------------
       - name: List PlatformIO environments
         id: list_envs
@@ -143,9 +152,8 @@ jobs:
           config = configparser.ConfigParser()
           config.read('platformio.ini')
           all_envs = [s.split(':', 1)[1] for s in config.sections() if s.startswith('env:')]
-          PREFERRED = ['esp32-s3-n16r8']
-          envs = [e for e in all_envs if e in PREFERRED]
-          if not envs and 'platformio' in config:
+          envs = []
+          if 'platformio' in config:
               default = config['platformio'].get('default_envs', '')
               if default:
                   envs = [e.strip() for e in default.split(',') if e.strip()]
@@ -182,7 +190,7 @@ jobs:
             echo "  - platformio.ini 문법 및 섹션 네이밍"
             echo "  - [env:*] 섹션 정의 여부"
             echo "  - default_envs 파라미터 유효성"
-            echo "  - 계약 문서 검증(commit_contracts_0203.py)"
+            echo "  - 계약 문서 검증(commit_contracts_0204.py)"
             echo "--- 러너 환경 정보 ---"
             uname -a
             python3 --version || true
@@ -268,16 +276,35 @@ jobs:
           exit $status
 
       # ---------------------------------------------------------------
+      # [0204_017 P4] buildfs 훅(pio_gzip_0204.py)의 esbuild Minify 의존성 설치
+      # - 미설치 시 concat 원문으로 폴백되어 LittleFS 이미지가 Minify 되지 않음
+      # ---------------------------------------------------------------
+      - name: Set up Node (FE Minify)
+        if: success()
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: src/v0204/tools/package-lock.json
+
+      - name: Install tool dependencies (npm ci)
+        if: success()
+        working-directory: src/v0204/tools
+        run: npm ci --no-audit --no-fund
+
+      # ---------------------------------------------------------------
       # [수정] buildfs 단계도 동일하게 PLATFORMIO_CORE_DIR 강제
+      # [0204_017 P4] V0204_STRICT_MINIFY=1 → Minify 폴백 시 실패 처리
       # ---------------------------------------------------------------
       - name: Build filesystem image
         if: success()
         shell: bash
         env:
           PLATFORMIO_CORE_DIR: /home/runner/.platformio
+          V0204_STRICT_MINIFY: '1'
         run: |
-          DATA_DIR=$(python3 -c "import configparser; c=configparser.ConfigParser(); c.read('platformio.ini'); print(c.get('platformio', 'data_dir', fallback='data'))" 2>/dev/null || echo "src/v0203/data_v0203")
-          if [ -d "$DATA_DIR" ] || [ -d "data" ] || [ -d "src/data" ] || [ -d "src/v0203/data_v0203" ]; then
+          DATA_DIR=$(python3 -c "import configparser; c=configparser.ConfigParser(); c.read('platformio.ini'); print(c.get('platformio', 'data_dir', fallback='data'))" 2>/dev/null || echo "src/v0204/fe/dist")
+          if [ -d "$DATA_DIR" ] || [ -d "data" ] || [ -d "src/data" ] || [ -d "src/v0204/fe/dist" ]; then
             set +e
             echo -e "\n=== Starting buildfs target (data_dir: $DATA_DIR) ===" | tee -a pio-build.log
             pio run -e ${{ matrix.environments }} --target buildfs 2>&1 | tee -a pio-build.log

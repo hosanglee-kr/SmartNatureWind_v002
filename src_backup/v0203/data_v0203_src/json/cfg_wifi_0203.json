@@ -1,0 +1,24 @@
+{
+  "wifi": {
+    "wifiMode": 2,
+    "wifiModeDesc": "0:AP, 1:STA, 2: AP+STA",
+    "ap": {
+      "ssid": "NatureWind",
+      "pass": "2540"
+    },
+    "sta": [
+      {
+        "ssid": "U+NetE89C",
+        "pass": "38D#4FP001"
+      },
+      {
+        "ssid": "GalNote10-2540",
+        "pass": "91932542"
+      },
+      {
+        "ssid": "LSITC_WIFI_AP",
+        "pass": "1234554321"
+      }
+    ]
+  }
+}

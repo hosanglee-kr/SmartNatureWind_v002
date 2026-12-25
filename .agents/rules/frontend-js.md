@@ -1,10 +1,14 @@
 ---
 trigger: glob
-globs: "src/v0203/data_v0203_src/**/*.js"
-description: "v0203 웹 프론트엔드 JS 규칙"
+globs: "src/v0204/fe/src/**/*.js"
+description: "v0204 웹 프론트엔드 JS 규칙"
 ---
 
-# 프론트엔드 JS 규칙 (v0203)
+# 프론트엔드 JS 규칙 (v0204)
+
+## ⚠️ 번들 산출물 직접 편집 금지 (필수)
+- `app_core_0204.js`, `app_ui_0204.js`, `app_pages_0204.js`는 `pio_gzip_0204.py`가 생성하는 **번들 결과물**이므로 **절대 직접 수정하지 않는다.**
+- 반드시 `src/v0204/fe/src/html_v0204/js/*.js` 원본 모듈 파일을 수정한 뒤 `pio_gzip_0204.py`(또는 `uploadfs`)로 번들링한다.
 
 ## Nullish 폴백 (NEW-C1)
 - 폼 필드 렌더링 시 `||` 금지 → `nz(v, fallback)` 사용
@@ -51,8 +55,44 @@ description: "v0203 웹 프론트엔드 JS 규칙"
 
 ## 하단 레이아웃 스택 (ADR-9)
 - Now Playing 활성 시 `body.has-nowplaying` 토글
-- AI FAB/Toast 76px→124px, 메인 패딩 80px→128px
+- AI FAB/Toast·메인 하단 여백 값은 `_variables.css`의 `--snw-fab-bottom`·`--snw-content-pb`가 원천(표: `frontend-css.md`)
+
+## 도메인 표시명 단일 SSOT (0204_015+)
+- 프리셋/스타일/프로필 명칭 출력 시 원시 `code`·로컬 한글 배열 하드코딩 금지 → 반드시 `SNW.I18n.presetName` / `styleName` / `presetStyleName` / `profileName` 경유
+- 사용자 커스텀 항목은 `nameEn` / `nameKo` → `name` 폴백 유지
+
+## 상태 변경 API 중앙 동기화 (0204_015+)
+- UI 핸들러마다 개별 `StoreBridge.refreshNow()` 호출 대신 `040.api.js` 세션 제어 API(`startSession`, `pauseSession`, `resumeSession`, `stopSession`, `patchSessionRule`) 성공 시 자동 `refreshNow()` 호출 유지
+
+## 공용 모달 타이머 레이스 & 다단계 가드
+- `SNW.UI.modal()` 닫힘 `setTimeout` 핸들(`_modalCloseTimer`) 보관 후 재호출 시 `clearTimeout` 선행
+- 다단계 모달(`Onboarding` 등)은 재진입 가드(`_running`) 및 모든 단계 `onCancel` 콜백 필수
+
+## 구독형 UI 초기 렌더 & `active` 추론
+- `Store.subscribe()` 등록 컴포넌트는 `init()`/`mount()` 말미에 초기 1회 `render()` 호출 (`StoreBridge.start()`도 초기 `refreshNow()` 호출)
+- `normalizeSession()`은 `s.active` 미정의 시 `typeName !== 'NONE' && stateStr !== 'COMPLETED'` 기준 `active: true` 추론
+
+## 활성 `PRESET` 세션 스타일 전환
+- `PRESET` 세션 가동 중 스타일 변경 시 `patchSim()`만 호출하지 말고 `startPreset(presetCode, styleCode)`로 활성 세션을 함께 전환
+
+## 머리 주석 (DS-13, `HDRCHK`)
+- 첫 줄부터 `//` 블록. 항목 순서: `소스명` · `레이어`(SPEC §5.3) · `모듈명` · `기능 요약` · `관련 문서`(`<문서> §<번호>`, 없으면 `(없음)`)
+- 이력 태그 금지. `/*!`·`//!`·`@license`·`@preserve` 금지(Minify가 남겨 배포본 바이트가 바뀜)
+- 본문 주석의 문서 절 참조가 옛 번호면 `H06` 경고 → `python tools/md_links.py where "<옛 절>"`로 고친다
+
+```js
+// =========================================================
+// 소스명   : 040.api.js
+// 레이어   : Layer 2 (서비스) — Layer 0~1 참조
+// 모듈명   : SNW.Api (REST 클라이언트)
+// ---------------------------------------------------------
+// 기능 요약:
+//  - 모든 REST 호출의 단일 경로(fetch 직접 호출 금지)
+// 관련 문서:
+//  - API §1 · BUDGET §8.4
+// =========================================================
+```
 
 ## 참조
-- SPEC §5.4 (프론트엔드 자산)
-- CONTRACT §7.17~7.18 (UI/AUDIT2)
+- SPEC §5 (FE 자산·화면 구성)
+- CONTRACT §7.17·§7.18 (UI/AUDIT2)

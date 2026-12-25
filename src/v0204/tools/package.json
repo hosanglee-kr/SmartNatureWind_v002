@@ -1,0 +1,13 @@
+{
+  "name": "snw-v0204-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SmartNatureWind v0204 build/test tooling (esbuild minify, Playwright E2E) — 0204_017",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.62.1"
+  }
+}

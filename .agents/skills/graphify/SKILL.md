@@ -5,7 +5,7 @@ description: "Use for any question about a codebase, its architecture, file rela
 
 # /graphify
 
-> **v0203 슬림 래퍼**: 원본 PowerShell 파이프라인은 `tools/graphify_init.py`로 위임됩니다.
+> **v0204 슬림 래퍼**: 원본 PowerShell 파이프라인은 `tools/graphify_init.py`로 위임됩니다.
 > 원본: `SKILL.original.md` (참조용).
 
 ## Usage (요약)
@@ -35,7 +35,7 @@ python tools/graphify_init.py mcp [--watch]
 
 Drop any folder of code, docs, papers, images, or video into graphify and get a queryable knowledge graph. Persistent across sessions, honest audit trail (EXTRACTED/INFERRED/AMBIGUOUS), community detection surfaces cross-document connections you wouldn't think to ask about.
 
-**v0203 컨텍스트**: 이 프로젝트는 `graphify-out/graph.json`을 빌드해 두면 **AGENTS.md 원칙 2 (Graph-First)**를 준수할 수 있다. grep_search/view_file 무차별 열람 금지.
+**v0204 컨텍스트**: 이 프로젝트는 `graphify-out/graph.json`을 빌드해 두면 **AGENTS.md 원칙 2 (Graph-First)**를 준수할 수 있다. grep_search/view_file 무차별 열람 금지.
 
 ## What You Must Do When Invoked
 
@@ -72,9 +72,9 @@ python tools/graphify_init.py build
 | 두 개념 간 최단 경로 | `python tools/graphify_init.py path "Session" "runCtx"` |
 | 단일 심볼 설명 | `python tools/graphify_init.py explain "CT10::startSession"` |
 
-## v0203 사용 예시
+## v0204 사용 예시
 
-`examples/v0203_queries.md` 참조. 몇 가지:
+`examples/v0204_queries.md` 참조. 몇 가지:
 
 ```bash
 # 상태 소유권
@@ -84,7 +84,7 @@ python tools/graphify_init.py query "runCtx 상태를 쓰는 함수들"
 python tools/graphify_init.py query "g_A20_config_root 직접 참조 위치"
 
 # 의존 경로
-python tools/graphify_init.py path "CT10_Ctl_0203" "W10_Web_0203"
+python tools/graphify_init.py path "CT10_Ctl_0204" "W10_Web_0204"
 
 # 심볼 설명
 python tools/graphify_init.py explain "CL_CT10_Ctl"
@@ -106,7 +106,7 @@ python tools/graphify_init.py explain "CL_CT10_Ctl"
 | `graphify: command not found` | `uv tool install graphifyy` 또는 `pip install graphifyy` |
 | PowerShell 5.1 스크롤 깨짐 | Windows Terminal 사용 (graspologic ANSI) |
 | `graph.json` 없음 | `python tools/graphify_init.py build` |
-| `graph.json` 오래됨 | `python tools/graphify_init.py build --update` |
+| `graph.json` 오래됨 | `python tools/graphify_hook.py run` (재생성 + 문서 동기화) |
 
 ## Honesty Rules (원본 유지)
 

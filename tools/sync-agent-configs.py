@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""`.agents/` → `.claude/` 동기화 (SmartNatureWind v0203).
-
-`.agents/` 를 canonical로 하고 `.claude/` 는 생성물로 취급한다.
-CI/pre-commit 에서 `--check` 로 drift 감지.
-
-Usage:
-    python tools/sync-agent-configs.py           # sync
-    python tools/sync-agent-configs.py --check   # drift 검사 (exit 1 if drift)
+"""
+소스명   : sync-agent-configs.py
+분류     : 운영
+모듈명   : .agents/ → .claude/ 설정 미러 동기화
+기능 요약:
+  - .agents/를 원천으로 rules·skills·workflows(commands)를 .claude/로 변환·생성(frontmatter globs 변환, 고아 파일 정리)
+  - --check: drift만 감지(drift 시 exit 1) — CI·pre-commit 훅이 사용
+관련 문서:
+  - (없음)
+사용:
+  python tools/sync-agent-configs.py [--check]
 """
 from __future__ import annotations
 
@@ -68,9 +71,47 @@ class SyncStats:
     def __init__(self) -> None:
         self.written = 0
         self.drift = 0
+        self.removed = 0
+        self.expected: set[Path] = set()
+
+
+def _prune_orphans(check: bool, stats: SyncStats) -> None:
+    """`.agents/` 원본이 사라진 `.claude/` 생성 미러를 감지(--check)·삭제한다.
+
+    대상: `.claude/rules/*.md`, `.claude/commands/*.md`, 그리고 `.agents/skills/`에
+    원본 폴더가 존재하는 스킬 폴더 내부 파일. 원본이 없는 스킬 폴더 자체는
+    사용자가 직접 설치한 스킬일 수 있으므로 삭제하지 않고 경고만 출력한다.
+    `.claude/settings*.json` 등 비생성 파일은 검사하지 않는다.
+    """
+    candidates: list[Path] = []
+    for sub_dir in ("rules", "commands"):
+        d = CLAUDE / sub_dir
+        if d.is_dir():
+            candidates.extend(sorted(d.glob("*.md")))
+    skills_dst = CLAUDE / "skills"
+    if skills_dst.is_dir():
+        for skill_dir in sorted(skills_dst.iterdir()):
+            if not skill_dir.is_dir():
+                continue
+            if not (AGENTS / "skills" / skill_dir.name).is_dir():
+                print(f"[WARN] 원본 없는 스킬 폴더(유지): {skill_dir.relative_to(ROOT)}")
+                continue
+            candidates.extend(f for f in sorted(skill_dir.rglob("*")) if f.is_file())
+
+    for f in candidates:
+        if f in stats.expected:
+            continue
+        if check:
+            print(f"[ORPHAN] {f.relative_to(ROOT)}")
+            stats.drift += 1
+        else:
+            f.unlink()
+            print(f"[remove] {f.relative_to(ROOT)}")
+            stats.removed += 1
 
 
 def _write_or_check(target: Path, content: str, check: bool, stats: SyncStats) -> None:
+    stats.expected.add(target)
     if target.exists() and target.read_text(encoding="utf-8") == content:
         return
     if check:
@@ -104,6 +145,7 @@ def sync_skills(check: bool, stats: SyncStats) -> None:
             if not f.is_file():
                 continue
             target = dst_dir / f.relative_to(skill_dir)
+            stats.expected.add(target)
             if check:
                 if not target.exists() or target.read_bytes() != f.read_bytes():
                     print(f"[DRIFT] {target.relative_to(ROOT)}")
@@ -134,12 +176,13 @@ def main() -> int:
     sync_rules(args.check, stats)
     sync_skills(args.check, stats)
     sync_workflows(args.check, stats)
+    _prune_orphans(args.check, stats)
 
     if args.check:
         print(f"\nCheck: {stats.drift} drift(s)")
         return 1 if stats.drift else 0
 
-    print(f"\nSync complete: {stats.written} file(s) written")
+    print(f"\nSync complete: {stats.written} file(s) written, {stats.removed} orphan(s) removed")
     return 0
 
 

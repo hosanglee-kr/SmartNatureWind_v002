@@ -1,0 +1,191 @@
+{
+  "when": "2026-12-25T08:12:06.989Z",
+  "proto": "src/v0204/impl_plan/0204_020/0204_020_17_proto_01.html",
+  "shots": 27,
+  "fails": [],
+  "results": [
+    {
+      "shot": "01_home_off",
+      "desc": "홈 — 꺼짐(일반)",
+      "ok": true
+    },
+    {
+      "shot": "02_home_natural",
+      "desc": "홈 — 자연풍 운전 중",
+      "ok": true
+    },
+    {
+      "shot": "03_home_watch",
+      "desc": "홈 — 더우면 켜기 지켜보는 중",
+      "ok": true
+    },
+    {
+      "shot": "04_home_hold",
+      "desc": "홈 — 직접 꺼서 쉬는 중",
+      "ok": true
+    },
+    {
+      "shot": "05_home_paused",
+      "desc": "홈 — 사람이 없어 멈춤",
+      "ok": true
+    },
+    {
+      "shot": "06_home_notime",
+      "desc": "홈 — 시각 모름",
+      "ok": true
+    },
+    {
+      "shot": "07_sheet_spec_run",
+      "desc": "운전 설정 창 — 지금 운전 바꾸기",
+      "ok": true
+    },
+    {
+      "shot": "08_sheet_detail_sleep",
+      "desc": "운전 상세 — 수면 예약(프로그램)",
+      "ok": true
+    },
+    {
+      "shot": "09_snack_stop_cond",
+      "desc": "더우면 켜기가 켠 운전을 끔 → 쉼 안내",
+      "ok": true
+    },
+    {
+      "shot": "10_sheet_holdlen",
+      "desc": "쉬는 시간 바꾸기",
+      "ok": true
+    },
+    {
+      "shot": "11_runbar_winend",
+      "desc": "운전 바 — 예약 끝나면 꺼짐 · 계속 켜 두기",
+      "ok": true
+    },
+    {
+      "shot": "12_snack_replaced",
+      "desc": "예약이 운전을 바꿈 · 방금 바람 유지",
+      "ok": true
+    },
+    {
+      "shot": "13_wind_fav",
+      "desc": "바람 탭 — 즐겨찾기",
+      "ok": true
+    },
+    {
+      "shot": "14_wind_kinds",
+      "desc": "바람 탭 — 바람 종류",
+      "ok": true
+    },
+    {
+      "shot": "15_sched_list",
+      "desc": "예약 탭 — 목록(지켜보는 중)",
+      "ok": true
+    },
+    {
+      "shot": "16_sched_overlap",
+      "desc": "예약 편집 — 겹침 안내",
+      "ok": true
+    },
+    {
+      "shot": "17_sched_cond_edit",
+      "desc": "예약 편집 — 더우면 켜기(고급 조건)",
+      "ok": true
+    },
+    {
+      "shot": "18_cond_sleep",
+      "desc": "조건 세트 — 수면",
+      "ok": true
+    },
+    {
+      "shot": "19_wind_prog_adv",
+      "desc": "바람 탭 — 프로그램(고급)",
+      "ok": true
+    },
+    {
+      "shot": "20_prog_edit",
+      "desc": "프로그램 편집(고급)",
+      "ok": true
+    },
+    {
+      "shot": "21_ana_hist",
+      "desc": "분석 탭 — 운전 기록(고급)",
+      "ok": true
+    },
+    {
+      "shot": "22_sys_dev",
+      "desc": "시스템 탭 — 기기 관리(시스템 관리자, 탭 6개)",
+      "ok": true
+    },
+    {
+      "shot": "23_savebar",
+      "desc": "전역 저장 바 — 저장 안 한 변경",
+      "ok": true
+    },
+    {
+      "shot": "24_ai",
+      "desc": "AI 창",
+      "ok": true
+    },
+    {
+      "shot": "25_settings",
+      "desc": "설정 탭",
+      "ok": true
+    },
+    {
+      "shot": "26_light_home",
+      "desc": "밝은 테마 — 홈",
+      "ok": true
+    },
+    {
+      "check": "하단 탭 basic",
+      "ok": true,
+      "detail": "home,wind,sched,set"
+    },
+    {
+      "check": "하단 탭 adv",
+      "ok": true,
+      "detail": "home,wind,sched,ana,set"
+    },
+    {
+      "check": "하단 탭 sys",
+      "ok": true,
+      "detail": "home,wind,sched,ana,sys,set"
+    },
+    {
+      "check": "겹침 안내 표시",
+      "ok": true
+    },
+    {
+      "check": "제안 버튼으로 겹침 해소",
+      "ok": true
+    },
+    {
+      "check": "조건부 운전 끔 → 꺼짐",
+      "ok": true,
+      "detail": "{\"level\":\"basic\",\"tab\":\"sched\",\"scen\":\"condon\",\"run\":\"off\",\"sheet\":null,\"dirty\":0,\"tabs\":[\"home\",\"wind\",\"sched\",\"set\"]}"
+    },
+    {
+      "check": "끈 뒤 쉼 안내",
+      "ok": true,
+      "detail": "껐어요 · '더우면 켜기'는 2시간 뒤(16:20) 다시 지켜봐요 바꾸기 ✕"
+    },
+    {
+      "check": "PC 폭 왼쪽 메뉴",
+      "ok": true,
+      "detail": "column"
+    },
+    {
+      "check": "콘솔 오류 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "페이지 예외 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "외부 요청 0",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<!--
+  소스명   : 0204_020_17_proto_01.html
+  분류     : 계획 시안(0204_020 단위 10, P4)
+  모듈명   : 목표 화면 HTML 시안 — 스마트폰 390px 기준
+  기능 요약:
+    - prd _03 §4.5 목표 화면 구조를 눌러 볼 수 있게 만든 파일 하나짜리 시안(외부 요청 없음, 가짜 데이터)
+    - 왼쪽 '시안 조작'에서 사용 수준(일반·고급·시스템 관리자)·상황(꺼짐·운전 중·지켜보는 중·쉬는 중 등)·테마·PC 폭을 바꾼다
+    - 하단 탭(4/5/6개), 하단 운전 바, 운전 설정 창(어디서나 같은 창), 예약 편집(겹침 안내), 끈 뒤 쉼 길이, 전역 저장 바, AI 창
+    - 시험용 window.proto API(setLevel·setScenario·go·open·close·state) — tools/e2e_proto_shot_0204.cjs가 쓴다
+  관련 문서: 0204_020_10_prd_03.md §4.1·§4.5 · 0204_020_16_consolidation_01.md §2·§5
+  열기    : 브라우저로 파일을 바로 연다(서버 불필요)
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0204_020 목표 화면 시안</title>
+<style>
+:root{
+  --bg:#0f1419;--bg2:#0a0f14;--sf:#1a2028;--sf2:#232b36;--sf3:#2f3844;--bd:#2f3844;--bdh:#4a5563;
+  --tx:#e6edf3;--txd:#8b949e;--txf:#6e7a87;--pr:#4a9eff;--ok:#3fb950;--warn:#d29922;--err:#f85149;--cy:#2dd4bf;--or:#f0883e;
+  --r:8px;--rl:12px;--rs:4px;--sh:0 2px 8px rgba(0,0,0,.4);--shl:0 8px 24px rgba(0,0,0,.5);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Malgun Gothic",sans-serif;
+}
+.light{--bg:#f6f8fa;--bg2:#fff;--sf:#fff;--sf2:#f0f3f6;--sf3:#e6ebf0;--bd:#d0d7de;--bdh:#b0b8c0;--tx:#1f2328;--txd:#59636e;--txf:#8b949e;--sh:0 2px 8px rgba(0,0,0,.12);--shl:0 8px 24px rgba(0,0,0,.16)}
+*{box-sizing:border-box}
+html,body{margin:0;background:#05080b;color:#e6edf3;font-family:var(--font);font-size:14px}
+.page{display:flex;gap:20px;padding:16px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+/* 시안 조작 패널 */
+.ctl{width:260px;background:#11171d;border:1px solid #2f3844;border-radius:12px;padding:12px;font-size:12px;color:#c9d1d9;position:sticky;top:16px}
+.ctl h2{font-size:13px;margin:0 0 6px;color:#fff}
+.ctl h3{font-size:12px;margin:12px 0 4px;color:#8b949e;font-weight:600}
+.ctl .grid{display:flex;flex-wrap:wrap;gap:4px}
+.ctl button{background:#1f2730;border:1px solid #39424d;color:#c9d1d9;border-radius:6px;padding:4px 7px;font-size:12px;cursor:pointer}
+.ctl button.on{background:#4a9eff;border-color:#4a9eff;color:#fff}
+.ctl p{margin:4px 0;color:#8b949e;line-height:1.45}
+/* 기기 화면 */
+.frame{width:390px;height:844px;background:var(--bg);color:var(--tx);border-radius:28px;border:8px solid #1b2128;position:relative;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.frame.wide{width:1024px;height:720px;border-radius:12px}
+.frame.wide .app{display:grid;grid-template-columns:200px 1fr;grid-template-rows:auto auto 1fr auto}
+.frame.wide header.hd{grid-column:1/3;grid-row:1}.frame.wide .banner{grid-column:2;grid-row:2}
+.frame.wide main{grid-column:2;grid-row:3}.frame.wide .dock{grid-column:2;grid-row:4}
+.app{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+header.hd{height:52px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--bd);background:var(--bg2);flex:none}
+.hd .nm{font-weight:700;font-size:15px}
+.hd .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.hd .tm{color:var(--txd);font-size:12px;margin-left:auto}
+.hd .ai{border:1px solid var(--bd);background:var(--sf2);color:var(--tx);border-radius:18px;padding:5px 10px;font-size:13px;cursor:pointer}
+.banner{background:rgba(210,153,34,.16);color:var(--warn);padding:8px 14px;font-size:12.5px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--bd)}
+.banner button{margin-left:auto}
+main{flex:1;overflow-y:auto;padding:12px 14px 16px}
+.sec{margin:14px 0 6px;font-size:12px;color:var(--txd);font-weight:600;display:flex;align-items:center;gap:6px}
+.sec .lv{font-size:10.5px;border:1px solid var(--bdh);border-radius:10px;padding:0 6px;color:var(--txd);font-weight:500}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:12px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:8px}
+.muted{color:var(--txd)}.faint{color:var(--txf)}.small{font-size:12px}
+.btn{background:var(--sf2);border:1px solid var(--bd);color:var(--tx);border-radius:var(--r);padding:8px 12px;font-size:13.5px;cursor:pointer;min-height:40px}
+.btn.pr{background:var(--pr);border-color:var(--pr);color:#fff}
+.btn.danger{color:var(--err)}
+.btn.sm{min-height:32px;padding:5px 10px;font-size:12.5px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{color:var(--pr);background:none;border:none;padding:0;font-size:inherit;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--bd);background:var(--sf2);color:var(--tx);border-radius:18px;padding:7px 12px;font-size:13px;cursor:pointer;min-height:36px}
+.chip.on{background:rgba(74,158,255,.18);border-color:var(--pr);color:var(--pr);font-weight:600}
+/* 홈 */
+.status{border-radius:var(--rl);padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.45;border:1px solid var(--bd);background:var(--sf)}
+.status.on{border-color:rgba(63,185,80,.5)}
+.status.watch{border-color:rgba(45,212,191,.5)}
+.status.hold{border-color:rgba(240,136,62,.5)}
+.status.pause{border-color:rgba(210,153,34,.5)}
+.status .acts{margin-top:6px;display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
+.env{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.env div{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:8px 4px;text-align:center}
+.env b{display:block;font-size:16px}
+.env span{font-size:11px;color:var(--txd)}
+.power{display:flex;align-items:center;gap:12px}
+.pw{width:72px;height:72px;border-radius:50%;border:2px solid var(--bdh);background:var(--sf2);color:var(--txd);font-size:28px;cursor:pointer;flex:none}
+.pw.on{border-color:var(--ok);color:var(--ok);box-shadow:0 0 0 4px rgba(63,185,80,.15)}
+.lvl{display:flex;align-items:center;gap:6px;flex:1}
+.lvl .dots{display:flex;gap:5px;flex:1;justify-content:center}
+.lvl .d{width:22px;height:22px;border-radius:50%;background:var(--sf3);border:none;cursor:pointer}
+.lvl .d.on{background:var(--pr)}
+.rb{width:40px;height:40px;border-radius:50%;font-size:20px;padding:0}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.big{position:relative;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:12px 6px 10px;text-align:center;cursor:pointer;min-height:88px}
+.big .ic{font-size:26px;display:block}
+.big .t{font-size:13.5px;font-weight:600;display:block;margin-top:4px}
+.big .s{font-size:11px;color:var(--txd);display:block;margin-top:2px}
+.big .mo{position:absolute;right:4px;top:4px;border:none;background:transparent;color:var(--txd);font-size:14px;cursor:pointer;padding:4px}
+.big.on{border-color:var(--ok);background:rgba(63,185,80,.08)}
+.sum{display:flex;gap:10px;align-items:center}
+.sum .ic{font-size:22px}
+/* 운전 바·저장 바 */
+.dock{flex:none}
+.savebar{display:flex;align-items:center;gap:8px;background:rgba(210,153,34,.15);border-top:1px solid rgba(210,153,34,.5);padding:8px 12px;font-size:13px}
+.savebar .grow{flex:1}
+.runbar{display:flex;align-items:center;gap:8px;background:var(--sf2);border-top:1px solid var(--bd);padding:8px 12px;cursor:pointer}
+.runbar .ic{font-size:20px}
+.runbar .tx{flex:1;min-width:0}
+.runbar .l1{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.runbar .l2{font-size:12px;color:var(--txd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.runbar .l2.warn{color:var(--warn)}
+.runbar .bb{width:40px;height:40px;border-radius:50%;padding:0;font-size:16px}
+nav.tabs{display:flex;border-top:1px solid var(--bd);background:var(--bg2);flex:none;padding-bottom:6px}
+nav.tabs button{flex:1;background:none;border:none;color:var(--txd);padding:8px 0 4px;cursor:pointer;font-size:11.5px;min-height:56px}
+nav.tabs button i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
+nav.tabs button.on{color:var(--pr);font-weight:600}
+.frame.wide nav.tabs{grid-column:1;grid-row:2/5;flex-direction:column;border-top:none;border-right:1px solid var(--bd);padding:12px 8px;justify-content:flex-start;gap:2px}
+.frame.wide nav.tabs button{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px;font-size:14px;border-radius:8px;text-align:left}
+.frame.wide nav.tabs button i{display:inline;margin:0;font-size:18px}
+.frame.wide nav.tabs button.on{background:rgba(74,158,255,.12)}
+/* 목록 */
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.item:last-child{border-bottom:none}
+.item .ic{font-size:22px;width:30px;text-align:center}
+.item .tx{flex:1;min-width:0}
+.item .t{font-weight:600;font-size:14px}
+.item .s{font-size:12px;color:var(--txd);margin-top:2px}
+.tag{display:inline-block;font-size:11px;border-radius:10px;padding:1px 7px;margin-left:4px;border:1px solid var(--bd);color:var(--txd);font-weight:500}
+.tag.cy{color:var(--cy);border-color:rgba(45,212,191,.5)}
+.tag.or{color:var(--or);border-color:rgba(240,136,62,.5)}
+.tag.ok{color:var(--ok);border-color:rgba(63,185,80,.5)}
+.sw{width:44px;height:26px;border-radius:13px;background:var(--sf3);border:none;position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.seg{display:flex;background:var(--sf2);border-radius:var(--r);padding:3px;gap:3px;margin-bottom:10px}
+.seg button{flex:1;border:none;background:none;color:var(--txd);padding:7px 2px;border-radius:6px;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--sf);color:var(--tx);font-weight:600;box-shadow:var(--sh)}
+.wgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.wcard{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:10px;cursor:pointer}
+.wcard.on{border-color:var(--pr)}
+.wcard .t{font-weight:600}.wcard .s{font-size:11.5px;color:var(--txd);margin-top:2px}
+/* 창 */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end}
+.frame.wide .scrim{align-items:center;justify-content:center}
+.sheet{background:var(--bg2);width:100%;max-height:88%;overflow-y:auto;border-radius:16px 16px 0 0;padding:6px 14px 16px;box-shadow:var(--shl)}
+.frame.wide .sheet{width:520px;border-radius:14px;max-height:90%}
+.sheet .grab{width:40px;height:4px;background:var(--bdh);border-radius:2px;margin:4px auto 8px}
+.sheet h3{margin:4px 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+.sheet h3 .x{margin-left:auto;background:none;border:none;color:var(--txd);font-size:20px;cursor:pointer}
+.fld{margin-bottom:12px}
+.fld>label,.fld>.lb{display:block;font-size:12px;color:var(--txd);margin-bottom:5px;font-weight:600}
+.fld .note{font-size:11.5px;color:var(--txf);margin-top:4px}
+.in{background:var(--sf2);border:1px solid var(--bd);color:var(--tx);border-radius:var(--r);padding:8px 10px;font-size:14px;width:100%}
+.in.sm{width:88px}
+.in.tm{width:140px}
+.days{display:flex;gap:4px}.days .chip{padding:6px 0;width:40px;text-align:center}
+.warnbox{background:rgba(210,153,34,.12);border:1px solid rgba(210,153,34,.5);color:var(--tx);border-radius:var(--r);padding:8px 10px;font-size:12.5px;margin:8px 0}
+.infobox{background:rgba(74,158,255,.1);border:1px solid rgba(74,158,255,.4);border-radius:var(--r);padding:8px 10px;font-size:12.5px;margin:8px 0}
+.foot{display:flex;gap:8px;margin-top:12px}.foot .btn{flex:1}
+.dialog{background:var(--bg2);border-radius:14px;padding:16px;margin:auto;width:86%;box-shadow:var(--shl)}
+.dialog h4{margin:0 0 8px;font-size:15px}
+.snack{position:absolute;left:12px;right:12px;bottom:140px;background:#2b333d;color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;z-index:30;display:flex;gap:10px;align-items:center;box-shadow:var(--shl)}
+.snack button{background:none;border:none;color:#7fb8ff;font-weight:600;cursor:pointer;font-size:13px;white-space:nowrap}
+.snack.low{bottom:76px}
+.frame.wide .snack.low{bottom:24px}
+.frame.wide .snack{left:auto;right:16px;width:420px;bottom:80px}
+.bubble{max-width:82%;padding:8px 11px;border-radius:12px;margin:6px 0;font-size:13.5px;line-height:1.45}
+.bubble.me{background:var(--pr);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.bubble.ai{background:var(--sf2);border-bottom-left-radius:4px}
+.steps .st{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--bd);border-radius:var(--r);margin-bottom:6px;background:var(--sf)}
+.steps .st .n{width:22px;height:22px;border-radius:50%;background:var(--sf3);text-align:center;line-height:22px;font-size:12px;flex:none}
+.prog{height:6px;background:var(--sf3);border-radius:3px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--pr)}
+svg.wave{width:100%;height:110px;background:var(--sf2);border-radius:var(--r)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}.kv span:nth-child(odd){color:var(--txd)}
+.timeline .ev{display:flex;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--bd)}.timeline .ev b{width:44px;color:var(--txd);font-weight:500}
+.slider{display:flex;align-items:center;gap:8px;margin:6px 0}.slider span{width:56px;font-size:12.5px;color:var(--txd)}.slider input{flex:1}
+</style>
+</head>
+<body>
+<div class="page">
+  <aside class="ctl" id="ctl"></aside>
+  <div class="frame" id="frame"><div class="app" id="app"></div></div>
+</div>
+<script>
+'use strict';
+/* ───────── 가짜 데이터 (prd _03 §4.2.3 출하 기본값) ───────── */
+const WINDS=[
+  {c:'OCEAN',n:'바닷바람',i:'🌊',d:'넓게 출렁이는 바람'},{c:'FOREST_CANOPY',n:'숲 바람',i:'🌲',d:'잎 사이로 드는 잔잔한 바람'},
+  {c:'MOUNTAIN',n:'산바람',i:'⛰',d:'선선하고 힘 있는 바람'},{c:'PLAINS',n:'들판 바람',i:'🌾',d:'고르게 부는 바람'},
+  {c:'HARBOR_BREEZE',n:'항구 바람',i:'⚓',d:'느리게 오가는 바람'},{c:'COUNTRY_BREEZE',n:'시골 바람',i:'🏡',d:'부드럽고 한가한 바람'},
+  {c:'MEDITERRANEAN',n:'지중해 바람',i:'☀',d:'따뜻하고 가벼운 바람'},{c:'URBAN_SUNSET',n:'도시 노을',i:'🌇',d:'잦아드는 저녁 바람'},
+  {c:'TROPICAL_RAIN',n:'열대 소나기',i:'🌧',d:'돌풍이 섞인 바람'},{c:'DESERT_NIGHT',n:'사막의 밤',i:'🌙',d:'건조하고 고요한 바람'}];
+const FEELS=[{c:'BALANCE',n:'균형'},{c:'ACTIVE',n:'활동'},{c:'FOCUS',n:'집중'},{c:'RELAX',n:'휴식'},{c:'SLEEP',n:'수면'}];
+const PROGRAMS=[{id:1,name:'수면',repeat:1,end:'hold',steps:[{w:'OCEAN',f:'SLEEP',m:40},{w:'FOREST_CANOPY',f:'SLEEP',m:120},{w:'steady',pct:45,f:'SLEEP',m:90}]},
+  {id:2,name:'오후 집중',repeat:2,end:'off',steps:[{w:'URBAN_SUNSET',f:'FOCUS',m:50},{w:'rest',m:10}]}];
+const FAVS=[
+  {id:1,n:'수면',i:'🌙',pin:false,spec:{wind:{k:'program',p:1},feel:{k:'style',s:'SLEEP'},power:3,off:{k:'at',t:'06:00'},cond:'sleep'}},
+  {id:2,n:'사무',i:'💼',pin:true,spec:{wind:{k:'preset',p:'URBAN_SUNSET'},feel:{k:'style',s:'FOCUS'},power:3,off:{k:'after',m:180},cond:'daily'}},
+  {id:3,n:'독서',i:'📚',pin:true,spec:{wind:{k:'preset',p:'FOREST_CANOPY'},feel:{k:'style',s:'FOCUS'},power:3,off:{k:'none'},cond:'daily'}},
+  {id:4,n:'휴식',i:'🛋',pin:true,spec:{wind:{k:'preset',p:'HARBOR_BREEZE'},feel:{k:'style',s:'RELAX'},power:3,off:{k:'none'},cond:'daily'}},
+  {id:5,n:'운동',i:'🏃',pin:true,spec:{wind:{k:'preset',p:'MOUNTAIN'},feel:{k:'style',s:'ACTIVE'},power:3,off:{k:'none'},cond:'daily'}},
+  {id:6,n:'유아',i:'👶',pin:true,spec:{wind:{k:'preset',p:'OCEAN'},feel:{k:'style',s:'SLEEP'},power:3,off:{k:'after',m:180},cond:'sleep'}},
+  {id:7,n:'반려',i:'🐾',pin:true,spec:{wind:{k:'preset',p:'FOREST_CANOPY'},feel:{k:'style',s:'RELAX'},power:3,off:{k:'none'},cond:'daily'}},
+  {id:8,n:'환기',i:'🌬',pin:false,spec:{wind:{k:'preset',p:'PLAINS'},feel:{k:'style',s:'BALANCE'},power:3,off:{k:'after',m:30},cond:'daily'}}];
+const SCHEDS=[
+  {id:1,n:'더우면 켜기',en:false,days:[1,1,1,1,1,1,1],s:'10:00',e:'19:00',trig:'cond',cond:{by:'level',level:'hot',presence:false},spec:{wind:{k:'auto'},feel:{k:'auto'},power:3,off:{k:'none'},cond:'daily'}},
+  {id:2,n:'저녁',en:true,days:[1,1,1,1,1,1,1],s:'19:00',e:'23:00',trig:'time',spec:{wind:{k:'preset',p:'HARBOR_BREEZE'},feel:{k:'style',s:'RELAX'},power:3,off:{k:'none'},cond:'daily'}},
+  {id:3,n:'수면',en:true,days:[1,1,1,1,1,1,1],s:'23:00',e:'07:00',trig:'time',spec:{wind:{k:'program',p:1},feel:{k:'style',s:'SLEEP'},power:3,off:{k:'at',t:'06:00'},cond:'sleep'}}];
+const CONDS={daily:{n:'일상',presence:true,holdMin:10,cool:'off',coolC:22,coolHy:0.5,di:'off',diV:65,led:false},
+             sleep:{n:'수면',presence:true,holdMin:30,cool:'stop_off',coolC:22,coolHy:0.5,di:'off',diV:65,led:true}};
+const DAYN=['월','화','수','목','금','토','일'];
+const NOW='14:20';
+
+/* ───────── 상태 ───────── */
+const clone=o=>JSON.parse(JSON.stringify(o));
+const S={level:'basic',tab:'home',theme:'dark',wide:false,scen:'off',
+  run:{status:'off'},hold:null,watch:null,timeValid:true,dirty:[],
+  recent:{natural:{wind:{k:'preset',p:'OCEAN'},feel:{k:'style',s:'RELAX'},power:3,off:{k:'none'},cond:'daily'},
+          auto:{wind:{k:'auto'},feel:{k:'auto'},power:3,off:{k:'none'},cond:'daily'}},
+  sheet:null,dialog:null,snack:null,seg:{wind:'fav',sch:'list',ana:'live',sys:'dev'},
+  draft:null,schedDraft:null,condDraft:null,progDraft:null,ai:[{me:0,t:'무엇을 도와드릴까요? 예: "30분 뒤 꺼 줘", "조금 약하게"'}],
+  scheds:clone(SCHEDS),favs:clone(FAVS),conds:clone(CONDS),programs:clone(PROGRAMS),sysv:{fanMin:18,hostname:'snw-a1b2'}};
+
+const SCEN={
+  off:{t:'꺼짐 (평상시)',f(){}},
+  natural:{t:'운전 중 — 자연풍(지금)',f(){S.run={status:'on',start:'now',spec:{wind:{k:'preset',p:'OCEAN'},feel:{k:'style',s:'RELAX'},power:3,off:{k:'after',m:120},cond:'daily'},offLeft:80}}},
+  sleep:{t:'운전 중 — 수면 예약(프로그램)',f(){S.run={status:'on',start:'schedule',schId:3,trig:'time',spec:clone(SCHEDS[2].spec),step:{i:2,n:3,left:48}};}},
+  condon:{t:'더우면 켜기가 켠 운전',f(){S.scheds[0].en=true;S.run={status:'on',start:'schedule',schId:1,trig:'cond',spec:clone(SCHEDS[0].spec)};}},
+  watch:{t:'꺼짐 — 더우면 켜기 지켜보는 중',f(){S.scheds[0].en=true;S.watch={schId:1,until:'19:00'};}},
+  hold:{t:'꺼짐 — 직접 꺼서 쉬는 중',f(){S.scheds[0].en=true;S.hold={schId:1,until:'16:20',key:'120'};}},
+  paused:{t:'멈춤 — 사람이 없어서',f(){S.run={status:'paused',pause:'PRESENCE',start:'now',spec:{wind:{k:'preset',p:'FOREST_CANOPY'},feel:{k:'style',s:'FOCUS'},power:3,off:{k:'none'},cond:'daily'}}}},
+  winend:{t:'예약 구간 끝 10분 전(직접 바꾼 운전)',f(){S.run={status:'on',start:'schedule',schId:2,trig:'time',changed:true,endSoon:'23:00',spec:{wind:{k:'preset',p:'MOUNTAIN'},feel:{k:'style',s:'ACTIVE'},power:4,off:{k:'none'},cond:'daily'}}}},
+  replaced:{t:'예약이 운전을 바꿈(19:00)',f(){S.run={status:'on',start:'schedule',schId:2,trig:'time',spec:clone(SCHEDS[1].spec)};snack('7시 저녁 예약 시작 — 바람이 바뀌었어요','방금 바람 유지',()=>{S.run.spec=clone(S.recent.natural);S.run.changed=true;snack('방금 바람으로 다시 켰어요 · 23:00 예약과 함께 꺼져요');})}},
+  notime:{t:'시각 모름 (예약 쉼)',f(){S.timeValid=false;}},
+  dirty:{t:'저장 안 한 변경 있음',f(){S.level=S.level==='basic'?'adv':S.level;S.dirty=['프로그램 \'오후 집중\'','하드웨어 · 팬 최소 출력'];}},
+};
+function applyScen(k){
+  Object.assign(S,{run:{status:'off'},hold:null,watch:null,timeValid:true,dirty:[],sheet:null,dialog:null,snack:null,scheds:clone(SCHEDS)});
+  S.scen=k;SCEN[k].f();render();
+}
+
+/* ───────── 표시 도우미 ───────── */
+const W=c=>WINDS.find(w=>w.c===c)||{n:c,i:'🍃'};
+const F=c=>(FEELS.find(f=>f.c===c)||{n:c}).n;
+const P=id=>S.programs.find(p=>p.id===id)||{name:'?',steps:[]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function windTxt(w){return w.k==='preset'?W(w.p).n:w.k==='steady'?'일정한 바람':w.k==='program'?'프로그램 \''+P(w.p).name+'\'':'자동 운전';}
+function windIc(w){return w.k==='preset'?W(w.p).i:w.k==='steady'?'🔁':w.k==='program'?'🎼':'✨';}
+function feelTxt(f){return f.k==='style'?F(f.s):f.k==='auto'?'느낌 자동':'직접 맞춤';}
+function powTxt(sp){return sp.wind.k==='steady'?(sp.pct||60)+'%':sp.power+'단';}
+function offTxt(o){return o.k==='none'?'끄기 없음':o.k==='after'?(o.m>=60?(o.m/60)+'시간 뒤 꺼짐':o.m+'분 뒤 꺼짐'):o.t+'에 꺼짐';}
+function specLine(sp){return windTxt(sp.wind)+' · '+feelTxt(sp.feel)+' · '+powTxt(sp);}
+const sch=id=>S.scheds.find(s=>s.id===id);
+const levelN={basic:'일반',adv:'고급',sys:'시스템 관리자'};
+const isAdv=()=>S.level!=='basic', isSys=()=>S.level==='sys';
+const lvTag=l=>'<span class="lv">'+(l==='adv'?'고급':'시스템')+'</span>';
+
+/* ───────── 렌더 ───────── */
+function render(){
+  document.documentElement.className=S.theme==='light'?'light':'';
+  const fr=document.getElementById('frame');fr.className='frame'+(S.wide?' wide':'');fr.classList.toggle('light',S.theme==='light');
+  renderCtl();
+  const tabs=[['home','🏠','홈'],['wind','🌬','바람'],['sched','⏰','예약']];
+  if(isAdv())tabs.push(['ana','📊','분석']);
+  if(isSys())tabs.push(['sys','🛠','시스템']);
+  tabs.push(['set','⚙','설정']);
+  if(!tabs.some(t=>t[0]===S.tab))S.tab='home';
+  const body={home:vHome,wind:vWind,sched:vSched,ana:vAna,sys:vSys,set:vSet}[S.tab]();
+  document.getElementById('app').innerHTML=
+    '<header class="hd"><span class="dot" title="연결됨"></span><span class="nm">거실 선풍기</span><span class="tm">'+NOW+'</span>'+
+    '<button class="ai" data-a="open:ai" id="btn-ai">✦ AI</button></header>'+
+    (S.timeValid?'':'<div class="banner">🕒 시각을 몰라 예약이 쉬는 중이에요<button class="btn sm" data-a="fixtime">휴대폰 시각으로 맞추기</button></div>')+
+    '<main id="main">'+body+'</main>'+
+    '<div class="dock">'+vSaveBar()+vRunBar()+'</div>'+
+    '<nav class="tabs" id="tabs">'+tabs.map(t=>'<button data-a="go:'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'" id="tab-'+t[0]+'"><i>'+t[1]+'</i>'+t[2]+'</button>').join('')+'</nav>'+
+    (S.sheet?'<div class="scrim" data-a="scrim"><div class="sheet" id="sheet" data-stop="1"><div class="grab"></div>'+vSheet()+'</div></div>':'')+
+    (S.dialog?'<div class="scrim" style="align-items:center"><div class="dialog" id="dialog">'+S.dialog.html+'</div></div>':'')+
+    (S.snack?'<div class="snack'+(S.run.status==='off'&&!S.dirty.length?' low':'')+'" id="snack"><span style="flex:1">'+S.snack.t+'</span>'+(S.snack.act?'<button data-a="snackact">'+S.snack.act+'</button>':'')+'<button data-a="snackx" aria-label="닫기">✕</button></div>':'');
+}
+function ledTxt(){
+  const r=S.run, dot=c=>'<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+c+';margin-right:6px"></span>';
+  if(!S.timeValid)return dot('#d29922')+'노랑 천천히 깜빡임 — 시각 모름';
+  if(r.status!=='off'&&S.conds[r.spec.cond].led)return dot('#333')+'꺼짐 — \''+S.conds[r.spec.cond].n+'\' 조건의 LED 끄기';
+  if(r.status==='on')return dot('#3fb950')+'초록 — 운전 중(현행 표시 유지)';
+  if(r.status==='paused')return dot('#3fb950')+'초록 숨쉬기 — 멈춤';
+  if(S.hold)return dot('#f0883e')+'주황 약하게 — 쉬는 중';
+  if(S.watch)return dot('#2dd4bf')+'청록 약하게 — 더우면 켜기 지켜보는 중';
+  return dot('#333')+'꺼짐 — 대기';
+}
+function renderCtl(){
+  const b=(a,t,on)=>'<button data-a="'+a+'" class="'+(on?'on':'')+'">'+t+'</button>';
+  document.getElementById('ctl').innerHTML='<h2>시안 조작 <span style="color:#8b949e;font-weight:400">(시안 밖)</span></h2>'+
+   '<p>가짜 데이터로 동작합니다. 기기와 통신하지 않습니다. 지금 시각은 '+NOW+'으로 고정입니다.</p>'+
+   '<h3>사용 수준</h3><div class="grid">'+['basic','adv','sys'].map(l=>b('lv:'+l,levelN[l],S.level===l)).join('')+'</div>'+
+   '<h3>상황</h3><div class="grid">'+Object.keys(SCEN).map(k=>b('sc:'+k,SCEN[k].t,S.scen===k)).join('')+'</div>'+
+   '<h3>창 바로 열기</h3><div class="grid">'+
+     b('open:spec','운전 설정 창')+b('open:detail','운전 상세')+b('demo:overlap','예약 편집(겹침)')+b('open:holdlen','쉼 길이')+b('open:cond:sleep','조건 세트')+b('open:ai','AI 창')+'</div>'+
+   '<h3>본체 LED (§4.1.9 권장안)</h3><p>'+ledTxt()+'</p>'+
+   '<h3>보기</h3><div class="grid">'+b('theme','밝게/어둡게',S.theme==='light')+b('wide','PC 폭',S.wide)+'</div>'+
+   '<p style="margin-top:10px">근거: prd _03 §4.1(엔진)·§4.5(화면). 화면 문구는 확정 전 초안입니다.</p>';
+}
+
+/* 홈 */
+function statusLine(){
+  const r=S.run;
+  if(!S.timeValid)return {c:'pause',h:'🕒 시각을 몰라 예약이 쉬는 중이에요. 하루 종일 \'더우면 켜기\'만 지켜봐요.'};
+  if(r.status==='paused')return {c:'pause',h:'⏸ 사람이 없어 잠깐 멈췄어요 · 돌아오면 이어서 돌아요<div class="acts"><button class="link" data-a="resume">지금 이어 하기</button></div>'};
+  if(r.status==='on'){
+    let why=r.start==='now'?'직접 켬':r.trig==='cond'?'더우면 켜기 예약이 켬 (불쾌지수 77 · 더움)':'\''+sch(r.schId).n+'\' 예약 ('+sch(r.schId).s+'~'+sch(r.schId).e+')';
+    if(r.changed)why='\''+sch(r.schId).n+'\' 예약 중 직접 바꿈 — '+sch(r.schId).e+'에 함께 꺼져요';
+    return {c:'on',h:'▶ '+specLine(r.spec)+'<div class="small muted" style="margin-top:3px">'+why+'</div>'};
+  }
+  if(S.hold)return {c:'hold',h:'⏸ 직접 꺼서 \'더우면 켜기\'가 쉬는 중 · <b>'+S.hold.until+'</b>에 다시 지켜봐요<div class="acts"><button class="link" data-a="open:holdlen">쉬는 시간 바꾸기</button><button class="link" data-a="follow">예약대로</button></div>'};
+  if(S.watch)return {c:'watch',h:'🌡 \'더우면 켜기\' 지켜보는 중 · '+S.watch.until+'까지 · 더워지면 5분 뒤 켜요<div class="acts"><button class="link" data-a="open:holdlen:rest">오늘은 쉬기</button><button class="link" data-a="go:sched">예약 보기</button></div>'};
+  const hot=S.scheds[0];
+  return {c:'',h:'😓 더워요 (불쾌지수 77) · <button class="link" data-a="quick:auto">자동 운전 켜기</button>'+
+    '<div class="acts"><span class="small muted">더우면 켜기 '+(hot.en?'켜짐':'꺼짐')+'</span><button class="link" data-a="togglehot">'+(hot.en?'끄기':'켜기')+'</button></div>'};
+}
+function vHome(){
+  const st=statusLine(), r=S.run, on=r.status!=='off', sp=on?r.spec:null;
+  const steady=on&&sp.wind.k==='steady';
+  const lv=on?(steady?Math.round((sp.pct||60)/20):sp.power):3;
+  const active=k=>on&&((k==='natural'&&sp.wind.k==='preset'&&r.start==='now'&&!r.fav)||(k==='sleep'&&sp.wind.k==='program'&&sp.wind.p===1)||(k==='auto'&&sp.wind.k==='auto'));
+  const pins=S.favs.filter(f=>f.pin);
+  return '<div class="status '+st.c+'" id="statusline">'+st.h+'</div>'+
+   (on?'':'<div class="card sum" id="daysum"><span class="ic">🌙</span><div style="flex:1"><div><b>어젯밤 6시간 50분</b> 운전</div><div class="small muted">06:00 수면 예약대로 꺼짐 · 02:10~02:40 사람이 없어 멈춤</div></div><button class="btn sm" data-a="relast">다시 켜기</button></div>')+
+   '<div class="env"><div><b>27.4°</b><span>온도</span></div><div><b>62%</b><span>습도</span></div><div><b style="color:var(--or)">더움</b><span>쾌적도 77</span></div><div><b>있음</b><span>사람</span></div></div>'+
+   '<div class="card"><div class="power"><button class="pw '+(on?'on':'')+'" data-a="power" id="btn-power" aria-label="전원">⏻</button>'+
+   '<div style="flex:1"><div class="small muted" style="margin-bottom:6px">'+(on?(steady?'세기 (출력 %)':'세기 (전체를 더 세게·약하게)'):'꺼져 있어요 — 누르면 마지막 자연풍으로 켜요')+'</div>'+
+   '<div class="lvl"><button class="btn rb" data-a="pow:-1" '+(on?'':'disabled')+'>−</button><div class="dots">'+[1,2,3,4,5].map(i=>'<button class="d '+(on&&i<=lv?'on':'')+'" data-a="powset:'+i+'" '+(on?'':'disabled')+' aria-label="'+i+'단"></button>').join('')+'</div><button class="btn rb" data-a="pow:1" '+(on?'':'disabled')+'>+</button></div>'+
+   (steady?'<div class="row small" style="margin-top:6px;justify-content:center"><span class="muted">직접 입력</span><input class="in sm" type="number" min="10" max="100" step="1" value="'+(sp.pct||60)+'" data-in="pct"> %</div>':'')+
+   '</div></div></div>'+
+   '<div class="big3">'+
+     big('natural','🌿','자연풍',on&&active('natural')?windTxt(sp.wind):W(S.recent.natural.wind.p).n+' · '+F(S.recent.natural.feel.s),active('natural'))+
+     big('sleep','🌙','수면','06:00에 꺼짐',active('sleep'))+
+     big('auto','✨','자동 운전','온도·습도에 맞춤',active('auto'))+'</div>'+
+   '<div class="sec">즐겨찾기 <button class="link small" data-a="go:wind" style="margin-left:auto">모두 보기</button></div>'+
+   '<div class="chips" style="margin-bottom:10px">'+pins.map(f=>'<button class="chip '+(on&&r.fav===f.id?'on':'')+'" data-a="fav:'+f.id+'">'+f.i+' '+f.n+'</button>').join('')+'</div>'+
+   (on?'<div class="sec">끄기 예약 <span class="faint" style="font-weight:400">— '+offTxt(sp.off)+'</span></div><div class="chips">'+
+     [['none','없음'],['30','30분'],['60','1시간'],['120','2시간'],['at','시각…']].map(o=>'<button class="chip '+(offOn(sp.off,o[0])?'on':'')+'" data-a="off:'+o[0]+'">'+o[1]+'</button>').join('')+'</div>':'');
+}
+function offOn(o,k){return k==='none'?o.k==='none':k==='at'?o.k==='at':o.k==='after'&&String(o.m)===k;}
+function big(k,ic,t,s,on){return '<div class="big '+(on?'on':'')+'" data-a="quick:'+k+'" id="big-'+k+'"><button class="mo" data-a="quickmore:'+k+'" aria-label="'+t+' 설정">▾</button><span class="ic">'+ic+'</span><span class="t">'+t+'</span><span class="s">'+s+'</span></div>';}
+
+/* 저장 바·운전 바 */
+function vSaveBar(){
+  if(!S.dirty.length)return '';
+  return '<div class="savebar" id="savebar"><span class="grow">저장 안 한 변경 <b>'+S.dirty.length+'건</b> <button class="link small" data-a="dirtylist">보기</button></span><button class="btn sm ghost" data-a="revert">되돌리기</button><button class="btn sm pr" data-a="save">저장</button></div>';
+}
+function vRunBar(){
+  const r=S.run;if(r.status==='off')return '';
+  const sp=r.spec;let l2;
+  if(r.status==='paused')l2='사람이 없어 멈춤 · 돌아오면 이어서';
+  else if(r.endSoon)l2='<span>'+r.endSoon+' 예약 끝나면 꺼짐 · </span><button class="link" data-a="detach">계속 켜 두기</button>';
+  else if(r.step)l2='단계 '+r.step.i+'/'+r.step.n+' · '+r.step.left+'분 남음 · '+offTxt(sp.off);
+  else l2=r.offLeft?('1시간 20분 뒤 꺼짐'):offTxt(sp.off);
+  return '<div class="runbar" data-a="open:detail" id="runbar"><span class="ic">'+windIc(sp.wind)+'</span><div class="tx"><div class="l1">'+specLine(sp)+'</div><div class="l2 '+(r.endSoon?'warn':'')+'">'+l2+'</div></div>'+
+   (r.status==='paused'?'<button class="btn bb" data-a="resume" aria-label="이어 하기">▶</button>':'<button class="btn bb" data-a="pause" aria-label="잠깐 멈춤">⏸</button>')+
+   '<button class="btn bb danger" data-a="stop" aria-label="끄기">⏹</button></div>';
+}
+
+/* 바람 탭 */
+function vWind(){
+  const seg=S.seg.wind;
+  const segs=[['fav','즐겨찾기'],['kinds','바람 종류'],['prog','프로그램']];
+  let h='<div class="seg">'+segs.map(s=>'<button class="'+(seg===s[0]?'on':'')+'" data-a="seg:wind:'+s[0]+'">'+s[1]+(s[0]==='prog'&&!isAdv()?' 🔒':'')+'</button>').join('')+'</div>';
+  if(seg==='fav'){
+    h+='<div class="card">'+S.favs.map(f=>'<div class="item"><span class="ic">'+f.i+'</span><div class="tx"><div class="t">'+f.n+'</div><div class="s">'+specLine(f.spec)+' · '+offTxt(f.spec.off)+' · '+S.conds[f.spec.cond].n+' 조건</div></div>'+
+      '<button class="btn sm ghost" data-a="pin:'+f.id+'" title="홈에 보이기">'+(f.pin?'★':'☆')+'</button><button class="btn sm" data-a="favedit:'+f.id+'">편집</button><button class="btn sm pr" data-a="fav:'+f.id+'">▶</button></div>').join('')+'</div>'+
+      '<p class="small faint">★ 표시한 것은 홈에 칩으로 보여요(최대 6개). 새 즐겨찾기는 운전 설정 창의 \'즐겨찾기로 저장\'으로 만들어요.</p>';
+  }else if(seg==='kinds'){
+    h+='<div class="wgrid">'+WINDS.map(w=>'<div class="wcard" data-a="kind:'+w.c+'"><div class="t">'+w.i+' '+w.n+'</div><div class="s">'+w.d+'</div><div class="row" style="margin-top:6px"><button class="btn sm" data-a="preview:'+w.c+'">▶ 30초 듣기</button></div></div>').join('')+
+      '<div class="wcard" data-a="kind:steady"><div class="t">🔁 일정한 바람</div><div class="s">일반 선풍기처럼 같은 세기</div><div class="row" style="margin-top:6px"><button class="btn sm" data-a="preview:steady">▶ 30초 듣기</button></div></div></div>'+
+      '<div class="sec">느낌 5가지</div><div class="card small"><div class="kv"><span>균형</span><span>기본. 세기·출렁임이 고르다</span><span>활동</span><span>세고 돌풍이 잦다</span><span>집중</span><span>출렁임을 줄여 거슬리지 않게</span><span>휴식</span><span>부드럽고 느리게</span><span>수면</span><span>약하고 아주 고요하게</span><span>자동</span><span>온도·습도에 맞춰 느낌을 고른다</span></div>'+
+      (isAdv()?'<div style="margin-top:8px"><span class="tag">고급</span> 직접 맞추기(세기·출렁임·돌풍)는 운전 설정 창의 느낌에서 고른다</div>':'')+'</div>'+
+      (isAdv()?'<p class="small faint">바람 종류의 물리값 편집·추가는 📊 분석 > 바람 실험실에서 해요.</p>':'');
+  }else{
+    if(!isAdv())return h+'<div class="card"><b>프로그램은 고급 기능이에요</b><p class="small muted">단계별로 바뀌는 바람을 만들어요. 설정 > 사용 수준에서 \'고급\'을 고르면 보여요. 기본 프로그램 \'수면\'은 즐겨찾기 \'수면\'으로 쓸 수 있어요.</p><button class="btn sm" data-a="go:set">설정으로</button></div>';
+    h+='<div class="card">'+S.programs.map(p=>'<div class="item"><span class="ic">🎼</span><div class="tx"><div class="t">'+p.name+'</div><div class="s">단계 '+p.steps.length+'개 · '+(p.repeat?p.repeat+'번':'끝없이')+' · 끝나면 '+(p.end==='hold'?'마지막 단계 유지':'끄기')+'</div></div><button class="btn sm" data-a="progedit:'+p.id+'">편집</button><button class="btn sm pr" data-a="progplay:'+p.id+'">▶</button></div>').join('')+
+      '<div class="row" style="margin-top:8px"><button class="btn sm" data-a="progedit:new">＋ 새 프로그램</button></div></div>';
+  }
+  return h;
+}
+
+/* 예약 탭 */
+function schState(s){
+  if(!s.en)return '<span class="tag">꺼짐</span>';
+  if(S.run.status!=='off'&&S.run.schId===s.id)return '<span class="tag ok">지금 운전 중</span>';
+  if(S.hold&&S.hold.schId===s.id)return '<span class="tag or">쉬는 중 · '+S.hold.until+'까지</span>';
+  if(S.watch&&S.watch.schId===s.id)return '<span class="tag cy">지켜보는 중</span>';
+  return '';
+}
+function dayTxt(d){return d.every(x=>x)?'매일':d.slice(0,5).every(x=>x)&&!d[5]&&!d[6]?'평일':d.map((x,i)=>x?DAYN[i]:'').join('');}
+function vSched(){
+  const seg=S.seg.sch;
+  let h='<div class="seg">'+[['list','예약'],['cond','멈춤·끄기 조건']].map(s=>'<button class="'+(seg===s[0]?'on':'')+'" data-a="seg:sch:'+s[0]+'">'+s[1]+'</button>').join('')+'</div>';
+  if(seg==='list'){
+    h+='<div class="card">'+S.scheds.map(s=>'<div class="item"><span class="ic">'+(s.trig==='cond'?'🌡':'⏰')+'</span><div class="tx" data-a="schedit:'+s.id+'" style="cursor:pointer"><div class="t">'+s.n+' '+schState(s)+'</div>'+
+      '<div class="s">'+dayTxt(s.days)+' '+s.s+'~'+s.e+' · '+(s.trig==='cond'?'더우면 켜기':'시각에 켜기')+'</div><div class="s">'+specLine(s.spec)+'</div></div><button class="sw '+(s.en?'on':'')+'" data-a="schen:'+s.id+'" aria-label="켜기/끄기"></button></div>').join('')+
+      '<div class="row" style="margin-top:8px"><button class="btn sm" data-a="schedit:new">＋ 예약 추가</button></div></div>'+
+      '<p class="small faint">예약끼리는 시간이 겹칠 수 없어요(하루 종일 \'더우면 켜기\'는 예외 — 다른 예약이 없는 시간을 채워요). 직접 끄거나 바꾸면 그 예약은 이번 시간대 동안 쉬고, 다음 시간대에는 예약대로 돌아요.</p>'+
+      (S.run.status!=='off'?'<div class="sec">지금 운전 끄기</div><div class="card row"><span style="flex:1">'+offTxt(S.run.spec.off)+'</span><button class="btn sm" data-a="open:detail">바꾸기</button></div>':'')+
+      (isAdv()?'<div class="sec">자동 판단 수치 '+lvTag('adv')+'</div><div class="card small"><div class="kv"><span>내려갈 때 여유</span><span>불쾌지수 1.0</span><span>최소 유지</span><span>10분</span><span>더우면 켜기 확인</span><span>5분 이어지면 켬</span><span>쾌적하면 끔</span><span>30분 이어지면 끔</span><span>끈 뒤 쉬는 기본값</span><span>2시간</span></div><button class="btn sm" style="margin-top:8px" data-a="mkdirty:자동 판단 수치">값 바꾸기(시안: 저장 바 표시)</button></div>':'');
+  }else{
+    h+=['daily','sleep'].map(k=>{const c=S.conds[k];return '<div class="card" data-a="open:cond:'+k+'" style="cursor:pointer"><div class="row"><b style="flex:1">'+(k==='daily'?'☀ ':'🌙 ')+c.n+' 조건</b><span class="muted small">편집 ›</span></div><div class="small muted" style="margin-top:4px">'+condSummary(c)+'</div></div>';}).join('')+
+      '<p class="small faint">운전마다 \'일상\'이나 \'수면\' 조건을 골라요(운전 설정 창 ⓔ). 여기서 고친 내용은 그 조건을 쓰는 모든 운전에 적용돼요.</p>';
+  }
+  return h;
+}
+function condSummary(c){const a=[];if(c.presence)a.push('사람 없으면 '+c.holdMin+'분 뒤 멈춤');if(c.cool!=='off')a.push(c.coolC+'℃ 이하면 '+(c.cool==='stop'?'멈춤':'끄기'));if(c.di!=='off')a.push('불쾌지수 '+c.diV+' 이하면 멈춤');if(c.led)a.push('본체 LED 끄기');return a.join(' · ')||'조건 없음';}
+
+/* 분석 */
+function vAna(){
+  const seg=S.seg.ana;
+  let h='<div class="seg">'+[['live','실시간'],['hist','운전 기록'],['chart','차트'],['lab','바람 실험실']].map(s=>'<button class="'+(seg===s[0]?'on':'')+'" data-a="seg:ana:'+s[0]+'">'+s[1]+'</button>').join('')+'</div>';
+  const wave=(seed)=>{let p='';for(let x=0;x<=360;x+=6){const y=55-28*Math.sin(x/30+seed)-14*Math.sin(x/11+seed*2);p+=(x?'L':'M')+x+','+y.toFixed(1);}return '<svg class="wave" viewBox="0 0 360 110" preserveAspectRatio="none"><path d="'+p+'" fill="none" stroke="#4a9eff" stroke-width="2"/></svg>';};
+  if(seg==='live')h+='<div class="card"><div class="small muted">풍속 (지금)</div>'+wave(0)+'<div class="kv" style="margin-top:8px"><span>목표 출력</span><span>46%</span><span>실제 PWM</span><span>44%</span><span>쾌적 판단</span><span>더움 (5분 평균 76.8)</span></div></div>';
+  if(seg==='hist')h+='<div class="seg">'+['1시간','24시간','7일'].map((t,i)=>'<button class="'+(i===1?'on':'')+'">'+t+'</button>').join('')+'</div><div class="card timeline">'+
+    [['06:00','수면 예약대로 꺼짐 (끝 시각)'],['02:40','사람이 돌아와 이어서 돎'],['02:10','사람이 없어 멈춤'],['23:00','수면 예약 시작 · 프로그램 \'수면\''],['22:41','직접 끔 → 저녁 예약 쉼 (23:00까지)'],['19:00','저녁 예약 시작']].map(e=>'<div class="ev"><b>'+e[0]+'</b><span>'+e[1]+'</span></div>').join('')+'</div>';
+  if(seg==='chart')h+='<div class="card"><div class="small muted">실제(파랑)·예상 파형</div>'+wave(1.3)+'<div class="row" style="margin-top:8px"><button class="btn sm">CSV 내려받기</button></div></div>';
+  if(seg==='lab')h+='<div class="card"><div class="row"><b style="flex:1">🌊 바닷바람</b><button class="btn sm">▶ 30초 듣기</button></div><div class="small muted" style="margin:4px 0 6px">물리값 14개 중 일부 · 기기 출력 한계 안에서만 적용</div>'+
+    [['기본 풍속',55],['출렁임',40],['돌풍 빈도',25],['돌풍 세기',60]].map(v=>'<div class="slider"><span>'+v[0]+'</span><input type="range" value="'+v[1]+'" data-a="mkdirty:바람 종류 \'바닷바람\'"></div>').join('')+wave(2.1)+
+    '<div class="row" style="margin-top:8px"><button class="btn sm">＋ 바람 추가</button><span class="small faint">합계 10개까지 · 쓰는 곳이 있는 바람은 지울 수 없어요</span></div></div>';
+  return h;
+}
+
+/* 시스템 */
+function vSys(){
+  const seg=S.seg.sys;
+  let h='<div class="seg">'+[['dev','기기 관리'],['hw','하드웨어·진단']].map(s=>'<button class="'+(seg===s[0]?'on':'')+'" data-a="seg:sys:'+s[0]+'">'+s[1]+'</button>').join('')+'</div>';
+  if(seg==='dev')h+='<div class="card"><div class="kv"><span>기기 이름</span><span>거실 선풍기</span><span>접속 주소</span><span>http://'+S.sysv.hostname+'.local · 192.168.123.107</span><span>Wi-Fi</span><span>home-5G · 신호 강함</span><span>시각</span><span>2026-12-25 '+NOW+' (NTP) · Asia/Seoul</span><span>펌웨어</span><span>2.0.4 · 최신</span></div></div>'+
+    '<div class="card">'+[['📶','Wi-Fi 설정·검색'],['🕒','시간·시간대'],['⬆','펌웨어 갱신·파일 올리기'],['🔑','기기 API 키·AI 키 (키 시험)'],['💬','AI 사용량·비용'],['📄','설정 보기·내보내기·가져오기']].map(x=>'<div class="item"><span class="ic">'+x[0]+'</span><div class="tx"><div class="t">'+x[1]+'</div></div><span class="muted">›</span></div>').join('')+'</div>'+
+    '<div class="row"><button class="btn" data-a="reboot">재부팅</button><button class="btn danger" data-a="factory">공장 초기화</button></div>';
+  else h+='<div class="card"><div class="fld"><label>팬 최소 출력(시동) %</label><input class="in sm" type="number" value="'+S.sysv.fanMin+'" data-in="fanMin"><div class="note">바꾸면 바로 적용돼요. 저장하기 전에는 재부팅하면 사라져요.</div></div>'+
+    '<div class="kv"><span>핀</span><span>PWM 5 · PIR 4 · 온습도 I2C 8/9 · LED 21</span><span>팬 곡선</span><span>시동 18% · 상한 100%</span><span>통신</span><span>WS state 1초 · chart 0.5초</span><span>로그 수준</span><span>INFO</span></div></div>'+
+    '<div class="card">'+[['🩺','진단 (상태·지표·설정 원문)'],['📜','시스템 로그'],['🚶','사람 감지 시험']].map(x=>'<div class="item"><span class="ic">'+x[0]+'</span><div class="tx"><div class="t">'+x[1]+'</div></div><span class="muted">›</span></div>').join('')+'</div>';
+  return h;
+}
+
+/* 설정 */
+function vSet(){
+  return '<div class="card"><div class="fld"><span class="lb">사용 수준</span><div class="chips">'+['basic','adv','sys'].map(l=>'<button class="chip '+(S.level===l?'on':'')+'" data-a="lv:'+l+'">'+levelN[l]+'</button>').join('')+'</div>'+
+   '<div class="note">일반: 매일 쓰는 기능만 · 고급: + 프로그램·분석·세부 수치 · 시스템 관리자: + 🛠 시스템(Wi-Fi·펌웨어·하드웨어)</div></div>'+
+   '<div class="fld"><span class="lb">언어</span><div class="chips"><button class="chip on">한국어</button><button class="chip">English</button></div></div>'+
+   '<div class="fld"><span class="lb">화면</span><div class="chips"><button class="chip '+(S.theme==='dark'?'on':'')+'" data-a="themeset:dark">어둡게</button><button class="chip '+(S.theme==='light'?'on':'')+'" data-a="themeset:light">밝게</button></div></div>'+
+   '<div class="item"><div class="tx"><div class="t">음성 호출어</div><div class="s">"바람아"라고 부르면 AI 창이 열려요</div></div><button class="sw on"></button></div>'+
+   '<div class="item"><div class="tx"><div class="t">시작 가이드 다시 보기</div></div><span class="muted">›</span></div></div>'+
+   '<p class="small faint">이 화면의 값은 이 휴대폰에만 저장되고 바로 적용돼요.</p>';
+}
+
+/* ───────── 창 ───────── */
+function vSheet(){
+  const k=S.sheet.k;
+  if(k==='spec')return vSpecSheet();
+  if(k==='detail')return vDetail();
+  if(k==='holdlen')return vHoldLen();
+  if(k==='schedit')return vSchedEdit();
+  if(k==='cond')return vCondEdit();
+  if(k==='prog')return vProgEdit();
+  if(k==='ai')return vAi();
+  if(k==='dirtylist')return '<h3>저장 안 한 변경<button class="x" data-a="close">✕</button></h3>'+S.dirty.map(d=>'<div class="item"><div class="tx">'+esc(d)+'</div></div>').join('')+'<div class="foot"><button class="btn" data-a="revert">되돌리기</button><button class="btn pr" data-a="save">저장</button></div>';
+  return '';
+}
+/* 운전 설정 창 — 어디서나 같은 창. mode: run(바로 반영) · sched(예약의 무엇을) · fav(즐겨찾기 편집) · quick(꺼져 있을 때 ▾) */
+function vSpecSheet(){
+  const m=S.sheet.mode, d=S.draft, w=d.wind;
+  const title={run:'지금 운전 바꾸기',sched:'예약 — 무엇을 틀까요',fav:'즐겨찾기 편집',quick:'운전 설정'}[m];
+  let h='<h3>'+title+'<button class="x" data-a="close">✕</button></h3>';
+  if(m==='run')h+='<div class="infobox">바꾸면 바로 반영돼요. 운전은 처음부터 다시 시작하지 않아요.</div>';
+  if(m==='fav')h+='<div class="fld row"><input class="in" style="width:64px;text-align:center" value="'+d.icon+'"><input class="in" value="'+esc(d.name)+'"></div>';
+  h+='<div class="fld"><span class="lb">ⓐ 바람</span><div class="seg" style="margin-bottom:6px">'+[['preset','바람 종류'],['steady','일정한 바람'],['program','프로그램'],['auto','자동']].map(x=>'<button class="'+(w.k===x[0]?'on':'')+'" data-a="d:wk:'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+  if(w.k==='preset')h+='<div class="chips">'+WINDS.map(x=>'<button class="chip '+(w.p===x.c?'on':'')+'" data-a="d:wp:'+x.c+'">'+x.i+' '+x.n+'</button>').join('')+'</div>';
+  if(w.k==='program')h+='<div class="chips">'+S.programs.map(p=>'<button class="chip '+(w.p===p.id?'on':'')+'" data-a="d:wpg:'+p.id+'">🎼 '+p.name+'</button>').join('')+'</div>'+(isAdv()?'':'<div class="note small faint">프로그램 만들기·편집은 고급에서 할 수 있어요</div>');
+  if(w.k==='auto')h+='<div class="note small muted">온도·습도를 보고 바람 종류를 알아서 골라요. 자주 바뀌지 않게 10분은 유지해요.</div>';
+  if(w.k==='steady')h+='<div class="note small muted">일반 선풍기처럼 같은 세기로 돌아요.</div>';
+  h+='<div class="row" style="margin-top:6px"><button class="btn sm" data-a="preview:draft">▶ 30초 미리 듣기</button><span class="small faint">끝나면 원래대로 돌아가요</span></div></div>';
+  h+='<div class="fld"><span class="lb">ⓑ 느낌</span><div class="chips">'+FEELS.map(f=>'<button class="chip '+(d.feel.k==='style'&&d.feel.s===f.c?'on':'')+'" data-a="d:fs:'+f.c+'">'+f.n+'</button>').join('')+
+    '<button class="chip '+(d.feel.k==='auto'?'on':'')+'" data-a="d:fa">자동</button>'+(isAdv()?'<button class="chip '+(d.feel.k==='custom'?'on':'')+'" data-a="d:fc">직접 맞추기</button>':'')+'</div>'+
+    (d.feel.k==='custom'?['세기','출렁임','돌풍'].map(n=>'<div class="slider"><span>'+n+'</span><input type="range" min="50" max="150" value="100"><span style="width:36px">1.0</span></div>').join(''):'')+'</div>';
+  if(w.k==='steady')h+='<div class="fld"><span class="lb">ⓒ 세기</span><div class="chips">'+[1,2,3,4,5].map(i=>'<button class="chip '+((d.pct||60)===i*20?'on':'')+'" data-a="d:pct:'+(i*20)+'">'+i+'단</button>').join('')+'<span class="row small"><input class="in sm" type="number" min="10" max="100" value="'+(d.pct||60)+'" data-in="dpct"> %</span></div><div class="note">1~5단은 20·40·60·80·100%예요. %로 직접 넣을 수도 있어요.</div></div>';
+  else h+='<div class="fld"><span class="lb">ⓒ 세기 — 전체를 더 세게·약하게</span><div class="chips">'+[1,2,3,4,5].map(i=>'<button class="chip '+(d.power===i?'on':'')+'" data-a="d:pw:'+i+'">'+i+'</button>').join('')+'</div></div>';
+  if(m==='sched')h+='<div class="fld"><span class="lb">ⓓ 끄기</span><div class="note" style="font-size:12.5px;color:var(--txd)">예약 시간대가 끝나면 꺼져요.</div></div>';
+  else h+='<div class="fld"><span class="lb">ⓓ 끄기</span><div class="chips">'+[['none','없음'],['30','30분 뒤'],['60','1시간 뒤'],['120','2시간 뒤'],['at','시각…']].map(o=>'<button class="chip '+(offOn(d.off,o[0])?'on':'')+'" data-a="d:off:'+o[0]+'">'+o[1]+'</button>').join('')+'</div>'+(d.off.k==='at'?'<div class="row" style="margin-top:6px"><input class="in tm" type="time" value="'+d.off.t+'"><span class="small muted">자정을 넘겨도 돼요</span></div>':'')+'</div>';
+  h+='<div class="fld"><span class="lb">ⓔ 조건</span><div class="chips">'+['daily','sleep'].map(c=>'<button class="chip '+(d.cond===c?'on':'')+'" data-a="d:cond:'+c+'">'+(c==='daily'?'☀ 일상':'🌙 수면')+'</button>').join('')+'</div><div class="note">'+condSummary(S.conds[d.cond])+' · <button class="link" data-a="open:cond:'+d.cond+'">조건 보기</button></div></div>';
+  if(m==='run')h+='<div class="foot"><button class="btn" data-a="favsave">☆ 즐겨찾기로 저장</button><button class="btn pr" data-a="close">닫기</button></div>';
+  if(m==='quick')h+='<div class="foot"><button class="btn" data-a="favsave">☆ 즐겨찾기로 저장</button><button class="btn pr" data-a="startdraft">이대로 켜기</button></div>';
+  if(m==='sched')h+='<div class="foot"><button class="btn" data-a="back:schedit">← 예약으로</button><button class="btn pr" data-a="back:schedit:apply">고르기</button></div>';
+  if(m==='fav')h+='<div class="foot"><button class="btn danger" data-a="favdel">삭제</button><button class="btn pr" data-a="favdone">완료</button></div><div class="note small faint" style="margin-top:6px">완료를 누르면 바로 저장돼요.</div>';
+  return h;
+}
+function vDetail(){
+  const r=S.run;
+  if(r.status==='off')return '<h3>지금 운전<button class="x" data-a="close">✕</button></h3><p class="muted">꺼져 있어요.</p><div class="foot"><button class="btn pr" data-a="quick:natural">자연풍 켜기</button></div>';
+  const sc=r.schId?sch(r.schId):null;
+  let h='<h3>'+windIc(r.spec.wind)+' 지금 운전<button class="x" data-a="close">✕</button></h3>'+
+   '<div class="kv"><span>운전</span><span>'+specLine(r.spec)+'</span><span>시작</span><span>'+(r.start==='now'?'직접 켬':(r.trig==='cond'?'🌡 ':'⏰ ')+'\''+sc.n+'\' 예약 '+sc.s+'~'+sc.e)+'</span>'+
+   '<span>끄기</span><span>'+(r.start==='schedule'&&!r.changed&&r.spec.off.k==='none'?sc.e+' 예약 끝':offTxt(r.spec.off))+'</span><span>조건</span><span>'+S.conds[r.spec.cond].n+' — '+condSummary(S.conds[r.spec.cond])+'</span>'+
+   (r.spec.wind.k==='auto'||r.spec.feel.k==='auto'?'<span>자동 판단</span><span>더움 (불쾌지수 77) → 산바람 · 활동</span>':'')+'</div>';
+  if(r.step){const p=P(r.spec.wind.p);h+='<div class="sec">프로그램 \''+p.name+'\'</div><div class="steps">'+p.steps.map((s,i)=>'<div class="st" style="'+(i+1===r.step.i?'border-color:var(--pr)':'')+'"><span class="n">'+(i+1)+'</span><span style="flex:1">'+(s.w==='steady'?'일정한 바람 '+s.pct+'%':s.w==='rest'?'쉬기':W(s.w).n)+' · '+(s.f?F(s.f):'')+'</span><span class="small muted">'+s.m+'분</span></div>').join('')+'</div><div class="small muted">2단계 '+r.step.left+'분 남음 · 끝나면 마지막 단계 유지 → 06:00에 꺼짐</div>';}
+  if(r.endSoon)h+='<div class="warnbox">이 운전은 \''+sc.n+'\' 예약 중에 바꾼 것이라 '+r.endSoon+'에 예약과 함께 꺼져요. <button class="link" data-a="detach">계속 켜 두기</button></div>';
+  h+='<div class="foot"><button class="btn" data-a="open:spec:run">바꾸기</button>'+(r.status==='paused'?'<button class="btn" data-a="resume">이어 하기</button>':'<button class="btn" data-a="pause">잠깐 멈춤</button>')+'<button class="btn danger" data-a="stop">끄기</button></div>';
+  if(sc&&r.start==='schedule')h+='<div class="note small faint" style="margin-top:8px">끄거나 바꾸면 \''+sc.n+'\' 예약은 이번 시간대 동안 쉬어요. 다음 시간대에는 예약대로 돌아요.</div>';
+  return h;
+}
+function vHoldLen(){
+  const rest=S.sheet.rest;
+  const opts=[['30','30분'],['60','1시간'],['120','2시간'],['240','4시간'],['window','이번 시간대 끝(19:00)까지']];
+  const def=rest?'window':'120';
+  return '<h3>'+(rest?'더우면 켜기 — 오늘은 쉬기':'다시 지켜보기까지')+'<button class="x" data-a="close">✕</button></h3>'+
+   '<p class="small muted">'+(rest?'쉬는 동안에는 더워도 켜지 않아요.':'직접 껐으니 \'더우면 켜기\'는 잠시 쉬어요. 쉬는 동안에는 더워도 켜지 않고, 끝나면 다시 지켜봐요.')+'</p>'+
+   '<div class="chips" style="flex-direction:column;align-items:stretch">'+opts.map(o=>'<button class="chip '+((S.hold&&S.hold.key===o[0])||(!S.hold&&o[0]===def)?'on':'')+'" style="text-align:left" data-a="holdset:'+o[0]+'">'+o[1]+(o[0]===def?' <span class="faint">(기본)</span>':'')+'</button>').join('')+'</div>'+
+   (S.hold?'<div class="foot"><button class="btn" data-a="follow">쉬지 않고 예약대로</button></div>':'')+
+   '<p class="small faint" style="margin-top:8px">기본 길이는 고급 > 예약 > 자동 판단 수치에서 바꿀 수 있어요.</p>';
+}
+function vSchedEdit(){
+  const d=S.schedDraft;
+  const ov=overlap(d);
+  let h='<h3>'+(d.id?'예약 편집':'예약 추가')+'<button class="x" data-a="close">✕</button></h3>'+
+   '<div class="fld"><label>이름</label><input class="in" value="'+esc(d.n)+'"></div>'+
+   '<div class="fld"><span class="lb">요일</span><div class="days">'+DAYN.map((n,i)=>'<button class="chip '+(d.days[i]?'on':'')+'" data-a="sd:day:'+i+'">'+n+'</button>').join('')+'</div></div>'+
+   '<div class="fld"><span class="lb">시간</span><div class="row"><input class="in tm" type="time" value="'+d.s+'" data-in="sds" '+(d.allday?'disabled':'')+'> ~ <input class="in tm" type="time" value="'+d.e+'" data-in="sde" '+(d.allday?'disabled':'')+'>'+
+   (d.trig==='cond'?'<label class="small row" style="gap:4px;margin-left:6px"><input type="checkbox" data-in="allday" '+(d.allday?'checked':'')+'> 하루 종일</label>':'')+'</div>'+
+   (d.allday?'<div class="note">하루 종일 \'더우면 켜기\'는 다른 예약과 겹쳐도 돼요. 다른 예약이 없는 시간을 채워요(요일마다 하나).</div>':'<div class="note">끝 시각이 시작보다 이르면 다음 날까지예요.</div>')+'</div>'+
+   '<div class="fld"><span class="lb">언제 켤까요</span><div class="seg">'+[['time','⏰ 시작 시각에 켜기'],['cond','🌡 더우면 켜기']].map(x=>'<button class="'+(d.trig===x[0]?'on':'')+'" data-a="sd:trig:'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+  if(d.trig==='cond'){
+    h+='<div class="note" style="margin-bottom:6px">이 시간대 안에서만 지켜보다가 조건이 5분 이어지면 켜요. 쾌적해져서 30분 지나면 꺼요.</div>';
+    if(isAdv())h+='<div class="chips" style="margin-bottom:6px">'+[['level','더움 단계'],['di','불쾌지수'],['temp','온도']].map(x=>'<button class="chip '+(d.cond.by===x[0]?'on':'')+'" data-a="sd:by:'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+    if(d.cond.by==='level')h+='<div class="chips">'+[['hot','더움 이상'],['vhot','매우 더움']].map(x=>'<button class="chip '+(d.cond.level===x[0]?'on':'')+'" data-a="sd:lvl:'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+    if(d.cond.by==='di')h+='<div class="row small">불쾌지수 <input class="in sm" type="number" value="75"> 이상</div>';
+    if(d.cond.by==='temp')h+='<div class="row small">온도 <input class="in sm" type="number" value="28"> ℃ 이상</div>';
+    h+='<label class="row small" style="margin-top:8px;gap:6px"><input type="checkbox" '+(d.cond.presence?'checked':'')+' data-in="presence"> 사람이 있을 때만</label>';
+  }
+  h+='</div><div class="fld"><span class="lb">무엇을 틀까요</span><div class="card row" style="margin:0;cursor:pointer" data-a="sd:spec"><span style="font-size:20px">'+windIc(d.spec.wind)+'</span><span style="flex:1">'+specLine(d.spec)+'<div class="small muted">'+S.conds[d.spec.cond].n+' 조건 · 시간대 끝에 꺼짐</div></span><span class="muted">바꾸기 ›</span></div></div>';
+  if(ov){const g=suggest(d,ov);h+='<div class="warnbox" id="overlap">⚠ \''+ov.n+'\' 예약('+ov.s+'~'+ov.e+')과 시간이 겹쳐요. 켜진 예약끼리는 겹칠 수 없어요.<div style="margin-top:6px"><button class="btn sm" data-a="sd:fix:'+g.f+':'+g.v+'">'+g.t+'</button> <button class="btn sm ghost" data-a="sd:off">꺼 둔 채로 저장</button></div></div>';}
+  else if(!d.en&&overlap(d,true))h+='<div class="infobox">꺼 둔 예약이라 겹쳐도 저장돼요. 켤 때 다시 확인해요.</div>';
+  h+='<div class="foot">'+(d.id?'<button class="btn danger" data-a="sd:del">삭제</button>':'')+'<button class="btn pr" data-a="sd:done" '+(ov?'disabled':'')+'>완료</button></div><div class="note small faint" style="margin-top:6px">완료를 누르면 바로 적용·저장돼요.</div>';
+  return h;
+}
+const tmin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m;};
+function segs(s){if(s.allday)return [];const a=tmin(s.s),b=tmin(s.e);const out=[];s.days.forEach((on,i)=>{if(!on)return;const base=i*1440;if(b>a)out.push([base+a,base+b]);else{out.push([base+a,base+1440]);const n=((i+1)%7)*1440;out.push([n,n+b]);}});return out;}
+/* 겹침 검사: 켜진 예약끼리만(꺼진 예약은 켤 때 검사 — prd §4.5 DEC-020-10-26 권장안) */
+function overlap(d,all){if(d.allday||(!all&&!d.en))return null;const A=segs(d);for(const s of S.scheds){if(s.id===d.id||s.allday||!s.en)continue;for(const [a,b] of segs(s))for(const [c,e] of A)if(c<b&&a<e)return s;}return null;}
+/* 가장 가까운 겹치지 않는 시간대 제안: 내 시작이 상대 안이면 시작을 상대 끝으로, 아니면 끝을 상대 시작으로 */
+function suggest(d,o){const ds=tmin(d.s),os=tmin(o.s),oe=tmin(o.e);const inside=oe>os?(ds>=os&&ds<oe):(ds>=os||ds<oe);return inside?{f:'s',v:o.e,t:'시작을 '+o.e+'로 늦추기'}:{f:'e',v:o.s,t:o.s+'까지로 줄이기'};}
+function vCondEdit(){
+  const k=S.sheet.ck, c=S.condDraft;
+  let h='<h3>'+(k==='daily'?'☀ ':'🌙 ')+c.n+' 조건<button class="x" data-a="close">✕</button></h3>'+
+   '<div class="item"><div class="tx"><div class="t">사람이 없으면 멈춤</div><div class="s">돌아오면 이어서 돌아요</div></div><button class="sw '+(c.presence?'on':'')+'" data-a="cd:presence"></button></div>'+
+   (c.presence?'<div class="row small" style="padding:4px 0 8px 0">없는 상태가 <input class="in sm" type="number" min="1" max="60" value="'+c.holdMin+'" data-in="holdMin"> 분 이어지면</div>':'')+
+   '<div class="item"><div class="tx"><div class="t">서늘하면</div><div class="s">'+c.coolC+'℃ 이하가 되면</div></div></div><div class="chips" style="margin-bottom:8px">'+[['off','사용 안 함'],['stop','멈춤'],['stop_off','끄기']].map(x=>'<button class="chip '+(c.cool===x[0]?'on':'')+'" data-a="cd:cool:'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
+   (isAdv()?'<div class="row small" style="margin-bottom:8px"><span class="tag">고급</span> 기준 <input class="in sm" type="number" value="'+c.coolC+'"> ℃ · 여유 <input class="in sm" type="number" step="0.1" value="'+c.coolHy+'"></div>'+
+     '<div class="item"><div class="tx"><div class="t">쾌적하면(불쾌지수) <span class="tag">고급</span></div><div class="s">'+c.diV+' 이하가 되면</div></div></div><div class="chips" style="margin-bottom:8px">'+[['off','사용 안 함'],['stop','멈춤'],['stop_off','끄기']].map(x=>'<button class="chip '+(c.di===x[0]?'on':'')+'" data-a="cd:di:'+x[0]+'">'+x[1]+'</button>').join('')+'</div>':'')+
+   '<div class="item"><div class="tx"><div class="t">본체 LED 끄기</div><div class="s">이 조건으로 도는 동안 상태 LED를 꺼요</div></div><button class="sw '+(c.led?'on':'')+'" data-a="cd:led"></button></div>'+
+   '<div class="infobox">지금 환경(27.4℃ · 불쾌지수 77 · 사람 있음)에서는 <b>멈추지 않아요</b>.</div>'+
+   '<div class="foot"><button class="btn" data-a="close">취소</button><button class="btn pr" data-a="cd:done">완료</button></div><div class="note small faint" style="margin-top:6px">완료를 누르면 바로 적용·저장돼요. 이 조건을 쓰는 모든 운전에 적용돼요.</div>';
+  return h;
+}
+function vProgEdit(){
+  const p=S.progDraft;
+  return '<h3>프로그램 편집 <span class="tag">고급</span><button class="x" data-a="close">✕</button></h3>'+
+   '<div class="fld"><label>이름</label><input class="in" value="'+esc(p.name)+'" data-in="pname"></div>'+
+   '<div class="fld"><span class="lb">단계 (최대 8)</span><div class="steps">'+p.steps.map((s,i)=>'<div class="st"><span class="n">'+(i+1)+'</span><span style="flex:1">'+(s.w==='steady'?'일정한 바람 '+s.pct+'%':s.w==='rest'?'쉬기':s.w==='auto'?'자동 운전':W(s.w).n)+(s.f?' · '+(s.f==='auto'?'느낌 자동':F(s.f)):'')+'</span><input class="in sm" type="number" value="'+s.m+'" style="width:64px"> 분<button class="btn sm ghost" data-a="pg:del:'+i+'">✕</button></div>').join('')+'</div>'+
+   '<div class="chips"><button class="chip" data-a="pg:add:preset">＋ 바람</button><button class="chip" data-a="pg:add:auto">＋ 자동 운전</button><button class="chip" data-a="pg:add:rest">＋ 쉬기</button><button class="btn sm" data-a="preview:draft">▶ 30초 듣기</button></div></div>'+
+   '<div class="fld"><span class="lb">반복</span><div class="chips">'+[1,2,3,0].map(n=>'<button class="chip '+(p.repeat===n?'on':'')+'" data-a="pg:rep:'+n+'">'+(n?n+'번':'끝없이')+'</button>').join('')+'</div></div>'+
+   '<div class="fld"><span class="lb">끝나면</span><div class="chips"><button class="chip '+(p.end==='off'?'on':'')+'" data-a="pg:end:off">끄기</button><button class="chip '+(p.end==='hold'?'on':'')+'" data-a="pg:end:hold">마지막 단계 유지</button></div></div>'+
+   '<div class="foot"><button class="btn" data-a="close">닫기</button><button class="btn pr" data-a="pg:apply">적용</button></div><div class="note small faint" style="margin-top:6px">적용하면 바로 쓰이고, 화면 아래 저장 바에서 저장해야 재부팅 뒤에도 남아요.</div>';
+}
+function vAi(){
+  return '<h3>✦ AI<button class="x" data-a="close">✕</button></h3><div id="aichat">'+S.ai.map(m=>'<div class="bubble '+(m.me?'me':'ai')+'">'+esc(m.t)+'</div>').join('')+'</div>'+
+   '<div class="chips" style="margin:8px 0">'+['30분 뒤 꺼 줘','조금 약하게','예약대로 해','평일 저녁에 더우면 켜 줘'].map(t=>'<button class="chip" data-a="ask:'+t+'">'+t+'</button>').join('')+'</div>'+
+   '<div class="row"><input class="in" placeholder="말하거나 입력하세요" id="aiin"><button class="btn" aria-label="음성">🎤</button><button class="btn pr" data-a="ask">보내기</button></div>';
+}
+
+/* ───────── 동작 ───────── */
+function snack(t,act,fn){S.snack={t,act,fn};clearTimeout(snack.tm);snack.tm=setTimeout(()=>{if(S.snack&&S.snack.t===t){S.snack=null;render();}},act?9000:3500);}
+function startSpec(sp,extra){S.run=Object.assign({status:'on',start:'now',spec:clone(sp)},extra||{});S.hold=null;S.watch=null;}
+function stopRun(){
+  const r=S.run;S.run={status:'off'};S.sheet=null;
+  if(r.start==='schedule'&&r.trig==='cond'){S.hold={schId:r.schId,until:'16:20',key:'120'};snack('껐어요 · \'더우면 켜기\'는 <b>2시간 뒤(16:20)</b> 다시 지켜봐요','바꾸기',()=>{S.sheet={k:'holdlen'};});}
+  else if(r.start==='schedule'){snack('껐어요 · \''+sch(r.schId).n+'\' 예약은 '+sch(r.schId).e+'까지 쉬어요','예약대로',()=>{S.run={status:'on',start:'schedule',schId:r.schId,trig:'time',spec:clone(sch(r.schId).spec)};});}
+  else snack('껐어요');
+}
+const HOLDT={'30':'14:50','60':'15:20','120':'16:20','240':'18:20','window':'19:00'};
+function act(a,el){
+  const [k,...p]=a.split(':');const v=p.join(':');
+  switch(k){
+  case 'lv':S.level=v;break;
+  case 'sc':applyScen(v);return;
+  case 'theme':S.theme=S.theme==='dark'?'light':'dark';break;
+  case 'wide':S.wide=!S.wide;break;
+  case 'themeset':S.theme=v;break;
+  case 'go':S.tab=v;S.sheet=null;break;
+  case 'seg':S.seg[p[0]]=p[1];break;
+  case 'scrim':S.sheet=null;break;
+  case 'close':S.sheet=null;break;
+  case 'snackx':S.snack=null;break;
+  case 'snackact':{const f=S.snack&&S.snack.fn;S.snack=null;if(f)f();break;}
+  case 'fixtime':S.timeValid=true;snack('휴대폰 시각(2026-12-25 '+NOW+')으로 맞췄어요 · 예약이 다시 돌아요');break;
+  case 'power':if(S.run.status==='off'){startSpec(S.recent.natural);snack('자연풍으로 켰어요 · '+specLine(S.recent.natural));}else stopRun();break;
+  case 'pow':if(S.run.status!=='off'){const sp=S.run.spec;if(sp.wind.k==='steady')sp.pct=Math.max(10,Math.min(100,(sp.pct||60)+(+v)*20));else sp.power=Math.max(1,Math.min(5,sp.power+(+v)));}break;
+  case 'powset':{const sp=S.run.spec;if(sp.wind.k==='steady')sp.pct=+v*20;else sp.power=+v;break;}
+  case 'quick':S.sheet=null;
+    if(v==='natural'){startSpec(S.recent.natural);snack('자연풍 · '+specLine(S.recent.natural),'바꾸기',()=>{openSpec('run');});}
+    if(v==='sleep'){startSpec(S.favs[0].spec,{fav:1,step:{i:1,n:3,left:40}});snack('수면 · 06:00에 꺼져요','바꾸기',()=>{openSpec('run');});}
+    if(v==='auto'){startSpec(S.recent.auto);snack('자동 운전 · 지금은 더움 → 산바람 · 활동','바꾸기',()=>{openSpec('run');});}
+    break;
+  case 'quickmore':S.draft=clone(v==='natural'?S.recent.natural:v==='sleep'?S.favs[0].spec:S.recent.auto);S.sheet={k:'spec',mode:'quick'};break;
+  case 'fav':{const f=S.favs.find(x=>x.id===+v);startSpec(f.spec,{fav:f.id});snack(f.i+' '+f.n+' · '+offTxt(f.spec.off),'바꾸기',()=>{openSpec('run');});break;}
+  case 'off':{const sp=S.run.spec;sp.off=v==='none'?{k:'none'}:v==='at'?{k:'at',t:'23:30'}:{k:'after',m:+v};S.run.offLeft=0;snack(offTxt(sp.off)+(v==='at'?' · 시각은 운전 설정 창에서 바꿔요':''));break;}
+  case 'pause':S.run.status='paused';S.run.pause='USER';snack('잠깐 멈췄어요 · ▶로 이어 해요');break;
+  case 'resume':S.run.status='on';S.run.pause=null;snack('이어서 돌아요 · 사람이 없어도 60분 동안은 멈추지 않아요');break;
+  case 'stop':stopRun();break;
+  case 'detach':S.run.endSoon=null;S.run.start='now';S.run.changed=false;snack('계속 켜 둘게요 · 23:00에 꺼지지 않아요');break;
+  case 'relast':startSpec(S.favs[0].spec,{fav:1,step:{i:3,n:3,left:90}});snack('어젯밤 운전(수면)을 다시 켰어요');break;
+  case 'togglehot':S.scheds[0].en=!S.scheds[0].en;if(S.scheds[0].en)S.watch={schId:1,until:'19:00'};else S.watch=null;snack('더우면 켜기 '+(S.scheds[0].en?'켬 · 10:00~19:00 지켜봐요':'끔'));break;
+  case 'follow':S.hold=null;S.sheet=null;if(S.scheds[0].en)S.watch={schId:1,until:'19:00'};snack('예약대로 · 더우면 켜기를 다시 지켜봐요');break;
+  case 'holdset':S.hold={schId:1,until:HOLDT[v],key:v};S.watch=null;S.sheet=null;snack('\'더우면 켜기\'는 '+HOLDT[v]+'까지 쉬어요');break;
+  case 'open':
+    if(p[0]==='spec'){openSpec(p[1]||(S.run.status!=='off'?'run':'quick'));break;}
+    if(p[0]==='holdlen'){S.sheet={k:'holdlen',rest:p[1]==='rest'};break;}
+    if(p[0]==='cond'){S.condDraft=clone(S.conds[p[1]]);S.sheet={k:'cond',ck:p[1]};break;}
+    S.sheet={k:p[0]};break;
+  case 'demo':if(v==='overlap'){S.tab='sched';S.schedDraft={id:0,n:'퇴근 후',en:true,days:[1,1,1,1,1,0,0],s:'17:00',e:'20:00',trig:'time',cond:{by:'level',level:'hot',presence:false},spec:clone(S.recent.natural)};S.sheet={k:'schedit'};}break;
+  case 'd':specEdit(p[0],p[1]);break;
+  case 'favsave':snack('즐겨찾기 \'새 즐겨찾기\'로 저장했어요 · 홈 칩에 보여요');S.sheet=null;break;
+  case 'startdraft':startSpec(S.draft);S.sheet=null;snack('켰어요 · '+specLine(S.draft));break;
+  case 'favedit':{const f=S.favs.find(x=>x.id===+v);S.draft=Object.assign(clone(f.spec),{name:f.n,icon:f.i,fid:f.id});S.sheet={k:'spec',mode:'fav'};break;}
+  case 'favdone':{const f=S.favs.find(x=>x.id===S.draft.fid);f.spec={wind:S.draft.wind,feel:S.draft.feel,power:S.draft.power,off:S.draft.off,cond:S.draft.cond,pct:S.draft.pct};S.sheet=null;snack('저장했어요');break;}
+  case 'favdel':S.favs=S.favs.filter(x=>x.id!==S.draft.fid);S.sheet=null;snack('삭제했어요');break;
+  case 'pin':{const f=S.favs.find(x=>x.id===+v);if(!f.pin&&S.favs.filter(x=>x.pin).length>=6){snack('홈 칩은 6개까지예요');break;}f.pin=!f.pin;snack(f.pin?'홈에 보여요':'홈에서 뺐어요');break;}
+  case 'kind':S.draft=clone(S.recent.natural);S.draft.wind=v==='steady'?{k:'steady'}:{k:'preset',p:v};S.sheet={k:'spec',mode:S.run.status!=='off'?'run':'quick'};if(S.run.status!=='off')S.run.spec.wind=clone(S.draft.wind);break;
+  case 'preview':snack('▶ 30초 미리 듣는 중 · 끝나면 원래대로 돌아가요','그만',()=>{});break;
+  case 'schedit':{const s=v==='new'?{id:0,n:'새 예약',en:true,days:[1,1,1,1,1,0,0],s:'07:00',e:'08:30',trig:'time',cond:{by:'level',level:'hot',presence:false},spec:clone(S.recent.natural)}:clone(sch(+v));if(!s.cond)s.cond={by:'level',level:'hot',presence:false};S.schedDraft=s;S.sheet={k:'schedit'};break;}
+  case 'schen':{const s=sch(+v);
+    if(!s.en){const o=overlap(Object.assign(clone(s),{en:true}));if(o){const g=suggest(s,o);S.dialog={html:'<h4>\''+s.n+'\'을 켤 수 없어요</h4><p class="small muted">켜져 있는 \''+o.n+'\'('+o.s+'~'+o.e+')과 시간이 겹쳐요.</p><div class="foot"><button class="btn" data-a="dlg:x">취소</button><button class="btn pr" data-a="schfix:'+s.id+':'+g.f+':'+g.v+'">'+g.t+' 후 켜기</button></div>'};break;}}
+    s.en=!s.en;if(s.id===1){S.watch=s.en?{schId:1,until:'19:00'}:null;if(!s.en)S.hold=null;}snack('\''+s.n+'\' 예약 '+(s.en?'켬':'끔')+' · 바로 적용·저장됐어요');break;}
+  case 'sd':schedEdit(p[0],p.slice(1).join(':'));break;
+  case 'cd':{const c=S.condDraft;if(p[0]==='presence'||p[0]==='led')c[p[0]]=!c[p[0]];else if(p[0]==='done'){S.conds[S.sheet.ck]=c;S.sheet=null;snack('\''+c.n+'\' 조건을 저장했어요');}else c[p[0]]=p[1];break;}
+  case 'progedit':S.progDraft=v==='new'?{id:0,name:'새 프로그램',repeat:1,end:'off',steps:[{w:'OCEAN',f:'BALANCE',m:30}]}:clone(P(+v));S.sheet={k:'prog'};break;
+  case 'progplay':{const pr=P(+v);startSpec({wind:{k:'program',p:pr.id},feel:{k:'style',s:'BALANCE'},power:3,off:{k:'none'},cond:'daily'},{step:{i:1,n:pr.steps.length,left:pr.steps[0].m}});snack('프로그램 \''+pr.name+'\' 시작');break;}
+  case 'pg':{const pd=S.progDraft;if(p[0]==='del')pd.steps.splice(+p[1],1);if(p[0]==='add'&&pd.steps.length<8)pd.steps.push(p[1]==='rest'?{w:'rest',m:10}:p[1]==='auto'?{w:'auto',f:'auto',m:30}:{w:'FOREST_CANOPY',f:'RELAX',m:30});if(p[0]==='rep')pd.repeat=+p[1];if(p[0]==='end')pd.end=p[1];
+    if(p[0]==='apply'){const i=S.programs.findIndex(x=>x.id===pd.id);if(i>=0)S.programs[i]=pd;else{pd.id=S.programs.length+1;S.programs.push(pd);}markDirty('프로그램 \''+pd.name+'\'');S.sheet=null;snack('적용했어요 · 저장 바에서 저장하세요');}break;}
+  case 'mkdirty':markDirty(v);break;
+  case 'save':S.dirty=[];S.sheet=null;snack('저장했어요 · 재부팅해도 남아요');break;
+  case 'revert':S.dirty=[];S.sheet=null;snack('저장 안 한 변경을 버렸어요');break;
+  case 'dirtylist':S.sheet={k:'dirtylist'};break;
+  case 'reboot':if(S.dirty.length){S.dialog={html:'<h4>저장 안 한 변경 '+S.dirty.length+'건</h4><p class="small muted">재부팅하면 사라져요.</p><div class="foot"><button class="btn" data-a="dlg:x">취소</button><button class="btn" data-a="dlg:drop">버리고 재부팅</button><button class="btn pr" data-a="dlg:save">저장 후 재부팅</button></div>'};}else snack('재부팅 중… (시안)');break;
+  case 'factory':S.dialog={html:'<h4>공장 초기화</h4><p class="small muted">모든 설정·즐겨찾기·예약·기록을 지우고 출하 상태로 돌아가요. 되돌릴 수 없어요.</p><div class="foot"><button class="btn" data-a="dlg:x">취소</button><button class="btn danger" data-a="dlg:x">초기화</button></div>'};break;
+  case 'schfix':{const s=sch(+p[0]);s[p[1]]=p.slice(2).join(':');s.en=true;S.dialog=null;if(s.id===1)S.watch={schId:1,until:s.e};snack('\''+s.n+'\'을 '+s.s+'~'+s.e+'로 바꿔 켰어요 · 저장됐어요');break;}
+  case 'dlg':S.dialog=null;if(v==='save'||v==='drop'){S.dirty=[];snack('재부팅 중… (시안)');}break;
+  case 'ask':{const inp=document.getElementById('aiin');const t=v||(inp&&inp.value)||'';if(!t)break;S.ai.push({me:1,t});S.ai.push({me:0,t:aiReply(t)});break;}
+  case 'back':S.sheet={k:'schedit'};if(p[1]==='apply')S.schedDraft.spec=clone(S.draft);break;
+  default:return;
+  }
+  render();
+}
+function openSpec(mode){S.draft=clone(mode==='run'&&S.run.status!=='off'?S.run.spec:S.recent.natural);S.sheet={k:'spec',mode};render();}
+function specEdit(f,v){
+  const d=S.draft;
+  if(f==='wk'){d.wind=v==='preset'?{k:'preset',p:'OCEAN'}:v==='program'?{k:'program',p:1}:{k:v};}
+  if(f==='wp')d.wind={k:'preset',p:v};
+  if(f==='wpg')d.wind={k:'program',p:+v};
+  if(f==='fs')d.feel={k:'style',s:v};
+  if(f==='fa')d.feel={k:'auto'};
+  if(f==='fc')d.feel={k:'custom'};
+  if(f==='pw')d.power=+v;
+  if(f==='pct')d.pct=+v;
+  if(f==='off')d.off=v==='none'?{k:'none'}:v==='at'?{k:'at',t:'06:00'}:{k:'after',m:+v};
+  if(f==='cond')d.cond=v;
+  if(S.sheet.mode==='run'&&S.run.status!=='off'){S.run.spec=clone(d);if(d.wind.k==='preset')S.recent.natural.wind=clone(d.wind);}
+}
+function schedEdit(f,v){
+  const d=S.schedDraft;
+  if(f==='day')d.days[+v]=d.days[+v]?0:1;
+  if(f==='trig'){d.trig=v;if(v==='time')d.allday=false;}
+  if(f==='by')d.cond.by=v;
+  if(f==='lvl')d.cond.level=v;
+  if(f==='fix'){const [ff,...vv]=v.split(':');d[ff]=vv.join(':');}
+  if(f==='off')d.en=false;
+  if(f==='spec'){S.draft=clone(d.spec);S.sheet={k:'spec',mode:'sched'};}
+  if(f==='del'){S.scheds=S.scheds.filter(s=>s.id!==d.id);S.sheet=null;snack('예약을 삭제했어요');}
+  if(f==='done'){if(d.id){const i=S.scheds.findIndex(s=>s.id===d.id);S.scheds[i]=d;}else{d.id=Math.max(...S.scheds.map(s=>s.id))+1;S.scheds.push(d);}S.sheet=null;snack('\''+d.n+'\' 예약을 저장했어요');}
+}
+function markDirty(n){if(!S.dirty.includes(n))S.dirty.push(n);}
+function aiReply(t){
+  if(/꺼/.test(t)){if(S.run.status==='off')return '지금은 꺼져 있어요.';S.run.spec.off={k:'after',m:30};return '30분 뒤에 끌게요.';}
+  if(/약하게/.test(t)){if(S.run.status==='off')return '지금은 꺼져 있어요. 켤까요?';S.run.spec.power=Math.max(1,S.run.spec.power-1);return '세기를 '+S.run.spec.power+'단으로 낮췄어요.';}
+  if(/예약대로/.test(t)){S.hold=null;return '예약대로 돌아갈게요.';}
+  if(/더우면/.test(t)){return '평일 18:00~23:00에 더우면 켜는 예약을 만들었어요. 화면 아래 저장 바에서 저장하세요.';}
+  return '(시안) 운전·끄기·예약을 말로 시킬 수 있어요.';
+}
+/* 이벤트 위임 */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  if(el.dataset.a==='scrim'&&e.target.closest('[data-stop]'))return;
+  e.stopPropagation();act(el.dataset.a,el);
+});
+document.addEventListener('change',e=>{
+  const el=e.target;const k=el.dataset&&el.dataset.in;if(!k)return;
+  if(k==='pct'&&S.run.status!=='off'){S.run.spec.pct=Math.max(10,Math.min(100,+el.value||60));}
+  if(k==='dpct'){S.draft.pct=Math.max(10,Math.min(100,+el.value||60));if(S.sheet.mode==='run')S.run.spec.pct=S.draft.pct;}
+  if(k==='sds')S.schedDraft.s=el.value;
+  if(k==='sde')S.schedDraft.e=el.value;
+  if(k==='allday')S.schedDraft.allday=el.checked;
+  if(k==='presence')S.schedDraft.cond.presence=el.checked;
+  if(k==='holdMin')S.condDraft.holdMin=+el.value;
+  if(k==='pname')S.progDraft.name=el.value;
+  if(k==='fanMin'){S.sysv.fanMin=+el.value;markDirty('하드웨어 · 팬 최소 출력');}
+  render();
+});
+window.addEventListener('beforeunload',e=>{if(S.dirty.length){e.preventDefault();e.returnValue='';}});
+/* 시험용 API (tools/e2e_proto_shot_0204.cjs) */
+window.proto={
+  setLevel(l){S.level=l;render();},setScenario:applyScen,go(t){S.tab=t;S.sheet=null;render();},
+  seg(a,b){S.seg[a]=b;render();},open(name){act('open:'+name);},demo(n){act('demo:'+n);},close(){S.sheet=null;S.dialog=null;S.snack=null;render();},
+  act(a){act(a);},state(){return {level:S.level,tab:S.tab,scen:S.scen,run:S.run.status,sheet:S.sheet&&S.sheet.k,dirty:S.dirty.length,
+    tabs:[...document.querySelectorAll('#tabs button')].map(b=>b.id.replace('tab-',''))};},scenarios:()=>Object.keys(SCEN)};
+render();
+</script>
+</body>
+</html>

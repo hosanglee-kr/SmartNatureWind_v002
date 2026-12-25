@@ -58,6 +58,10 @@ SNW.Page = SNW.Page || {};
 
         unmount() {
             this._active = false;
+            if (this._ctxRetryId) {
+                clearTimeout(this._ctxRetryId);
+                this._ctxRetryId = null;
+            }
             if (this._autoComfortTickId) {
                 clearInterval(this._autoComfortTickId);
                 this._autoComfortTickId = null;
@@ -1006,6 +1010,13 @@ SNW.Page = SNW.Page || {};
             } catch (e) {
                 this._contextFetchMs = 0; // 실패하면 다음 control 갱신 때 곧바로 다시 조회(10초 제한 해제)
                 if (SNW.LogUtil) SNW.LogUtil.warn('[Dashboard] comfort fetch failed', e);
+                // control 알림은 객체가 바뀔 때만 온다(오프라인 모드는 같은 객체를 고쳐 보냄) — 알림에만 기대지 않고 2초 뒤 한 번 다시 조회
+                if (this._active && !this._ctxRetryId) {
+                    this._ctxRetryId = setTimeout(() => {
+                        this._ctxRetryId = null;
+                        if (this._active) this._refreshContext(true);
+                    }, 2000);
+                }
             }
         }
 

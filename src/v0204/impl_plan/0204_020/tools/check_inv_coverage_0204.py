@@ -7,7 +7,7 @@
     · 라우트·사이드바·하단 탭 → UF 행 / API 경로·메서드·화면 클라이언트 메서드·AI 도구 → AP 행
     · 설정 JSON 키·NVS 키 → CF 행 / 제어 엔진 열거자 → ER 행
   - --task: 모든 UF·ER·CF·AP 행의 `사용자 과업` 열(끝에서 두 번째)이 채워졌고 과업 코드(J1~J8·S1~S3·D·X)인지 검사(P2 이후)
-  - --trace: 모든 행의 `목표 대응` 열(마지막)이 채워졌는지 검사(P5 이후)
+  - --trace: 모든 행의 `목표 대응` 열(마지막)이 채워졌고 `유지`·`흡수→`·`이동→`·`삭제(`로 시작하는지 검사(P5 이후, C10·C12)
   - ID 중복도 검사한다. 오류가 있을 때만 exit 1
 관련 문서:
   - src/v0204/impl_plan/0204_020/0204_020_12_plan_checklist_01.md §2 INV_COVERAGE
@@ -152,6 +152,9 @@ def main() -> int:
             for rid, cells, no, _ in rows[p]:
                 if len(cells) < 3 or not cells[col] or cells[col] in ("—", "-"):
                     errs.append(f"{TAG} ERROR {code} {rid} {inv_path.name}:{no} — {label} 열이 비어 있음 — 값을 채운다")
+                elif code == "C10" and not cells[col].startswith(("유지", "흡수→", "이동→", "삭제(")):
+                    errs.append(f"{TAG} ERROR C12 {rid} {inv_path.name}:{no} — 목표 대응 형식이 아님 — "
+                                f"`유지`·`흡수→`·`이동→`·`삭제(`로 시작한다(카탈로그 §0.2)")
                 elif code == "C09":
                     bad = [t for t in cells[col].split("·") if t.strip() not in TASK_CODES]
                     if bad:

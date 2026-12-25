@@ -228,7 +228,7 @@ def main() -> int:
         print(f"\n(과업-위치 쌍 합계 {sum(len(v) for t, v in locs.items() if t not in ('D', 'X'))} — D·X 제외)")
 
     if a.write and changed and not missing:
-        INV.write_text("\n".join(lines) + ("\n" if inv.endswith("\n") else ""), encoding="utf-8")
+        INV.write_text("\n".join(lines) + ("\n" if inv.endswith("\n") else ""), encoding="utf-8", newline="\n")
         print("[task-fill] 카탈로그에 썼다")
     elif a.write and missing:
         print("[task-fill] 미대응이 있어 쓰지 않았다")

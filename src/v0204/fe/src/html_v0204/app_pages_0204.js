@@ -1,5 +1,5 @@
 
-/* ---- 200.page.dashboard.js (80984 bytes) ---- */
+/* ---- 200.page.dashboard.js (81257 bytes) ---- */
 // =========================================================
 // 소스명   : 200.page.dashboard.js
 // 레이어   : Layer 4 (페이지 로직)
@@ -1008,17 +1008,20 @@ SNW.Page = SNW.Page || {};
                     this._contextCache = ctx;
                     this._renderSensorsSummary(); // 불쾌지수(di) 반영 — _renderContext 예외와 무관하게 먼저
                     this._renderContext(ctx);
+                    if (ctx && ctx.di != null) { this._ctxRetryCount = 0; return; }
                 }
+                this._contextFetchMs = 0; // 응답에 di가 없으면(빈 응답 등) 실패와 같게 다시 조회
             } catch (e) {
                 this._contextFetchMs = 0; // 실패하면 다음 control 갱신 때 곧바로 다시 조회(10초 제한 해제)
                 if (SNW.LogUtil) SNW.LogUtil.warn('[Dashboard] comfort fetch failed', e);
-                // control 알림은 객체가 바뀔 때만 온다(오프라인 모드는 같은 객체를 고쳐 보냄) — 알림에만 기대지 않고 2초 뒤 한 번 다시 조회
-                if (this._active && !this._ctxRetryId) {
-                    this._ctxRetryId = setTimeout(() => {
-                        this._ctxRetryId = null;
-                        if (this._active) this._refreshContext(true);
-                    }, 2000);
-                }
+            }
+            // control 알림은 객체가 바뀔 때만 온다(오프라인 모드는 같은 객체를 고쳐 보냄) — 알림에만 기대지 않고 2초 뒤 다시 조회(최대 5회)
+            this._ctxRetryCount = (this._ctxRetryCount || 0) + 1;
+            if (this._active && !this._ctxRetryId && this._ctxRetryCount <= 5) {
+                this._ctxRetryId = setTimeout(() => {
+                    this._ctxRetryId = null;
+                    if (this._active) this._refreshContext(true);
+                }, 2000);
             }
         }
 

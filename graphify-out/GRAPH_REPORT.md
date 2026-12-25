@@ -1,6 +1,6 @@
-# Graph Report - SmartNatureWind_v002  (2026-12-24)
+# Graph Report - SmartNatureWind_v002  (2026-12-25)
 
-> 문서 동기화(`graphify_sync_docs.py`) 후 `graphify_hook.py`가 다시 만든 보고서다. `graph.html`은 동기화 전 산출물이라 수치가 다르다. 엣지 수는 같은 노드 쌍의 링크를 하나로 센 값이다(`graph.json` 링크 12204개).
+> 문서 동기화(`graphify_sync_docs.py`) 후 `graphify_hook.py`가 다시 만든 보고서다. `graph.html`은 동기화 전 산출물이라 수치가 다르다. 엣지 수는 같은 노드 쌍의 링크를 하나로 센 값이다(`graph.json` 링크 12215개).
 
 ## Corpus Check
 - 212 files · ~219,329 words
@@ -8,12 +8,12 @@
 - Unclassified: 18 file(s) not represented in the graph (top: (none) 10, .csv 2, .example 2)
 
 ## Summary
-- 3685 nodes · 12029 edges · 130 communities (105 shown, 25 thin omitted)
+- 3689 nodes · 12040 edges · 130 communities (105 shown, 25 thin omitted)
 - Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 1339 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b679e11a`
+- Built from commit: `5a4fbacb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `python tools/graphify_hook.py run` after code or doc changes (re-sync docs; no API cost).
 
@@ -590,8 +590,8 @@ Cohesion: 0.29
 Nodes (7): build_table(), code_items(), doc_items(), doc_paths(), _key(), main(), _rel()
 
 ## Knowledge Gaps
-- **411 isolated node(s):** `_dirty_motion`, `_dirty_nvsSpec`, `_dirty_schedules`, `_dirty_system`, `_dirty_userProfiles` (+406 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 833 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **412 isolated node(s):** `_dirty_motion`, `_dirty_nvsSpec`, `_dirty_schedules`, `_dirty_system`, `_dirty_userProfiles` (+407 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 834 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions

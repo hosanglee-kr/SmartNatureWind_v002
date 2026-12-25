@@ -13,7 +13,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `35ea5bb5`
+- Built from commit: `88a5a541`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `python tools/graphify_hook.py run` after code or doc changes (re-sync docs; no API cost).
 

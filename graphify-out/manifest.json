@@ -48,9 +48,9 @@
     "semantic_hash": "d90081cea648438a8289e8bedd870543"
   },
   "AGENTS.md": {
-    "mtime": 1798075666.7021468,
-    "seen": 1798075726.991371,
-    "ast_hash": "8f32a11e3a0f6ec44ebcd34f14c3b9f9",
+    "mtime": 1798191650.3027184,
+    "seen": 1798191777.675447,
+    "ast_hash": "a7399bb3eccbe2cd38fd220544914ddb",
     "semantic_hash": ""
   },
   "tools/approve_backend.py": {

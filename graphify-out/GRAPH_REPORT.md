@@ -3,7 +3,7 @@
 > 문서 동기화(`graphify_sync_docs.py`) 후 `graphify_hook.py`가 다시 만든 보고서다. `graph.html`은 동기화 전 산출물이라 수치가 다르다. 엣지 수는 같은 노드 쌍의 링크를 하나로 센 값이다(`graph.json` 링크 12217개).
 
 ## Corpus Check
-- 212 files · ~219,378 words
+- 212 files · ~219,413 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: (none) 10, .csv 2, .example 2)
 
@@ -13,7 +13,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a6e7cd6b`
+- Built from commit: `35ea5bb5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `python tools/graphify_hook.py run` after code or doc changes (re-sync docs; no API cost).
 

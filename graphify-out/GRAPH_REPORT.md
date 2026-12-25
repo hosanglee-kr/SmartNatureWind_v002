@@ -1,38 +1,37 @@
 # Graph Report - SmartNatureWind_v002  (2026-12-25)
 
-> 문서 동기화(`graphify_sync_docs.py`) 후 `graphify_hook.py`가 다시 만든 보고서다. `graph.html`은 동기화 전 산출물이라 수치가 다르다. 엣지 수는 같은 노드 쌍의 링크를 하나로 센 값이다(`graph.json` 링크 12216개).
+> 문서 동기화(`graphify_sync_docs.py`) 후 `graphify_hook.py`가 다시 만든 보고서다. `graph.html`은 동기화 전 산출물이라 수치가 다르다. 엣지 수는 같은 노드 쌍의 링크를 하나로 센 값이다(`graph.json` 링크 12217개).
 
 ## Corpus Check
-- 212 files · ~219,329 words
+- 212 files · ~219,378 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: (none) 10, .csv 2, .example 2)
 
 ## Summary
-- 3690 nodes · 12041 edges · 130 communities (105 shown, 25 thin omitted)
+- 3690 nodes · 12042 edges · 126 communities (101 shown, 25 thin omitted)
 - Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 1339 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a1fde1ca`
+- Built from commit: `a6e7cd6b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `python tools/graphify_hook.py run` after code or doc changes (re-sync docs; no API cost).
 
 ## Community Hubs (Navigation)
 - CL_A30_LED
 - maintenance.md
+- run_unit_0204.py
 - sync-agent-configs.py
 - md_links.py
-- run_unit_0204.py
-- W10_Web_Static_0204.cpp
+- W10_Web_0204.h · W10_Web_Static_0204.cpp
 - A20_Const_Motion_0204.h
 - check_i18n.py
 - W10_Web_0204.h · CL_W10_WebAPI::begin()
 - graphify_sync_docs.py · AST
-- W10_Web_Util_0204.cpp
+- tool_common_0204.py
 - Handler
 - graph_check.py
 - commit_contracts_0204.py
-- tool_common_0204.py
 - CL_W10_WebAPI
 - CL_C10_ConfigManager
 - CT10_Ctl_0204.h
@@ -41,9 +40,9 @@
 - W10_Web_Gemini_0204.cpp
 - TM10_TimeMg_0204.h
 - e2e_stage8_4.py
-- pio_gzip_0204.py
-- A40_Com_Utils_0204.h
 - A22_Com_Lookup_0204.h
+- pio_gzip_0204.py
+- A20_Const_Sys_0204.h
 - graphify_init.py
 - N10_NvsManager_0204.h
 - graphify_sync_docs.py
@@ -53,12 +52,12 @@
 - fe_minify_0204.cjs
 - package.json
 - progress_audit.py
-- CT10_Ctl_0204.h · CT10_Ctl_IOWS_0204.cpp
-- D10_Logger_0204.h
+- CT10_Ctl_0204.h · CT10_Ctl_Ctl_0204.cpp
+- A00_Main_0204.cpp
 - 998.offline_0204.js
 - 200.page.dashboard.js
 - 135.util.preview.js
-- 033.util.template.js
+- 034.util.toast.js
 - 240.page.settings.js
 - 250.page.diagnostics.js
 - 260.page.firmware.js
@@ -66,35 +65,37 @@
 - 270.page.network.js
 - 130.ui.form.js
 - 147.ai.live.js
+- 290.page.automation.js
 - 291.studio.js
 - 293.schedule_panel.js
 - 999a.nowplaying.js
 - 300.page.windprofile.js
 - 031.util.dom.js
 - 020.i18n.js
-- 110.ui.slider.js
+- 070.router.js
 - WsClient
+- 033.util.template.js
 - 035.util.feedback.js
 - 040.api.js
-- 070.router.js
+- 060.store.js
 - 115.ui.eq.js
-- 117.ui.haptic.js
 - 150.ui.rule_editor.js
 - C10_Config_Sch_Util_0204.cpp
 - C10_Config_UzProf_Util_0204.cpp
-- C10_Config_0204.h
-- A20_Const_Sch_0204.h · S20_resolveWindParams()
+- A20_Const_Sch_0204.h · CL_C10_ConfigManager::addWindProfileFromJson()
+- A40_Com_Utils_0204.h
 - W10_Web_0204.h
-- A23_Com_ResetCfg_0204.h
 - CL_CT10_ControlManager
-- CT10_Ctl_0204.h · CL_CT10_ControlManager::checkTriggers()
+- CT10_Ctl_0204.h · CT10_Ctl_Ctl_Seg_0204.cpp
+- S10_Simul_0204.h · S20_resolveWindParams()
 - CT10_Ctl_0204.h · CT10_Ctl_Comfort_0204.cpp
 - ST_CT10_SessionContext_t
-- CT10_Ctl_0204.h · CT10_Ctl_Ctl_Seg_0204.cpp
-- CT10_Ctl_0204.h · CT10_Ctl_Ctl_0204.cpp
-- CT10_Ctl_0204.h · EN_CT10_RUN_USER_PROFILE
+- CT10_Ctl_0204.h · CL_CT10_ControlManager::checkTriggers()
+- CT10_Ctl_IOWS_0204.cpp
+- CT10_Ctl_0204.h · .markDirty()
 - ST_CT10_ScheduleHold_t
 - e2e_phase2.py
+- CT10_Ctl_AIPrompt_0204.cpp
 - CT10_Monitor_0204.h · CT10_Monitor_0204.cpp
 - CL_MON_Monitor
 - CT10_Monitor_0204.h
@@ -102,33 +103,29 @@
 - CT10_Monitor_0204.h · .routeMonitor()
 - ST_COLD_Aggregator
 - EN_MON_EventType_t
-- EN_A20_SEG_MODE_PRESET
 - A20_Const_Sch_0204.h
-- EN_A20_WindPreset_t
-- A20_Const_Sys_0204.h
-- CL_A40_MutexGuard_Semaphore
-- A40_Com_Utils_0204.h · CL_A40_MuxGuard_Critical
-- S10_Simul_0204.h
-- CL_D10_Logger
-- W10_Web_0204.h · W10_Web_Routes_Network_0204.cpp
-- CL_M10_MotionLogic
+- S10_Simul_0204.h · S10_Simul_Physic_0204.cpp
+- A20_Const_Sys_0204.h · A20_Const_Sys_0204.h
 - CL_P10_PWM
+- TM10_TimeMg_0204.h · ST_A20_SystemConfig_t
+- A40_Com_Utils_0204.h · CL_A40_MuxGuard_Critical
+- CL_D10_Logger
+- CL_M10_MotionLogic
 - CL_S10_Simulation
-- S10_Simul_0204.h · CL_S10_Simulation::applyResolvedWind()
-- S10_Simul_0204.h · CL_S10_Simulation::toChartJson()
+- S10_Simul_0204.h
 - ST_ChartEntry
 - N10_NvsManager_0204.h · .getAIDailyUsage()
 - CL_TM10_TimeManager
 - W10_Web_0204.h · .routeControl()
+- W10_Web_Util_0204.cpp
 - W10_Web_Upload_0204.cpp
+- W10_Web_0204.h · W10_Web_Routes_Network_0204.cpp
 - ST_W10_PageEntry_t
 - ST_W10_BodyAccum
 - CL_WF10_WiFiManager
 - enhance_index_links_0204.py
 - tool_common_0204.cjs
-- 🚀 주요 실행 명령
 - check_doc_format_0204.py
-- check_offline_secrets_0204.py
 - check_src_header_0204.py
 - validate_contracts.py
 - graphify_hook.py
@@ -153,12 +150,12 @@
 10. `CL_N10_NvsManager` - 63 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `getReasonMeta()` --calls--> `t()`  [INFERRED]
-  src/v0204/fe/src/html_v0204/js/core/100.ui.badge.js → src/v0204/fe/src/html_v0204/js/core/020.i18n.js
-- `getStateMeta()` --calls--> `t()`  [INFERRED]
-  src/v0204/fe/src/html_v0204/js/core/100.ui.badge.js → src/v0204/fe/src/html_v0204/js/core/020.i18n.js
 - `msToSecLabel()` --calls--> `t()`  [INFERRED]
   src/v0204/fe/src/html_v0204/js/core/030.util.time.js → src/v0204/fe/src/html_v0204/js/core/020.i18n.js
+- `getStateMeta()` --calls--> `t()`  [INFERRED]
+  src/v0204/fe/src/html_v0204/js/core/100.ui.badge.js → src/v0204/fe/src/html_v0204/js/core/020.i18n.js
+- `getReasonMeta()` --calls--> `t()`  [INFERRED]
+  src/v0204/fe/src/html_v0204/js/core/100.ui.badge.js → src/v0204/fe/src/html_v0204/js/core/020.i18n.js
 - `_validate()` --calls--> `t()`  [INFERRED]
   src/v0204/fe/src/html_v0204/js/core/150.ui.rule_editor.js → src/v0204/fe/src/html_v0204/js/core/020.i18n.js
 - `_renderNowPlaying()` --calls--> `renderStatic()`  [INFERRED]
@@ -167,7 +164,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (130 total, 25 thin omitted)
+## Communities (126 total, 25 thin omitted)
 
 ### Community 190 - "CL_A30_LED"
 Cohesion: 0.17
@@ -177,41 +174,41 @@ Nodes (6): CL_A30_LED, _lastLedMs, _ledState, _numPixels, _pin, _pixel
 Cohesion: 0.50
 Nodes (4): 규칙 준수 여부 점검 (Audit), Doc: /maintenance - 규칙 유지보수 워크플로우, 규칙 고도화 (Improvement), 코드 보완 (Refactor)
 
+### Community 109 - "run_unit_0204.py"
+Cohesion: 0.11
+Nodes (18): default_targets(), _is_allowed(), _is_data_file(), _is_sensitive(), _is_target_rel(), main(), scan_bytes(), scan_text() (+10 more)
+
 ### Community 26 - "sync-agent-configs.py"
-Cohesion: 0.10
-Nodes (21): 1. 개발 환경, 4. 주요 CLI (상세는 Skill 참조), 5.1 시작, 5.2 세션 학습 영속화, 5.3 종료, 5.4 문제 해결, 5. 세션 운영, 6. 코드 컨벤션 → 경로 트리거 rules (+13 more)
+Cohesion: 0.09
+Nodes (26): 1. 개발 환경, 3. 4대 불변 원칙 (위반 시 즉시 리젝트), 4. 주요 CLI (상세는 Skill 참조), 5.1 시작, 5.2 세션 학습 영속화, 5.3 종료, 5.4 문제 해결, 5. 세션 운영 (+18 more)
 
 ### Community 54 - "md_links.py"
 Cohesion: 0.13
 Nodes (19): 2.1 작업 유형별 경로, 2.2 문서 목록, 2. 문서 맵 — 작업 유형별 시작점 (섹션 단위 Read), anchors_of(), _bkey(), broken_links(), build_maps(), cmd_check() (+11 more)
 
-### Community 109 - "run_unit_0204.py"
-Cohesion: 0.13
-Nodes (14): 3. 4대 불변 원칙 (위반 시 즉시 리젝트), 원칙 1 — 백엔드 수정 승인, 원칙 2 — Graph-First, 원칙 3 — 정적 에셋 파이프라인, 원칙 4 — 계약 문서 동시 갱신, changed_files(), _dist_stale_warning(), _git_lines() (+6 more)
-
-### Community 19 - "W10_Web_Static_0204.cpp"
-Cohesion: 0.20
-Nodes (7): cloneStr2SharedStr_safe(), CL_W10_WebAPI::W10_getMenuJson(), CL_W10_WebAPI::W10_guessMime(), CL_W10_WebAPI::W10_loadPagesJson(), CL_W10_WebAPI::W10_registerStaticRoute(), W10_acceptsGzip(), W10_pathEndsWith()
+### Community 19 - "W10_Web_0204.h · W10_Web_Static_0204.cpp"
+Cohesion: 0.15
+Nodes (9): cloneStr2SharedStr_safe(), CL_W10_WebAPI::W10_getMenuJson(), CL_W10_WebAPI::W10_guessMime(), CL_W10_WebAPI::W10_loadPagesJson(), CL_W10_WebAPI::W10_registerStaticRoute(), W10_acceptsGzip(), W10_pathEndsWith(), CL_W10_WebAPI::_applyHeaders() (+1 more)
 
 ### Community 69 - "A20_Const_Motion_0204.h"
-Cohesion: 0.17
+Cohesion: 0.23
 Nodes (5): CL_M10_MotionLogic, ST_A20_MotPirCfg_t, ST_A20_MotSimCfg_t, ST_A20_MotTiming_t, ST_A20_WifiCredentials_t
 
 ### Community 0 - "check_i18n.py"
-Cohesion: 0.08
-Nodes (15): check_missing(), collect_defined_keys(), collect_defined_keys_by_lang(), collect_used_keys(), find_repo_root(), main(), baseline_limits(), check_bundle_budget() (+7 more)
+Cohesion: 0.12
+Nodes (12): check_missing(), collect_defined_keys(), collect_defined_keys_by_lang(), collect_used_keys(), find_repo_root(), main(), baseline_limits(), check_bundle_budget() (+4 more)
 
 ### Community 58 - "graphify_sync_docs.py · AST"
 Cohesion: 0.67
 Nodes (3): _called(), _func_paths(), paths_of()
 
-### Community 31 - "W10_Web_Util_0204.cpp"
-Cohesion: 0.25
-Nodes (18): _ctlAccumJson(), _ctlOnReqEmptyCheck(), _netAccumJson(), _netOnReqEmptyCheck(), _sessAccumJson(), _sessOnReqEmptyCheck(), _routeMotionPatchBody(), _routeSystemPatchBody() (+10 more)
+### Community 34 - "tool_common_0204.py"
+Cohesion: 0.08
+Nodes (12): create_run_dir(), find_free_port(), find_repo_root(), load_tool_config(), _merge(), RunDir, strip_jsonc(), _to_bool() (+4 more)
 
 ### Community 40 - "Handler"
-Cohesion: 0.09
-Nodes (4): _deep_merge(), Handler, MockState, _within()
+Cohesion: 0.10
+Nodes (3): Handler, MockState, _within()
 
 ### Community 18 - "graph_check.py"
 Cohesion: 0.06
@@ -220,10 +217,6 @@ Nodes (50): _adjacency(), _bridge_sets(), cmd_det(), cmd_metrics(), cmd_queries(
 ### Community 90 - "commit_contracts_0204.py"
 Cohesion: 0.17
 Nodes (18): add_changelog(), add_revision(), bump_set_version(), bump_version(), _cells(), check_changelog_staged(), _err(), find_repo_root() (+10 more)
-
-### Community 34 - "tool_common_0204.py"
-Cohesion: 0.17
-Nodes (8): create_run_dir(), find_free_port(), find_repo_root(), load_tool_config(), _merge(), RunDir, strip_jsonc(), _to_bool()
 
 ### Community 6 - "CL_W10_WebAPI"
 Cohesion: 0.11
@@ -234,8 +227,8 @@ Cohesion: 0.04
 Nodes (38): CL_C10_ConfigManager, _dirty_motion, _dirty_nvsSpec, _dirty_schedules, _dirty_system, _dirty_userProfiles, _dirty_webPage, _dirty_wifi (+30 more)
 
 ### Community 5 - "CT10_Ctl_0204.h"
-Cohesion: 0.09
-Nodes (14): CL_CT10_ControlManager::evalLowPauseHysteresis(), CL_CT10_ControlManager::findActiveScheduleIndex(), _ct10_dhtTask(), _ct10_ensureDhtTask(), _ct10_readDhtOnce(), ST_CT10_DhtCache, dht, hum (+6 more)
+Cohesion: 0.11
+Nodes (12): CL_CT10_ControlManager::findActiveScheduleIndex(), _ct10_dhtTask(), _ct10_ensureDhtTask(), _ct10_readDhtOnce(), ST_CT10_DhtCache, dht, hum, lastReadMs (+4 more)
 
 ### Community 46 - "e2e_ui_browser_check_0204.cjs"
 Cohesion: 0.13
@@ -245,10 +238,6 @@ Nodes (15): ADR-0010, listenFree(), ARGS, CFG, DIST_HTML_DIR, { execSync, spawn 
 Cohesion: 0.11
 Nodes (20): EN_W10_AiJobState_t, EN_W10_AI_JOB_DONE, EN_W10_AI_JOB_ERROR, EN_W10_AI_JOB_IDLE, EN_W10_AI_JOB_RUNNING, ST_W10_AiJobSlot_t, enqueuedMs, finishedMs (+12 more)
 
-### Community 17 - "TM10_TimeMg_0204.h"
-Cohesion: 0.24
-Nodes (3): ST_A20_SystemConfig_t, CL_TM10_TimeManager::requestTimeSync(), _toPosixTz()
-
 ### Community 47 - "e2e_stage8_4.py"
 Cohesion: 0.09
 Nodes (28): _diag(), _headers(), _heap_avg(), _http(), main(), _mask(), post_gemini(), _post_gemini_raw() (+20 more)
@@ -257,9 +246,9 @@ Nodes (28): _diag(), _headers(), _heap_avg(), _http(), main(), _mask(), post_gem
 Cohesion: 0.11
 Nodes (27): build_css_bundle(), build_js_bundle(), build_offline_zip(), _cache_bust_hash(), copy_json_assets(), _emit_bundle_chunk(), _env_flag(), find_project_root() (+19 more)
 
-### Community 16 - "A40_Com_Utils_0204.h"
-Cohesion: 0.10
-Nodes (29): CL_C10_ConfigManager::loadNvsSpecConfig(), CL_C10_ConfigManager::loadWebPageConfig(), CL_C10_ConfigManager::patchNvsSpecFromJson(), CL_C10_ConfigManager::patchWebPageFromJson(), CL_C10_ConfigManager::toJson_NvsSpec(), CL_C10_ConfigManager::toJson_WebPage(), CL_C10_ConfigManager::addWindProfileFromJson(), CL_C10_ConfigManager::updateWindProfileFromJson() (+21 more)
+### Community 16 - "A20_Const_Sys_0204.h"
+Cohesion: 0.08
+Nodes (40): CL_C10_ConfigManager::loadNvsSpecConfig(), CL_C10_ConfigManager::loadWebPageConfig(), CL_C10_ConfigManager::patchNvsSpecFromJson(), CL_C10_ConfigManager::patchWebPageFromJson(), CL_C10_ConfigManager::saveNvsSpecConfig(), CL_C10_ConfigManager::toJson_NvsSpec(), CL_C10_ConfigManager::toJson_WebPage(), ST_A20_CommonAsset_t (+32 more)
 
 ### Community 78 - "graphify_init.py"
 Cohesion: 0.14
@@ -293,33 +282,33 @@ Nodes (10): playwright, description, devDependencies, esbuild@0.28.2, playwright
 Cohesion: 0.19
 Nodes (12): check_dist(), check_src(), main(), _node(), _node_check(), audit(), latest(), main() (+4 more)
 
-### Community 20 - "CT10_Ctl_0204.h · CT10_Ctl_IOWS_0204.cpp"
-Cohesion: 0.11
-Nodes (11): loop(), CT10_markDirtyFromSim(), CT10_WS_applyPolicyFromSystem(), CT10_WS_buildPriorityOrderFromConfig(), CT10_WS_collectPending(), CT10_WS_measurePayloadBytes(), CT10_WS_setBrokers(), CT10_WS_tick() (+3 more)
+### Community 56 - "CT10_Ctl_0204.h · CT10_Ctl_Ctl_0204.cpp"
+Cohesion: 0.08
+Nodes (40): loop(), EN_CT10_session_type_t, EN_CT10_SESSION_AUTO_FULL, EN_CT10_SESSION_AUTO_SELECT, EN_CT10_SESSION_FIXED, EN_CT10_SESSION_NONE, EN_CT10_SESSION_PLAYLIST, EN_CT10_SESSION_PRESET (+32 more)
 
-### Community 59 - "D10_Logger_0204.h"
-Cohesion: 0.10
-Nodes (35): setup(), CL_C10_ConfigManager::loadWifiConfig(), CL_C10_ConfigManager::patchMotionFromJson(), CL_C10_ConfigManager::patchSystemFromJson(), CL_C10_ConfigManager::patchWifiFromJson(), CL_CT10_ControlManager::isScheduleHeld(), CL_CT10_ControlManager::onTriggerPause(), CL_CT10_ControlManager::begin() (+27 more)
+### Community 83 - "A00_Main_0204.cpp"
+Cohesion: 0.67
+Nodes (3): setup(), A00_getControl(), A00_init()
 
 ### Community 84 - "998.offline_0204.js"
-Cohesion: 0.10
-Nodes (22): applyScenario(), ensureApi(), _offlineKeywordFallback(), exportBackup(), importBackup(), ADR-0002, loadAll(), persistCache() (+14 more)
+Cohesion: 0.12
+Nodes (20): applyScenario(), ensureApi(), _offlineKeywordFallback(), exportBackup(), importBackup(), ADR-0002, loadAll(), persistCache() (+12 more)
 
 ### Community 24 - "200.page.dashboard.js"
-Cohesion: 0.10
-Nodes (41): _bindStore(), _calcRemainMs(), _fmtRemain(), _fmtRemainText(), _initAutoComfort(), _loadProfiles(), mount(), _onControlUpdate() (+33 more)
+Cohesion: 0.11
+Nodes (37): _bindStore(), _calcRemainMs(), _fmtRemain(), _fmtRemainText(), _initAutoComfort(), _loadProfiles(), mount(), _onControlUpdate() (+29 more)
 
 ### Community 101 - "135.util.preview.js"
 Cohesion: 0.07
 Nodes (41): _applyInitial(), _drawOverlay(), _ensurePreviewBuffer(), _exportCsv(), ADR-0005, mount(), _onWsChart(), _pushPoint() (+33 more)
 
-### Community 124 - "033.util.template.js"
-Cohesion: 0.21
-Nodes (12): mount(), ai(), chart(), diagnostics(), firmware(), logs(), network(), sensors() (+4 more)
+### Community 41 - "034.util.toast.js"
+Cohesion: 0.11
+Nodes (8): mount(), debounce(), _ensure(), handle(), show(), wrap(), getReasonMeta(), getStateMeta()
 
 ### Community 62 - "240.page.settings.js"
-Cohesion: 0.14
-Nodes (15): asBool(), _bindTabs(), _doReload(), _loadSystem(), mount(), nz(), _onFactoryReset(), _onReload() (+7 more)
+Cohesion: 0.28
+Nodes (10): asBool(), _bindTabs(), _doReload(), _loadSystem(), mount(), nz(), _onFactoryReset(), _onReload() (+2 more)
 
 ### Community 77 - "250.page.diagnostics.js"
 Cohesion: 0.47
@@ -330,8 +319,8 @@ Cohesion: 0.43
 Nodes (4): _loadVersion(), mount(), _onUploadFile(), _onUploadFw()
 
 ### Community 53 - "260.page.monitor.js"
-Cohesion: 0.19
-Nodes (19): _bindStore(), _eventMarker(), _fmtAxisTime(), _fmtDuration(), _fmtTime(), _loadLiveData(), _loadRetro(), mount() (+11 more)
+Cohesion: 0.07
+Nodes (34): _bindStore(), _eventMarker(), _fmtAxisTime(), _fmtDuration(), _fmtTime(), _loadLiveData(), _loadRetro(), mount() (+26 more)
 
 ### Community 96 - "270.page.network.js"
 Cohesion: 0.28
@@ -354,8 +343,8 @@ Cohesion: 0.38
 Nodes (8): _fmtTotal(), _load(), mount(), _onDelete(), _onToggle(), _openEditor(), _render(), _renderScheduleCard()
 
 ### Community 71 - "999a.nowplaying.js"
-Cohesion: 0.06
-Nodes (47): _bindEvents(), cancel(), _formatEndTime(), _formatTime(), getStatus(), init(), mount(), _notify() (+39 more)
+Cohesion: 0.13
+Nodes (32): _bindEvents(), cancel(), _formatEndTime(), _formatTime(), getStatus(), init(), mount(), _notify() (+24 more)
 
 ### Community 133 - "300.page.windprofile.js"
 Cohesion: 0.36
@@ -369,13 +358,17 @@ Nodes (11): _load(), mount(), _onEditRule(), _render(), _ruleSummary(), delegate
 Cohesion: 0.22
 Nodes (15): start(), _stepFirstBreeze(), _stepLang(), _stepStartNow(), _stepWifi(), applyTo(), getLang(), hasKey() (+7 more)
 
-### Community 12 - "110.ui.slider.js"
-Cohesion: 0.17
-Nodes (10): applyTo(), atLeast(), current(), set(), getReasonMeta(), getStateMeta(), finalize(), set() (+2 more)
+### Community 12 - "070.router.js"
+Cohesion: 0.11
+Nodes (26): applyTo(), atLeast(), current(), set(), capitalize(), _clearMain(), _closeSidebarOnMobile(), dispatch() (+18 more)
 
 ### Community 92 - "WsClient"
 Cohesion: 0.11
 Nodes (10): debug(), isDebug(), closeAll(), get(), initByLevel(), WsClient, arrayBufferToBase64(), isSupported() (+2 more)
+
+### Community 124 - "033.util.template.js"
+Cohesion: 0.32
+Nodes (11): ai(), chart(), diagnostics(), firmware(), logs(), network(), sensors(), settings() (+3 more)
 
 ### Community 236 - "035.util.feedback.js"
 Cohesion: 0.73
@@ -385,53 +378,49 @@ Nodes (5): _clamp(), getGustGuide(), getIntensityGuide(), getVariabilityGuide(),
 Cohesion: 0.05
 Nodes (77): ackEvent(), addProfile(), addSchedule(), addWindProfile(), ApiError, buildQuery(), callAiLiveFunction(), cancelControlTimer() (+69 more)
 
-### Community 74 - "070.router.js"
-Cohesion: 0.35
-Nodes (9): capitalize(), _clearMain(), _closeSidebarOnMobile(), dispatch(), init(), parseHash(), renderNavMenu(), _showError() (+1 more)
+### Community 74 - "060.store.js"
+Cohesion: 0.60
+Nodes (4): _applyState(), normalizeSession(), refreshNow(), start()
 
 ### Community 160 - "115.ui.eq.js"
 Cohesion: 0.36
 Nodes (7): clear(), push(), render(), renderStatic(), resize(), start(), tick()
-
-### Community 83 - "117.ui.haptic.js"
-Cohesion: 0.38
-Nodes (9): error(), isSupported(), snap(), stepChange(), stop(), success(), toggle(), _vibrate() (+1 more)
 
 ### Community 177 - "150.ui.rule_editor.js"
 Cohesion: 0.46
 Nodes (7): _calcPreview(), _nz(), _renderRuleForm(), _setPath(), showModal(), _rebind(), _validate()
 
 ### Community 55 - "C10_Config_Sch_Util_0204.cpp"
-Cohesion: 0.19
-Nodes (14): CL_C10_ConfigManager::addScheduleFromJson(), CL_C10_ConfigManager::updateScheduleFromJson(), CL_C10_ConfigManager::patchSchedulesFromJson(), CL_C10_ConfigManager::toJson_Schedules(), CL_C10_ConfigManager::loadSchedules(), CL_C10_ConfigManager::saveSchedules(), C10_isSchIdDuplicated(), C10_isSchNoDuplicated() (+6 more)
+Cohesion: 0.20
+Nodes (16): CL_C10_ConfigManager::addScheduleFromJson(), CL_C10_ConfigManager::updateScheduleFromJson(), CL_C10_ConfigManager::patchSchedulesFromJson(), CL_C10_ConfigManager::toJson_Schedules(), CL_C10_ConfigManager::loadSchedules(), CL_C10_ConfigManager::saveSchedules(), C10_fromJson_ScheduleItem(), C10_isSchIdDuplicated() (+8 more)
 
 ### Community 32 - "C10_Config_UzProf_Util_0204.cpp"
 Cohesion: 0.11
-Nodes (32): C10_fromJson_ScheduleItem(), CL_C10_ConfigManager::addUserProfilesFromJson(), CL_C10_ConfigManager::updateUserProfilesFromJson(), C10_toJson_TriggerRule(), CL_C10_ConfigManager::patchUserProfilesFromJson(), CL_C10_ConfigManager::toJson_UserProfiles(), CL_C10_ConfigManager::loadUserProfiles(), CL_C10_ConfigManager::saveUserProfiles() (+24 more)
+Nodes (32): CL_C10_ConfigManager::patchSystemFromJson(), CL_C10_ConfigManager::addUserProfilesFromJson(), CL_C10_ConfigManager::updateUserProfilesFromJson(), C10_toJson_TriggerRule(), CL_C10_ConfigManager::patchUserProfilesFromJson(), CL_C10_ConfigManager::toJson_UserProfiles(), CL_C10_ConfigManager::loadUserProfiles(), CL_C10_ConfigManager::saveUserProfiles() (+24 more)
 
-### Community 45 - "C10_Config_0204.h"
-Cohesion: 0.23
-Nodes (8): C10_allocSection(), CL_C10_ConfigManager::freeAll(), CL_C10_ConfigManager::queuePendingFree(), _buildPathWithSuffix(), _io_callerOrUnknown(), Load_File2JsonDoc_V21(), _parseJsonFileToDoc(), Save_JsonDoc2File_V21()
+### Community 108 - "A20_Const_Sch_0204.h · CL_C10_ConfigManager::addWindProfileFromJson()"
+Cohesion: 0.16
+Nodes (20): CL_C10_ConfigManager::addWindProfileFromJson(), CL_C10_ConfigManager::updateWindProfileFromJson(), C10_hasDupCode(), CL_C10_ConfigManager::patchWindDictFromJson(), CL_C10_ConfigManager::toJson_WindDict(), CL_C10_ConfigManager::loadWindDict(), CL_C10_ConfigManager::saveWindDict(), C10_fromJson_WindPreset() (+12 more)
 
-### Community 108 - "A20_Const_Sch_0204.h · S20_resolveWindParams()"
-Cohesion: 0.11
-Nodes (17): CL_C10_ConfigManager::patchWindDictFromJson(), CL_C10_ConfigManager::toJson_WindDict(), CL_C10_ConfigManager::loadWindDict(), CL_CT10_ControlManager::startOverridePreset(), EN_A20_WindStyle_t, EN_A20_WINDSTYLE_ACTIVE, EN_A20_WINDSTYLE_BALANCE, EN_A20_WINDSTYLE_COUNT (+9 more)
+### Community 59 - "A40_Com_Utils_0204.h"
+Cohesion: 0.09
+Nodes (32): C10_allocSection(), CL_C10_ConfigManager::freeAll(), CL_C10_ConfigManager::deleteSchedule(), CL_C10_ConfigManager::loadWifiConfig(), CL_C10_ConfigManager::patchMotionFromJson(), CL_C10_ConfigManager::patchWifiFromJson(), CL_C10_ConfigManager::deleteUserProfiles(), CL_C10_ConfigManager::deleteWindProfile() (+24 more)
 
 ### Community 9 - "W10_Web_0204.h"
 Cohesion: 0.37
 Nodes (5): CL_C10_ConfigManager::getRootSnapshot(), _crudAccumJson(), _crudExtractTailId(), _crudOnReqEmptyCheck(), _routeWifiConfigPatchBody()
 
-### Community 35 - "A23_Com_ResetCfg_0204.h"
-Cohesion: 0.09
-Nodes (42): CL_C10_ConfigManager::loadAll(), ST_A20_ConfigRoot_t, ST_A20_PIR_t, ST_A20_PresetEntry_t, ST_A20_SchedulePeriod_t, ST_A20_Step_t, ST_A20_StepType_t, ST_A20_StyleEntry_t (+34 more)
-
 ### Community 3 - "CL_CT10_ControlManager"
 Cohesion: 0.03
-Nodes (53): CL_CT10_ControlManager, active, AUTO_COMFORT_INTERVAL_MS, _autoOffLatched, curProfileIndex, curScheduleIndex, _dirtyChart, _dirtyMetrics (+45 more)
+Nodes (57): CL_CT10_ControlManager, active, AUTO_COMFORT_INTERVAL_MS, _autoOffLatched, curProfileIndex, curScheduleIndex, _dirtyChart, _dirtyMetrics (+49 more)
 
-### Community 29 - "CT10_Ctl_0204.h · CL_CT10_ControlManager::checkTriggers()"
-Cohesion: 0.10
-Nodes (34): EN_CT10_pause_t, EN_CT10_PAUSE_DI_LOW, EN_CT10_PAUSE_MOTION, EN_CT10_PAUSE_NONE, EN_CT10_PAUSE_TEMP_LOW, EN_CT10_reason_t, EN_CT10_REASON_AUTOOFF_TIME, EN_CT10_REASON_AUTOOFF_TIMER (+26 more)
+### Community 25 - "CT10_Ctl_0204.h · CT10_Ctl_Ctl_Seg_0204.cpp"
+Cohesion: 0.16
+Nodes (9): ST_CT10_RunContext_t, ST_CT10_SegmentRuntime_t, CL_CT10_ControlManager::applySegmentOn(), CL_CT10_ControlManager::tickSegmentSequence(), CL_CT10_ControlManager::updateRunCtxOnSegmentOn_Profile(), CL_CT10_ControlManager::updateRunCtxOnSegmentOn_Schedule(), CT10_resetActiveSegSnapshot(), ST_A20_ScheduleSegment_t (+1 more)
+
+### Community 105 - "S10_Simul_0204.h · S20_resolveWindParams()"
+Cohesion: 0.14
+Nodes (9): CL_CT10_ControlManager::startOverridePreset(), ST_A20_SegmentOverride_t, A20_findPresetIndexByCode(), A20_findStyleIndexByCode(), CL_S10_Simulation::patchFromJson(), CL_S10_Simulation::toChartJson(), CL_S10_Simulation::toJson(), CL_S10_Simulation::applyPresetCore() (+1 more)
 
 ### Community 21 - "CT10_Ctl_0204.h · CT10_Ctl_Comfort_0204.cpp"
 Cohesion: 0.17
@@ -441,17 +430,17 @@ Nodes (6): EN_CT10_rc_unit_t, EN_CT10_RC_UNIT_NONE, EN_CT10_RC_UNIT_PRESET, EN_C
 Cohesion: 0.07
 Nodes (24): ST_CT10_SessionContext_t, activeSchId, activeSchNo, autoSelect, autoSwitchAtMs, autoSwitchReason, currentStepStartMs, endsAt (+16 more)
 
-### Community 25 - "CT10_Ctl_0204.h · CT10_Ctl_Ctl_Seg_0204.cpp"
-Cohesion: 0.18
-Nodes (9): ST_CT10_RunContext_t, ST_CT10_SegmentRuntime_t, CL_CT10_ControlManager::applySegmentOn(), CL_CT10_ControlManager::tickSegmentSequence(), CL_CT10_ControlManager::updateRunCtxOnSegmentOn_Profile(), CL_CT10_ControlManager::updateRunCtxOnSegmentOn_Schedule(), CT10_resetActiveSegSnapshot(), ST_A20_ScheduleSegment_t (+1 more)
+### Community 29 - "CT10_Ctl_0204.h · CL_CT10_ControlManager::checkTriggers()"
+Cohesion: 0.10
+Nodes (35): EN_CT10_pause_t, EN_CT10_PAUSE_DI_LOW, EN_CT10_PAUSE_MOTION, EN_CT10_PAUSE_NONE, EN_CT10_PAUSE_TEMP_LOW, EN_CT10_reason_t, EN_CT10_REASON_AUTOOFF_TIME, EN_CT10_REASON_AUTOOFF_TIMER (+27 more)
 
-### Community 56 - "CT10_Ctl_0204.h · CT10_Ctl_Ctl_0204.cpp"
-Cohesion: 0.08
-Nodes (39): EN_CT10_session_type_t, EN_CT10_SESSION_AUTO_FULL, EN_CT10_SESSION_AUTO_SELECT, EN_CT10_SESSION_FIXED, EN_CT10_SESSION_NONE, EN_CT10_SESSION_PLAYLIST, EN_CT10_SESSION_PRESET, EN_CT10_trigger_t (+31 more)
+### Community 20 - "CT10_Ctl_IOWS_0204.cpp"
+Cohesion: 0.11
+Nodes (13): CL_CT10_ControlManager::exportChartJson(), CL_CT10_ControlManager::exportMetricsJson(), CL_CT10_ControlManager::exportSummaryJson(), CT10_markDirtyFromSim(), CT10_WS_applyPolicyFromSystem(), CT10_WS_begin(), CT10_WS_buildPriorityOrderFromConfig(), CT10_WS_collectPending() (+5 more)
 
-### Community 11 - "CT10_Ctl_0204.h · EN_CT10_RUN_USER_PROFILE"
-Cohesion: 0.15
-Nodes (13): ST_CT10_PausedExec, override, profileIndex, profileSegRt, runSource, triggerRt, valid, EN_CT10_run_source_t (+5 more)
+### Community 11 - "CT10_Ctl_0204.h · .markDirty()"
+Cohesion: 0.13
+Nodes (15): ST_CT10_PausedExec, override, profileIndex, profileSegRt, runSource, triggerRt, valid, EN_CT10_run_source_t (+7 more)
 
 ### Community 68 - "ST_CT10_ScheduleHold_t"
 Cohesion: 0.50
@@ -460,6 +449,10 @@ Nodes (4): ST_CT10_ScheduleHold_t, active, schId, untilMs
 ### Community 182 - "e2e_phase2.py"
 Cohesion: 0.07
 Nodes (52): EN_CT10_rc_action_t, EN_CT10_RC_ACTION_ADJUSTED, EN_CT10_RC_ACTION_HINT, EN_CT10_RC_ACTION_NONE, CL_CT10_ControlManager::markUserManualChange(), _brief(), check(), get_state() (+44 more)
+
+### Community 72 - "CT10_Ctl_AIPrompt_0204.cpp"
+Cohesion: 0.67
+Nodes (3): buildSpeechHint(), getPromptCacheMutex(), presetCodeToKorean()
 
 ### Community 13 - "CL_MON_Monitor"
 Cohesion: 0.04
@@ -477,49 +470,41 @@ Nodes (19): ST_COLD_Aggregator, bucketStart, gustCnt, humSum, lastConfigEpochFlu
 Cohesion: 0.22
 Nodes (9): EN_MON_EventType_t, EN_MON_EVENT_AUTOOFF, EN_MON_EVENT_MANUAL_OVERRIDE, EN_MON_EVENT_PAUSE, EN_MON_EVENT_RESUME, EN_MON_EVENT_SESSION_END, EN_MON_EVENT_SESSION_START, EN_MON_EVENT_STATE_CHANGE (+1 more)
 
-### Community 89 - "EN_A20_SEG_MODE_PRESET"
-Cohesion: 0.39
-Nodes (8): EN_A20_segment_mode_t, EN_A20_SEG_MODE_COUNT, EN_A20_SEG_MODE_FIXED, EN_A20_SEG_MODE_PRESET, ST_A20_SegmentMode_t, A20_findSegModeByCode(), A20_modeFromString(), A20_modeToString()
-
-### Community 103 - "A20_Const_Sch_0204.h"
-Cohesion: 0.28
-Nodes (8): EN_A20_WindPhase_t, EN_A20_WIND_PHASE_CALM, EN_A20_WIND_PHASE_NORMAL, EN_A20_WIND_PHASE_STRONG, getRandom01(), getRandomRange(), CL_S10_Simulation::calcTurb(), S10_probFromRatePerSec()
-
-### Community 81 - "EN_A20_WindPreset_t"
-Cohesion: 0.18
-Nodes (11): EN_A20_WindPreset_t, EN_A20_WINDPRESET_COUNTRY_BREEZE, EN_A20_WINDPRESET_DESERT_NIGHT, EN_A20_WINDPRESET_FOREST_CANOPY, EN_A20_WINDPRESET_HARBOR_BREEZE, EN_A20_WINDPRESET_MEDITERRANEAN, EN_A20_WINDPRESET_MOUNTAIN, EN_A20_WINDPRESET_OCEAN (+3 more)
-
-### Community 197 - "A20_Const_Sys_0204.h"
+### Community 35 - "A20_Const_Sch_0204.h"
 Cohesion: 0.05
-Nodes (45): ST_A20_cfg_jsonFile_t, motion, nvsSpec, schedules, system, userProfiles, webPage, wifi (+37 more)
+Nodes (54): EN_A20_segment_mode_t, EN_A20_SEG_MODE_COUNT, EN_A20_SEG_MODE_FIXED, EN_A20_SEG_MODE_PRESET, EN_A20_WindPreset_t, EN_A20_WINDPRESET_COUNTRY_BREEZE, EN_A20_WINDPRESET_DESERT_NIGHT, EN_A20_WINDPRESET_FOREST_CANOPY (+46 more)
 
-### Community 113 - "CL_A40_MutexGuard_Semaphore"
+### Community 103 - "S10_Simul_0204.h · S10_Simul_Physic_0204.cpp"
 Cohesion: 0.23
-Nodes (4): CL_A40_MutexGuard_Semaphore, _acquired, _caller, _mutexPtr
+Nodes (10): EN_A20_WindPhase_t, EN_A20_WIND_PHASE_CALM, EN_A20_WIND_PHASE_COUNT, EN_A20_WIND_PHASE_NORMAL, EN_A20_WIND_PHASE_STRONG, clampVal(), getRandom01(), getRandomRange() (+2 more)
+
+### Community 197 - "A20_Const_Sys_0204.h · A20_Const_Sys_0204.h"
+Cohesion: 0.07
+Nodes (30): ST_A20_cfg_jsonFile_t, motion, nvsSpec, schedules, system, userProfiles, webPage, wifi (+22 more)
+
+### Community 95 - "CL_P10_PWM"
+Cohesion: 0.12
+Nodes (10): ST_A20_FanConfig_t, CL_P10_PWM, G_P10_CURVE_SPAN1, G_P10_CURVE_SPAN2, G_P10_CURVE_SPLIT1, G_P10_CURVE_SPLIT2, G_P10_CURVE_ZERO_THRESHOLD, _state (+2 more)
 
 ### Community 534 - "A40_Com_Utils_0204.h · CL_A40_MuxGuard_Critical"
 Cohesion: 0.30
 Nodes (3): CL_A40_MuxGuard_Critical, _flagSpinlock, Dirty_clearAtomic()
 
-### Community 65 - "S10_Simul_0204.h"
-Cohesion: 0.27
-Nodes (4): clampVal(), CL_S10_Simulation::applyFan(), CL_S10_Simulation::begin(), S10_millis2EpochMs()
-
 ### Community 14 - "CL_D10_Logger"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (12): CL_D10_Logger, BUFFER_SIZE, _logLevel, s_buffer, s_bufMux, s_count, s_head, s_wsLogs (+4 more)
 
 ### Community 85 - "CL_M10_MotionLogic"
 Cohesion: 0.17
 Nodes (8): CL_M10_MotionLogic, _onChange, _pir, s_stateMutex, _state, ST_M10_MotionState_t, ST_M10_PIR_rt_t, T_M10_OnChangeCallback_t
 
-### Community 95 - "CL_P10_PWM"
-Cohesion: 0.16
-Nodes (8): CL_P10_PWM, G_P10_CURVE_SPAN1, G_P10_CURVE_SPAN2, G_P10_CURVE_SPLIT1, G_P10_CURVE_SPLIT2, G_P10_CURVE_ZERO_THRESHOLD, _state, ST_P10_PWMState_t
-
 ### Community 4 - "CL_S10_Simulation"
 Cohesion: 0.03
 Nodes (61): CL_S10_Simulation, active, avgWindCached, baseMaxWind, baseMinWind, CHART_CAPACITY, currentWindSpeed, _fanCfgSnap (+53 more)
+
+### Community 65 - "S10_Simul_0204.h"
+Cohesion: 0.31
+Nodes (3): CL_S10_Simulation::applyResolvedWind(), CL_S10_Simulation::begin(), S10_millis2EpochMs()
 
 ### Community 138 - "ST_ChartEntry"
 Cohesion: 0.18
@@ -528,6 +513,10 @@ Nodes (11): ST_ChartEntry, gust_active, intensity, preset_index, pwm_duty, targe
 ### Community 33 - "CL_TM10_TimeManager"
 Cohesion: 0.11
 Nodes (16): CL_TM10_TimeManager, s_activeServerIdx, s_lastRequestMs, s_lastSyncMs, s_mutex, s_nextActionMs, s_primary, s_running (+8 more)
+
+### Community 31 - "W10_Web_Util_0204.cpp"
+Cohesion: 0.36
+Nodes (16): _ctlAccumJson(), _ctlOnReqEmptyCheck(), _netAccumJson(), _netOnReqEmptyCheck(), _sessAccumJson(), _sessOnReqEmptyCheck(), _routeMotionPatchBody(), _routeSystemPatchBody() (+8 more)
 
 ### Community 7 - "ST_W10_PageEntry_t"
 Cohesion: 0.17
@@ -549,17 +538,9 @@ Nodes (7): build_anchor_map(), find_block(), github_anchor(), linkify_block(), m
 Cohesion: 0.24
 Nodes (9): merge(), createRunDir(), DEFAULTS, ENV_MAP, fs, loadToolConfig(), path, stamp() (+1 more)
 
-### Community 41 - "🚀 주요 실행 명령"
-Cohesion: 0.14
-Nodes (14): 1. 프론트엔드 번들링 & 배포 스테이징, 2-1. 통합 정적 게이트 (`test_unit/`), 2. CI / 품질 검증 게이트, 3. 스펙·계약·검증 문서 관리 (`docs/`), 4. 브라우저 UI E2E (`test_e2e/`), 5. 실기 장치 E2E (`test_device/`, 장치 연결 시), 6. 지식 그래프 (`graphify-out/`, 저장소 루트 `tools/`), 📒 Runbook — 변경 유형별 실행 순서 (+6 more)
-
 ### Community 15 - "check_doc_format_0204.py"
-Cohesion: 0.21
-Nodes (14): check_doc(), check_dup(), check_map_sync(), Findings, layer_of(), main(), parse(), _rel() (+6 more)
-
-### Community 72 - "check_offline_secrets_0204.py"
-Cohesion: 0.33
-Nodes (9): default_targets(), _is_allowed(), _is_data_file(), _is_sensitive(), _is_target_rel(), main(), scan_bytes(), scan_text() (+1 more)
+Cohesion: 0.10
+Nodes (28): 1. 프론트엔드 번들링 & 배포 스테이징, 2-1. 통합 정적 게이트 (`test_unit/`), 2. CI / 품질 검증 게이트, 3. 스펙·계약·검증 문서 관리 (`docs/`), 4. 브라우저 UI E2E (`test_e2e/`), 5. 실기 장치 E2E (`test_device/`, 장치 연결 시), 6. 지식 그래프 (`graphify-out/`, 저장소 루트 `tools/`), 📒 Runbook — 변경 유형별 실행 순서 (+20 more)
 
 ### Community 22 - "check_src_header_0204.py"
 Cohesion: 0.23
@@ -597,17 +578,17 @@ Nodes (7): build_table(), code_items(), doc_items(), doc_paths(), _key(), main()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `CL_CT10_ControlManager` connect `CL_CT10_ControlManager` to `CL_C10_ConfigManager`, `CL_S10_Simulation`, `CT10_Ctl_0204.h`, `CL_W10_WebAPI`, `CT10_Ctl_0204.h · EN_CT10_RUN_USER_PROFILE`, `CT10_Ctl_0204.h · CT10_Ctl_IOWS_0204.cpp`, `CT10_Ctl_0204.h · CT10_Ctl_Comfort_0204.cpp`, `CT10_Ctl_0204.h · CT10_Ctl_Ctl_Seg_0204.cpp`, `CT10_Ctl_0204.h · CL_CT10_ControlManager::checkTriggers()`, `W10_Web_0204.h · CL_W10_WebAPI::begin()`, `ST_CT10_SessionContext_t`, `CT10_Ctl_0204.h · CT10_Ctl_Ctl_0204.cpp`, `D10_Logger_0204.h`, `ST_CT10_ScheduleHold_t`, `A20_Const_Motion_0204.h`, `W10_Web_0204.h · .routeControl()`, `CL_P10_PWM`, `A20_Const_Sch_0204.h · S20_resolveWindParams()`, `e2e_phase2.py`?**
-  _High betweenness centrality (0.105) - this node is a cross-community bridge._
+- **Why does `CL_CT10_ControlManager` connect `CL_CT10_ControlManager` to `CL_C10_ConfigManager`, `CL_S10_Simulation`, `CT10_Ctl_0204.h`, `CL_W10_WebAPI`, `CT10_Ctl_0204.h · .markDirty()`, `CT10_Ctl_IOWS_0204.cpp`, `CT10_Ctl_0204.h · CT10_Ctl_Comfort_0204.cpp`, `CT10_Ctl_0204.h · CT10_Ctl_Ctl_Seg_0204.cpp`, `CT10_Ctl_0204.h · CL_CT10_ControlManager::checkTriggers()`, `CT10_Ctl_0204.h · CT10_Ctl_0204.h`, `W10_Web_0204.h · CL_W10_WebAPI::begin()`, `ST_CT10_SessionContext_t`, `CT10_Ctl_0204.h · CT10_Ctl_Ctl_0204.cpp`, `A40_Com_Utils_0204.h`, `ST_CT10_ScheduleHold_t`, `W10_Web_0204.h · .routeControl()`, `A00_Main_0204.cpp`, `CL_P10_PWM`, `S10_Simul_0204.h · S20_resolveWindParams()`, `e2e_phase2.py`?**
+  _High betweenness centrality (0.107) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `CL_CT10_ControlManager` (e.g. with `.routeChartHistory()` and `.routeControl()`) actually correct?**
   _`CL_CT10_ControlManager` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `_dirty_motion`, `_dirty_nvsSpec`, `_dirty_schedules` to the rest of the system?**
   _404 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `sync-agent-configs.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.10114942528735632 - nodes in this community are weakly interconnected._
-- **Why does `CL_S10_Simulation` connect `CL_S10_Simulation` to `CL_C10_ConfigManager`, `CL_CT10_ControlManager`, `CT10_Ctl_0204.h`, `CT10_Ctl_0204.h · CT10_Ctl_Comfort_0204.cpp`, `CT10_Ctl_0204.h · CT10_Ctl_Ctl_Seg_0204.cpp`, `CT10_Ctl_0204.h · CL_CT10_ControlManager::checkTriggers()`, `D10_Logger_0204.h`, `S10_Simul_0204.h`, `A20_Const_Motion_0204.h`, `CL_P10_PWM`, `A20_Const_Sch_0204.h`, `S10_Simul_0204.h · CL_S10_Simulation::toChartJson()`, `A20_Const_Sch_0204.h · S20_resolveWindParams()`, `ST_ChartEntry`, `S10_Simul_0204.h · CL_S10_Simulation::applyResolvedWind()`, `A20_Const_Sys_0204.h`?**
-  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+- **Should `run_unit_0204.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.11494252873563218 - nodes in this community are weakly interconnected._
+- **Why does `CL_S10_Simulation` connect `CL_S10_Simulation` to `CL_C10_ConfigManager`, `CL_CT10_ControlManager`, `CT10_Ctl_0204.h`, `CT10_Ctl_IOWS_0204.cpp`, `CT10_Ctl_0204.h · CT10_Ctl_Comfort_0204.cpp`, `CT10_Ctl_0204.h · CT10_Ctl_Ctl_Seg_0204.cpp`, `CT10_Ctl_0204.h · CT10_Ctl_0204.h`, `CT10_Ctl_0204.h · CT10_Ctl_Ctl_0204.cpp`, `S10_Simul_0204.h`, `CL_P10_PWM`, `S10_Simul_0204.h · S10_Simul_Physic_0204.cpp`, `S10_Simul_0204.h · S20_resolveWindParams()`, `ST_ChartEntry`?**
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `CL_S10_Simulation` (e.g. with `.tickOverride()` and `CL_CT10_ControlManager::applyRuleComfortStyle()`) actually correct?**
   _`CL_S10_Simulation` has 8 INFERRED edges - model-reasoned connections that need verification._
-- **Should `md_links.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.13230769230769232 - nodes in this community are weakly interconnected._
+- **Should `sync-agent-configs.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.08712121212121213 - nodes in this community are weakly interconnected._

@@ -171,7 +171,7 @@ python src/v0204/tools/commit_contracts_0204.py --dry-run --strict
 
 ## 7. 구현 방법론 (Agent SOP) 바인딩
 
-신규 기능·개선·도구 작업은 [Agent SOP 적용본 `0204-R007-r10`](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md)(공통 원본 `R007-r10` 기준)을 따른다. 아래는 요약이며 전체 값은 적용본 §0, 게이트는 적용본 §5.2, 프로젝트 전용 규칙은 적용본 §P가 원천이다.
+신규 기능·개선·도구 작업은 [Agent SOP 적용본 `0204-R007-r11`](src/v0204/impl_plan/Impl_method/0204_Impl_method_R007.md)(공통 원본 `R007-r10` 기준)을 따른다. 아래는 요약이며 전체 값은 적용본 §0, 게이트는 적용본 §5.2, 프로젝트 전용 규칙은 적용본 §P가 원천이다.
 
 | 문서 | 역할 | 수정 조건 |
 |---|---|---|

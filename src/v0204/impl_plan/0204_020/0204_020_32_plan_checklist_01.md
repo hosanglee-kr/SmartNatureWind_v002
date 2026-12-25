@@ -2,35 +2,37 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 ID / 파일 리비전 / 리비전 ID | `0204_020_32_plan_checklist` / `_01` / R01 |
+| 문서 ID / 파일 리비전 / 리비전 ID | `0204_020_32_plan_checklist` / `_01` / R05 |
 | 최초 작성일 / 최종 수정일 | 2026-12-25 / 2026-12-25 |
 | 상태 | 📝 작성 중 — 🔍 STOP-2 승인 대기 |
 | Refs 키 | `0204_020_30` (커밋 trailer `Refs` 값) |
-| 근거 | [prd `_30`](0204_020_30_prd_01.md) R04(✅ STOP-1·STOP-3) · [design `_31`](0204_020_31_design_01.md) R01 |
+| 근거 | [prd `_30`](0204_020_30_prd_01.md) R08(✅ STOP-1·STOP-3) · [design `_31`](0204_020_31_design_01.md) R06 · 목표 모델 [`_10_prd_03`](0204_020_10_prd_03.md) R20 |
 | 트랙 | L |
 | 브랜치 | `feat/0204_020-engine-v002` — `feat/0204_020`(`5cd01e5`)에서 분기. 마감 시 `feat/0204_020`에 `--no-ff` 병합 → `done/0204_020_30` → 브랜치 삭제(적용본 §P P-13) |
 | 원칙 1 승인 | STOP-2에서 함께 받는다 — C++ 대상: `fw/control/CT10_*`·`fw/config/C10_*`·`fw/web/W10_*`·`fw/storage/N10_*`·`fw/simul/{S10,S20,P10,M10}_*`·`fw/time/TM10_*`·`fw/wifi/WF10_*`·`fw/core/{A00,A20,A23,A30}_*`, 파티션 표 |
-| 시험 기기 | ESP32-S3 Zero `192.168.123.107`, COM5 (PIR 센서 없음 — `BL-063`) |
+| 시험 기기 | ESP32-S3 Zero `192.168.123.107`, COM5 (PIR 센서 없음 — `BL-063`, C3 실기 없음) |
 | 방법론 | [Agent SOP 적용본 `0204-R007-r12`](../Impl_method/0204_Impl_method_R007.md) |
 
 범례: 📝 작성 중 · 📌 확정 · ⏳ 착수 대기 · 🔄 진행 · ✅ 구현 완료 · ⏸ 이연
+
+> **이 문서의 원칙**(R05 효율화): 무엇을·어떻게는 설계 `_31`의 DS 절이 원천이다. 여기에는 **순서·완료 기준·게이트·기록**만 둔다. 항목의 `[DS-xx]`가 설계 절을 가리킨다. 단계마다 반복하는 마감 절차는 §1.2 '단계 마감 묶음'으로 한 번만 정의한다.
 
 ---
 
 ## §0. 진행 현황
 
-> **재개 정보** — **현재 단계**: 문서(prd R04 ✅ STOP-1·STOP-3, design R01·plan R01 작성) · **다음 작업**: STOP-2 승인 → P0(롤백 태그·기준선 측정·`e2e_v002.py` 뼈대·적용본 §5.2 `DEVICE_V2`) · **마지막 검증 커밋**: — (문서 미커밋) · **미해결 이슈/블로커**: 없음. 커밋은 요청 시에만
+> **재개 정보** — **현재 단계**: 문서(prd R08·design R06·plan R05, 목표 모델 R20) · **다음 작업**: STOP-2 승인 → P0 · **마지막 검증 커밋**: `2195719`(문서) · **미해결 이슈/블로커**: 없음. 커밋은 요청 시에만
 
-| 단계 | 내용 | 설계(DS) | 상태 | 커밋 |
-|---|---|---|:-:|---|
-| P0 | 롤백 기준점 + 기준선 측정 + v002 시험 뼈대 + `DEVICE_V2` 게이트 | DS-01(뼈대)·DS-17 | ⏳ | (자동) |
-| P1 | ① 상태·판정·쉼(예약 외) — 자료형·판정 5줄(1~4)·옛 장치 삭제·조건 세트·쾌적 판단·PIR·프로그램·부팅 복원·시각 직접 설정·주입 경로 | DS-01~07·12(일부)·17 | ⏳ | (자동) |
-| P2 | ② 출력 경로·램프·섞기·미리 듣기·파형 | DS-08·17 | ⏳ | (자동) |
-| P3 | ③ 설정 9파일·저장 방식·가림·NVS 정리·파티션 384 KB | DS-09·10·17 | ⏳ | (자동) |
-| P4 | ④ 예약 v2 — 겹침·바탕 예약·판정 5순위·쉼·지켜보기·`sch_en` | DS-11·17 | ⏳ | (자동) |
-| P5 | ⑤ REST v002 나머지·WS 3채널·v001 정리·v002 목업 | DS-12·13·17 | ⏳ | (자동) |
-| P6 | ⑥ AI 도구 11·운전 기록 3파일·mDNS·LED | DS-14·15·16·17 | ⏳ | (자동) |
-| P7 | 최종 게이트 + 마감 동기화 | 전체 | ⏳ | (자동) |
+| 단계 | 내용 | 설계(DS) | 완료 기준 | 기기 굽기 | 상태 | 커밋 |
+|---|---|---|---|---|:-:|---|
+| P0 | 기준선·롤백 태그·시험 뼈대·`DEVICE_V2`·**파티션 384 KB·PIR 기본값 꺼짐** | DS-01(뼈대)·04(기본값)·10(파티션)·17 | 기준선 기록, 새 파티션 `fs_total` 393,216 B, `e2e_v002.py --suite smoke` 통과 | **USB 전체 1회**(지우기 + 펌웨어 + 파일 시스템) | ⏳ | (자동) |
+| P1 | ① 상태·판정·쉼(예약 외)·옛 장치 삭제 | DS-01~07·12(P1 경로) | `--suite p1` 통과, WCET 실측 | OTA | ⏳ | (자동) |
+| P2 | ② 출력 경로·램프·섞기·미리 듣기·파형 | DS-08 | `--suite p2,smoke` 통과 | OTA | ⏳ | (자동) |
+| P3 | ③ 설정 9파일·저장·가림·NVS 정리 | DS-09·10(NVS) | `--suite p3,smoke` 통과 | OTA + 파일 시스템 | ⏳ | (자동) |
+| P4 | ④ 예약 v2 | DS-11 | `--suite all` 통과(중간 전체 회귀) | OTA | ⏳ | (자동) |
+| P5 | ⑤ REST v002 나머지·WS 3채널·v001 정리·목업 서버 | DS-12·13 | `--suite p5,smoke` 통과, 목업에 `--suite p5 --base` 통과 | OTA | ⏳ | (자동) |
+| P6 | ⑥ AI 도구 11·운전 기록 3파일·mDNS·LED | DS-14·15·16 | `--suite p6,smoke` 통과, 24시간 시험 시작 | OTA | ⏳ | (자동) |
+| P7 | 최종 게이트·마감 동기화 | 전체 | full 게이트·NFR 판정·병합 | — | ⏳ | (자동) |
 
 > 커밋 열은 `plan_sync`가 생성(수기 기입 금지). 조회: `git log --reverse --format='%h %s' --grep='^Refs: 0204_020_30$'`
 
@@ -38,111 +40,109 @@
 
 ## §1. 게이트
 
+### §1.1 게이트 정의
+
 | 게이트 ID | 명령 | 통과 기준 | 등급 | 적용 시점 | 예상 소요 |
 |---|---|---|:-:|---|---|
-| `BUILD_S3` | `pio run -e esp32-s3-zero -j 12` | exit 0, `firmware.bin`·RAM을 §3에 기록 | quick | P0·P1~P6 각 커밋·P7 | 3~5분 |
-| `BUILD_C3` | `pio run -e esp32-c3-zero -j 12` | exit 0, 앱 여유 ≥ 32 KB(NFR-03) | full | P7 1회 | 8~20분 |
-| `UNIT` | `python src/v0204/tools/test_unit/run_unit_0204.py` | exit 0 | quick | 각 단계 | 1~3분 |
-| `STAGING` | `python src/v0204/tools/pio_gzip_0204.py --no-zip` | exit 0, 번들 예산 `strict` | quick | 설정 원본·목업 변경 시(P3·P5) | 1분 |
-| `DIST_FRESH` | `STAGING` 후 `git diff --exit-code -- src/v0204/fe` | exit 0 | full | P3·P5·P7 | 1분 |
-| `E2E_SRC` | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs` | exit 0 (옛 화면 — `json_legacy` 데이터) | quick | P3·P5·P7 | 2분 |
+| `BUILD_S3` | `pio run -e esp32-s3-zero -j 12` | exit 0, `firmware.bin`·RAM 기록 | quick | 코드 커밋마다 | 3~5분 |
+| `BUILD_C3` | `pio run -e esp32-c3-zero -j 12` | exit 0, 앱 여유 ≥ 32 KB(NFR-03) | full | P7 1회(적용본 §P P-05) | 8~20분 |
+| `UNIT` | `python src/v0204/tools/test_unit/run_unit_0204.py` | exit 0 | quick | 단계 마감 | 1~3분 |
+| `STAGING` | `python src/v0204/tools/pio_gzip_0204.py --no-zip` | exit 0, 번들 예산 `strict` | quick | `fe/src` 변경 단계(P0·P3) | 1분 |
+| `DIST_FRESH` | `STAGING` 후 `git diff --exit-code -- src/v0204/fe` | exit 0 | full | P0·P3·P7 | 1분 |
+| `E2E_SRC` | `node src/v0204/tools/test_e2e/e2e_ui_browser_check_0204.cjs` | exit 0(옛 화면) | quick | P0·P3·P5·P7 | 2분 |
 | `E2E_ONLINE` | `… --online` | exit 0 | full | P5·P7 | 2분 |
 | `E2E_DIST` | `… --dist` | exit 0 | full | P7 | 2분 |
-| `CONTRACTS` | `python src/v0204/tools/commit_contracts_0204.py --dry-run --strict` | exit 0 | quick | 계약 문서 변경 커밋마다 | 1분 |
-| `DEVICE_V2` | `python src/v0204/tools/test_device/e2e_v002.py 192.168.123.107 --suite pN` | 실패 0 | quick(실기) | P1~P6 끝, P7 `--suite all` | 5~20분(24시간 항목 별도) |
-| `LINKS` | `python src/v0204/tools/enhance_index_links_0204.py --verify` ; `python tools/md_links.py check --baseline tools/md_links_baseline.json` | 둘 다 exit 0 | full | P7(문서 변경 단계는 수시) | 1분 |
-| `SYNC` | `python tools/sync-agent-configs.py --check` | exit 0 | full | P0·P3·P7 | 수 초 |
+| `CONTRACTS` | `python src/v0204/tools/commit_contracts_0204.py --dry-run --strict` | exit 0 | quick | 문서 커밋마다 | 1분 |
+| `DEVICE_V2` | `python src/v0204/tools/test_device/e2e_v002.py 192.168.123.107 --suite <묶음>` | 실패 0 | quick(실기) | 단계 마감 | `pN,smoke` 5~10분 · `all` 20~30분 |
+| `LINKS` | `python src/v0204/tools/enhance_index_links_0204.py --verify` ; `python tools/md_links.py check --baseline tools/md_links_baseline.json` | 둘 다 exit 0 | full | 문서 커밋마다(빠름)·P7 | 1분 |
+| `SYNC` | `python tools/sync-agent-configs.py --check` | exit 0 | full | P0·P7 | 수 초 |
 | `LINT` | `python tools/plan_sync.py --lint-range feat/0204_020..HEAD` | 오류 0 | full | P7·병합 전 | 수 초 |
-| `GRAPH` | `python tools/graphify_hook.py run` | exit 0, 변화는 `chore(graphify)` 분리 커밋 | — | 코드·문서 변경 커밋마다 | 1~2분 |
+| `GRAPH` | `python tools/graphify_hook.py run` | exit 0, 변화는 `chore(graphify)` 분리 커밋 | — | **단계 마감 1회** | 1~2분 |
+
+- `smoke`: 앞 단계의 핵심 시나리오만 고른 빠른 묶음(시작·끄기 기한·멈춤·재부팅 복원, P4부터 예약 시작·쉼, P3부터 저장 전 재부팅). 단계마다 누적 전체를 돌리지 않고 `pN,smoke`를 돌리며, 전체(`all`)는 P4(중간)와 P7에서만 돈다.
+
+### §1.2 단계 마감 묶음 (P1~P6 공통)
+
+1. **시험 먼저**: 그 단계 시험 묶음 `pN`을 `e2e_v002.py`에 써 둔다(구현 전 — 수용 기준을 코드로 고정).
+2. **코드 커밋**(1~3개, 커밋마다 `BUILD_S3`): `feat(0204_020_30): …` · `Phase: Pk`.
+3. **굽기·기기 시험**: OTA(P3은 파일 시스템도) → `DEVICE_V2 --suite pN,smoke`. 실패하면 고치고 2로.
+4. **문서 커밋**(1개): 그 단계의 계약 문서 절(설계 DS-17 표) + README 모듈↔파일 지도 + CHANGELOG 1행 → `CONTRACTS`·`LINKS`·`UNIT`.
+5. **기록**: §3에 게이트 결과(빌드 크기·RAM·시험 결과·실측값), §0 재개 정보 갱신(체크리스트 갱신은 리비전을 올리지 않는다).
+6. **그래프**: `GRAPH` → `chore(graphify)` 커밋(`Refs: none`).
+7. 커밋은 사용자 요청 시에만 한다(`commit_policy: on-request`). 요청이 없으면 단계 결과를 보고하고 기다린다.
+
+### §1.3 STOP-3 조건 (진행 중 멈추고 묻는 경우)
+
+| 조건 | 시점 |
+|---|---|
+| C3 앱 여유 추정이 32 KB 아래(S3 크기 + 159,744 B 추정) | 코드 커밋마다 `BUILD_S3` 결과로 |
+| mDNS를 더했을 때 C3 추정 여유 32 KB 미만 또는 `heap_free` 100 KB 이하 | P6 첫 작업 |
+| 설계·목표 모델과 다르게 해야 할 것이 나옴 | 언제든 |
+| 요청 WCET가 BUDGET 한도(< 10 ms)를 넘음 | P1·P5 실측 |
 
 ---
 
 ## §2. 단계별 체크리스트
 
-### P0 — 롤백 기준점 · 기준선 · 시험 뼈대
+### P0 — 기준선 · 시험 뼈대 · 파티션 [DS-01·04·10·17]
 - [ ] STOP-2 승인 기록(prd·design·plan 상태, 원칙 1 승인 범위)
-- [ ] 태그 `rollback/0204_020_30_p0_baseline`
-- [ ] 기준선 측정: `BUILD_S3`(S3 `firmware.bin`·RAM), C3는 빌드하지 않고 추정치(S3 대비 +159,744 B, 목표 모델 DEC-020-10-23 — `BUILD_C3`는 P7 1회만, 적용본 §P P-05), 실기 `/diag`(`heap_free`·LittleFS 사용 블록), 현행 `e2e_phase2.py --suite all`·`e2e_stage8_4.py` 결과(마지막 v001 기준선)
-- [ ] `tools/test_device/e2e_v002.py` 뼈대(헬퍼·봉투 해석·`--suite`·`--base`·`assert_masked`, 머리 주석)
-- [ ] 적용본 §5.2에 `DEVICE_V2` 추가 → 적용본 r13, `AGENTS.md`·`.agents/rules/impl_method.md` 인용 리비전 → `sync-agent-configs` → `SYNC`
-- [ ] `UNIT`·`LINKS`·`GRAPH`, 커밋(요청 시)
+- [ ] 태그 `rollback/0204_020_30_p0_baseline`(지금 HEAD — 코드는 `feat/0204_020`과 같고 옛 파티션)
+- [ ] 기준선(옛 파티션에서): `BUILD_S3` 크기·RAM, 실기 `/diag`(`heap_free`·LittleFS 블록), v001 `e2e_stage8_4.py`·`e2e_phase2.py --suite 020`(옮길 시나리오의 마지막 v001 결과) → §3
+- [ ] `e2e_v002.py` 뼈대 + `smoke` 묶음 골격 [DS-01]
+- [ ] 적용본 §5.2 `DEVICE_V2`(r13), `AGENTS.md`·`.agents/rules/impl_method.md` 인용 리비전
+- [ ] 파티션 표(`app` `0x1C0000`·`spiffs` `0x60000`) [DS-10], PIR 기본값 `false`(`A23_Com_ResetCfg_0204.h`·`fe/src/json/cfg_system_0204.json`) [DS-04] → `BUILD_S3` → `STAGING`·`DIST_FRESH`·`E2E_SRC`
+- [ ] USB 전체 굽기: `pio run -e esp32-s3-zero -t erase` → `upload` → `uploadfs`(중단 시 `git checkout -- src/v0204/fe/dist/json/`·`check_offline_secrets_0204.py --staged`) → `/diag` `fs_total` 393,216 B 확인, 옛 화면으로 기본 동작 확인
+- [ ] 문서 커밋: SPEC §2·§4(PIR 기본값)·BUDGET §9 + `AGENTS.md` §1 파티션 행 + CHANGELOG → `CONTRACTS`·`SYNC`·`LINKS`
+- [ ] `GRAPH`, §3 기록, 커밋(요청 시)
 
-### P1 — 상태·판정·쉼(예약 외) [DS-01~07, DS-12 일부]
-- [ ] **커밋 ①** 자료형·판정·운전 경로: `A20_Const_Run_0204.h`(spec), CT10 운전 상태 `_rs`, `_decide()`(1~4순위), 요청 메서드(`startRun`·`patchRun`·`pauseRun`·`resumeRun`·`stopRun`), `_endRun`, v002 공통 틀(`W10_Web_V2Util`)·`GET /state`·운전 5경로 — `BUILD_S3`
-- [ ] **커밋 ②** 옛 장치·옛 경로 삭제: 상태기계 7상태·정지 래치·프로필 모드(Mode.cpp)·override(Ovr.cpp)·규칙 평가·자동 쾌적 4장치·세션 이중 상태·옛 예약 실행 + 붙은 v001 경로(세션·override·모드·ack·타이머·프로필 시작·자동 쾌적)·AI 옛 도구(get_status·stop_run만 임시 유지) — `BUILD_S3`, 크기 기록
-- [ ] **커밋 ③** 조건 세트(`_evalConditions`)·쾌적 판단(`CL_CT10_Judge`)·센서 유효성·PIR GPIO 읽기(`hw.pir.enabled` 거짓이면 판정 안 함)·프로그램 진행(`_tickProgram`, 메모리 시험용 `GET·POST /programs`)·NVS `run`·`recent`·`alive`·부팅 복원(리셋 원인별·30분 규칙)·`reloadAll`의 `resetRuntime` 제거·`TM10::setManualTime`·`nowEpoch`·`POST /device/time`·주입 4경로 — `BUILD_S3`
-- [ ] 계약: STATE §2·FLOW §1·§2·API v002 절(상태·운전·주입·시각)·CONTRACT §2·§5 확인·BUDGET §2 + CHANGELOG — `CONTRACTS`
-- [ ] README 모듈↔파일 지도, 새 파일 머리 주석 — `UNIT`
-- [ ] OTA 굽기 → `DEVICE_V2 --suite p1`(시작·바꾸기·멈춤·끄기 기한·프로그램·조건·판단·PIR 꺼짐/켬+주입·재부팅 복원·시각) 통과
-- [ ] 요청 WCET·tick 시간 실측(NFR-13) → BUDGET §2
-- [ ] §3 기록, `GRAPH`, 커밋(요청 시)
+### P1 — 상태·판정·쉼(예약 외) [DS-01~07·12]
+- [ ] 시험 묶음 `p1`(설계 §3 DS-01~07 행 + R04·R05 추가 항목 중 p1)
+- [ ] 커밋 ① 새 구조: 자료형·느낌 배율·S20 인자·`programs`·`auto` 섹션(내장 기본값)·운전 상태·`_decide`(1~4)·요청 메서드·`recent` 규칙·v002 공통 틀·P1 경로(설계 DS-12 표 'P1')·임시 출력 → `BUILD_S3` → OTA → `smoke`의 시작·끄기만 먼저 확인(조기 피드백)
+- [ ] 커밋 ② 옛 장치·옛 경로 삭제(설계 DS-03 삭제 표, `routeControl` 람다 보존)·세션 구조를 쓰던 AI·상태 경로·`prepareRestart` → `BUILD_S3`, 크기 기록
+- [ ] 커밋 ③ 조건 세트·쾌적 판단·센서 유효성·PIR 읽기·프로그램 진행·우선순위·NVS `run`·`recent`·`alive`·부팅 복원·`reloadAll` 정리·시각 직접 설정·주입 경로 → `BUILD_S3`
+- [ ] 마감 묶음(§1.2): `--suite p1,smoke`, 요청 WCET·tick 실측(NFR-13), 문서 STATE §2·FLOW §1·§2·API v002(상태·운전·조건·자동·주입·시각)·CONTRACT §2·§5 확인·BUDGET §2
 
-### P2 — 출력 경로·램프·섞기·미리 듣기 [DS-08]
-- [ ] P10 `setTarget`·`tickRamp`(15%p/s, 0은 즉시, 시동값), `setDutyPercent` 직접 호출을 `tickRamp` 하나로
-- [ ] 곡선: 0보다 큰 출력 ≥ `startPercentMin`, STEADY도 곡선, 세기 범위는 기기 한계 안
-- [ ] S10 `computeFanPercent()`, S20 override 치환 삭제, `applyResolvedWind` 2초 섞기(위상 초기화·돌풍 리셋 삭제, 같은 값이면 건너뜀)
-- [ ] `/simulation`·`/motion` v001 경로와 `patchFromJson` 삭제
-- [ ] `startPreview`·`POST /run/preview`·`GET /winds/{code}/wave`
-- [ ] 계약: SPEC 제어 규칙·API·BUDGET §3 + CHANGELOG — `CONTRACTS`
-- [ ] `BUILD_S3` → `DEVICE_V2 --suite p2`(램프 6.7초 이상·정지 즉시 0·바람 변경 1초 변화 ≤ 15%p·미리 듣기 전후 동일)
-- [ ] §3 기록, `GRAPH`, 커밋(요청 시)
+### P2 — 출력 경로 [DS-08]
+- [ ] 시험 묶음 `p2`
+- [ ] 커밋: S10 `step(dt)` 분리 → P10 램프·단일 출력·곡선 → 2초 섞기 → 미리 듣기·파형 → `/simulation`·`/motion` 삭제 → `BUILD_S3`
+- [ ] 마감 묶음: `--suite p2,smoke`, 파형 계산 시간·힙, 문서 SPEC 제어 규칙·API(미리 듣기·파형)·BUDGET §3
 
-### P3 — 설정 9파일·저장·가림·NVS·파티션 [DS-09·10]
-- [ ] 태그 `rollback/0204_020_30_p3_partition`(파티션 변경 전)
-- [ ] 섹션 9개(`wind`·`programs`·`favorites`·`auto` 신설, `motion`·`userProfiles`·`windDict` 삭제), 경로표·`_loadCfgJsonFile`·`10_cfg_jsonFile.json`
-- [ ] C10 파일 묶음(Wind·Prog·Fav·Auto), 검증 400(`C10_validate*`), `version` 2 판정·내장 기본값
-- [ ] 저장 일원화(v002 쓰기 = 검증 → 메모리 → dirty), CRC 비교, `revertDirty`, `GET /config/dirty`·`save`·`revert`·`GET /config`(가림 + `sch_en` 합침 — `sch_en`은 P4)·`import`
-- [ ] 비밀값 가림(`toJson_System`·`toJson_Wifi` `mask`, `"***"`·`""` 유지, `PUT /device/keys {clear}`)
-- [ ] 바람·프로그램·즐겨찾기·조건·자동 경로(쓰는 곳 있으면 409, 즐겨찾기 12 상한)
-- [ ] 출하 기본 파일 9종(`fe/src/json/`), 옛 3파일 → `fe/src/json_legacy/`, `A23_Com_ResetCfg` 새 기본값, `tools/check_default_cfg_0204.py`(→ `run_unit`), `CFG_DEFAULT_FILE_EXISTS` 죽은 코드 삭제
-- [ ] `pio_gzip_0204.py`(9파일 배포·옛 3파일은 옛 목업 주입만)·`mock_api_0204.py`(옛 경로 → `json_legacy`) — `STAGING`·`DIST_FRESH`·`E2E_SRC`
-- [ ] NVS: 옛 13키 1회 삭제, 묶음 5초, 옛 API 삭제, 공장 초기화가 `run`·`recent`·`alive`·`sch_en` 지움
-- [ ] 파티션 표 변경(`app` `0x1C0000`·`spiffs` `0x60000`), `/diag` `fs_total`·`fs_used`·`fs_blocks_used`
-- [ ] 시험 기기 USB 전체 지우기 → `upload` → `uploadfs`(중단 시 `git checkout -- src/v0204/fe/dist/json/`, `check_offline_secrets_0204.py --staged`)
-- [ ] 계약: SPEC §2·§4·API·BUDGET §9 + CHANGELOG, `AGENTS.md` §1 파티션 행 → `SYNC` — `CONTRACTS`
-- [ ] `BUILD_S3` → `DEVICE_V2 --suite p3`(공장 초기화 기본값·저장 전 재부팅·CRC·revert·가림·import/export·`fs_total`·백업 2세대·옛 NVS 키 없음)
-- [ ] §3 기록, `GRAPH`, 커밋(요청 시)
+### P3 — 설정·저장·NVS [DS-09·10]
+- [ ] 시험 묶음 `p3`(기본값 비교 `check_default_cfg_0204.py` 포함)
+- [ ] 커밋 ① 섹션 9개·경로표·C10 묶음·검증 400·`version` 판정·섹션 사본 교체(해제 칸 9)·칩별 금지 핀 → `BUILD_S3`
+- [ ] 커밋 ② 저장 일원화·CRC·revert·`/config/*`(chunked·7섹션·import 24 KB)·가림·바람·프로그램·즐겨찾기·조건·자동 경로·NVS 옛 13키 삭제 → `BUILD_S3`
+- [ ] 커밋 ③ 출하 기본 파일 9종·`json_legacy`·`A23` 기본값·`pio_gzip`·`mock_api`(옛 경로) → `STAGING`·`DIST_FRESH`·`E2E_SRC`
+- [ ] 마감 묶음: OTA + `uploadfs` → `--suite p3,smoke`, `GET /config` 중 `heap_free` 최저값, 문서 SPEC §4·API·BUDGET §9
 
 ### P4 — 예약 v2 [DS-11]
-- [ ] 예약 자료형 v2·`cfg_schedules` v2 출하 기본 3개(10~19 더우면 켜기 꺼짐·19~23 저녁·23~07 수면)
-- [ ] 겹침 `C10_schOverlap`·제안·바탕 예약 예외·켤 때 검사, `tools/test_device/sched_rules_v002.py`
-- [ ] `CT10_Ctl_Sched_0204.cpp`: 지금 걸린 예약(일반 ≤ 1 + 바탕 ≤ 1), 시각 예약 시작·`REPLACED`·`WINDOW_END`, 조건부 켜기 지켜보기·`COND_CLEAR`, 시각 무효 시 바탕 예약만
-- [ ] 쉼 `hold[8]`(거는 경우·길이·`holdMin`·`"window"`), `followSchedule`·`holdSchedule`·`detachRun`, `windowBound`·`windowEndSoon`
-- [ ] NVS `sch_en`(바로 저장·5초 묶음, 없으면 파일 기본값), `GET /config`에 합침, 부팅 복원에 `hold`
-- [ ] 예약 경로·운전 예약 경로(`follow-schedule`·`hold`·`detach`), v001 `/schedules` 삭제
-- [ ] 단위 `20` 시나리오(T-179~T-185) v002로 다시 쓰기(새 T-ID)
-- [ ] 계약: STATE(쉼·지켜보기)·SPEC §4·API + CHANGELOG — `CONTRACTS`
-- [ ] `BUILD_S3` → `DEVICE_V2 --suite p4`(겹침 표·맞닿음·자정 넘김·바탕 교대·시각 예약·조건부 켜기(시험값 1분)·끈 뒤 `hold.until`·시각 무효·이전 시나리오)
-- [ ] §3 기록, `GRAPH`, 커밋(요청 시)
+- [ ] 시험 묶음 `p4` + `rules_v002.py`(겹침·제안·쾌적 판단 기대값, `run_unit` 등록) + 단위 `20` 시나리오(T-179~T-185) v002 이전
+- [ ] 커밋 ① 예약 자료형·id 칸·`sch_en`·겹침·제안·출하 기본 3개·예약 경로·v001 `/schedules` 삭제 → `BUILD_S3`
+- [ ] 커밋 ② 판정 5순위·시각/조건부·바탕 예약·쉼 규칙·`followSchedule`·`holdSchedule`·`detachRun`·`windowBound`·쉼 복원 → `BUILD_S3`
+- [ ] 마감 묶음: **`--suite all`**(중간 전체 회귀), 문서 STATE(쉼·지켜보기)·SPEC §4·API
 
-### P5 — REST v002 나머지·WS 3채널·v001 정리·목업 [DS-12·13]
-- [ ] 남은 v002 경로(기기 관리·하드웨어·공통·`GET /chart`), 경로 수 71(메서드)·54(URL) 확인
-- [ ] WS `/ws/state`(state·metrics·summary 통합)·`/ws/chart`·`/ws/log`, `markDirty` 정리
-- [ ] 남은 v001 운전·설정·모니터 경로와 WS metrics/summary 삭제 — 시스템 v001 경로(펌웨어·파일·Wi-Fi·재부팅·공장 초기화·시각·version·menu·diag·logs)는 유지
-- [ ] Python 목업 v002(`mock_api_0204.py`), 브라우저 `998.offline_v002_0204.js`(URL 단위), `pio_gzip` 주입, `check_mock_reset_0204.py` — `STAGING`·`DIST_FRESH`·`E2E_SRC`·`E2E_ONLINE`
-- [ ] 계약: API(나머지·WS·봉투·v001 정리 표)·BUDGET §3 + CHANGELOG — `CONTRACTS`
-- [ ] `BUILD_S3` → `DEVICE_V2 --suite p5`(경로마다 정상·범위 밖, WS 1초 알림), 목업에 `--suite p5 --base`
-- [ ] §3 기록, `GRAPH`, 커밋(요청 시)
+### P5 — REST v002 나머지·WS·정리 [DS-12·13]
+- [ ] 시험 묶음 `p5`(경로마다 정상·범위 밖, WS 1초)
+- [ ] 커밋 ① 상태 문구 값·`restartRequired`·남은 경로(핸들러 본체 공유)·WS 3채널 → `BUILD_S3`
+- [ ] 커밋 ② 남은 v001 운전·설정·모니터 경로·WS metrics/summary 삭제(시스템 v001 경로 유지) → `BUILD_S3`
+- [ ] 커밋 ③ Python 목업 서버 v002·`check_mock_reset` → `E2E_SRC`·`E2E_ONLINE`
+- [ ] 마감 묶음: `--suite p5,smoke`, 목업 `--suite p5 --base`, 큰 응답 처리 시간, 경로 수 71·54 대조, 문서 API(나머지·WS·봉투·v001 정리 표)·BUDGET §3
 
-### P6 — AI 도구·운전 기록·mDNS·LED [DS-14·15·16]
-- [ ] **먼저** mDNS 크기·힙 측정(빈 추가 빌드) → §3 기록, C3 추정 여유 32 KB 미만이면 STOP-3
-- [ ] AI 디스패치 표·도구 11·편집 도구 dirty·프롬프트 상태 요약, AI v002 경로
-- [ ] 운전 기록 3파일(구조체·머리 32 B·부팅 훑기·집계·묶어 쓰기·이벤트·시각 무효 레코드 고침), 옛 5파일 삭제, `GET /history`·`events`·`export`
-- [ ] mDNS(`snw-xxxx.local`), LED `setScene`·우선순위·`ledOff`
-- [ ] 계약: SPEC(기록·mDNS·LED)·API(기록·AI)·BUDGET §9 + CHANGELOG — `CONTRACTS`
-- [ ] `BUILD_S3` → `DEVICE_V2 --suite p6`(AI 도구·위험 명령·기록 짧은 확인), 24시간 기록·NVS/기록 쓰기 횟수 별도 실행(NFR-06·REQ-19)
-- [ ] TEST_MANUAL: mDNS 접속·LED 색·전원 차단 31분 복원·실센서 PIR(`BL-063`, 센서 연결 뒤)
-- [ ] §3 기록, `GRAPH`, 커밋(요청 시)
+### P6 — AI·운전 기록·mDNS·LED [DS-14·15·16]
+- [ ] **먼저** mDNS만 더한 빌드로 크기·힙 측정 → §1.3 확인
+- [ ] 시험 묶음 `p6`
+- [ ] 커밋 ① AI 도구 11·디스패치 표·AI v002 경로 → `BUILD_S3`
+- [ ] 커밋 ② 운전 기록 3파일·`mon_head`·기록 경로·옛 5파일 삭제 → `BUILD_S3`
+- [ ] 커밋 ③ mDNS·LED 장면 → `BUILD_S3`
+- [ ] 마감 묶음: `--suite p6,smoke`, 문서 SPEC(기록·mDNS·LED)·API(기록·AI)·BUDGET §9
+- [ ] **24시간 시험 시작**(REQ-19 건수·NFR-06 쓰기 횟수·NFR-05 사용률) — P7 작업과 겹쳐 돌리고 P7에서 판정
+- [ ] TEST_MANUAL 절 작성: mDNS 접속·LED 색·전원 차단 31분·OTA 뒤 이어 가기·실센서 PIR(`BL-063`)
 
-### P7 — 최종 게이트 + 마감 동기화
-- [ ] full 게이트: `BUILD_C3`(앱 여유 ≥ 32 KB)·`E2E_DIST`·`E2E_ONLINE`·`DIST_FRESH`·`LINKS`·`SYNC`·`LINT`·`DEVICE_V2 --suite all`
-- [ ] NFR 판정표(NFR-01·03·04·05·06·07·08·09·10·12·13) §3에 기록
-- [ ] 추적 커버리지: REQ-01~24·31~36 → DS → 게이트(§2 표 대조)
-- [ ] 계약 정합: v002 경로 수·NVS 키·파티션 값이 문서와 코드에서 같다, TEST_PLAN `test_catalog.py --write`
-- [ ] `plan_sync`로 §0 커밋 열 생성
-- [ ] 백로그: `BL-052`·`BL-060`·`BL-061` 해소 이력으로, `BL-020`·`BL-031` 흡수 완료 기록, 후속 등록(있으면)
-- [ ] 진행 현황 020 `30` 행 ✅, 다음 단위 `40` 안내
-- [ ] `feat/0204_020`에 `--no-ff` 병합 → `done/0204_020_30` → 푸시 → 작업 브랜치 삭제(P-13)
+### P7 — 최종 게이트·마감
+- [ ] full 게이트: `BUILD_C3`·`E2E_DIST`·`E2E_ONLINE`·`DIST_FRESH`·`LINKS`·`SYNC`·`LINT`·`DEVICE_V2 --suite all`
+- [ ] 24시간 시험 판정 + NFR 판정표(NFR-01 WAN 차단 `all` · 03 · 04(C3 실기 없음 → 정적 RAM만, 실기 `heap_free`는 '판정 보류') · 05 · 06 · 07 · 08 · 09 · 10 · 12 · 13) → §3
+- [ ] 추적 커버리지(REQ-01~24·31~36 → DS → 시험), 계약 정합(경로 수·NVS 키·파티션 값), `test_catalog.py --write`
+- [ ] `plan_sync` §0 커밋 열, 백로그(`BL-052`·`BL-060`·`BL-061` 해소, `BL-020`·`BL-031` 흡수 완료), 진행 현황 `30` 행 ✅
+- [ ] `feat/0204_020`에 `--no-ff` 병합 → `done/0204_020_30` → 푸시 → 브랜치 삭제(P-13)
 
 ---
 
@@ -150,8 +150,10 @@
 
 | 시점 | 게이트 ID | 실측 결과 | 실행 일시 | 커밋 | 비고 |
 |---|---|---|---|---|---|
-| P0 기준선 | `BUILD_S3` | | | | |
+| P0 기준선 | `BUILD_S3` | | | | 옛 파티션 |
 | P0 기준선 | 실기 `/diag` | | | | heap_free·LittleFS 블록 |
+| P0 기준선 | v001 `e2e_stage8_4`·`e2e_phase2 --suite 020` | | | | 마지막 v001 결과 |
+| P0 | 새 파티션 `/diag` | | | | `fs_total`·블록 |
 
 ---
 
@@ -170,4 +172,8 @@
 
 | 리비전 | 날짜 | 변경 범위 | 내용 |
 |---|---|---|---|
+| R05 | 2026-12-25 | 진행 계획 효율화 | ① 설계 중복 제거 — 항목은 `[DS-xx]` 참조, 단계마다 완료 기준·굽기 방식 열 ② '단계 마감 묶음'(시험 먼저 → 코드 커밋 → 기기 시험 → 문서 커밋 → 기록 → 그래프) 한 번 정의, 그래프는 단계 마감 1회 ③ 기기 시험 `pN,smoke`(누적 전체는 P4·P7만) ④ 파티션·PIR 기본값을 P0으로 — USB 전체 굽기 2 → 1(prd R08·design R06) ⑤ P1 커밋 ① 뒤 조기 확인 ⑥ 24시간 시험을 P6 끝에 시작해 P7과 겹침 ⑦ STOP-3 조건 표 ⑧ P0 v001 기준선은 옮길 시나리오(`--suite 020`)·`stage8_4`만 ⑨ 목표 모델 R20 반영(확인 대기 문구 삭제) |
+| R04 | 2026-12-25 | 설계 R04·prd R06 반영 | P1에 섹션 자료형·시험용 경로·PIR 기본값 `false`(+`STAGING`·`DIST_FRESH`·`uploadfs`)·`prepareRestart`·우선순위·복원 보완, P2 S10 `step` 분리, P3 섹션 사본 교체·칩별 금지 핀·chunked·import 24 KB·빠진 시험, P4 쉼·구간 끝 규칙·해제 기준·`rules_v002.py`, P6 `mon_head`, P7 NFR 판정 보완, 목표 모델 개정 확인 2건 |
+| R03 | 2026-12-25 | 설계 R03·prd R05 반영 | P1 안전 줄(얼림)·시각 NTP 우선, P4 쉼 규칙·시각 무효 '매일'·시각 예약 ⓓ, P5 상태 문구 값·`restartRequired`, 브라우저 목업 제외(단위 `40`), P6 LED 센서 오류 |
+| R02 | 2026-12-25 | 설계 R02 반영 | P1 커밋①(느낌 배율·S20 인자·임시 출력)·②(`routeControl` 람다 보존·AI·상태 경로·안전 줄)·③(복원 저장 형식), P3 기본값 비교는 기기 시험·`GET /config` 7섹션 스트림, P4 예약 id 칸 번호, P5 핸들러 공유·큰 응답 WCET·브라우저 목업 제안 |
 | R01 | 2026-12-25 | 최초 작성 | prd R04·design R01 기준 P0~P7 체크리스트, 게이트 14종(`DEVICE_V2` 신설 예정), P1 세 커밋 분할, P3 파티션 롤백 태그 |
